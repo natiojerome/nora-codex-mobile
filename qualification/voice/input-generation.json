@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "tts": "Piper 2023.11.14-2",
+  "voice": "fr_FR-siwis-medium",
+  "text": "Bonjour Nora. Lis le fichier mission. Donne le statut et le code.",
+  "seconds": 0.8777746204286814,
+  "configurationCompatibility": {
+    "removedMultiCodepointEnglishDiphthongs": {
+      "aɪ": [
+        161
+      ],
+      "aʊ": [
+        162
+      ],
+      "ɔɪ": [
+        163
+      ],
+      "eɪ": [
+        164
+      ],
+      "oʊ": [
+        165
+      ]
+    },
+    "weightsUnchanged": true
+  }
+}

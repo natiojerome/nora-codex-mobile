@@ -1,0 +1,656 @@
+[
+  {
+    "id": "01-accueil-acces",
+    "title": "Accueil et accès",
+    "image": "planches/01-accueil-acces.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "01.1",
+        "title": "Bienvenue",
+        "brief": "Sign-in screen: Nora orange illustrated waist-up small, heading Bienvenue au QG. email field, Continuer button, Se connecter à son serveur secondary link. No fake credentials."
+      },
+      {
+        "id": "01.2",
+        "title": "Premier démarrage",
+        "brief": "Three short setup rows Connexion au moteur, Fuseau Indian/Reunion, Importer mes données, with statuses À configurer. Commencer primary. This is setup wizard step overview."
+      },
+      {
+        "id": "01.3",
+        "title": "Le QG",
+        "brief": "Faithful reference home: compact illustrated studio crew across upper third, next actions and project rows below, one decision highlighted, Écrire and Parler à Nora bottom controls."
+      },
+      {
+        "id": "01.4",
+        "title": "Recherche globale",
+        "brief": "Full-screen search keyboard closed, query mobile, filter chips Tout / Projets / Messages / Fichiers, grouped search results Nora mobile, conversation Direction visuelle, cadrage.md."
+      },
+      {
+        "id": "01.5",
+        "title": "Notifications",
+        "brief": "Full-screen notification list unread then earlier, types Ton avis attendu, Résultat prêt, Reprise différée. Mark read control and bottom settings link. No spam dots."
+      },
+      {
+        "id": "01.6",
+        "title": "Menu du QG",
+        "brief": "Full-screen More navigation: Tâches, Automatisations, Skills, Fichiers, Mémoire, Modèles, Connexions, Réglages. Simple grouped rows, small crew sketch at footer."
+      }
+    ]
+  },
+  {
+    "id": "02-projets",
+    "title": "Projets",
+    "image": "planches/02-projets-rev2.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "02.1",
+        "title": "Tous les projets",
+        "brief": "Search and filter Actifs / En attente / Archives, rows Nora mobile / Atlas / Quotidien with next action and state, Nouveau projet bottom action."
+      },
+      {
+        "id": "02.2",
+        "title": "Nouveau projet",
+        "brief": "Form name, objectif, résultat attendu, workspace suggestion, Créer bottom. All short normal text fields, no imaginary validation."
+      },
+      {
+        "id": "02.3",
+        "title": "Vue du projet",
+        "brief": "Nora mobile heading, next action Valider le storyboard, three tabs Le cap / Travail / Fichiers, two milestones and one decision, small role character."
+      },
+      {
+        "id": "02.4",
+        "title": "Objectifs et jalons",
+        "brief": "Goal list with explicit Terminé / En cours / À venir, no invented percent. Edit milestone sheet inset within same full screen bottom shows title and criterion."
+      },
+      {
+        "id": "02.5",
+        "title": "Blocages",
+        "brief": "One concrete blocker Accès à confirmer, owner Jérôme, condition de résolution and supporting file; actions Donner l’information / Reprendre après vérification."
+      },
+      {
+        "id": "02.6",
+        "title": "Réglages du projet",
+        "brief": "Name, default model Auto, applicable skills, permissions inherited, folder path relative, archive row. A bottom confirmation overlay Archiver ce projet ? with Archiver / Annuler visible, not delete."
+      }
+    ]
+  },
+  {
+    "id": "03-taches-decisions",
+    "title": "Tâches et décisions",
+    "image": "planches/03-taches-decisions.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "03.1",
+        "title": "Mes tâches",
+        "brief": "Today and later grouped lists, personal + project labels, deadline text, completion checkboxes, add action."
+      },
+      {
+        "id": "03.2",
+        "title": "Agenda",
+        "brief": "Week strip and readable vertical agenda, Aujourd’hui, Indian/Reunion, two timed tasks, unscheduled section, no small month grid."
+      },
+      {
+        "id": "03.3",
+        "title": "Créer une tâche",
+        "brief": "Form title, project optional, deadline, priority, assign to Nora or role, expected result, Enregistrer bottom."
+      },
+      {
+        "id": "03.4",
+        "title": "Détail d’une tâche",
+        "brief": "Result criterion, owner, dependency, notes and small result file. Actions Modifier / Confier à Nora and visible status En attente."
+      },
+      {
+        "id": "03.5",
+        "title": "Décisions attendues",
+        "brief": "List grouped by project, one important pending and past answered tab, small Nora character pointing to action list."
+      },
+      {
+        "id": "03.6",
+        "title": "Donner mon accord",
+        "brief": "Concrete decision Publier le prototype ?, summary, scope, effect, cost Inconnu must be clarified if relevant, primary Confirmer, secondary Demander une modification and Refuser. Here cost Sans dépense prévue, reference supplied file."
+      }
+    ]
+  },
+  {
+    "id": "04-conversations",
+    "title": "Conversations",
+    "image": "planches/04-conversations.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "04.1",
+        "title": "Les échanges",
+        "brief": "Searchable list, Quotidien and projects groups, latest message snippet, new conversation button."
+      },
+      {
+        "id": "04.2",
+        "title": "Nouvel échange",
+        "brief": "Select context Quotidien / Nora mobile / Atlas, small model Auto choice, title optional, Commencer bottom."
+      },
+      {
+        "id": "04.3",
+        "title": "Avec Nora",
+        "brief": "Full height normal readable chat, user request, natural Nora reply, compact delegated mission strip, file result, bottom composer with attach/mic/send; no middle split."
+      },
+      {
+        "id": "04.4",
+        "title": "Nora travaille",
+        "brief": "Conversation streaming state, compact two-role in progress row, Interrompre control, composer remains for follow-up labelled Ajouter une précision, queued follow-up shown, no fake percent."
+      },
+      {
+        "id": "04.5",
+        "title": "Options de saisie",
+        "brief": "Composer options bottom sheet: Fichier, Photo, Modèle, Mode, Effort, Commandes. Visible backdrop last messages; actual phone keyboard occupies lower third in separate composed state, sheet above keyboard no overlap."
+      },
+      {
+        "id": "04.6",
+        "title": "Historique et reprise",
+        "brief": "Conversation detail screen with timestamps and search, explicit Reprendre cet échange, Créer une branche, Exporter, Renommer. Small branching preview with original preserved."
+      }
+    ]
+  },
+  {
+    "id": "05-voix",
+    "title": "Conversation vocale",
+    "image": "planches/05-voix.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "05.1",
+        "title": "Démarrer la voix",
+        "brief": "Nora illustrated matte studio style waist-up compact, conversation context, Parler primary, Écrire alternative, microphone permission explanation on demand."
+      },
+      {
+        "id": "05.2",
+        "title": "À l’écoute",
+        "brief": "Reference voice view adult illustrated Nora listening, live transcript Où en sont mes projets ?, controls Micro / Terminer / Écrire bottom. No documents split."
+      },
+      {
+        "id": "05.3",
+        "title": "Nora répond",
+        "brief": "Same view Nora speaking subtle posture, short answer transcript, clear Interrompre and mic/finish controls, listening state not falsely indicated."
+      },
+      {
+        "id": "05.4",
+        "title": "Micro coupé",
+        "brief": "Muted state obvious Micro coupé with slashed mic, Réactiver primary, transcript retained, finish/text alternatives."
+      },
+      {
+        "id": "05.5",
+        "title": "Réglages voix",
+        "brief": "Voice selection list three neutral voice sample labels Voix 1/2/3, play preview, volume, transcription toggle, status Disponibilité à qualifier in subtle capability label."
+      },
+      {
+        "id": "05.6",
+        "title": "Voix indisponible",
+        "brief": "Micro permission refused example, settings guidance, Réessayer and Continuer par écrit. Small secondary banner Connexion interrompue and transcript sauvegardée indicating alternative error example, no false guarantee real service."
+      }
+    ]
+  },
+  {
+    "id": "06-agents",
+    "title": "L’équipe et la délégation",
+    "image": "planches/06-agents-rev2.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "06.1",
+        "title": "L’équipe",
+        "brief": "Three adult illustrated crew portraits Nora orange, Recherche sage, Design dusty plum, roles/capabilities and state not human employees. Ajouter un rôle."
+      },
+      {
+        "id": "06.2",
+        "title": "Fiche d’un agent",
+        "brief": "Recherche role, specialty, selected skills, model profile Économique, tool access, current mission, edit."
+      },
+      {
+        "id": "06.3",
+        "title": "Créer un rôle",
+        "brief": "Fields name, description, instructions, skills multi-select, model, permissions. Simple portrait placeholder no forced mascots. Enregistrer."
+      },
+      {
+        "id": "06.4",
+        "title": "Confier une mission",
+        "brief": "Goal, context, expected files, limits, chosen role, model Auto, priority; Lancer bottom."
+      },
+      {
+        "id": "06.5",
+        "title": "Travail délégué",
+        "brief": "Parent mission Préparer le lancement and two indented child missions, dependency state, no tangled graph; link each run. Parent En attente des résultats."
+      },
+      {
+        "id": "06.6",
+        "title": "Vérifier le résultat",
+        "brief": "Nora reviewer portrait small, checklist criterion met, artifact links, one issue À corriger, Accepter / Demander une reprise; actor/verification distinct from run done."
+      }
+    ]
+  },
+  {
+    "id": "07-file-runs",
+    "title": "File d’exécution et reprises",
+    "image": "planches/07-file-runs-rev2.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "07.1",
+        "title": "En cours et en file",
+        "brief": "Capacity example 2 sur 3, tabs Actifs / En file / Terminés. Tasks prioritized, waiting quota separate, reorder controls not drag-only."
+      },
+      {
+        "id": "07.2",
+        "title": "Capacité et priorités",
+        "brief": "Global and provider limits numeric editable, resource summary, interactive reserved capacity, fair scheduling toggle. Illustrative values configurable, no universal limit claim."
+      },
+      {
+        "id": "07.3",
+        "title": "Détail d’un run",
+        "brief": "Logical mission and attempt 2 distinct, model profile, timeline steps, pause/cancel actions, current execution output summary."
+      },
+      {
+        "id": "07.4",
+        "title": "Outils et journal",
+        "brief": "Readable expandable tool call log, time, tool name, input/output summaries, masked sensitive content, artifacts and token/cost metadata on demand."
+      },
+      {
+        "id": "07.5",
+        "title": "Résultat disponible",
+        "brief": "File comparatif.md with preview, validation En attente de revue, duration and illustrative API cost separately labelled Exemple. Voir le résultat, Retour au projet."
+      },
+      {
+        "id": "07.6",
+        "title": "Reprise après coupure",
+        "brief": "Quota wait, checkpoint saved, tentative 2/4 example, delay vendor, allowed fallback provider selector, Réessayer / Annuler and clear budget no unauthorized paid fallback."
+      }
+    ]
+  },
+  {
+    "id": "08-skills",
+    "title": "Skills",
+    "image": "planches/08-skills.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "08.1",
+        "title": "Bibliothèque de skills",
+        "brief": "Search scope Tous / Personnel / Projet, named procedures, SKILL.md badges, import/create buttons."
+      },
+      {
+        "id": "08.2",
+        "title": "Lire un skill",
+        "brief": "Frontmatter name and description visible then readable Markdown steps, tabs Instructions / Ressources, scripts paths relative."
+      },
+      {
+        "id": "08.3",
+        "title": "Importer un skill",
+        "brief": "Choose folder/archive, preview structure SKILL.md scripts references, check format, scopes, importer, no fake secret."
+      },
+      {
+        "id": "08.4",
+        "title": "Créer ou modifier",
+        "brief": "Mobile Markdown editor simple title, name/description fields then body, keyboard not shown, Aperçu / Enregistrer; no code tiny walls."
+      },
+      {
+        "id": "08.5",
+        "title": "Versions et validation",
+        "brief": "List v3/v2 examples diff short, tested status À tester, restore previous action guarded confirmation, validation results not assumed."
+      },
+      {
+        "id": "08.6",
+        "title": "Activation et portée",
+        "brief": "Global inherited vs project override, available to selected roles, enabled switch, keep instructions separate from runtime config."
+      }
+    ]
+  },
+  {
+    "id": "09-automatisations",
+    "title": "Automatisations",
+    "image": "planches/09-automatisations.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "09.1",
+        "title": "Les routines",
+        "brief": "Tabs Récurrentes / Événements, active/paused rows Bilan du matin / Nouveau document, next execution example labelled timezone."
+      },
+      {
+        "id": "09.2",
+        "title": "Créer une récurrence",
+        "brief": "Name objective, day/week recurrence, time 08:00 example, Indian/Reunion, project, execution conversation, model, budget, notifications. Save bottom."
+      },
+      {
+        "id": "09.3",
+        "title": "Créer un déclencheur",
+        "brief": "Event source Document ajouté, filter project, file type optional, conditions, dedup rule summary, linked workflow. Save."
+      },
+      {
+        "id": "09.4",
+        "title": "Éditer un workflow",
+        "brief": "Phone-first vertical numbered actionable steps Déclencheur / Analyser / Vérifier / Classer, add step controls, branch condition as indented rows, no desktop node graph."
+      },
+      {
+        "id": "09.5",
+        "title": "Historique et essai",
+        "brief": "Runs with dates/outcomes, tester maintenant, toggle paused, detail selected with inputs/outputs and error/resume action."
+      },
+      {
+        "id": "09.6",
+        "title": "Régler une étape",
+        "brief": "Agent or deterministic script selector, role, skill, model, expected result, condition, retries, timeout, budget; advanced sections collapsible."
+      }
+    ]
+  },
+  {
+    "id": "10-modeles-budget",
+    "title": "Modèles, fournisseurs et coûts",
+    "image": "planches/10-modeles-budget-rev2.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "10.1",
+        "title": "Catalogue des modèles",
+        "brief": "Provider filter, Economic / Balanced / Deep profiles, capability chips Outils / Contexte, status compatible vs À qualifier, no invented actual model names."
+      },
+      {
+        "id": "10.2",
+        "title": "Fiche modèle",
+        "brief": "Profile name Modèle économique, provider example, capabilities and compatibility test status, cost metadata Non renseigné instead of invented real price, Choisir pour cette mission."
+      },
+      {
+        "id": "10.3",
+        "title": "Choix automatique",
+        "brief": "Rules match task needs to profile, hierarchy economy/review/deep, fallback chain, paid fallback only within authorized budget, manual override."
+      },
+      {
+        "id": "10.4",
+        "title": "Budgets API",
+        "brief": "Illustrative examples 12/30 EUR labelled Simulation, per-project caps, tokens/duration guardrails, paid escalation switch, no subscription included in EUR API figure."
+      },
+      {
+        "id": "10.5",
+        "title": "Quotas abonnement",
+        "brief": "Separate from API costs, window examples only labels Exemples; unavailable quota clearly Non communiqué, reset timezone Indian/Reunion, free-provider status Quota atteint."
+      },
+      {
+        "id": "10.6",
+        "title": "Ajouter un fournisseur",
+        "brief": "Name base URL auth reference OAuth / Variable environnement, model IDs, compatibility test, no raw secret field or fake keys. Connect and test actions."
+      }
+    ]
+  },
+  {
+    "id": "11-connexions",
+    "title": "Connexions et outils",
+    "image": "planches/11-connexions.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "11.1",
+        "title": "Mes connexions",
+        "brief": "Tools list Mémoire / Fichiers / Recherche with examples Connecté / À reconnecter, provider/moteur links, add."
+      },
+      {
+        "id": "11.2",
+        "title": "Ajouter un MCP",
+        "brief": "URL HTTPS or local command choice, name, OAuth or variable-reference auth, connect test, no actual tokens visible."
+      },
+      {
+        "id": "11.3",
+        "title": "Autorisation externe",
+        "brief": "Browser-based OAuth handoff explanatory screen with Ouvrir la connexion / J’ai terminé / Annuler. No fabricated connected status."
+      },
+      {
+        "id": "11.4",
+        "title": "Droits et portée",
+        "brief": "Connection permissions reads/writes examples, global inherit/project exception, role access, review settings, save."
+      },
+      {
+        "id": "11.5",
+        "title": "Tester la connexion",
+        "brief": "Diagnostic results endpoint reached, tools list example, auth failure actionable, reconnect and retry, no actual success claims beyond demo tag."
+      },
+      {
+        "id": "11.6",
+        "title": "Détail d’un outil",
+        "brief": "Description and input schema simple preview, scope, side effects summary, example test read-only, permission denied variant inline."
+      }
+    ]
+  },
+  {
+    "id": "12-fichiers",
+    "title": "Documents et fichiers",
+    "image": "planches/12-fichiers.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "12.1",
+        "title": "Mes fichiers",
+        "brief": "Project context folder breadcrumb, searchable accessible file/folder list, upload/create controls, tabs Tous / Récents / Livrables."
+      },
+      {
+        "id": "12.2",
+        "title": "Importer des fichiers",
+        "brief": "Camera / Document / Galerie options, upload progress example, per-file success/failure with retry, link to project/conversation."
+      },
+      {
+        "id": "12.3",
+        "title": "Aperçu d’un document",
+        "brief": "Readable comparatif.md preview, open/download actions, full-screen viewer, no permanent chat split."
+      },
+      {
+        "id": "12.4",
+        "title": "Versions et différences",
+        "brief": "File version list, two-line meaningful diff, restore confirmation, download prior file, original preserved."
+      },
+      {
+        "id": "12.5",
+        "title": "Rattacher ou déplacer",
+        "brief": "Choose destination project/conversation, explicit current and target, permission info, confirm material move and cancel. Reference without moving option."
+      },
+      {
+        "id": "12.6",
+        "title": "Livrables et partage",
+        "brief": "Selected artifact package list, exporter télécharger, share scope private by default, create link only explicit action; no live sharing claim."
+      }
+    ]
+  },
+  {
+    "id": "13-memoire",
+    "title": "Mémoire et continuité",
+    "image": "planches/13-memoire-rev2.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "13.1",
+        "title": "Les repères",
+        "brief": "Searchable memories by Personnel / Projet, preferences/decisions/constraints groups, no sensitive real user data beyond French and timezone."
+      },
+      {
+        "id": "13.2",
+        "title": "Source d’un souvenir",
+        "brief": "Atomic memory content, origin conversation and provenance, confidence, scope, modified date, edit/forget actions."
+      },
+      {
+        "id": "13.3",
+        "title": "Ajouter ou corriger",
+        "brief": "Content title and body, kind scope, source link, save; explicit sensitive content confirmation if applicable only within this screen."
+      },
+      {
+        "id": "13.4",
+        "title": "Informations contradictoires",
+        "brief": "Two source-backed versions with dates, choice Garder / Corriger / À vérifier, no guessing overwrite."
+      },
+      {
+        "id": "13.5",
+        "title": "Oublier un souvenir",
+        "brief": "Clear confirmation item-specific, explain source history remains distinct, Oublier / Annuler, show success alternative as small caption."
+      },
+      {
+        "id": "13.6",
+        "title": "Contexte de reprise",
+        "brief": "Project current goal next action decisions last results, files refs, model handoff bundle preview, prepare context no internal reasoning transfer claim."
+      }
+    ]
+  },
+  {
+    "id": "14-reglages",
+    "title": "Réglages et préférences",
+    "image": "planches/14-reglages.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "14.1",
+        "title": "Profil et horaires",
+        "brief": "Display name Jérôme, language Français, timezone Indian/Reunion, time formatting, save."
+      },
+      {
+        "id": "14.2",
+        "title": "Apparence",
+        "brief": "QG theme light/dark/system choices, character illustration compact/off, illustration density, adult studio sample no childish variant."
+      },
+      {
+        "id": "14.3",
+        "title": "Accessibilité",
+        "brief": "Text size, contrast, reduced motion, screen-reader labels, large targets preview. Normal controls not novelty UI."
+      },
+      {
+        "id": "14.4",
+        "title": "Notifications et canaux",
+        "brief": "Types results/decisions/blockers/quota, in-app/push channel rows, quiet hours, dedup, explicit not connected external channel status."
+      },
+      {
+        "id": "14.5",
+        "title": "Appareils et sessions",
+        "brief": "Current phone and device list examples, reauthentication, revoke selected session confirmation; no secrets."
+      },
+      {
+        "id": "14.6",
+        "title": "Autonomie et limites",
+        "brief": "Global permissions defaults, project overrides, actions needing user decision, authorized budgets, role inheritance, no turning off restrictions via children."
+      }
+    ]
+  },
+  {
+    "id": "15-moteur-portabilite",
+    "title": "Codex, capacités et portabilité",
+    "image": "planches/15-moteur-portabilite-rev2.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "15.1",
+        "title": "Capacités du moteur",
+        "brief": "Codex CLI version À vérifier, search feature list voice/tools/agents/reprise with Disponible / À qualifier / Non exposé example tags; no blanket parity success."
+      },
+      {
+        "id": "15.2",
+        "title": "Commandes et modes",
+        "brief": "Search command palette list reprendre / branche / modèle / mode / effort / voix / compacter with compatibility labels, no unsupported command syntax invention."
+      },
+      {
+        "id": "15.3",
+        "title": "Réglages avancés",
+        "brief": "Model profile, reasoning effort if supported, permissions, work mode, config source and exact engine mappings marked À qualifier. Apply explicit."
+      },
+      {
+        "id": "15.4",
+        "title": "Diagnostics du moteur",
+        "brief": "Connection, process, version, logs masked, reconnect, absent engine explanation. Safe developer details here not primary product flow."
+      },
+      {
+        "id": "15.5",
+        "title": "Export et changement",
+        "brief": "Export projects/messages/skills/artifacts open package, select target harness adapter, capability gaps report, preview before migration; source kept intact."
+      },
+      {
+        "id": "15.6",
+        "title": "Sauvegarde et restauration",
+        "brief": "Backup list and last verified marker Exemple, restoration preview with project counts, conflict policy, confirm separate operation; no automatic overwrite."
+      }
+    ]
+  },
+  {
+    "id": "16-etats",
+    "title": "États particuliers",
+    "image": "planches/16-etats.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "16.1",
+        "title": "Aucun projet",
+        "brief": "Empty state with small adult crew sketch, Créer un projet / Importer, no overloaded illustration."
+      },
+      {
+        "id": "16.2",
+        "title": "Chargement",
+        "brief": "Stable skeleton rows and short text Ouverture du projet, cancel if long, no false completion."
+      },
+      {
+        "id": "16.3",
+        "title": "Hors ligne",
+        "brief": "Connection lost banner, last synced content timestamp example, offline draft preserved, reconnect action, no sending until restored."
+      },
+      {
+        "id": "16.4",
+        "title": "Échec à reprendre",
+        "brief": "Actionable network/service error, saved checkpoint summary, Réessayer / Changer de fournisseur within budget / Voir les détails."
+      },
+      {
+        "id": "16.5",
+        "title": "Issue à vérifier",
+        "brief": "External action outcome unknown example publication request, À réconcilier prominent, Vérifier l’état, no blind retry, action dependent runs held."
+      },
+      {
+        "id": "16.6",
+        "title": "Annuler ou reprendre",
+        "brief": "Run cancellation confirmation, effects already performed list and future steps not run, Annuler la mission / Continuer; completed cancellation badge and Reprendre as explicit new attempt."
+      }
+    ]
+  },
+  {
+    "id": "17-tablette",
+    "title": "Tablette",
+    "image": "planches/17-tablette.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "17.1",
+        "title": "QG tablette",
+        "brief": "Large full landscape tablet layout with narrow nav left, compact adult crew scene upper right, priority/task list dominant, project list and decision preview readable. Adaptive not stretched phone."
+      },
+      {
+        "id": "17.2",
+        "title": "Projet tablette",
+        "brief": "Landscape tablet project workspace with lists/files main and optional Nora conversation side pane with clear collapse controls, model/mic composer within pane, no forced two-panels in portrait."
+      },
+      {
+        "id": "17.3",
+        "title": "Portrait et clavier",
+        "brief": "Portrait tablet conversation with on-screen French keyboard lower third, composer directly above it, optional context pane collapsed; full screen one content view."
+      }
+    ]
+  },
+  {
+    "id": "18-ordinateur",
+    "title": "Ordinateur",
+    "image": "planches/18-ordinateur.png",
+    "state": "generated",
+    "screens": [
+      {
+        "id": "18.1",
+        "title": "QG web",
+        "brief": "Full wide desktop browser app, left navigation grouped all domains, central projects and tasks, small adult crew studio illustration not dominating, right decision rail, global search and contextual Nora button."
+      },
+      {
+        "id": "18.2",
+        "title": "Projet et conversation",
+        "brief": "Desktop project with goal, mission list and files center, Nora contextual right pane, agent activity compact, bottom composer, no fake graph or progress."
+      },
+      {
+        "id": "18.3",
+        "title": "Gestion avancée",
+        "brief": "Desktop automation editor with sidebar workflow steps, main selected step settings, right execution history; small crew mark only; tabs suppliers/skills/queue/settings accessible from sidebar."
+      }
+    ]
+  }
+]

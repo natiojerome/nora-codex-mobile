@@ -1,0 +1,74 @@
+{
+  "at": "2026-11-26T20:36:51.900Z",
+  "cli": "0.167.0",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "provider": "OpenRouter",
+  "pricingVerifiedZero": true,
+  "chatgptCredentialsCopied": false,
+  "native": {
+    "startResponse": {},
+    "firstEvent": {
+      "method": "thread/realtime/error",
+      "params": {
+        "threadId": "01a21993-479b-7761-a728-49406eeefc13",
+        "message": "unexpected status 404 Not Found: realtime websocket handshake failed"
+      }
+    },
+    "audioProduced": false,
+    "events": [
+      {
+        "method": "thread/realtime/error",
+        "message": "unexpected status 404 Not Found: realtime websocket handshake failed"
+      }
+    ]
+  },
+  "pipeline": {
+    "inputTranscript": "Bonjour Nora, lit le fichier mission, donne le statut et le code.",
+    "answer": "Statut : Le dossier est prêt. Code : 7499.",
+    "expectedCode": "7499",
+    "codeExact": true,
+    "toolReadProven": true,
+    "commands": [
+      {
+        "command": "/bin/bash -lc 'cat /projects/nora-codex-mobile/qualification/voice/workspace/mission.txt'",
+        "exitCode": 0,
+        "status": "completed"
+      }
+    ],
+    "turnStatus": "completed",
+    "llmSeconds": 7.541,
+    "usage": {
+      "total": {
+        "totalTokens": 7067,
+        "inputTokens": 6933,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 134,
+        "reasoningOutputTokens": 73
+      },
+      "last": {
+        "totalTokens": 3584,
+        "inputTokens": 3522,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 62,
+        "reasoningOutputTokens": 44
+      },
+      "modelContextWindow": 258400
+    },
+    "eventTypes": [
+      "thread/started",
+      "warning",
+      "thread/status/changed",
+      "turn/started",
+      "item/started",
+      "item/completed",
+      "item/reasoning/textDelta",
+      "thread/tokenUsage/updated",
+      "account/rateLimits/updated",
+      "item/agentMessage/delta",
+      "turn/completed"
+    ],
+    "passed": true
+  }
+}

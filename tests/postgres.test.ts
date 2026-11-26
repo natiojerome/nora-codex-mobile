@@ -1,0 +1,440 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Pool } from "pg";
+import { randomUUID } from "node:crypto";
+import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import {
+  migrate,
+  provisionRuntimeRole,
+} from "../server/modules/storage/postgres/migrate.js";
+import { createStore } from "../server/modules/storage/postgres/store.js";
+import { Missions } from "../server/application/missions.js";
+import { Worker } from "../server/application/worker.js";
+import { LocalWorkspaces } from "../server/modules/storage/workspaces.js";
+import { codexCapabilities } from "../server/modules/engines/codex/engine.js";
+import { buildApi } from "../server/interfaces/http/api.js";
+import type { Engine } from "../server/contracts/ports.js";
+const url = process.env.NORA_TEST_DATABASE_URL;
+test(
+  "Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth",
+  { skip: !url },
+  async (t) => {
+    assert(url);
+    const dbUrl = new URL(url);
+    assert.equal(dbUrl.hostname, "127.0.0.1");
+    assert.equal(dbUrl.pathname, "/nora_test");
+    const admin = new Pool({ connectionString: url, max: 2 });
+    const folder = await mkdtemp(path.join(os.tmpdir(), "nora-pg-test-"));
+    const password = randomUUID();
+    const runtimeUrl = new URL(url);
+    runtimeUrl.username = "nora_app";
+    runtimeUrl.password = password;
+    const pool = new Pool({ connectionString: runtimeUrl.toString(), max: 6 });
+    const workspaces = new LocalWorkspaces(folder);
+    const store = createStore(pool, 1);
+    const service = new Missions(
+      store,
+      workspaces,
+      { maxAttempts: 3, allowWorkspaceWrite: true },
+      codexCapabilities,
+    );
+    const defaults = {
+      workspace: "one",
+      prompt: "synthetic",
+      policy: "read-only" as const,
+      maxAttempts: 1,
+    };
+    const submit = (input: Partial<typeof defaults> = {}) =>
+      service.submit(randomUUID(), { ...defaults, ...input });
+    const reset = async () => {
+      await admin.query(
+        "TRUNCATE nora_runtime.requests,nora_runtime.events,nora_runtime.attempts,nora_runtime.missions,nora_runtime.sessions RESTART IDENTITY CASCADE",
+      );
+    };
+    try {
+      await mkdir(path.join(folder, "one"));
+      await mkdir(path.join(folder, "two"));
+      await mkdir(path.join(folder, "three"));
+      assert.deepEqual(await migrate(admin), ["001_runtime.sql"]);
+      assert.deepEqual(await migrate(admin), []);
+      await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Runtime role has no migration, role or event update authority",
+        async () => {
+          await assert.rejects(() =>
+            pool.query("CREATE TABLE nora_runtime.forbidden(id int)"),
+          );
+          await assert.rejects(() => pool.query("CREATE ROLE forbidden"));
+          await assert.rejects(() =>
+            pool.query("UPDATE nora_runtime.settings SET capacity=99"),
+          );
+          await assert.rejects(() =>
+            pool.query("UPDATE nora_runtime.events SET kind='forged'"),
+          );
+        },
+      );
+      await t.test(
+        "Concurrent idempotent creation and session/workspace invariants",
+        async () => {
+          const key = randomUUID();
+          const [a, b] = await Promise.all([
+            service.submit(key, defaults),
+            service.submit(key, defaults),
+          ]);
+          assert.equal(a.id, b.id);
+          assert.equal((await service.list(undefined, 10)).items.length, 1);
+          await assert.rejects(
+            () => service.submit(key, { ...defaults, prompt: "different" }),
+            /autre demande/,
+          );
+          await assert.rejects(
+            () =>
+              service.submit(randomUUID(), {
+                ...defaults,
+                workspace: "two",
+                sessionId: a.sessionId,
+              }),
+            /changer de workspace/,
+          );
+          await assert.rejects(
+            () =>
+              service.submit(randomUUID(), {
+                ...defaults,
+                sessionId: randomUUID(),
+              }),
+            /Session Nora/,
+          );
+          const next = await service.submit(randomUUID(), {
+            ...defaults,
+            sessionId: a.sessionId,
+          });
+          assert.equal(next.sessionId, a.sessionId);
+          const page = await service.list(undefined, 1);
+          assert(page.nextAfter);
+          assert.equal((await service.list(page.nextAfter, 1)).items.length, 1);
+          await reset();
+        },
+      );
+      await t.test(
+        "Global capacity and exclusive workspace survive multiple workers",
+        async () => {
+          await submit();
+          await submit();
+          await submit({ workspace: "two" });
+          await submit({ workspace: "three" });
+          const claims = await Promise.all([
+            store.claim("a", 2, 30),
+            store.claim("b", 2, 30),
+            store.claim("c", 99, 30),
+            store.claim("d", 99, 30),
+          ]);
+          const live = claims.filter((x) => x !== null);
+          assert.equal(live.length, 2);
+          assert.equal(new Set(live.map((c) => c.mission.workspace)).size, 2);
+          for (const c of live)
+            await store.finish(c, { status: "succeeded", result: "done" });
+          await reset();
+        },
+      );
+      await t.test(
+        "Expired writer is fenced and requires explicit reconciliation",
+        async () => {
+          const m = await service.submit(randomUUID(), {
+            ...defaults,
+            policy: "workspace-write",
+          });
+          const old = await store.claim("old", 1, 30);
+          assert(old);
+          await store.checkpoint(old, {
+            threadId: "native-thread",
+            turnId: "native-turn",
+          });
+          await admin.query(
+            "UPDATE nora_runtime.missions SET lease_until=now()-interval '1 second' WHERE id=$1",
+            [m.id],
+          );
+          assert.equal(await store.claim("new", 1, 30), null);
+          const uncertain = await store.get(m.id);
+          assert.equal(uncertain.status, "needs_reconciliation");
+          await assert.rejects(() =>
+            store.finish(old, { status: "succeeded", result: "late" }),
+          );
+          await assert.rejects(() =>
+            store.checkpoint(old, { threadId: "forged", turnId: null }),
+          );
+          await assert.rejects(
+            () =>
+              service.retry(
+                m.id,
+                uncertain.version,
+                randomUUID(),
+                "safe-replay",
+              ),
+            /Vérifie les effets/,
+          );
+          const key = randomUUID();
+          await service.retry(
+            m.id,
+            uncertain.version,
+            key,
+            "effects-accounted-for",
+          );
+          await service.retry(
+            m.id,
+            uncertain.version,
+            key,
+            "effects-accounted-for",
+          );
+          const fresh = await store.claim("new", 1, 30);
+          assert(fresh);
+          assert.deepEqual(fresh.checkpoint, {
+            threadId: "native-thread",
+            turnId: "native-turn",
+          });
+          await store.finish(fresh, {
+            status: "succeeded",
+            result: "reconciled",
+          });
+          assert.equal((await store.get(m.id)).result, "reconciled");
+          await reset();
+        },
+      );
+      await t.test(
+        "Unknown workspace effects block further writes until reconciliation",
+        async () => {
+          const first = await service.submit(randomUUID(), {
+            ...defaults,
+            policy: "workspace-write",
+          });
+          const old = await store.claim("old", 2, 30);
+          assert(old);
+          await store.finish(old, {
+            status: "needs_reconciliation",
+            errorCode: "WORKER_STOPPED",
+          });
+          await service.submit(randomUUID(), {
+            ...defaults,
+            policy: "workspace-write",
+          });
+          assert.equal(await store.claim("next", 2, 30), null);
+          const current = await store.get(first.id);
+          const key = randomUUID();
+          await service.reconcile(first.id, current.version, key, {
+            status: "succeeded",
+            result: "Existing file verified by operator",
+          });
+          await service.reconcile(first.id, current.version, key, {
+            status: "succeeded",
+            result: "Existing file verified by operator",
+          });
+          assert.equal((await store.get(first.id)).status, "succeeded");
+          assert(await store.claim("next", 2, 30));
+          await reset();
+        },
+      );
+      await t.test(
+        "Read-only retries stop at their limit and pending cancellation never executes",
+        async () => {
+          const m = await submit({ maxAttempts: 2 });
+          const first = await store.claim("one", 1, 30);
+          assert(first);
+          await store.finish(first, {
+            status: "failed",
+            errorCode: "ENGINE_FAILED",
+          });
+          await delay(5);
+          const second = await store.claim("two", 1, 30);
+          assert(second);
+          assert.equal(second.mission.attempt, 2);
+          await store.finish(second, {
+            status: "failed",
+            errorCode: "ENGINE_FAILED",
+          });
+          assert.equal((await store.get(m.id)).status, "failed");
+          assert.equal(await store.claim("three", 1, 30), null);
+          const cancelled = await submit();
+          await service.cancel(cancelled.id);
+          assert.equal(await store.claim("four", 1, 30), null);
+          assert.equal((await store.get(cancelled.id)).status, "cancelled");
+          await reset();
+        },
+      );
+      await t.test(
+        "Events and checkpoints persist when a repository is recreated",
+        async () => {
+          const m = await submit();
+          const claim = await store.claim("one", 1, 30);
+          assert(claim);
+          await store.checkpoint(claim, {
+            threadId: "persisted",
+            turnId: null,
+          });
+          await store.finish(claim, {
+            status: "succeeded",
+            result: "persisted answer",
+          });
+          const restarted = createStore(pool, 1);
+          assert.equal((await restarted.get(m.id)).result, "persisted answer");
+          const first = await restarted.events(m.id, 0, 2);
+          assert.equal(first.items.length, 2);
+          assert(first.nextAfter);
+          assert(
+            (await restarted.events(m.id, first.nextAfter, 10)).items.length >
+              0,
+          );
+          await reset();
+        },
+      );
+      await t.test(
+        "Worker honors cancellation and does not publish an aborted answer",
+        async () => {
+          let started = false;
+          const engine: Engine = {
+            capabilities: codexCapabilities,
+            async execute({ signal }) {
+              started = true;
+              await new Promise<void>((r) =>
+                signal.addEventListener("abort", () => r(), { once: true }),
+              );
+              throw Error("aborted");
+            },
+          };
+          const worker = new Worker(store, engine, workspaces, {
+            capacity: 1,
+            leaseSeconds: 5,
+            heartbeatMs: 20,
+            missionTimeoutMs: 1000,
+          });
+          const m = await submit();
+          const task = worker.once(new AbortController().signal);
+          while (!started) await delay(5);
+          await store.requestCancellation(m.id);
+          await task;
+          assert.equal((await store.get(m.id)).status, "cancelled");
+          await reset();
+        },
+      );
+      await t.test(
+        "HTTP authentication, schema, idempotency and error redaction",
+        async () => {
+          const token = randomUUID() + randomUUID();
+          const api = buildApi(service, {
+            token,
+            bodyBytes: 1024,
+            pageSize: 10,
+            health: async () => {
+              await pool.query("SELECT 1");
+            },
+          });
+          try {
+            assert.equal(
+              (await api.inject({ url: "/health" })).statusCode,
+              200,
+            );
+            assert.equal(
+              (await api.inject({ url: "/v1/missions" })).statusCode,
+              401,
+            );
+            const headers = {
+              authorization: "Bearer " + token,
+              "idempotency-key": randomUUID(),
+            };
+            assert.equal(
+              (
+                await api.inject({
+                  method: "POST",
+                  url: "/v1/missions",
+                  headers,
+                  payload: { ...defaults, unrecognized: true },
+                })
+              ).statusCode,
+              400,
+            );
+            const created = await api.inject({
+              method: "POST",
+              url: "/v1/missions",
+              headers,
+              payload: defaults,
+            });
+            assert.equal(created.statusCode, 201);
+            assert.equal(
+              (
+                await api.inject({
+                  method: "POST",
+                  url: "/v1/missions/" + created.json().id + "/cancel",
+                  headers,
+                })
+              ).statusCode,
+              200,
+            );
+            assert.equal(
+              (
+                await api.inject({
+                  method: "POST",
+                  url: "/v1/missions",
+                  headers: {
+                    ...headers,
+                    "content-type": "application/x-www-form-urlencoded",
+                  },
+                  payload: "invalid=form",
+                })
+              ).statusCode,
+              415,
+            );
+            const replay = await api.inject({
+              method: "POST",
+              url: "/v1/missions",
+              headers,
+              payload: defaults,
+            });
+            assert.equal(replay.json().id, created.json().id);
+            assert.equal(
+              (
+                await api.inject({
+                  url: "/v1/missions",
+                  headers: { ...headers, origin: "https://foreign.test" },
+                })
+              ).statusCode,
+              403,
+            );
+            assert.equal(
+              (
+                await api.inject({
+                  method: "POST",
+                  url: "/v1/missions",
+                  headers,
+                  payload: { ...defaults, prompt: "x".repeat(2048) },
+                })
+              ).statusCode,
+              413,
+            );
+            assert.equal(
+              (
+                await api.inject({
+                  url: "/v1/missions/" + randomUUID(),
+                  headers,
+                })
+              ).statusCode,
+              404,
+            );
+            assert.equal(
+              (await api.inject({ url: "/v1/capabilities", headers })).json()
+                .engine.nativeSubagents,
+              false,
+            );
+          } finally {
+            await api.close();
+          }
+          await reset();
+        },
+      );
+    } finally {
+      await pool.end();
+      await admin.end();
+      await rm(folder, { recursive: true, force: true });
+    }
+  },
+);

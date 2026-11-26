@@ -1,0 +1,2096 @@
+{
+  "version": 2,
+  "scope": "Images détaillées, voix principale et saisie manuelle en secours",
+  "screens": [
+    {
+      "id": "S001",
+      "source": "01.1",
+      "domain": "Accueil et accès",
+      "title": "Bienvenue",
+      "brief": "Access screen, heading Bienvenue au QG. Compact adult Nora illustration, existing-server address optional collapsed. Button Se connecter, email field backup identified. This necessary authentication is separate from everyday voice.",
+      "format": "mobile"
+    },
+    {
+      "id": "S002",
+      "source": "01.2",
+      "domain": "Accueil et accès",
+      "title": "Premier démarrage",
+      "brief": "First setup assistance, three verified states: Moteur à connecter, Fuseau Indian/Reunion detected, Imports facultatifs. Main button Préparer avec Nora, secondary Configurer manuellement; no success unless verified.",
+      "format": "mobile"
+    },
+    {
+      "id": "S003",
+      "source": "01.3",
+      "domain": "Accueil et accès",
+      "title": "Le QG",
+      "brief": "Voice-first QG home: compact adult studio banner max80CSSpx, Bonjour Jérôme. concise 2 missions en cours and 1 avis attendu. Large bottom Parler à Nora primary, Écrire backup, microphone idle explicit. Fixed nav QG / Projets / Activité.",
+      "format": "mobile"
+    },
+    {
+      "id": "S004",
+      "source": "01.4",
+      "domain": "Accueil et accès",
+      "title": "Recherche globale",
+      "brief": "Full-screen search keyboard closed, query mobile, filter chips Tout / Projets / Messages / Fichiers, grouped search results Nora mobile, conversation Direction visuelle, cadrage.md.",
+      "format": "mobile"
+    },
+    {
+      "id": "S005",
+      "source": "01.5",
+      "domain": "Accueil et accès",
+      "title": "Notifications",
+      "brief": "Full-screen notification list unread then earlier, types Ton avis attendu, Résultat prêt, Reprise différée. Mark read control and bottom settings link. No spam dots.",
+      "format": "mobile"
+    },
+    {
+      "id": "S006",
+      "source": "01.6",
+      "domain": "Accueil et accès",
+      "title": "Menu du QG",
+      "brief": "Full-screen menu, grouped real rows Tâches, Échanges, Équipe, Skills, Automatisations, Fichiers, Mémoire, Modèles, Connexions, Réglages. A small voice action Trouver avec Nora and Écrire alternative. No map or fake graph.",
+      "format": "mobile"
+    },
+    {
+      "id": "S007",
+      "source": "02.1",
+      "domain": "Projets",
+      "title": "Tous les projets",
+      "brief": "Search and filter Actifs / En attente / Archives, rows Nora mobile / Atlas / Quotidien with next action and state, Nouveau projet bottom action.",
+      "format": "mobile"
+    },
+    {
+      "id": "S008",
+      "source": "02.2",
+      "domain": "Projets",
+      "title": "Nouveau projet",
+      "brief": "Dedicated secondary screen named Saisie manuelle · Projet, opened only via manual backup from project creation voice. Real labelled fields Nom=Nora mobile, Objectif, Résultat attendu, optional dossier. Fields normal size; Enregistrer at bottom. Voice shortcut Dicter les informations and Retour à Nora retained.",
+      "format": "mobile"
+    },
+    {
+      "id": "S009",
+      "source": "02.3",
+      "domain": "Projets",
+      "title": "Vue du projet",
+      "brief": "Project Nora mobile full screen. Large next action Choisir la direction, 3 short tabs Le cap / Missions / Fichiers, current milestone, one verified document. Main bottom Parler de ce projet; secondary Modifier and quick state control. No fake completion percentage.",
+      "format": "mobile"
+    },
+    {
+      "id": "S010",
+      "source": "02.4",
+      "domain": "Projets",
+      "title": "Objectifs et jalons",
+      "brief": "Goal list with explicit Terminé / En cours / À venir, no invented percent. Edit milestone sheet inset within same full screen bottom shows title and criterion.",
+      "format": "mobile"
+    },
+    {
+      "id": "S011",
+      "source": "02.5",
+      "domain": "Projets",
+      "title": "Blocages",
+      "brief": "One concrete blocker Accès à confirmer, owner Jérôme, condition de résolution and supporting file; actions Donner l’information / Reprendre après vérification.",
+      "format": "mobile"
+    },
+    {
+      "id": "S012",
+      "source": "02.6",
+      "domain": "Projets",
+      "title": "Réglages du projet",
+      "brief": "Name, default model Auto, applicable skills, permissions inherited, folder path relative, archive row. A bottom confirmation overlay Archiver ce projet ? with Archiver / Annuler visible, not delete.",
+      "format": "mobile"
+    },
+    {
+      "id": "S013",
+      "source": "03.1",
+      "domain": "Tâches et décisions",
+      "title": "Mes tâches",
+      "brief": "Today and later grouped lists, personal + project labels, deadline text, completion checkboxes, add action.",
+      "format": "mobile"
+    },
+    {
+      "id": "S014",
+      "source": "03.2",
+      "domain": "Tâches et décisions",
+      "title": "Agenda",
+      "brief": "Week strip and readable vertical agenda, Aujourd’hui, Indian/Reunion, two timed tasks, unscheduled section, no small month grid.",
+      "format": "mobile"
+    },
+    {
+      "id": "S015",
+      "source": "03.3",
+      "domain": "Tâches et décisions",
+      "title": "Créer une tâche",
+      "brief": "Secondary Saisie manuelle · Tâche form. Required titre, project optional, deadline, priority, assignee, result. Advanced fields collapsed. Main save below last field, voice dictation option, back returns to same context.",
+      "format": "mobile"
+    },
+    {
+      "id": "S016",
+      "source": "03.4",
+      "domain": "Tâches et décisions",
+      "title": "Détail d’une tâche",
+      "brief": "Result criterion, owner, dependency, notes and small result file. Actions Modifier / Confier à Nora and visible status En attente.",
+      "format": "mobile"
+    },
+    {
+      "id": "S017",
+      "source": "03.5",
+      "domain": "Tâches et décisions",
+      "title": "Décisions attendues",
+      "brief": "List grouped by project, one important pending and past answered tab, small Nora character pointing to action list.",
+      "format": "mobile"
+    },
+    {
+      "id": "S018",
+      "source": "03.6",
+      "domain": "Tâches et décisions",
+      "title": "Donner mon accord",
+      "brief": "Concrete decision Publier le prototype ?, summary, scope, effect, cost Inconnu must be clarified if relevant, primary Confirmer, secondary Demander une modification and Refuser. Here cost Sans dépense prévue, reference supplied file.",
+      "format": "mobile"
+    },
+    {
+      "id": "S019",
+      "source": "04.1",
+      "domain": "Conversations",
+      "title": "Les échanges",
+      "brief": "Searchable list, Quotidien and projects groups, latest message snippet, new conversation button.",
+      "format": "mobile"
+    },
+    {
+      "id": "S020",
+      "source": "04.2",
+      "domain": "Conversations",
+      "title": "Nouvel échange",
+      "brief": "Select context Quotidien / Nora mobile / Atlas, small model Auto choice, title optional, Commencer bottom.",
+      "format": "mobile"
+    },
+    {
+      "id": "S021",
+      "source": "04.3",
+      "domain": "Conversations",
+      "title": "Avec Nora",
+      "brief": "Conversation text-backup view full screen, normal user/Nora correspondence, compact delegated mission and result document. Bottom composer with attach/send and persistent Basculer en voix. Same messages/context as spoken session; no two-pane mobile.",
+      "format": "mobile"
+    },
+    {
+      "id": "S022",
+      "source": "04.4",
+      "domain": "Conversations",
+      "title": "Nora travaille",
+      "brief": "Active voice-request execution follow-up shown as text view: Nora traite ta demande, two small agent rows, Interrompre, input to add precision, one pending voice clarifying question Quelle échéance ? with two tappable quick answers Aujourd’hui / Demain. No redundant confirm.",
+      "format": "mobile"
+    },
+    {
+      "id": "S023",
+      "source": "04.5",
+      "domain": "Conversations",
+      "title": "Options de saisie",
+      "brief": "Full screen showing actual AZERTY keyboard lower35%, composer DIRECTLY ABOVE keyboard, same conversation remains above, illustration hidden, voice button accessible near composer, + attachment options sheet if space only. Do not show both massive picker and keyboard crowding. Labels Saisie écrite · secours; field Je préfère la piste B.",
+      "format": "mobile"
+    },
+    {
+      "id": "S024",
+      "source": "04.6",
+      "domain": "Conversations",
+      "title": "Historique et reprise",
+      "brief": "Conversation detail screen with timestamps and search, explicit Reprendre cet échange, Créer une branche, Exporter, Renommer. Small branching preview with original preserved.",
+      "format": "mobile"
+    },
+    {
+      "id": "S025",
+      "source": "05.1",
+      "domain": "Conversation vocale",
+      "title": "Démarrer la voix",
+      "brief": "Voice entry ready: compact adult Nora portrait, project context, microphone is OFF before gesture, Parler main action at bottom, Écrire accessible, quiet Voix indépendante label details. Permission only if missing.",
+      "format": "mobile"
+    },
+    {
+      "id": "S026",
+      "source": "05.2",
+      "domain": "Conversation vocale",
+      "title": "À l’écoute",
+      "brief": "Reference voice view adult illustrated Nora listening, live transcript Où en sont mes projets ?, controls Micro / Terminer / Écrire bottom. No documents split.",
+      "format": "mobile"
+    },
+    {
+      "id": "S027",
+      "source": "05.3",
+      "domain": "Conversation vocale",
+      "title": "Nora répond",
+      "brief": "Same view Nora speaking subtle posture, short answer transcript, clear Interrompre and mic/finish controls, listening state not falsely indicated.",
+      "format": "mobile"
+    },
+    {
+      "id": "S028",
+      "source": "05.4",
+      "domain": "Conversation vocale",
+      "title": "Micro coupé",
+      "brief": "Muted state obvious Micro coupé with slashed mic, Réactiver primary, transcript retained, finish/text alternatives.",
+      "format": "mobile"
+    },
+    {
+      "id": "S029",
+      "source": "05.5",
+      "domain": "Conversation vocale",
+      "title": "Réglages voix",
+      "brief": "Voice selection list three neutral voice sample labels Voix 1/2/3, play preview, volume, transcription toggle, status Disponibilité à qualifier in subtle capability label.",
+      "format": "mobile"
+    },
+    {
+      "id": "S030",
+      "source": "05.6",
+      "domain": "Conversation vocale",
+      "title": "Voix indisponible",
+      "brief": "Voice permission refused state only: clear Accès au micro refusé, short actionable instruction, Ouvrir les réglages if supported or text guide, Réessayer, Continuer par écrit. No simultaneous network error. Pending text is retained.",
+      "format": "mobile"
+    },
+    {
+      "id": "S031",
+      "source": "06.1",
+      "domain": "L’équipe et la délégation",
+      "title": "L’équipe",
+      "brief": "Three adult illustrated crew portraits Nora orange, Recherche sage, Design dusty plum, roles/capabilities and state not human employees. Ajouter un rôle.",
+      "format": "mobile"
+    },
+    {
+      "id": "S032",
+      "source": "06.2",
+      "domain": "L’équipe et la délégation",
+      "title": "Fiche d’un agent",
+      "brief": "Recherche role, specialty, selected skills, model profile Économique, tool access, current mission, edit.",
+      "format": "mobile"
+    },
+    {
+      "id": "S033",
+      "source": "06.3",
+      "domain": "L’équipe et la délégation",
+      "title": "Créer un rôle",
+      "brief": "Secondary manual role editing, labelled Configuration avancée · Rôle. Name Recherche, description, instructions multiline collapsed preview, skills and model Auto, inherited permissions. Save bottom, voice shortcut Décrire le rôle. Avatar optional.",
+      "format": "mobile"
+    },
+    {
+      "id": "S034",
+      "source": "06.4",
+      "domain": "L’équipe et la délégation",
+      "title": "Confier une mission",
+      "brief": "Mission prepared by Nora from spoken goal, not a required form: Goal Préparer le lancement, role Recherche selected automatically, model Économique, files list, authorized limits summary. Label Mission préparée; Lancement en cours status only if execution started, quick pause/interruption. Modifier manuellement secondary. Never invent a file count/size/format restriction.",
+      "format": "mobile"
+    },
+    {
+      "id": "S035",
+      "source": "06.5",
+      "domain": "L’équipe et la délégation",
+      "title": "Travail délégué",
+      "brief": "Parent mission Préparer le lancement and two indented child missions, dependency state, no tangled graph; link each run. Parent En attente des résultats.",
+      "format": "mobile"
+    },
+    {
+      "id": "S036",
+      "source": "06.6",
+      "domain": "L’équipe et la délégation",
+      "title": "Vérifier le résultat",
+      "brief": "Review result with actual criteria and files. A point remains À corriger: Nora proposes automatic revision within scope. Main Demander la reprise; Accepter visually disabled until validation passes. User can speak corrections. Review is distinct from run completed.",
+      "format": "mobile"
+    },
+    {
+      "id": "S037",
+      "source": "07.1",
+      "domain": "File d’exécution et reprises",
+      "title": "En cours et en file",
+      "brief": "Live queue overview, example capacity2/3 labelled Exemple, active/waiting/completed tabs, steps Analyse en cours and Préparation en cours, no fabricated percentages. Wait quota separate. Bottom demander un point vocal and Écrire.",
+      "format": "mobile"
+    },
+    {
+      "id": "S038",
+      "source": "07.2",
+      "domain": "File d’exécution et reprises",
+      "title": "Capacité et priorités",
+      "brief": "Global and provider limits numeric editable, resource summary, interactive reserved capacity, fair scheduling toggle. Illustrative values configurable, no universal limit claim.",
+      "format": "mobile"
+    },
+    {
+      "id": "S039",
+      "source": "07.3",
+      "domain": "File d’exécution et reprises",
+      "title": "Détail d’un run",
+      "brief": "Logical mission and attempt 2 distinct, model profile, timeline steps, pause/cancel actions, current execution output summary.",
+      "format": "mobile"
+    },
+    {
+      "id": "S040",
+      "source": "07.4",
+      "domain": "File d’exécution et reprises",
+      "title": "Outils et journal",
+      "brief": "Readable expandable tool call log, time, tool name, input/output summaries, masked sensitive content, artifacts and token/cost metadata on demand.",
+      "format": "mobile"
+    },
+    {
+      "id": "S041",
+      "source": "07.5",
+      "domain": "File d’exécution et reprises",
+      "title": "Résultat disponible",
+      "brief": "File comparatif.md with preview, validation En attente de revue, duration and illustrative API cost separately labelled Exemple. Voir le résultat, Retour au projet.",
+      "format": "mobile"
+    },
+    {
+      "id": "S042",
+      "source": "07.6",
+      "domain": "File d’exécution et reprises",
+      "title": "Reprise après coupure",
+      "brief": "Quota wait, checkpoint saved, tentative 2/4 example, delay vendor, allowed fallback provider selector, Réessayer / Annuler and clear budget no unauthorized paid fallback.",
+      "format": "mobile"
+    },
+    {
+      "id": "S043",
+      "source": "08.1",
+      "domain": "Skills",
+      "title": "Bibliothèque de skills",
+      "brief": "Search scope Tous / Personnel / Projet, named procedures, SKILL.md badges, import/create buttons.",
+      "format": "mobile"
+    },
+    {
+      "id": "S044",
+      "source": "08.2",
+      "domain": "Skills",
+      "title": "Lire un skill",
+      "brief": "Frontmatter name and description visible then readable Markdown steps, tabs Instructions / Ressources, scripts paths relative.",
+      "format": "mobile"
+    },
+    {
+      "id": "S045",
+      "source": "08.3",
+      "domain": "Skills",
+      "title": "Importer un skill",
+      "brief": "Choose folder/archive, preview structure SKILL.md scripts references, check format, scopes, importer, no fake secret.",
+      "format": "mobile"
+    },
+    {
+      "id": "S046",
+      "source": "08.4",
+      "domain": "Skills",
+      "title": "Créer ou modifier",
+      "brief": "Secondary editor SKILL.md, standard frontmatter name and description, readable markdown body, buttons Aperçu / Enregistrer; voice input Dicter une procédure. Not a required routine manual step. No proprietary metadata replacing standard.",
+      "format": "mobile"
+    },
+    {
+      "id": "S047",
+      "source": "08.5",
+      "domain": "Skills",
+      "title": "Versions et validation",
+      "brief": "List v3/v2 examples diff short, tested status À tester, restore previous action guarded confirmation, validation results not assumed.",
+      "format": "mobile"
+    },
+    {
+      "id": "S048",
+      "source": "08.6",
+      "domain": "Skills",
+      "title": "Activation et portée",
+      "brief": "Global inherited vs project override, available to selected roles, enabled switch, keep instructions separate from runtime config.",
+      "format": "mobile"
+    },
+    {
+      "id": "S049",
+      "source": "09.1",
+      "domain": "Automatisations",
+      "title": "Les routines",
+      "brief": "Automations voice-first: main Parler d’une routine, natural-language suggestion Fais le point chaque matin. Existing Bilan du matin row with enabled switch, receipt-event routine row, tabs Récurrentes / Événements. Modifier manuellement secondary.",
+      "format": "mobile"
+    },
+    {
+      "id": "S050",
+      "source": "09.2",
+      "domain": "Automatisations",
+      "title": "Créer une récurrence",
+      "brief": "Secondary manual recurrence screen: labelled Saisie manuelle · Routine. title, expected result, frequency and time08:00, Indian/Reunion, project optional, notifications toggle. More settings collapsed. Save bottom, no voice model choice mandatory.",
+      "format": "mobile"
+    },
+    {
+      "id": "S051",
+      "source": "09.3",
+      "domain": "Automatisations",
+      "title": "Créer un déclencheur",
+      "brief": "Secondary advanced event trigger editor: Document ajouté source, project filter, optional file filter no hardcoded format limit, deduplication policy, linked workflow. Fields and selector menu real. Voice alternative Décrire le déclencheur.",
+      "format": "mobile"
+    },
+    {
+      "id": "S052",
+      "source": "09.4",
+      "domain": "Automatisations",
+      "title": "Éditer un workflow",
+      "brief": "Workflow prepared by Nora from voice, vertical steps with editable step rows not node graph. Trigger Document ajouté -> Lire -> Résumer -> Classer, one conditional branch collapsed. Active toggle, voice Modifier ce workflow, manual step editing secondary.",
+      "format": "mobile"
+    },
+    {
+      "id": "S053",
+      "source": "09.5",
+      "domain": "Automatisations",
+      "title": "Historique et essai",
+      "brief": "One full mobile history list, not split panes. Most recent selected run via bottom sheet detail only: input file, outcome, retained output, date in Indian/Reunion. Tester une fois control, routine pause switch. A prior failed entry accessible separately.",
+      "format": "mobile"
+    },
+    {
+      "id": "S054",
+      "source": "09.6",
+      "domain": "Automatisations",
+      "title": "Régler une étape",
+      "brief": "Advanced manual step editor, no main-product wizard. Type agent or script, role/skill/Auto model, expected output, condition, attempts and timeout as configured examples, budget respecting cap. Save and Dicter une modification.",
+      "format": "mobile"
+    },
+    {
+      "id": "S055",
+      "source": "10.1",
+      "domain": "Modèles, fournisseurs et coûts",
+      "title": "Catalogue des modèles",
+      "brief": "Provider filter, Economic / Balanced / Deep profiles, capability chips Outils / Contexte, status compatible vs À qualifier, no invented actual model names.",
+      "format": "mobile"
+    },
+    {
+      "id": "S056",
+      "source": "10.2",
+      "domain": "Modèles, fournisseurs et coûts",
+      "title": "Fiche modèle",
+      "brief": "Profile name Modèle économique, provider example, capabilities and compatibility test status, cost metadata Non renseigné instead of invented real price, Choisir pour cette mission.",
+      "format": "mobile"
+    },
+    {
+      "id": "S057",
+      "source": "10.3",
+      "domain": "Modèles, fournisseurs et coûts",
+      "title": "Choix automatique",
+      "brief": "Model routing rules auto by needs and capabilities, low-cost first then validation-based escalation, explicitly authorized fallbacks. Toggle Repli payant OFF with label Dans le budget autorisé uniquement. Manual profile override possible, no promised universal model compatibility.",
+      "format": "mobile"
+    },
+    {
+      "id": "S058",
+      "source": "10.4",
+      "domain": "Modèles, fournisseurs et coûts",
+      "title": "Budgets API",
+      "brief": "API budget advanced screen: examples labelled Simulation 12€ used /30€ cap, per-project budget, stop-at-cap control ON, fallback only inside authorized budget. No spending above cap switch, no subscription costs mixed in. Voice Définir mon budget accessible.",
+      "format": "mobile"
+    },
+    {
+      "id": "S059",
+      "source": "10.5",
+      "domain": "Modèles, fournisseurs et coûts",
+      "title": "Quotas abonnement",
+      "brief": "Subscriptions and provider quotas separate from API budget. Real-data placeholders Non communiqué for quota/reset unavailable. No invented real reset or duration. Example free provider En attente de quota; voice expliquer le quota. Timezone Indian/Reunion.",
+      "format": "mobile"
+    },
+    {
+      "id": "S060",
+      "source": "10.6",
+      "domain": "Modèles, fournisseurs et coûts",
+      "title": "Ajouter un fournisseur",
+      "brief": "Provider connection guided by Nora: provider name, API base URL, auth OAuth or reference environment variable. No raw secret input on chat. Test capability status À tester, Connecter action. Advanced model IDs collapsed. Speech cannot bypass OAuth step.",
+      "format": "mobile"
+    },
+    {
+      "id": "S061",
+      "source": "11.1",
+      "domain": "Connexions et outils",
+      "title": "Mes connexions",
+      "brief": "Tools list Mémoire / Fichiers / Recherche with examples Connecté / À reconnecter, provider/moteur links, add.",
+      "format": "mobile"
+    },
+    {
+      "id": "S062",
+      "source": "11.2",
+      "domain": "Connexions et outils",
+      "title": "Ajouter un MCP",
+      "brief": "URL HTTPS or local command choice, name, OAuth or variable-reference auth, connect test, no actual tokens visible.",
+      "format": "mobile"
+    },
+    {
+      "id": "S063",
+      "source": "11.3",
+      "domain": "Connexions et outils",
+      "title": "Autorisation externe",
+      "brief": "External OAuth handoff (necessary personal step) explains access to selected provider, Ouvrir la connexion / Annuler. Upon return separate check Vérifier la connexion, do not mark connected just because user tapped J’ai terminé.",
+      "format": "mobile"
+    },
+    {
+      "id": "S064",
+      "source": "11.4",
+      "domain": "Connexions et outils",
+      "title": "Droits et portée",
+      "brief": "Connection permissions reads/writes examples, global inherit/project exception, role access, review settings, save.",
+      "format": "mobile"
+    },
+    {
+      "id": "S065",
+      "source": "11.5",
+      "domain": "Connexions et outils",
+      "title": "Tester la connexion",
+      "brief": "Diagnostic results endpoint reached, tools list example, auth failure actionable, reconnect and retry, no actual success claims beyond demo tag.",
+      "format": "mobile"
+    },
+    {
+      "id": "S066",
+      "source": "11.6",
+      "domain": "Connexions et outils",
+      "title": "Détail d’un outil",
+      "brief": "Description and input schema simple preview, scope, side effects summary, example test read-only, permission denied variant inline.",
+      "format": "mobile"
+    },
+    {
+      "id": "S067",
+      "source": "12.1",
+      "domain": "Documents et fichiers",
+      "title": "Mes fichiers",
+      "brief": "Project context folder breadcrumb, searchable accessible file/folder list, upload/create controls, tabs Tous / Récents / Livrables.",
+      "format": "mobile"
+    },
+    {
+      "id": "S068",
+      "source": "12.2",
+      "domain": "Documents et fichiers",
+      "title": "Importer des fichiers",
+      "brief": "Camera / Document / Galerie options, upload progress example, per-file success/failure with retry, link to project/conversation.",
+      "format": "mobile"
+    },
+    {
+      "id": "S069",
+      "source": "12.3",
+      "domain": "Documents et fichiers",
+      "title": "Aperçu d’un document",
+      "brief": "Readable comparatif.md preview, open/download actions, full-screen viewer, no permanent chat split.",
+      "format": "mobile"
+    },
+    {
+      "id": "S070",
+      "source": "12.4",
+      "domain": "Documents et fichiers",
+      "title": "Versions et différences",
+      "brief": "File versions and actual short readable diff; restore previous version via explicit confirmation sheet, original preserved. Download prior version alternative, voice Explique les différences accessible.",
+      "format": "mobile"
+    },
+    {
+      "id": "S071",
+      "source": "12.5",
+      "domain": "Documents et fichiers",
+      "title": "Rattacher ou déplacer",
+      "brief": "Explicit file destination choice: current Nora mobile / fichiers, target Nora mobile / livrables or Atlas. Choose Référencer sans déplacer default option or Déplacer explicit; clear Confirmer le déplacement / Annuler for physical move. No accidental move on row tap.",
+      "format": "mobile"
+    },
+    {
+      "id": "S072",
+      "source": "12.6",
+      "domain": "Documents et fichiers",
+      "title": "Livrables et partage",
+      "brief": "Selected artifact package list, exporter télécharger, share scope private by default, create link only explicit action; no live sharing claim.",
+      "format": "mobile"
+    },
+    {
+      "id": "S073",
+      "source": "13.1",
+      "domain": "Mémoire et continuité",
+      "title": "Les repères",
+      "brief": "Memory list scope Personnel/Projet, provenance linked, only nonsensitive sample preferences Français and Indian/Reunion. Voice Retrouver un repère; manual search retained. Do not substitute Europe/Paris.",
+      "format": "mobile"
+    },
+    {
+      "id": "S074",
+      "source": "13.2",
+      "domain": "Mémoire et continuité",
+      "title": "Source d’un souvenir",
+      "brief": "Atomic memory content, origin conversation and provenance, confidence, scope, modified date, edit/forget actions.",
+      "format": "mobile"
+    },
+    {
+      "id": "S075",
+      "source": "13.3",
+      "domain": "Mémoire et continuité",
+      "title": "Ajouter ou corriger",
+      "brief": "Secondary memory edit, title/content/scope/type/source fields. Donnée sensible toggle default OFF. If ON consent prompt separate before storage; toggle not consent itself. Save normal nonsensitive memory; voice correction alternative.",
+      "format": "mobile"
+    },
+    {
+      "id": "S076",
+      "source": "13.4",
+      "domain": "Mémoire et continuité",
+      "title": "Informations contradictoires",
+      "brief": "Two source-backed versions with dates, choice Garder / Corriger / À vérifier, no guessing overwrite.",
+      "format": "mobile"
+    },
+    {
+      "id": "S077",
+      "source": "13.5",
+      "domain": "Mémoire et continuité",
+      "title": "Oublier un souvenir",
+      "brief": "Pending forget confirmation only, item explicitly named, Oublier/Annuler; history source distinction explained. No simultaneous green success before confirming. Voice choice and touch choices equivalent.",
+      "format": "mobile"
+    },
+    {
+      "id": "S078",
+      "source": "13.6",
+      "domain": "Mémoire et continuité",
+      "title": "Contexte de reprise",
+      "brief": "Project current goal next action decisions last results, files refs, model handoff bundle preview, prepare context no internal reasoning transfer claim.",
+      "format": "mobile"
+    },
+    {
+      "id": "S079",
+      "source": "14.1",
+      "domain": "Réglages et préférences",
+      "title": "Profil et horaires",
+      "brief": "Optional profile form name Jérôme, Français, Indian/Reunion, timeformat24h. Auto known values not require reentry. Main Parler d’un réglage, explicit fields remain manual backup.",
+      "format": "mobile"
+    },
+    {
+      "id": "S080",
+      "source": "14.2",
+      "domain": "Réglages et préférences",
+      "title": "Apparence",
+      "brief": "Appearance settings three theme choices, illustration density compact/off, reduced scene size, simple preview. Adult QG style retained, changes automatic no redundant global save. Voice Demander un réglage.",
+      "format": "mobile"
+    },
+    {
+      "id": "S081",
+      "source": "14.3",
+      "domain": "Réglages et préférences",
+      "title": "Accessibilité",
+      "brief": "Text size, contrast, reduced motion, screen-reader labels, large targets preview. Normal controls not novelty UI.",
+      "format": "mobile"
+    },
+    {
+      "id": "S082",
+      "source": "14.4",
+      "domain": "Réglages et préférences",
+      "title": "Notifications et canaux",
+      "brief": "Notification types results/decisions/blockers/quota, compact switches, channel status connected/unavailable explicit, quiet hours optional, dedup toggle. No automatic WhatsApp send shown.",
+      "format": "mobile"
+    },
+    {
+      "id": "S083",
+      "source": "14.5",
+      "domain": "Réglages et préférences",
+      "title": "Appareils et sessions",
+      "brief": "Current phone and device list examples, reauthentication, revoke selected session confirmation; no secrets.",
+      "format": "mobile"
+    },
+    {
+      "id": "S084",
+      "source": "14.6",
+      "domain": "Réglages et préférences",
+      "title": "Autonomie et limites",
+      "brief": "Global permissions defaults, project overrides, actions needing user decision, authorized budgets, role inheritance, no turning off restrictions via children.",
+      "format": "mobile"
+    },
+    {
+      "id": "S085",
+      "source": "15.1",
+      "domain": "Codex, capacités et portabilité",
+      "title": "Capacités du moteur",
+      "brief": "Engine capabilities page, installed version À vérifier, every unqualified capability Voix/Outils/Agents/Reprise explicitly À qualifier. No green native voice availability claim. Separate note Chaîne vocale indépendante testée sur audio synthétique, details link.",
+      "format": "mobile"
+    },
+    {
+      "id": "S086",
+      "source": "15.2",
+      "domain": "Codex, capacités et portabilité",
+      "title": "Commandes et modes",
+      "brief": "Commands/modes palette search, reprise/branche/modèle/mode/effort/voix/compacter, mapping/status À qualifier where not integration tested. Can issue commands by speaking naturally or manual palette, no unsupported command string claim.",
+      "format": "mobile"
+    },
+    {
+      "id": "S087",
+      "source": "15.3",
+      "domain": "Codex, capacités et portabilité",
+      "title": "Réglages avancés",
+      "brief": "Advanced engine settings provider profile and effort where supported, work mode, named permission profile, source config, explicit preview changes before apply. Voice requests can prepare settings, native mapping À qualifier.",
+      "format": "mobile"
+    },
+    {
+      "id": "S088",
+      "source": "15.4",
+      "domain": "Codex, capacités et portabilité",
+      "title": "Diagnostics du moteur",
+      "brief": "Engine diagnostic demonstration, scope label Aperçu. Reachability result example, version À vérifier, logs masked, reconnect option. No contradictory simultaneously connected and absent on same actual state; absent engine is separate help accordion.",
+      "format": "mobile"
+    },
+    {
+      "id": "S089",
+      "source": "15.5",
+      "domain": "Codex, capacités et portabilité",
+      "title": "Export et changement",
+      "brief": "Prepare migration/export screen, package includes projects/conversations/skills/automations/artifacts. Choose target adapter, preview compatibility gaps, no execution/migration by default. Clear Préparer l’export button, manual review alternative, source kept.",
+      "format": "mobile"
+    },
+    {
+      "id": "S090",
+      "source": "15.6",
+      "domain": "Codex, capacités et portabilité",
+      "title": "Sauvegarde et restauration",
+      "brief": "Backup list and last verified marker Exemple, restoration preview with project counts, conflict policy, confirm separate operation; no automatic overwrite.",
+      "format": "mobile"
+    },
+    {
+      "id": "S091",
+      "source": "16.1",
+      "domain": "États particuliers",
+      "title": "Aucun projet",
+      "brief": "Empty state with small adult crew sketch, Créer un projet / Importer, no overloaded illustration.",
+      "format": "mobile"
+    },
+    {
+      "id": "S092",
+      "source": "16.2",
+      "domain": "États particuliers",
+      "title": "Chargement",
+      "brief": "Stable skeleton rows and short text Ouverture du projet, cancel if long, no false completion.",
+      "format": "mobile"
+    },
+    {
+      "id": "S093",
+      "source": "16.3",
+      "domain": "États particuliers",
+      "title": "Hors ligne",
+      "brief": "Offline voice session cut: connection banner, Micro inactif explicit, draft/transcript preserved with last-sync label Exemple, automatic retry scheduled only for safe operations, Continuer par écrit offline draft possible, network retry and cancel. No always-active mic.",
+      "format": "mobile"
+    },
+    {
+      "id": "S094",
+      "source": "16.4",
+      "domain": "États particuliers",
+      "title": "Échec à reprendre",
+      "brief": "Actionable network/service error, saved checkpoint summary, Réessayer / Changer de fournisseur within budget / Voir les détails.",
+      "format": "mobile"
+    },
+    {
+      "id": "S095",
+      "source": "16.5",
+      "domain": "États particuliers",
+      "title": "Issue à vérifier",
+      "brief": "External action outcome unknown example publication request, À réconcilier prominent, Vérifier l’état, no blind retry, action dependent runs held.",
+      "format": "mobile"
+    },
+    {
+      "id": "S096",
+      "source": "16.6",
+      "domain": "États particuliers",
+      "title": "Annuler ou reprendre",
+      "brief": "Two states in one full-screen composition must NOT co-exist: choose ONLY cancellation confirmation with effects already done and future actions stopped, Annuler la mission / Continuer. After confirmation route back queue cancelled state, described in external caption only.",
+      "format": "mobile"
+    },
+    {
+      "id": "S097",
+      "domain": "Parcours vocal de référence",
+      "title": "Accueil vocal corrigé",
+      "image": "../voix-mobile/01-accueil-vocal.png",
+      "format": "mobile",
+      "state": "reference"
+    },
+    {
+      "id": "S098",
+      "domain": "Parcours vocal de référence",
+      "title": "Parler à Nora",
+      "image": "../voix-mobile/02-demande-vocale.png",
+      "format": "mobile",
+      "state": "reference"
+    },
+    {
+      "id": "S099",
+      "domain": "Parcours vocal de référence",
+      "title": "Routine créée par la voix",
+      "image": "../voix-mobile/03-routine-par-la-voix.png",
+      "format": "mobile",
+      "state": "reference"
+    },
+    {
+      "id": "S100",
+      "domain": "Parcours vocal de référence",
+      "title": "Réglages rapides",
+      "image": "../voix-mobile/04-reglages-rapides.png",
+      "format": "mobile",
+      "state": "reference"
+    },
+    {
+      "id": "S101",
+      "domain": "Adaptations",
+      "title": "Tablette · QG paysage",
+      "brief": "Landscape tablet 1024x768 CSS viewport. Left compact nav, voice-first main bottom action, concise priority/project area with small studio crew top80px; optional status column. No forced full-page illustration.",
+      "format": "tablet"
+    },
+    {
+      "id": "S102",
+      "domain": "Adaptations",
+      "title": "Tablette · projet",
+      "brief": "Landscape tablet project documents/main tasks and optional Nora pane; separate mic and text backup, pane collapse. Field/controls normal readable. No phone squeezed in tablet frame.",
+      "format": "tablet"
+    },
+    {
+      "id": "S103",
+      "domain": "Adaptations",
+      "title": "Tablette · portrait",
+      "brief": "Portrait768x1024 tablet full conversation voice-first with contextual status and an opened document as full view reachable by explicit button, no compulsory split. Main mic dock bottom.",
+      "format": "tablet"
+    },
+    {
+      "id": "S104",
+      "domain": "Adaptations",
+      "title": "Tablette · clavier de secours",
+      "brief": "Portrait tablet actual AZERTY keyboard lower30%, composer pinned immediately above, illustration hidden, previous voice transcript and quick switch to voice retained. Safe area respected.",
+      "format": "tablet"
+    },
+    {
+      "id": "S105",
+      "domain": "Adaptations",
+      "title": "Web · accueil",
+      "brief": "Desktop1440x900. Left domainsnav including projects/tasks/agents/skills/automation/files/memory/models/connections/settings; central concise dailywork + small adult crew, mic central reachable not side afterthought, independent textalternative.",
+      "format": "desktop"
+    },
+    {
+      "id": "S106",
+      "domain": "Adaptations",
+      "title": "Web · projet et voix",
+      "brief": "Desktop project main workspace files/goals, Nora conversation pane optional showing same context, prominent live mic controls and transcript. No fake execution states. Resize by button/keyboard.",
+      "format": "desktop"
+    },
+    {
+      "id": "S107",
+      "domain": "Adaptations",
+      "title": "Web · workflow",
+      "brief": "Desktop advanced workflow editor sidebar step list, central selected step form, execution history right. Voice control persistent to request changes; manual fields explicitly secondary. No giant comic mascots over fields.",
+      "format": "desktop"
+    },
+    {
+      "id": "S108",
+      "domain": "Adaptations",
+      "title": "Web · file et modèles",
+      "brief": "Desktop technical execution queue and collapsed provider/model quotas pane, truthful wait states, budgets separate, capcontrols, main voice Explain status and manual direct controls. Same QG visual system.",
+      "format": "desktop"
+    }
+  ],
+  "boards": [
+    {
+      "id": "P01",
+      "domain": "Accueil et accès",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S001",
+          "source": "01.1",
+          "domain": "Accueil et accès",
+          "title": "Bienvenue",
+          "brief": "Access screen, heading Bienvenue au QG. Compact adult Nora illustration, existing-server address optional collapsed. Button Se connecter, email field backup identified. This necessary authentication is separate from everyday voice.",
+          "format": "mobile"
+        },
+        {
+          "id": "S002",
+          "source": "01.2",
+          "domain": "Accueil et accès",
+          "title": "Premier démarrage",
+          "brief": "First setup assistance, three verified states: Moteur à connecter, Fuseau Indian/Reunion detected, Imports facultatifs. Main button Préparer avec Nora, secondary Configurer manuellement; no success unless verified.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "domain": "Accueil et accès",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S003",
+          "source": "01.3",
+          "domain": "Accueil et accès",
+          "title": "Le QG",
+          "brief": "Voice-first QG home: compact adult studio banner max80CSSpx, Bonjour Jérôme. concise 2 missions en cours and 1 avis attendu. Large bottom Parler à Nora primary, Écrire backup, microphone idle explicit. Fixed nav QG / Projets / Activité.",
+          "format": "mobile"
+        },
+        {
+          "id": "S004",
+          "source": "01.4",
+          "domain": "Accueil et accès",
+          "title": "Recherche globale",
+          "brief": "Full-screen search keyboard closed, query mobile, filter chips Tout / Projets / Messages / Fichiers, grouped search results Nora mobile, conversation Direction visuelle, cadrage.md.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "domain": "Accueil et accès",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S005",
+          "source": "01.5",
+          "domain": "Accueil et accès",
+          "title": "Notifications",
+          "brief": "Full-screen notification list unread then earlier, types Ton avis attendu, Résultat prêt, Reprise différée. Mark read control and bottom settings link. No spam dots.",
+          "format": "mobile"
+        },
+        {
+          "id": "S006",
+          "source": "01.6",
+          "domain": "Accueil et accès",
+          "title": "Menu du QG",
+          "brief": "Full-screen menu, grouped real rows Tâches, Échanges, Équipe, Skills, Automatisations, Fichiers, Mémoire, Modèles, Connexions, Réglages. A small voice action Trouver avec Nora and Écrire alternative. No map or fake graph.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "domain": "Projets",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S007",
+          "source": "02.1",
+          "domain": "Projets",
+          "title": "Tous les projets",
+          "brief": "Search and filter Actifs / En attente / Archives, rows Nora mobile / Atlas / Quotidien with next action and state, Nouveau projet bottom action.",
+          "format": "mobile"
+        },
+        {
+          "id": "S008",
+          "source": "02.2",
+          "domain": "Projets",
+          "title": "Nouveau projet",
+          "brief": "Dedicated secondary screen named Saisie manuelle · Projet, opened only via manual backup from project creation voice. Real labelled fields Nom=Nora mobile, Objectif, Résultat attendu, optional dossier. Fields normal size; Enregistrer at bottom. Voice shortcut Dicter les informations and Retour à Nora retained.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "domain": "Projets",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S009",
+          "source": "02.3",
+          "domain": "Projets",
+          "title": "Vue du projet",
+          "brief": "Project Nora mobile full screen. Large next action Choisir la direction, 3 short tabs Le cap / Missions / Fichiers, current milestone, one verified document. Main bottom Parler de ce projet; secondary Modifier and quick state control. No fake completion percentage.",
+          "format": "mobile"
+        },
+        {
+          "id": "S010",
+          "source": "02.4",
+          "domain": "Projets",
+          "title": "Objectifs et jalons",
+          "brief": "Goal list with explicit Terminé / En cours / À venir, no invented percent. Edit milestone sheet inset within same full screen bottom shows title and criterion.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "domain": "Projets",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S011",
+          "source": "02.5",
+          "domain": "Projets",
+          "title": "Blocages",
+          "brief": "One concrete blocker Accès à confirmer, owner Jérôme, condition de résolution and supporting file; actions Donner l’information / Reprendre après vérification.",
+          "format": "mobile"
+        },
+        {
+          "id": "S012",
+          "source": "02.6",
+          "domain": "Projets",
+          "title": "Réglages du projet",
+          "brief": "Name, default model Auto, applicable skills, permissions inherited, folder path relative, archive row. A bottom confirmation overlay Archiver ce projet ? with Archiver / Annuler visible, not delete.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "domain": "Tâches et décisions",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S013",
+          "source": "03.1",
+          "domain": "Tâches et décisions",
+          "title": "Mes tâches",
+          "brief": "Today and later grouped lists, personal + project labels, deadline text, completion checkboxes, add action.",
+          "format": "mobile"
+        },
+        {
+          "id": "S014",
+          "source": "03.2",
+          "domain": "Tâches et décisions",
+          "title": "Agenda",
+          "brief": "Week strip and readable vertical agenda, Aujourd’hui, Indian/Reunion, two timed tasks, unscheduled section, no small month grid.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "domain": "Tâches et décisions",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S015",
+          "source": "03.3",
+          "domain": "Tâches et décisions",
+          "title": "Créer une tâche",
+          "brief": "Secondary Saisie manuelle · Tâche form. Required titre, project optional, deadline, priority, assignee, result. Advanced fields collapsed. Main save below last field, voice dictation option, back returns to same context.",
+          "format": "mobile"
+        },
+        {
+          "id": "S016",
+          "source": "03.4",
+          "domain": "Tâches et décisions",
+          "title": "Détail d’une tâche",
+          "brief": "Result criterion, owner, dependency, notes and small result file. Actions Modifier / Confier à Nora and visible status En attente.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "domain": "Tâches et décisions",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S017",
+          "source": "03.5",
+          "domain": "Tâches et décisions",
+          "title": "Décisions attendues",
+          "brief": "List grouped by project, one important pending and past answered tab, small Nora character pointing to action list.",
+          "format": "mobile"
+        },
+        {
+          "id": "S018",
+          "source": "03.6",
+          "domain": "Tâches et décisions",
+          "title": "Donner mon accord",
+          "brief": "Concrete decision Publier le prototype ?, summary, scope, effect, cost Inconnu must be clarified if relevant, primary Confirmer, secondary Demander une modification and Refuser. Here cost Sans dépense prévue, reference supplied file.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "domain": "Conversations",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S019",
+          "source": "04.1",
+          "domain": "Conversations",
+          "title": "Les échanges",
+          "brief": "Searchable list, Quotidien and projects groups, latest message snippet, new conversation button.",
+          "format": "mobile"
+        },
+        {
+          "id": "S020",
+          "source": "04.2",
+          "domain": "Conversations",
+          "title": "Nouvel échange",
+          "brief": "Select context Quotidien / Nora mobile / Atlas, small model Auto choice, title optional, Commencer bottom.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "domain": "Conversations",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S021",
+          "source": "04.3",
+          "domain": "Conversations",
+          "title": "Avec Nora",
+          "brief": "Conversation text-backup view full screen, normal user/Nora correspondence, compact delegated mission and result document. Bottom composer with attach/send and persistent Basculer en voix. Same messages/context as spoken session; no two-pane mobile.",
+          "format": "mobile"
+        },
+        {
+          "id": "S022",
+          "source": "04.4",
+          "domain": "Conversations",
+          "title": "Nora travaille",
+          "brief": "Active voice-request execution follow-up shown as text view: Nora traite ta demande, two small agent rows, Interrompre, input to add precision, one pending voice clarifying question Quelle échéance ? with two tappable quick answers Aujourd’hui / Demain. No redundant confirm.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "domain": "Conversations",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S023",
+          "source": "04.5",
+          "domain": "Conversations",
+          "title": "Options de saisie",
+          "brief": "Full screen showing actual AZERTY keyboard lower35%, composer DIRECTLY ABOVE keyboard, same conversation remains above, illustration hidden, voice button accessible near composer, + attachment options sheet if space only. Do not show both massive picker and keyboard crowding. Labels Saisie écrite · secours; field Je préfère la piste B.",
+          "format": "mobile"
+        },
+        {
+          "id": "S024",
+          "source": "04.6",
+          "domain": "Conversations",
+          "title": "Historique et reprise",
+          "brief": "Conversation detail screen with timestamps and search, explicit Reprendre cet échange, Créer une branche, Exporter, Renommer. Small branching preview with original preserved.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P13",
+      "domain": "Conversation vocale",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S025",
+          "source": "05.1",
+          "domain": "Conversation vocale",
+          "title": "Démarrer la voix",
+          "brief": "Voice entry ready: compact adult Nora portrait, project context, microphone is OFF before gesture, Parler main action at bottom, Écrire accessible, quiet Voix indépendante label details. Permission only if missing.",
+          "format": "mobile"
+        },
+        {
+          "id": "S026",
+          "source": "05.2",
+          "domain": "Conversation vocale",
+          "title": "À l’écoute",
+          "brief": "Reference voice view adult illustrated Nora listening, live transcript Où en sont mes projets ?, controls Micro / Terminer / Écrire bottom. No documents split.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P14",
+      "domain": "Conversation vocale",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S027",
+          "source": "05.3",
+          "domain": "Conversation vocale",
+          "title": "Nora répond",
+          "brief": "Same view Nora speaking subtle posture, short answer transcript, clear Interrompre and mic/finish controls, listening state not falsely indicated.",
+          "format": "mobile"
+        },
+        {
+          "id": "S028",
+          "source": "05.4",
+          "domain": "Conversation vocale",
+          "title": "Micro coupé",
+          "brief": "Muted state obvious Micro coupé with slashed mic, Réactiver primary, transcript retained, finish/text alternatives.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P15",
+      "domain": "Conversation vocale",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S029",
+          "source": "05.5",
+          "domain": "Conversation vocale",
+          "title": "Réglages voix",
+          "brief": "Voice selection list three neutral voice sample labels Voix 1/2/3, play preview, volume, transcription toggle, status Disponibilité à qualifier in subtle capability label.",
+          "format": "mobile"
+        },
+        {
+          "id": "S030",
+          "source": "05.6",
+          "domain": "Conversation vocale",
+          "title": "Voix indisponible",
+          "brief": "Voice permission refused state only: clear Accès au micro refusé, short actionable instruction, Ouvrir les réglages if supported or text guide, Réessayer, Continuer par écrit. No simultaneous network error. Pending text is retained.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P16",
+      "domain": "L’équipe et la délégation",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S031",
+          "source": "06.1",
+          "domain": "L’équipe et la délégation",
+          "title": "L’équipe",
+          "brief": "Three adult illustrated crew portraits Nora orange, Recherche sage, Design dusty plum, roles/capabilities and state not human employees. Ajouter un rôle.",
+          "format": "mobile"
+        },
+        {
+          "id": "S032",
+          "source": "06.2",
+          "domain": "L’équipe et la délégation",
+          "title": "Fiche d’un agent",
+          "brief": "Recherche role, specialty, selected skills, model profile Économique, tool access, current mission, edit.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P17",
+      "domain": "L’équipe et la délégation",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S033",
+          "source": "06.3",
+          "domain": "L’équipe et la délégation",
+          "title": "Créer un rôle",
+          "brief": "Secondary manual role editing, labelled Configuration avancée · Rôle. Name Recherche, description, instructions multiline collapsed preview, skills and model Auto, inherited permissions. Save bottom, voice shortcut Décrire le rôle. Avatar optional.",
+          "format": "mobile"
+        },
+        {
+          "id": "S034",
+          "source": "06.4",
+          "domain": "L’équipe et la délégation",
+          "title": "Confier une mission",
+          "brief": "Mission prepared by Nora from spoken goal, not a required form: Goal Préparer le lancement, role Recherche selected automatically, model Économique, files list, authorized limits summary. Label Mission préparée; Lancement en cours status only if execution started, quick pause/interruption. Modifier manuellement secondary. Never invent a file count/size/format restriction.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P18",
+      "domain": "L’équipe et la délégation",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S035",
+          "source": "06.5",
+          "domain": "L’équipe et la délégation",
+          "title": "Travail délégué",
+          "brief": "Parent mission Préparer le lancement and two indented child missions, dependency state, no tangled graph; link each run. Parent En attente des résultats.",
+          "format": "mobile"
+        },
+        {
+          "id": "S036",
+          "source": "06.6",
+          "domain": "L’équipe et la délégation",
+          "title": "Vérifier le résultat",
+          "brief": "Review result with actual criteria and files. A point remains À corriger: Nora proposes automatic revision within scope. Main Demander la reprise; Accepter visually disabled until validation passes. User can speak corrections. Review is distinct from run completed.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P19",
+      "domain": "File d’exécution et reprises",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S037",
+          "source": "07.1",
+          "domain": "File d’exécution et reprises",
+          "title": "En cours et en file",
+          "brief": "Live queue overview, example capacity2/3 labelled Exemple, active/waiting/completed tabs, steps Analyse en cours and Préparation en cours, no fabricated percentages. Wait quota separate. Bottom demander un point vocal and Écrire.",
+          "format": "mobile"
+        },
+        {
+          "id": "S038",
+          "source": "07.2",
+          "domain": "File d’exécution et reprises",
+          "title": "Capacité et priorités",
+          "brief": "Global and provider limits numeric editable, resource summary, interactive reserved capacity, fair scheduling toggle. Illustrative values configurable, no universal limit claim.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P20",
+      "domain": "File d’exécution et reprises",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S039",
+          "source": "07.3",
+          "domain": "File d’exécution et reprises",
+          "title": "Détail d’un run",
+          "brief": "Logical mission and attempt 2 distinct, model profile, timeline steps, pause/cancel actions, current execution output summary.",
+          "format": "mobile"
+        },
+        {
+          "id": "S040",
+          "source": "07.4",
+          "domain": "File d’exécution et reprises",
+          "title": "Outils et journal",
+          "brief": "Readable expandable tool call log, time, tool name, input/output summaries, masked sensitive content, artifacts and token/cost metadata on demand.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P21",
+      "domain": "File d’exécution et reprises",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S041",
+          "source": "07.5",
+          "domain": "File d’exécution et reprises",
+          "title": "Résultat disponible",
+          "brief": "File comparatif.md with preview, validation En attente de revue, duration and illustrative API cost separately labelled Exemple. Voir le résultat, Retour au projet.",
+          "format": "mobile"
+        },
+        {
+          "id": "S042",
+          "source": "07.6",
+          "domain": "File d’exécution et reprises",
+          "title": "Reprise après coupure",
+          "brief": "Quota wait, checkpoint saved, tentative 2/4 example, delay vendor, allowed fallback provider selector, Réessayer / Annuler and clear budget no unauthorized paid fallback.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P22",
+      "domain": "Skills",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S043",
+          "source": "08.1",
+          "domain": "Skills",
+          "title": "Bibliothèque de skills",
+          "brief": "Search scope Tous / Personnel / Projet, named procedures, SKILL.md badges, import/create buttons.",
+          "format": "mobile"
+        },
+        {
+          "id": "S044",
+          "source": "08.2",
+          "domain": "Skills",
+          "title": "Lire un skill",
+          "brief": "Frontmatter name and description visible then readable Markdown steps, tabs Instructions / Ressources, scripts paths relative.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P23",
+      "domain": "Skills",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S045",
+          "source": "08.3",
+          "domain": "Skills",
+          "title": "Importer un skill",
+          "brief": "Choose folder/archive, preview structure SKILL.md scripts references, check format, scopes, importer, no fake secret.",
+          "format": "mobile"
+        },
+        {
+          "id": "S046",
+          "source": "08.4",
+          "domain": "Skills",
+          "title": "Créer ou modifier",
+          "brief": "Secondary editor SKILL.md, standard frontmatter name and description, readable markdown body, buttons Aperçu / Enregistrer; voice input Dicter une procédure. Not a required routine manual step. No proprietary metadata replacing standard.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P24",
+      "domain": "Skills",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S047",
+          "source": "08.5",
+          "domain": "Skills",
+          "title": "Versions et validation",
+          "brief": "List v3/v2 examples diff short, tested status À tester, restore previous action guarded confirmation, validation results not assumed.",
+          "format": "mobile"
+        },
+        {
+          "id": "S048",
+          "source": "08.6",
+          "domain": "Skills",
+          "title": "Activation et portée",
+          "brief": "Global inherited vs project override, available to selected roles, enabled switch, keep instructions separate from runtime config.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P25",
+      "domain": "Automatisations",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S049",
+          "source": "09.1",
+          "domain": "Automatisations",
+          "title": "Les routines",
+          "brief": "Automations voice-first: main Parler d’une routine, natural-language suggestion Fais le point chaque matin. Existing Bilan du matin row with enabled switch, receipt-event routine row, tabs Récurrentes / Événements. Modifier manuellement secondary.",
+          "format": "mobile"
+        },
+        {
+          "id": "S050",
+          "source": "09.2",
+          "domain": "Automatisations",
+          "title": "Créer une récurrence",
+          "brief": "Secondary manual recurrence screen: labelled Saisie manuelle · Routine. title, expected result, frequency and time08:00, Indian/Reunion, project optional, notifications toggle. More settings collapsed. Save bottom, no voice model choice mandatory.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P26",
+      "domain": "Automatisations",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S051",
+          "source": "09.3",
+          "domain": "Automatisations",
+          "title": "Créer un déclencheur",
+          "brief": "Secondary advanced event trigger editor: Document ajouté source, project filter, optional file filter no hardcoded format limit, deduplication policy, linked workflow. Fields and selector menu real. Voice alternative Décrire le déclencheur.",
+          "format": "mobile"
+        },
+        {
+          "id": "S052",
+          "source": "09.4",
+          "domain": "Automatisations",
+          "title": "Éditer un workflow",
+          "brief": "Workflow prepared by Nora from voice, vertical steps with editable step rows not node graph. Trigger Document ajouté -> Lire -> Résumer -> Classer, one conditional branch collapsed. Active toggle, voice Modifier ce workflow, manual step editing secondary.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P27",
+      "domain": "Automatisations",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S053",
+          "source": "09.5",
+          "domain": "Automatisations",
+          "title": "Historique et essai",
+          "brief": "One full mobile history list, not split panes. Most recent selected run via bottom sheet detail only: input file, outcome, retained output, date in Indian/Reunion. Tester une fois control, routine pause switch. A prior failed entry accessible separately.",
+          "format": "mobile"
+        },
+        {
+          "id": "S054",
+          "source": "09.6",
+          "domain": "Automatisations",
+          "title": "Régler une étape",
+          "brief": "Advanced manual step editor, no main-product wizard. Type agent or script, role/skill/Auto model, expected output, condition, attempts and timeout as configured examples, budget respecting cap. Save and Dicter une modification.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P28",
+      "domain": "Modèles, fournisseurs et coûts",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S055",
+          "source": "10.1",
+          "domain": "Modèles, fournisseurs et coûts",
+          "title": "Catalogue des modèles",
+          "brief": "Provider filter, Economic / Balanced / Deep profiles, capability chips Outils / Contexte, status compatible vs À qualifier, no invented actual model names.",
+          "format": "mobile"
+        },
+        {
+          "id": "S056",
+          "source": "10.2",
+          "domain": "Modèles, fournisseurs et coûts",
+          "title": "Fiche modèle",
+          "brief": "Profile name Modèle économique, provider example, capabilities and compatibility test status, cost metadata Non renseigné instead of invented real price, Choisir pour cette mission.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P29",
+      "domain": "Modèles, fournisseurs et coûts",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S057",
+          "source": "10.3",
+          "domain": "Modèles, fournisseurs et coûts",
+          "title": "Choix automatique",
+          "brief": "Model routing rules auto by needs and capabilities, low-cost first then validation-based escalation, explicitly authorized fallbacks. Toggle Repli payant OFF with label Dans le budget autorisé uniquement. Manual profile override possible, no promised universal model compatibility.",
+          "format": "mobile"
+        },
+        {
+          "id": "S058",
+          "source": "10.4",
+          "domain": "Modèles, fournisseurs et coûts",
+          "title": "Budgets API",
+          "brief": "API budget advanced screen: examples labelled Simulation 12€ used /30€ cap, per-project budget, stop-at-cap control ON, fallback only inside authorized budget. No spending above cap switch, no subscription costs mixed in. Voice Définir mon budget accessible.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P30",
+      "domain": "Modèles, fournisseurs et coûts",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S059",
+          "source": "10.5",
+          "domain": "Modèles, fournisseurs et coûts",
+          "title": "Quotas abonnement",
+          "brief": "Subscriptions and provider quotas separate from API budget. Real-data placeholders Non communiqué for quota/reset unavailable. No invented real reset or duration. Example free provider En attente de quota; voice expliquer le quota. Timezone Indian/Reunion.",
+          "format": "mobile"
+        },
+        {
+          "id": "S060",
+          "source": "10.6",
+          "domain": "Modèles, fournisseurs et coûts",
+          "title": "Ajouter un fournisseur",
+          "brief": "Provider connection guided by Nora: provider name, API base URL, auth OAuth or reference environment variable. No raw secret input on chat. Test capability status À tester, Connecter action. Advanced model IDs collapsed. Speech cannot bypass OAuth step.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P31",
+      "domain": "Connexions et outils",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S061",
+          "source": "11.1",
+          "domain": "Connexions et outils",
+          "title": "Mes connexions",
+          "brief": "Tools list Mémoire / Fichiers / Recherche with examples Connecté / À reconnecter, provider/moteur links, add.",
+          "format": "mobile"
+        },
+        {
+          "id": "S062",
+          "source": "11.2",
+          "domain": "Connexions et outils",
+          "title": "Ajouter un MCP",
+          "brief": "URL HTTPS or local command choice, name, OAuth or variable-reference auth, connect test, no actual tokens visible.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P32",
+      "domain": "Connexions et outils",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S063",
+          "source": "11.3",
+          "domain": "Connexions et outils",
+          "title": "Autorisation externe",
+          "brief": "External OAuth handoff (necessary personal step) explains access to selected provider, Ouvrir la connexion / Annuler. Upon return separate check Vérifier la connexion, do not mark connected just because user tapped J’ai terminé.",
+          "format": "mobile"
+        },
+        {
+          "id": "S064",
+          "source": "11.4",
+          "domain": "Connexions et outils",
+          "title": "Droits et portée",
+          "brief": "Connection permissions reads/writes examples, global inherit/project exception, role access, review settings, save.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P33",
+      "domain": "Connexions et outils",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S065",
+          "source": "11.5",
+          "domain": "Connexions et outils",
+          "title": "Tester la connexion",
+          "brief": "Diagnostic results endpoint reached, tools list example, auth failure actionable, reconnect and retry, no actual success claims beyond demo tag.",
+          "format": "mobile"
+        },
+        {
+          "id": "S066",
+          "source": "11.6",
+          "domain": "Connexions et outils",
+          "title": "Détail d’un outil",
+          "brief": "Description and input schema simple preview, scope, side effects summary, example test read-only, permission denied variant inline.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P34",
+      "domain": "Documents et fichiers",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S067",
+          "source": "12.1",
+          "domain": "Documents et fichiers",
+          "title": "Mes fichiers",
+          "brief": "Project context folder breadcrumb, searchable accessible file/folder list, upload/create controls, tabs Tous / Récents / Livrables.",
+          "format": "mobile"
+        },
+        {
+          "id": "S068",
+          "source": "12.2",
+          "domain": "Documents et fichiers",
+          "title": "Importer des fichiers",
+          "brief": "Camera / Document / Galerie options, upload progress example, per-file success/failure with retry, link to project/conversation.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P35",
+      "domain": "Documents et fichiers",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S069",
+          "source": "12.3",
+          "domain": "Documents et fichiers",
+          "title": "Aperçu d’un document",
+          "brief": "Readable comparatif.md preview, open/download actions, full-screen viewer, no permanent chat split.",
+          "format": "mobile"
+        },
+        {
+          "id": "S070",
+          "source": "12.4",
+          "domain": "Documents et fichiers",
+          "title": "Versions et différences",
+          "brief": "File versions and actual short readable diff; restore previous version via explicit confirmation sheet, original preserved. Download prior version alternative, voice Explique les différences accessible.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P36",
+      "domain": "Documents et fichiers",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S071",
+          "source": "12.5",
+          "domain": "Documents et fichiers",
+          "title": "Rattacher ou déplacer",
+          "brief": "Explicit file destination choice: current Nora mobile / fichiers, target Nora mobile / livrables or Atlas. Choose Référencer sans déplacer default option or Déplacer explicit; clear Confirmer le déplacement / Annuler for physical move. No accidental move on row tap.",
+          "format": "mobile"
+        },
+        {
+          "id": "S072",
+          "source": "12.6",
+          "domain": "Documents et fichiers",
+          "title": "Livrables et partage",
+          "brief": "Selected artifact package list, exporter télécharger, share scope private by default, create link only explicit action; no live sharing claim.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P37",
+      "domain": "Mémoire et continuité",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S073",
+          "source": "13.1",
+          "domain": "Mémoire et continuité",
+          "title": "Les repères",
+          "brief": "Memory list scope Personnel/Projet, provenance linked, only nonsensitive sample preferences Français and Indian/Reunion. Voice Retrouver un repère; manual search retained. Do not substitute Europe/Paris.",
+          "format": "mobile"
+        },
+        {
+          "id": "S074",
+          "source": "13.2",
+          "domain": "Mémoire et continuité",
+          "title": "Source d’un souvenir",
+          "brief": "Atomic memory content, origin conversation and provenance, confidence, scope, modified date, edit/forget actions.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P38",
+      "domain": "Mémoire et continuité",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S075",
+          "source": "13.3",
+          "domain": "Mémoire et continuité",
+          "title": "Ajouter ou corriger",
+          "brief": "Secondary memory edit, title/content/scope/type/source fields. Donnée sensible toggle default OFF. If ON consent prompt separate before storage; toggle not consent itself. Save normal nonsensitive memory; voice correction alternative.",
+          "format": "mobile"
+        },
+        {
+          "id": "S076",
+          "source": "13.4",
+          "domain": "Mémoire et continuité",
+          "title": "Informations contradictoires",
+          "brief": "Two source-backed versions with dates, choice Garder / Corriger / À vérifier, no guessing overwrite.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P39",
+      "domain": "Mémoire et continuité",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S077",
+          "source": "13.5",
+          "domain": "Mémoire et continuité",
+          "title": "Oublier un souvenir",
+          "brief": "Pending forget confirmation only, item explicitly named, Oublier/Annuler; history source distinction explained. No simultaneous green success before confirming. Voice choice and touch choices equivalent.",
+          "format": "mobile"
+        },
+        {
+          "id": "S078",
+          "source": "13.6",
+          "domain": "Mémoire et continuité",
+          "title": "Contexte de reprise",
+          "brief": "Project current goal next action decisions last results, files refs, model handoff bundle preview, prepare context no internal reasoning transfer claim.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P40",
+      "domain": "Réglages et préférences",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S079",
+          "source": "14.1",
+          "domain": "Réglages et préférences",
+          "title": "Profil et horaires",
+          "brief": "Optional profile form name Jérôme, Français, Indian/Reunion, timeformat24h. Auto known values not require reentry. Main Parler d’un réglage, explicit fields remain manual backup.",
+          "format": "mobile"
+        },
+        {
+          "id": "S080",
+          "source": "14.2",
+          "domain": "Réglages et préférences",
+          "title": "Apparence",
+          "brief": "Appearance settings three theme choices, illustration density compact/off, reduced scene size, simple preview. Adult QG style retained, changes automatic no redundant global save. Voice Demander un réglage.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P41",
+      "domain": "Réglages et préférences",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S081",
+          "source": "14.3",
+          "domain": "Réglages et préférences",
+          "title": "Accessibilité",
+          "brief": "Text size, contrast, reduced motion, screen-reader labels, large targets preview. Normal controls not novelty UI.",
+          "format": "mobile"
+        },
+        {
+          "id": "S082",
+          "source": "14.4",
+          "domain": "Réglages et préférences",
+          "title": "Notifications et canaux",
+          "brief": "Notification types results/decisions/blockers/quota, compact switches, channel status connected/unavailable explicit, quiet hours optional, dedup toggle. No automatic WhatsApp send shown.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P42",
+      "domain": "Réglages et préférences",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S083",
+          "source": "14.5",
+          "domain": "Réglages et préférences",
+          "title": "Appareils et sessions",
+          "brief": "Current phone and device list examples, reauthentication, revoke selected session confirmation; no secrets.",
+          "format": "mobile"
+        },
+        {
+          "id": "S084",
+          "source": "14.6",
+          "domain": "Réglages et préférences",
+          "title": "Autonomie et limites",
+          "brief": "Global permissions defaults, project overrides, actions needing user decision, authorized budgets, role inheritance, no turning off restrictions via children.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P43",
+      "domain": "Codex, capacités et portabilité",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S085",
+          "source": "15.1",
+          "domain": "Codex, capacités et portabilité",
+          "title": "Capacités du moteur",
+          "brief": "Engine capabilities page, installed version À vérifier, every unqualified capability Voix/Outils/Agents/Reprise explicitly À qualifier. No green native voice availability claim. Separate note Chaîne vocale indépendante testée sur audio synthétique, details link.",
+          "format": "mobile"
+        },
+        {
+          "id": "S086",
+          "source": "15.2",
+          "domain": "Codex, capacités et portabilité",
+          "title": "Commandes et modes",
+          "brief": "Commands/modes palette search, reprise/branche/modèle/mode/effort/voix/compacter, mapping/status À qualifier where not integration tested. Can issue commands by speaking naturally or manual palette, no unsupported command string claim.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P44",
+      "domain": "Codex, capacités et portabilité",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S087",
+          "source": "15.3",
+          "domain": "Codex, capacités et portabilité",
+          "title": "Réglages avancés",
+          "brief": "Advanced engine settings provider profile and effort where supported, work mode, named permission profile, source config, explicit preview changes before apply. Voice requests can prepare settings, native mapping À qualifier.",
+          "format": "mobile"
+        },
+        {
+          "id": "S088",
+          "source": "15.4",
+          "domain": "Codex, capacités et portabilité",
+          "title": "Diagnostics du moteur",
+          "brief": "Engine diagnostic demonstration, scope label Aperçu. Reachability result example, version À vérifier, logs masked, reconnect option. No contradictory simultaneously connected and absent on same actual state; absent engine is separate help accordion.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P45",
+      "domain": "Codex, capacités et portabilité",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S089",
+          "source": "15.5",
+          "domain": "Codex, capacités et portabilité",
+          "title": "Export et changement",
+          "brief": "Prepare migration/export screen, package includes projects/conversations/skills/automations/artifacts. Choose target adapter, preview compatibility gaps, no execution/migration by default. Clear Préparer l’export button, manual review alternative, source kept.",
+          "format": "mobile"
+        },
+        {
+          "id": "S090",
+          "source": "15.6",
+          "domain": "Codex, capacités et portabilité",
+          "title": "Sauvegarde et restauration",
+          "brief": "Backup list and last verified marker Exemple, restoration preview with project counts, conflict policy, confirm separate operation; no automatic overwrite.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P46",
+      "domain": "États particuliers",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S091",
+          "source": "16.1",
+          "domain": "États particuliers",
+          "title": "Aucun projet",
+          "brief": "Empty state with small adult crew sketch, Créer un projet / Importer, no overloaded illustration.",
+          "format": "mobile"
+        },
+        {
+          "id": "S092",
+          "source": "16.2",
+          "domain": "États particuliers",
+          "title": "Chargement",
+          "brief": "Stable skeleton rows and short text Ouverture du projet, cancel if long, no false completion.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P47",
+      "domain": "États particuliers",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S093",
+          "source": "16.3",
+          "domain": "États particuliers",
+          "title": "Hors ligne",
+          "brief": "Offline voice session cut: connection banner, Micro inactif explicit, draft/transcript preserved with last-sync label Exemple, automatic retry scheduled only for safe operations, Continuer par écrit offline draft possible, network retry and cancel. No always-active mic.",
+          "format": "mobile"
+        },
+        {
+          "id": "S094",
+          "source": "16.4",
+          "domain": "États particuliers",
+          "title": "Échec à reprendre",
+          "brief": "Actionable network/service error, saved checkpoint summary, Réessayer / Changer de fournisseur within budget / Voir les détails.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P48",
+      "domain": "États particuliers",
+      "type": "mobile_pair",
+      "screens": [
+        {
+          "id": "S095",
+          "source": "16.5",
+          "domain": "États particuliers",
+          "title": "Issue à vérifier",
+          "brief": "External action outcome unknown example publication request, À réconcilier prominent, Vérifier l’état, no blind retry, action dependent runs held.",
+          "format": "mobile"
+        },
+        {
+          "id": "S096",
+          "source": "16.6",
+          "domain": "États particuliers",
+          "title": "Annuler ou reprendre",
+          "brief": "Two states in one full-screen composition must NOT co-exist: choose ONLY cancellation confirmation with effects already done and future actions stopped, Annuler la mission / Continuer. After confirmation route back queue cancelled state, described in external caption only.",
+          "format": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "P49",
+      "domain": "Adaptations",
+      "type": "tablet_pair",
+      "screens": [
+        {
+          "id": "S101",
+          "domain": "Adaptations",
+          "title": "Tablette · QG paysage",
+          "brief": "Landscape tablet 1024x768 CSS viewport. Left compact nav, voice-first main bottom action, concise priority/project area with small studio crew top80px; optional status column. No forced full-page illustration.",
+          "format": "tablet"
+        },
+        {
+          "id": "S102",
+          "domain": "Adaptations",
+          "title": "Tablette · projet",
+          "brief": "Landscape tablet project documents/main tasks and optional Nora pane; separate mic and text backup, pane collapse. Field/controls normal readable. No phone squeezed in tablet frame.",
+          "format": "tablet"
+        }
+      ]
+    },
+    {
+      "id": "P50",
+      "domain": "Adaptations",
+      "type": "tablet_pair",
+      "screens": [
+        {
+          "id": "S103",
+          "domain": "Adaptations",
+          "title": "Tablette · portrait",
+          "brief": "Portrait768x1024 tablet full conversation voice-first with contextual status and an opened document as full view reachable by explicit button, no compulsory split. Main mic dock bottom.",
+          "format": "tablet"
+        },
+        {
+          "id": "S104",
+          "domain": "Adaptations",
+          "title": "Tablette · clavier de secours",
+          "brief": "Portrait tablet actual AZERTY keyboard lower30%, composer pinned immediately above, illustration hidden, previous voice transcript and quick switch to voice retained. Safe area respected.",
+          "format": "tablet"
+        }
+      ]
+    },
+    {
+      "id": "P51",
+      "domain": "Adaptations",
+      "type": "desktop_pair",
+      "screens": [
+        {
+          "id": "S105",
+          "domain": "Adaptations",
+          "title": "Web · accueil",
+          "brief": "Desktop1440x900. Left domainsnav including projects/tasks/agents/skills/automation/files/memory/models/connections/settings; central concise dailywork + small adult crew, mic central reachable not side afterthought, independent textalternative.",
+          "format": "desktop"
+        },
+        {
+          "id": "S106",
+          "domain": "Adaptations",
+          "title": "Web · projet et voix",
+          "brief": "Desktop project main workspace files/goals, Nora conversation pane optional showing same context, prominent live mic controls and transcript. No fake execution states. Resize by button/keyboard.",
+          "format": "desktop"
+        }
+      ]
+    },
+    {
+      "id": "P52",
+      "domain": "Adaptations",
+      "type": "desktop_pair",
+      "screens": [
+        {
+          "id": "S107",
+          "domain": "Adaptations",
+          "title": "Web · workflow",
+          "brief": "Desktop advanced workflow editor sidebar step list, central selected step form, execution history right. Voice control persistent to request changes; manual fields explicitly secondary. No giant comic mascots over fields.",
+          "format": "desktop"
+        },
+        {
+          "id": "S108",
+          "domain": "Adaptations",
+          "title": "Web · file et modèles",
+          "brief": "Desktop technical execution queue and collapsed provider/model quotas pane, truthful wait states, budgets separate, capcontrols, main voice Explain status and manual direct controls. Same QG visual system.",
+          "format": "desktop"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "C01",
+      "title": "Voix, saisie et navigation",
+      "brief": "A precise component specification sheet in the QG studio system: primary Parler48/64px idle and active states; recording/muted/unavailable mic; stop vs cancel distinct; text-backup composer normal, focus, sending, offline and AZERTY-keyboard relative layout; bottom nav QG/Projets/Activité; context selector global/project; icons with readable labels. Show exact real UI controls at usable sizes, NOT phones. Main color petrol/terracotta/cream. Annotate CSSpx sizes as design intent not tested."
+    },
+    {
+      "id": "C02",
+      "title": "Actions, champs et états",
+      "brief": "Component sheet: primary/secondary/destructive buttons default/pressed/focus/disabled/loading; labelled text fields required/optional/error/helper/read-only; dropdown open with options, radio, checkbox and toggle ON/OFF/focus/disabled; date/time/timezone pickers with French short copy. Clearly a common library, not product screens requiring all inputs. Visible focus2px, target48px intent. White cream surfaces petrol text and terracotta focus."
+    },
+    {
+      "id": "C03",
+      "title": "Résultats, agents et décisions",
+      "brief": "Component sheet: live agent row pending/running/waiting quota/review/completed/failed/cancelled; tool/event disclosure row; document result preview; decision summary impact/scope and confirmer/refuser; pending vs success in separate clearly labelled examples, no fabricated percent; truthful unknown outcome to reconcile; dependency indent; adult crew small role badges. Voice and typed same semantic actions."
+    },
+    {
+      "id": "C04",
+      "title": "Panneaux et secours",
+      "brief": "Component sheet: phone full-screen list search/filter/empty; bottom sheet confirming destructive operation; toast success separate from pending; offline strip; low-confidence transcript editable; OAuth browser handoff; permission denied; manual backup modal; compact notifications; versiondiff; loading skeleton; safe-area and keyboard diagrams. No fake restrictions or raw secrets. All readable useful French UI."
+    }
+  ],
+  "flows": [
+    {
+      "id": "F01",
+      "title": "Parler, agir, corriger",
+      "brief": "Storyboard flow diagram with 5 SMALL faithful screen-shaped thumbnails and LARGE readable boxes containing IDs and concise actions. Exact sequence: S003 QG -> tap Parler -> S044? DO NOT use that incorrect ID; use S098 Parler à Nora -> demander une routine -> S099 Routine créée -> switch pause or dire Modifier -> S100 Réglages rapides only if requested. Add explicit Écrire branch leading S023 Options de saisie (actual index source04.5) then rejoin same intention. No mandatory confirmation for authorized reversible operation. Copy exact IDs provided below in actual prompt supplement."
+    },
+    {
+      "id": "F02",
+      "title": "Projet et agents",
+      "brief": "Traceable journey diagram: demander Crée le projet -> Nora préremplit -> fiche projet; délégation -> file -> résultat -> review -> notification. Show typed backup reachable from optional branch, not mandatory. Include decision only if missinginfo or materialeffect. Build using provided exact IDs from catalog supplement."
+    },
+    {
+      "id": "F03",
+      "title": "Routine et événement",
+      "brief": "Traceable journey: describe schedule/event in voice -> Nora prepares recurring rule/workflow -> saved verified -> execution queue -> result notification; optional manual recurrence or stepeditor; pause/resume switches; failure quota waits within budget, no paid fallback outside cap. IDs from supplement."
+    },
+    {
+      "id": "F04",
+      "title": "Coupure, reprise et portabilité",
+      "brief": "Journey diagram: active voice -> mic denied/text fallback OR network cut/draft saved; task temporary error -> safe bounded retry; unknown external action -> reconcile before replay; export -> capability differences -> explicit migration/restoration with confirmation. Use provided IDs. No claim all Codex capabilities available."
+    }
+  ]
+}

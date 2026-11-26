@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-26T20:36:51.900Z",
+  "cli": "0.167.0",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "provider": "OpenRouter",
+  "pricingVerifiedZero": true,
+  "chatgptCredentialsCopied": false,
+  "native": {
+    "startResponse": {},
+    "firstEvent": {
+      "method": "thread/realtime/error",
+      "params": {
+        "threadId": "01a21993-479b-7761-a728-49406eeefc13",
+        "message": "unexpected status 404 Not Found: realtime websocket handshake failed"
+      }
+    },
+    "audioProduced": false,
+    "events": [
+      {
+        "method": "thread/realtime/error",
+        "message": "unexpected status 404 Not Found: realtime websocket handshake failed"
+      }
+    ]
+  }
+}

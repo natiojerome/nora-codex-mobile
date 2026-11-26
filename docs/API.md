@@ -1,0 +1,69 @@
+# API du socle v1
+
+API serveur mono-propriétaire, Bearer obligatoire sauf GET /health. Pas de cookie,
+de CORS navigateur ou de compte multi-utilisateur dans ce lot. Le client web/mobile
+et son raccordement au service Conversations restent à construire.
+
+| Route | Résultat |
+|---|---|
+| GET /health | Disponibilité PostgreSQL ; ne certifie pas l'authentification du modèle |
+| GET /v1/capabilities | Capacités réellement exposées par ce socle |
+| POST /v1/missions | Créer une mission, avec Idempotency-Key UUID obligatoire |
+| GET /v1/missions?after=UUID&limit=N | Liste paginée, création décroissante |
+| GET /v1/missions/UUID | État, résultat et code d'erreur de la mission |
+| GET /v1/missions/UUID/events?after=N&limit=N | Journal durable paginé, pas de flux audio ou SSE |
+| POST /v1/missions/UUID/cancel | Annuler une demande en file ou demander l'interruption |
+| POST /v1/missions/UUID/retry | Reprise explicite versionnée et idempotente |
+| POST /v1/missions/UUID/reconcile | Enregistrer une issue vérifiée sans réexécuter le moteur |
+
+Création :
+
+```json
+{
+  "workspace": "demo",
+  "prompt": "Lis le document et explique son contenu.",
+  "policy": "read-only",
+  "maxAttempts": 1
+}
+```
+
+sessionId facultatif continue un fil Nora existant, dans le même workspace.
+policy vaut read-only ou workspace-write ; l'installation peut refuser l'écriture.
+Le moteur ne peut pas agrandir les droits par le prompt. Une clé déjà utilisée
+avec un autre contenu renvoie CONFLICT. Un rejeu identique retourne l'identifiant
+initial et l'état courant, sans nouvelle mission ni nouvelle exécution.
+
+États : queued, running, succeeded, failed, cancelled, needs_reconciliation.
+Une mission réussie prouve que le moteur a terminé sa réponse, pas qu'un résultat
+métier est indépendamment validé. Une tentative est conservée pour chaque exécution.
+
+Une tentative en lecture seule peut être rejouée dans maxAttempts si l'erreur est
+transitoire ou son bail expiré. Une tentative susceptible d'avoir écrit passe à
+needs_reconciliation après interruption. Elle bloque les autres écritures de son
+workspace et toute reprise du même fil, mais permet une inspection en lecture
+seule dans un autre fil. Un worker périmé ne peut plus publier ni modifier le checkpoint.
+
+Retry exige Idempotency-Key et :
+
+```json
+{"expectedVersion": 4, "resolution": "effects-accounted-for"}
+```
+
+resolution safe-replay convient aux échecs sans issue incertaine. En cas d'issue
+inconnue, effects-accounted-for est une déclaration de l'opérateur après vérification,
+pas une vérification automatique du service. Il faut aussi confirmer l'arrêt des
+anciens processus avant de répéter une écriture.
+
+Pour clore sans rejouer, reconcile exige aussi expectedVersion et Idempotency-Key :
+
+```json
+{"expectedVersion": 4, "outcome": {"status": "succeeded", "result": "Fichier et contenu vérifiés."}}
+```
+
+Ou outcome status cancelled. L'audit conserve cette décision d'opérateur. Les
+effets existants ne sont pas effacés par une annulation.
+
+Erreurs publiques : INVALID, NOT_FOUND, CONFLICT, UNSUPPORTED, UNAUTHENTICATED,
+ORIGIN_DENIED, BODY_TOO_LARGE, UNAVAILABLE. Les messages bruts du fournisseur,
+paramètres SQL, stderr natif et arguments/résultats d'outils ne sont pas journalisés
+par cette API. Les prompts et réponses utiles font partie de l'état privé local.

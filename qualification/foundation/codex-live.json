@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-26T23:33:55.648Z",
+  "passed": true,
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "providerPricingVerifiedZero": true,
+  "realHttpApplication": true,
+  "realPostgreSql": true,
+  "realCodexAppServer": true,
+  "fileCodeAbsentFromPrompt": true,
+  "toolReadObserved": true,
+  "secondNativeProcessResumedThread": true,
+  "contextPreserved": true,
+  "credentialWrittenToProject": false,
+  "nativeSubagentsDisabled": true,
+  "temporaryHomeRemoved": true
+}

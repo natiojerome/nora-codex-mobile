@@ -1,0 +1,3291 @@
+{
+  "at": "2026-11-26T21:06:21.888Z",
+  "renderer": "Chromium / HTML-CSS components, static image production only",
+  "browserErrors": [],
+  "externalRequestsBlocked": true,
+  "screenCount": 108,
+  "screens": [
+    {
+      "id": "S001",
+      "title": "Bienvenue",
+      "format": "mobile",
+      "file": "ecrans/S001.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "5b9389716f9c81376718a709774539a8b3229541b78753bd115d2676a5bf8719",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Se connecter",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S002",
+      "title": "Premier démarrage",
+      "format": "mobile",
+      "file": "ecrans/S002.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "0824245bad3fed6046e64438e959ba365eb27f500bb961d3d7a9ae8855fa417c",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Préparer avec Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S003",
+      "title": "Le QG",
+      "format": "mobile",
+      "file": "ecrans/S003.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "a4e72bf05aaffb14d278b4d39295147875dfffc2d255c05e11980e85f9c6fda1",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/equipe.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S004",
+      "title": "Recherche globale",
+      "format": "mobile",
+      "file": "ecrans/S004.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "90a8e4b816f0286f6a414d312e0ec4f7fc99c86bad604947c1ecf8afc528d4ea",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S005",
+      "title": "Notifications",
+      "format": "mobile",
+      "file": "ecrans/S005.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "fb621e5adb11872f199ab7a982957dea7b855e6096a2d86e678817ebec674838",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Me faire le point",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S006",
+      "title": "Menu du QG",
+      "format": "mobile",
+      "file": "ecrans/S006.png",
+      "continuation": "ecrans/S006-suite.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "30f2189753412f9c8ad71547b9f5415d447ffce927ce3bd2a5fb86a57d7e457d",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Trouver avec Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S007",
+      "title": "Tous les projets",
+      "format": "mobile",
+      "file": "ecrans/S007.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "f91b74562245c9e5396971b28cf4c91e30fe0d2078cf10f6a3f8d322341556d1",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire un nouveau projet",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S008",
+      "title": "Nouveau projet",
+      "format": "mobile",
+      "file": "ecrans/S008.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "b1770fa47187504994b28a8b94187881476f7208719d95143bc83a07c174517f",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S009",
+      "title": "Vue du projet",
+      "format": "mobile",
+      "file": "ecrans/S009.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "ac4f2215790dda4d69cf56f2c21bb0bf103b3823dbc8482e93f3ebf03ef10303",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler de ce projet",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S010",
+      "title": "Objectifs et jalons",
+      "format": "mobile",
+      "file": "ecrans/S010.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "db155137b08365e7ee35c7380e4b79c437aa0a88ae03320222fe6b5bfdf417c3",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster le cap avec Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S011",
+      "title": "Blocages",
+      "format": "mobile",
+      "file": "ecrans/S011.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "271e00ff81ded11f207bec1d0eb17b4e8da75a343506a22076b456f08afc7f39",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Répondre à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S012",
+      "title": "Réglages du projet",
+      "format": "mobile",
+      "file": "ecrans/S012.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "e57db803a933a4e218873d27fcaea332aabf5511e3ea2cb2eea7207174fd1c35",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S013",
+      "title": "Mes tâches",
+      "format": "mobile",
+      "file": "ecrans/S013.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "ed81380bd9406db16fdcba7250a375c4fc1aac7e3ff0bb6090258b2522832222",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Confier une tâche à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S014",
+      "title": "Agenda",
+      "format": "mobile",
+      "file": "ecrans/S014.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "1ceb7c65cad164e232be054c5a8f35342b157fde8b059b5c14c5b66eff985b08",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Organiser ma journée",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S015",
+      "title": "Créer une tâche",
+      "format": "mobile",
+      "file": "ecrans/S015.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "cdaa837c380060c057e1bcda227c74bb81a2753792075ee9fd7c7f741a618d5b",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S016",
+      "title": "Détail d’une tâche",
+      "format": "mobile",
+      "file": "ecrans/S016.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "50ef08503c50253b530ef5dccee83111ffe2a9ee6e98808cdf5949acbfff8d51",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Préciser la demande",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S017",
+      "title": "Décisions attendues",
+      "format": "mobile",
+      "file": "ecrans/S017.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "694e9a9dcc2fa316feccb4e9f74329e193addafda2e61b044857f92c87280eca",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Me présenter les décisions",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S018",
+      "title": "Donner mon accord",
+      "format": "mobile",
+      "file": "ecrans/S018.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "56b739242c4c5b4d3d0e03e178b9e5e139d992944dca89ee7777fe7e422fd3fd",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Refuser",
+          "width": 173,
+          "height": 52,
+          "withinViewport": true
+        },
+        {
+          "label": "Confirmer",
+          "width": 173,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S019",
+      "title": "Les échanges",
+      "format": "mobile",
+      "file": "ecrans/S019.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "5fafdc83ce56a2197cc56fc643da1fdb357562f0716e684e161e0dab4f4abdfd",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Commencer à parler",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S020",
+      "title": "Nouvel échange",
+      "format": "mobile",
+      "file": "ecrans/S020.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "e7177cfaba7778f8778194764b7769a27dd2adb91046b32cb5106c64f5ba30e2",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler dans ce contexte",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S021",
+      "title": "Avec Nora",
+      "format": "mobile",
+      "file": "ecrans/S021.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "e9baf2c2a05848f663f8c024074cc4b8b69e13f34c8254c9b3ffafb96817bd68",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S022",
+      "title": "Nora travaille",
+      "format": "mobile",
+      "file": "ecrans/S022.png",
+      "continuation": "ecrans/S022-suite.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "b311f4aba7137c3d8e849e132704c2ba3544d09a881bf172d10e835726491fe0",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Répondre à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S023",
+      "title": "Options de saisie",
+      "format": "mobile",
+      "file": "ecrans/S023.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "916fc42e9bd44164ba7565e1ac15fd1bb509ef93368f67b0ebe2e38dd85dcede",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S024",
+      "title": "Historique et reprise",
+      "format": "mobile",
+      "file": "ecrans/S024.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "80dfee6b7f788391729f31101c270d5325a902efb84de722dc391d95cc25c534",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Reprendre",
+          "width": 173,
+          "height": 61.5,
+          "withinViewport": true
+        },
+        {
+          "label": "Créer une branche",
+          "width": 173,
+          "height": 61.5,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S025",
+      "title": "Démarrer la voix",
+      "format": "mobile",
+      "file": "ecrans/S025.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "ed4704697ae21531ffbe9af35e696706fab7fa99d043ee114382c738f0b65f5a",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S026",
+      "title": "À l’écoute",
+      "format": "mobile",
+      "file": "ecrans/S026.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "a92111082d6afe7b36c93444489fb13c50f3078cf69022d30ce9bbd48affa8f1",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Micro",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S027",
+      "title": "Nora répond",
+      "format": "mobile",
+      "file": "ecrans/S027.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "0886fbc3b8c1621eea791108c2d70df88846ad8fd326878bafeb0f0d6d767620",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Micro",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S028",
+      "title": "Micro coupé",
+      "format": "mobile",
+      "file": "ecrans/S028.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "53adf5cc9d54b655edc28d358907f08b9e7acff2600149764621941e2436327f",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Réactiver",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S029",
+      "title": "Réglages voix",
+      "format": "mobile",
+      "file": "ecrans/S029.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "dc76c9a6323216883ec0da9b8d5e785b810a00c8bc5dbec910daee2c442e00f6",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un réglage",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S030",
+      "title": "Voix indisponible",
+      "format": "mobile",
+      "file": "ecrans/S030.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "d18a4b4a9650e425e1340e65a034307a85ca7fd8abfad108a6f126e1f5e6bf91",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Réessayer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S031",
+      "title": "L’équipe",
+      "format": "mobile",
+      "file": "ecrans/S031.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "e6d1852f9d9fa2055c68dd5ca650bae2578d881ba82fb7c55ce3834a8e023b72",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/equipe.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire la mission à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S032",
+      "title": "Fiche d’un agent",
+      "format": "mobile",
+      "file": "ecrans/S032.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "6880e0ff3bf557645b1e83dba0183d7efc4c732d554dfa71c24422aa2db2cf69",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster ce rôle avec Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S033",
+      "title": "Créer un rôle",
+      "format": "mobile",
+      "file": "ecrans/S033.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "126c20f4960ad74518673192547018960442c3b0bd1210a42b668a9c879a7c80",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S034",
+      "title": "Confier une mission",
+      "format": "mobile",
+      "file": "ecrans/S034.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "2feddbfc83e4a79035be6e2fa40040f514852b14acd834b116e3e1b2cdbaea95",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Préciser la mission",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S035",
+      "title": "Travail délégué",
+      "format": "mobile",
+      "file": "ecrans/S035.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "6a725ed96b32750a45a93a948477b2f274b82653272e3c83783312ed14c9a043",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un point à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S036",
+      "title": "Vérifier le résultat",
+      "format": "mobile",
+      "file": "ecrans/S036.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "1be54ef1276dfd5975475b432d4ab99f675cd38ec4c5c71f1bb69bc90e8f6f16",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander la reprise",
+          "width": 173,
+          "height": 61.5,
+          "withinViewport": true
+        },
+        {
+          "label": "Accepter",
+          "width": 173,
+          "height": 61.5,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S037",
+      "title": "En cours et en file",
+      "format": "mobile",
+      "file": "ecrans/S037.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "8ad33d07e871536f2c2228f43a91b83f4a1d44b369c736fe05618f9296893a20",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Me faire le point",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S038",
+      "title": "Capacité et priorités",
+      "format": "mobile",
+      "file": "ecrans/S038.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "97f842df3993549ea91e98cc86b9294fb3202b7cbc9995602b433813de6a955b",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S039",
+      "title": "Détail d’un run",
+      "format": "mobile",
+      "file": "ecrans/S039.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "b85ad66e34afd4da0efab41348596555057935b0e2e124fb7a8b9b84ca1ecdce",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Interrompre",
+          "width": 173,
+          "height": 48,
+          "withinViewport": true
+        },
+        {
+          "label": "Annuler",
+          "width": 173,
+          "height": 48,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S040",
+      "title": "Outils et journal",
+      "format": "mobile",
+      "file": "ecrans/S040.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "03982355b28c4402116d531b1696828da5a949de6ccc7b4ead2dade6b3114be3",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Expliquer ce journal",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S041",
+      "title": "Résultat disponible",
+      "format": "mobile",
+      "file": "ecrans/S041.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "adcb3db013015a2e4accb318d558021ee6e4fc3f644d2697d9c562c9ceccf021",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ouvrir le document",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S042",
+      "title": "Reprise après coupure",
+      "format": "mobile",
+      "file": "ecrans/S042.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "9dc4f962bbb321c8ddb507bea3eac2177b61fa4ff3b44235691fc42e4124b474",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "M’expliquer l’attente",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S043",
+      "title": "Bibliothèque de skills",
+      "format": "mobile",
+      "file": "ecrans/S043.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "04d5f9fa6b9122ff31ad66d21e3f7c205ef52c52b7b71d8c0d101358aae7dc2a",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire une procédure à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S044",
+      "title": "Lire un skill",
+      "format": "mobile",
+      "file": "ecrans/S044.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "3942390ff3abc1b3d0130d18b584d319ff7ea37d26f65c3ba4b48cf9b9e9b3c1",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Adapter ce skill avec Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S045",
+      "title": "Importer un skill",
+      "format": "mobile",
+      "file": "ecrans/S045.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "b73ff2d222da4d8a296f5ad00872e263bb669af20ed4cace745a09abf6d82114",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Importer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S046",
+      "title": "Créer ou modifier",
+      "format": "mobile",
+      "file": "ecrans/S046.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "a7d1a4ae440e489b0be50689c916aa6a237d0a4f96cd46c74192f92b4dc6b9f6",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S047",
+      "title": "Versions et validation",
+      "format": "mobile",
+      "file": "ecrans/S047.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "2e105c585fb3b90ac520ba150a55ad851941aa6105103016ad51e14a75783df1",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Faire vérifier ce skill",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S048",
+      "title": "Activation et portée",
+      "format": "mobile",
+      "file": "ecrans/S048.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "aeed22a339e8ae155d732508340abc1f83ccfe9f11932cd3adf7bd4265c23c49",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster l’usage du skill",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S049",
+      "title": "Les routines",
+      "format": "mobile",
+      "file": "ecrans/S049.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "c75261cd4aa6690a365b872c3f442578b498bf8e2eeddd2e06724c77b4a3418b",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire une automatisation",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S050",
+      "title": "Créer une récurrence",
+      "format": "mobile",
+      "file": "ecrans/S050.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "cabbe1fc55a9894a6b117ff9e97361ef5c99c32bf6c1b184b6218e6c172dfd2c",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S051",
+      "title": "Créer un déclencheur",
+      "format": "mobile",
+      "file": "ecrans/S051.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "10086f4827f4b207cff3ccbcd1b740c0d4e8cb059d99b83130d5c125bc861c2f",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S052",
+      "title": "Éditer un workflow",
+      "format": "mobile",
+      "file": "ecrans/S052.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "c5e26e45ece8c622b5fae650772ea5f032f8bc1e93cd187696c049408c5109c8",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander une modification",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S053",
+      "title": "Historique et essai",
+      "format": "mobile",
+      "file": "ecrans/S053.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "fb869f9b18233e7c80dc849d0985ffa0bf304c899c94b7cb369aa96abc267d4d",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Faire un essai",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S054",
+      "title": "Régler une étape",
+      "format": "mobile",
+      "file": "ecrans/S054.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "fa5eda552d821173e9e76864ac770f17fa17ed003cfcbedc644bad40fe2ec50f",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S055",
+      "title": "Catalogue des modèles",
+      "format": "mobile",
+      "file": "ecrans/S055.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "856ae4b58cf8b28cf41d2772f34826aad3f0108dc334b73bf89934828663cc85",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Expliquer le choix automatique",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S056",
+      "title": "Fiche modèle",
+      "format": "mobile",
+      "file": "ecrans/S056.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "a971316dd0a566bd0c9a51a7abe06c0fa3ed345bcc89eacaf5c99bc2bd4ead71",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Tester la compatibilité",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S057",
+      "title": "Choix automatique",
+      "format": "mobile",
+      "file": "ecrans/S057.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "6077a6c85ae7e65b1c08a21a507b9a257d9474b7860024ce3c33726fc1153ade",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Définir mes préférences",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S058",
+      "title": "Budgets API",
+      "format": "mobile",
+      "file": "ecrans/S058.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "bed08870f545f519dd9206e482db714b90765874c0f3665b56a32b19290f5c29",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un budget",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S059",
+      "title": "Quotas abonnement",
+      "format": "mobile",
+      "file": "ecrans/S059.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "a07295021ab962abd84d73c4e6289714894246b0020ec131716501e360f651bf",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "M’expliquer la disponibilité",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S060",
+      "title": "Ajouter un fournisseur",
+      "format": "mobile",
+      "file": "ecrans/S060.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "e6a4cc6a8b1c5140967122d642f9396cf6405709ac44c31095a9c00a01936bd0",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Connecter",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S061",
+      "title": "Mes connexions",
+      "format": "mobile",
+      "file": "ecrans/S061.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "22ee2e58562e128a0ceab33700aeb357fa1e4d4ffa9efcac9c4b4f814c64054d",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander une connexion",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S062",
+      "title": "Ajouter un MCP",
+      "format": "mobile",
+      "file": "ecrans/S062.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "f21b009a0eeca4a4eebff1f055e18f83979801e4b362be42618e20436dc6522e",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Tester et connecter",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S063",
+      "title": "Autorisation externe",
+      "format": "mobile",
+      "file": "ecrans/S063.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "c185732c004370dbdea09372eea87e7b5a6b9f0aa5880f971cbfde446d06cf4b",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ouvrir la connexion",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S064",
+      "title": "Droits et portée",
+      "format": "mobile",
+      "file": "ecrans/S064.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "83218555cdc2dbf129ae6946bc88d128a1d049e125fbb7c6fc108bf936f63fe7",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster les autorisations",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S065",
+      "title": "Tester la connexion",
+      "format": "mobile",
+      "file": "ecrans/S065.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "d231f0e5f88005cbc0deedc579ef0ff3aef3561b5d2c70fe184f3e166f15f70f",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Reconnecter",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S066",
+      "title": "Détail d’un outil",
+      "format": "mobile",
+      "file": "ecrans/S066.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "adb8a3a93bc67303d3b25ea3e1190fdcd8edf57415f2b14b680ec2d4516ab1b3",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Tester",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S067",
+      "title": "Mes fichiers",
+      "format": "mobile",
+      "file": "ecrans/S067.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "47cc0b8ca2776fc8f00c163a5db4824723805fe54213f682ec2666f264a9b4d7",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Retrouver ou classer un fichier",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S068",
+      "title": "Importer des fichiers",
+      "format": "mobile",
+      "file": "ecrans/S068.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "bdc8f86bebc53c5feaa969076edb2c3cb44d0e3d38ba1f90a54300bebf836af2",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Expliquer quoi en faire",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S069",
+      "title": "Aperçu d’un document",
+      "format": "mobile",
+      "file": "ecrans/S069.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "c078200e75a3cbcb9badbbd7af2535cb69aa564e4db0633fe608006a8d6ed288",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "En parler à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S070",
+      "title": "Versions et différences",
+      "format": "mobile",
+      "file": "ecrans/S070.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "79a4e37fe9032992f435914ea82db6ed681cd883da42a26fd7f47116025b2048",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Restaurer v2",
+          "width": 354,
+          "height": 48,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S071",
+      "title": "Rattacher ou déplacer",
+      "format": "mobile",
+      "file": "ecrans/S071.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "59e4c9338912e09e4be8ab548f27bf59d0803babce5bbc0eecd8dbcbed6abaf4",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Rattacher",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S072",
+      "title": "Livrables et partage",
+      "format": "mobile",
+      "file": "ecrans/S072.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "389784248f9eadcee0b3c4ce236e8bc8cb390a1c7a372518c7746cc67ed6927b",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Télécharger le dossier",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S073",
+      "title": "Les repères",
+      "format": "mobile",
+      "file": "ecrans/S073.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "8d68196b5869c331702f4cf75ea834949a2ac8c0d2d59f6d4ae6a5dce7faff4d",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander à Nora de retenir",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S074",
+      "title": "Source d’un souvenir",
+      "format": "mobile",
+      "file": "ecrans/S074.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "bcc9cf3048a2bb40da269633fdbc3048308cc5e7a935a462c6cbed2406f08bc9",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Corriger ce souvenir",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S075",
+      "title": "Ajouter ou corriger",
+      "format": "mobile",
+      "file": "ecrans/S075.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "4dc69f6e5f5893db1eaa5e1137525cee69444ba8d2b98fe503d54a7dacf90be3",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S076",
+      "title": "Informations contradictoires",
+      "format": "mobile",
+      "file": "ecrans/S076.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "df3433e5626e29a2e9e0c13ce854f44330f895670442c2aec956797d59d03a2f",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Garder B",
+          "width": 173,
+          "height": 52,
+          "withinViewport": true
+        },
+        {
+          "label": "À vérifier",
+          "width": 173,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S077",
+      "title": "Oublier un souvenir",
+      "format": "mobile",
+      "file": "ecrans/S077.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "2ed0a6ca5424ad7bf8c75ef56a0ef3d24875bd9e1f27d888fed9ae8111658ddb",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Annuler",
+          "width": 173,
+          "height": 48,
+          "withinViewport": true
+        },
+        {
+          "label": "Oublier",
+          "width": 173,
+          "height": 48,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S078",
+      "title": "Contexte de reprise",
+      "format": "mobile",
+      "file": "ecrans/S078.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "864d0282765c263d396e65c19f569aa8ad7364d3d19a8d96b6309b924f5fa64e",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander où on en est",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S079",
+      "title": "Profil et horaires",
+      "format": "mobile",
+      "file": "ecrans/S079.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "491bc85b668e898019d320afefc1dadd7427353a2fdbce15a6a98d56631bb3fd",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S080",
+      "title": "Apparence",
+      "format": "mobile",
+      "file": "ecrans/S080.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "30f86587152b7f390c4511fc7592d397e8dc02977602cc4a6525c8c189218a4a",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un réglage",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S081",
+      "title": "Accessibilité",
+      "format": "mobile",
+      "file": "ecrans/S081.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "b892d29c8e384f7c7d7f95df37a7f4d1edd77f53dbf715003c186c08cbb3cb22",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster mon confort",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S082",
+      "title": "Notifications et canaux",
+      "format": "mobile",
+      "file": "ecrans/S082.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "69f0fa5444e018e09646eb56b5360b174dd5bb621d2f21b20a9ff924c9dac8f2",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Dire comment me prévenir",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S083",
+      "title": "Appareils et sessions",
+      "format": "mobile",
+      "file": "ecrans/S083.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "bd24fec919005ac93025eb7913af2b196be98b617e3ec918cbfa41a65e3482ee",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Vérifier mes accès",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S084",
+      "title": "Autonomie et limites",
+      "format": "mobile",
+      "file": "ecrans/S084.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "5ec882d91abb01b320ab483935bcfc07d6a211ca5e32bad1045e3e802caa5086",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Définir les règles à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S085",
+      "title": "Capacités du moteur",
+      "format": "mobile",
+      "file": "ecrans/S085.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "6741975743f23398dee702b37d5b9df9aa073c1be861f89b9adcf3c3123257c2",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "M’expliquer les capacités",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S086",
+      "title": "Commandes et modes",
+      "format": "mobile",
+      "file": "ecrans/S086.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "c9da90681141efc6324d1bfa64b976fc51c3d2897607c2d03fe5dd9017c72b30",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Dire la commande à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S087",
+      "title": "Réglages avancés",
+      "format": "mobile",
+      "file": "ecrans/S087.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "09d2cc64f7f5cfbd6d831870879b5f84a579b48375064628676c918ad5f683c2",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S088",
+      "title": "Diagnostics du moteur",
+      "format": "mobile",
+      "file": "ecrans/S088.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "39c7f58fc3045b230b189ba731674e9cfc88068bfaf58001b4dd19d4f118bdf7",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Reconnecter",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S089",
+      "title": "Export et changement",
+      "format": "mobile",
+      "file": "ecrans/S089.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "c1c0e0d4eebfd169c2b1187c6c204bfb6a9ce482213683775eea712add95bf59",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Préparer l’export",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S090",
+      "title": "Sauvegarde et restauration",
+      "format": "mobile",
+      "file": "ecrans/S090.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "ccb6e61edbf82da7b31a748ea869a72fd25479ad948b65684d9e0a9932dc7d00",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Voir l’aperçu",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S091",
+      "title": "Aucun projet",
+      "format": "mobile",
+      "file": "ecrans/S091.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "5f6f4ae298cee5a170413b47c28dce9ba5f052c59322da2cacece8e7f6790f68",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire mon projet",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S092",
+      "title": "Chargement",
+      "format": "mobile",
+      "file": "ecrans/S092.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "ec2ec7a407beaef827067013e0df60354bb357a46c0d7c32847da08110c92d40",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Annuler l’ouverture",
+          "width": 354,
+          "height": 48,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S093",
+      "title": "Hors ligne",
+      "format": "mobile",
+      "file": "ecrans/S093.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "475a581d20723d43a81059207743f3828ce4750a25269cb1112d5c12ce250fa9",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Réessayer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S094",
+      "title": "Échec à reprendre",
+      "format": "mobile",
+      "file": "ecrans/S094.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "3ba5b31bf0299689f0b50391f9d09cb62d1fa508601fbb10ec1cea8ef345ec69",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Réessayer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S095",
+      "title": "Issue à vérifier",
+      "format": "mobile",
+      "file": "ecrans/S095.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "6cabdcdecdbfbde8f38f698f276b92aa8b5eb0a56a7a22698f267afa4d997072",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Vérifier l’état",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S096",
+      "title": "Annuler ou reprendre",
+      "format": "mobile",
+      "file": "ecrans/S096.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "995ac06a11873e1bd28e510bb3eda2863553a597c6554cd4feb212531b2165cb",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Continuer",
+          "width": 173,
+          "height": 48,
+          "withinViewport": true
+        },
+        {
+          "label": "Annuler",
+          "width": 173,
+          "height": 48,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S097",
+      "title": "Accueil vocal corrigé",
+      "format": "mobile",
+      "file": "ecrans/S097.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "a4e72bf05aaffb14d278b4d39295147875dfffc2d255c05e11980e85f9c6fda1",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/equipe.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S098",
+      "title": "Parler à Nora",
+      "format": "mobile",
+      "file": "ecrans/S098.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "a92111082d6afe7b36c93444489fb13c50f3078cf69022d30ce9bbd48affa8f1",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Micro",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S099",
+      "title": "Routine créée par la voix",
+      "format": "mobile",
+      "file": "ecrans/S099.png",
+      "continuation": "ecrans/S099-suite.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "d127659a8f71ca6c7bd5b6d522d7a9f1ecb4e4616f2574b3cb184a565b0b9307",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Continuer à parler",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S100",
+      "title": "Réglages rapides",
+      "format": "mobile",
+      "file": "ecrans/S100.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "f3aede09490e7cdf1e37083b00765d7f32477aaf8a5a76339ec5c11fc6c8f589",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un réglage",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S101",
+      "title": "Tablette · QG paysage",
+      "format": "tablet",
+      "file": "ecrans/S101.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "pixels": [
+        2048,
+        1536
+      ],
+      "sha256": "decad692f2e250cb5ae8b71b1ec82dd74407ffbf7e46539b026943bfa7b544d2",
+      "scrollWidth": 1024,
+      "scrollHeight": 768,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/equipe.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S102",
+      "title": "Tablette · projet",
+      "format": "tablet",
+      "file": "ecrans/S102.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "pixels": [
+        2048,
+        1536
+      ],
+      "sha256": "be099e1c6613bd9f6358dd2417cd1fcdfad485874f5377a3822b83e34a39447f",
+      "scrollWidth": 1024,
+      "scrollHeight": 768,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler de ce projet",
+          "width": 191.90625,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S103",
+      "title": "Tablette · portrait",
+      "format": "tablet",
+      "file": "ecrans/S103.png",
+      "continuation": null,
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "pixels": [
+        1536,
+        2048
+      ],
+      "sha256": "cd5f56098144287a8cd243c5ab3e4b792bdfdede5f727e546dc7d9c31fef2106",
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Micro",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 77.59375,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S104",
+      "title": "Tablette · clavier de secours",
+      "format": "tablet",
+      "file": "ecrans/S104.png",
+      "continuation": null,
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "pixels": [
+        1536,
+        2048
+      ],
+      "sha256": "9d4060cebbf9006cec0ef4a51a700bacd9aa746f1be4ebfb749682338277c9ab",
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S105",
+      "title": "Web · accueil",
+      "format": "desktop",
+      "file": "ecrans/S105.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "pixels": [
+        2880,
+        1800
+      ],
+      "sha256": "9d75299a89f920ac7f73991561c32a3fbe97b32d8cdf2412c34bf70d480ee70e",
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/equipe.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S106",
+      "title": "Web · projet et voix",
+      "format": "desktop",
+      "file": "ecrans/S106.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "pixels": [
+        2880,
+        1800
+      ],
+      "sha256": "a7fff9960fb4087d50e7de363efdf99ad632c68b8161b948f6031daed46e44fb",
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/nora.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler de ce projet",
+          "width": 191.90625,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S107",
+      "title": "Web · workflow",
+      "format": "desktop",
+      "file": "ecrans/S107.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "pixels": [
+        2880,
+        1800
+      ],
+      "sha256": "10a9b14b74f0a346cdc890bdf1ffb04566ab34ec206dedc79d9c15bbbad6c5ec",
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S108",
+      "title": "Web · file et modèles",
+      "format": "desktop",
+      "file": "ecrans/S108.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "pixels": [
+        2880,
+        1800
+      ],
+      "sha256": "23bd74f357c4ff76daa784362a02f46a5f70e73476eb6835a1f1b0cbc0810469",
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    }
+  ],
+  "incrementalCorrections": [
+    "S006",
+    "S022",
+    "S050",
+    "S099"
+  ]
+}

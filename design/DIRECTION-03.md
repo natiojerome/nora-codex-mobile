@@ -1,0 +1,31 @@
+# Exploration 03 — original et pratique
+
+Jérôme a rejeté les directions 01 et 02. Il ne dispose pas de références visuelles à fournir et demande explicitement une interface originale mais pratique.
+
+[Planche comparative](storyboard/05-trois-approches.png), générée avec imagegen intégré. Trois propositions pour le même écran et le même contenu :
+
+- A, Le fil : conversation sombre, travail délégué dépliable dans le fil et navigation globale.
+- B, Les espaces : contextes de travail sous forme d’onglets, conversation/documents/missions à l’intérieur de chaque espace.
+- C, Le bureau : conversation et panneau de travail escamotable, documents et décision rassemblés près du composeur.
+
+Ces pistes ne sont pas validées. Leur ergonomie reste à tester : onglets nombreux et petits écrans pour B ; panneau/clavier et languette latérale pour C ; densité du travail en cours pour A. Toutes les tâches, contenus et états présentés sont fictifs.
+
+## Prompt
+
+Use case: ui-mockup
+Asset type: high fidelity original yet genuinely usable mobile application design exploration for Nora personal assistant. One landscape 3:2 high resolution comparison board with exactly THREE large complete portrait mobile screens side by side, equal size, aligned. Minimal frame hardware. Each screen is a DISTINCT design and navigation concept for THE SAME task and SAME content, not three pages of one app. French text, body legible. Neutral charcoal board background. Small labels outside the phones: "A / Le fil", "B / Les espaces", "C / Le bureau". Quiet small overall title "nora — trois façons de travailler". Footer small "Concepts visuels · données fictives".
+Context: User wants original AND practical. Has rejected bland traditional pastel-indigo AI SaaS dashboards with cards/flower logo and also rejected giant-serif black/red editorial magazine layouts. Avoid BOTH. Need sophisticated original real product interaction thinking, not mere palette swaps. No slogans, no giant headlines, no flower/sparkles, no AI gradient blobs or orbs, no human avatars, no gratuitous photography, no charts, no billboard typography, no tiny faux text. Maintain appropriately sized body and touch targets, useful restrained mobile density, focus on immediate access to conversation and work.
+Common actual content in all three:
+App named "nora".
+User asks "Où en est le projet mobile ?"
+Assistant answers "Le cadrage est prêt. Le design attend ton retour."
+There is ONE action to review "Voir les 2 propositions", one compact live task "Recherche · en cours", one attached artifact "cadrage.md".
+Message composer "Écrire à Nora…" with attach and microphone controls near bottom always visible.
+User can access projects, switch work context, see agent activity and open voice. No other invented completed work.
+Concept A / Le fil:
+A vertically flowing beautiful conversation-first app, deep charcoal background #151719 and soft chalk text, muted warm yellow #E7CB66 as a single accent. Compact top navigation "nora" plus pill context selector "Quotidien" with down chevron and small search icon. User message as a compact right inset gray surface. Nora answer has small yellow thin bracket in left margin, normal human readable sans, no container. The attachment is a flat filename row with crisp file icon. Main original interaction: a slim fold-out contextual work strip integrated into bottom of conversation, above composer, titled "Le travail en cours" with a small branching-line glyph and two lines of delegated work, plus a tiny view-toggle icon. Review action is a clear yellow rectangular thumb-sized button within the flow. Bottommost navigation is a minimal 3-anchor rail with icons and labels "Fil", "Projets", "Activité"; active Fil yellow small vertical notch. Quiet functional interface like a finely tuned tool, no neon gamer aesthetic.
+Concept B / Les espaces:
+Bright almost white #F4F5F2 app with deep forest green #21483F and dark ink text, tactile but contemporary, modest medium-weight geometric sans. Original information architecture: top a horizontal visible row of work-context tabs "Quotidien", "Mobile", "+" with selected Mobile a strong dark-green curved tab attached to the working surface beneath. Below small header "Nora mobile" with tiny "2 agents" secondary control. Conversation with restrained compact rounded user bubble and unboxed assistant text. Review action presented as a two-thumbnail actual work comparison block with a single full-width dark-green "Voir les 2 propositions" button. Document "cadrage.md" flat row; live agent "Recherche · en cours" tiny horizontal annotation. Bottom composer integrated with a short workspace dock with 3 icons labels "Discuter", "Documents", "Missions" scoped to selected context, small global overview icon top left. Practical distinction between global context switching and project actions. No card grid and no fake web browser chrome.
+Concept C / Le bureau:
+Quiet steel blue-gray app #DDE4EA with ink navy text and desaturated cobalt #365CD1 accent, no purple. Original structure: an accessible thumb-first layered workspace. Top sparse header "nora" and context "Nora mobile" on second line with drop-down; normal conversation fills top 60%. Assistant compact natural prose. Lower ~35% is an OPEN attached work drawer separated by a visible grabbable handle and thin line, titled "À regarder" with small "Fermer". It contains a genuine horizontal document preview of the two proposals, action "Voir les 2 propositions", flat filename and live task row. The bottom text composer remains pinned and completely visible above safe area, with attach and voice. A small vertical inset edge tab "Projets" opens work contexts; do not obscure text. This is a believable compact mobile tool based on conversation + sliding workbench, not a desktop miniaturization. Carefully layered subtle depth only where drawer overlaps, large direct controls, no fake floating widgets.
+Constraints: all three screens must clearly differ structurally yet satisfy same task. High craft in spacing, fine icons, typography, readable French, purposeful interaction affordances, tasteful palette, no status/cost clutter in primary flow. All phones fully in frame. Render ONLY one comparison board.

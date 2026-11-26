@@ -1,0 +1,194 @@
+import Fastify from "fastify";
+import { timingSafeEqual, createHash } from "node:crypto";
+import { z } from "zod";
+import type { Missions } from "../../application/missions.js";
+import { DomainError } from "../../contracts/mission.js";
+const id = z.string().uuid(),
+  positive = z.coerce.number().int().positive();
+const submitSchema = z
+  .object({
+    workspace: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/),
+    prompt: z.string().trim().min(1),
+    sessionId: id.optional(),
+    policy: z.enum(["read-only", "workspace-write"]).default("read-only"),
+    maxAttempts: z.number().int().positive().default(1),
+  })
+  .strict();
+const hash = (value: string) => createHash("sha256").update(value).digest();
+export function buildApi(
+  missions: Missions,
+  options: {
+    token: string;
+    bodyBytes: number;
+    pageSize: number;
+    health: () => Promise<void>;
+  },
+) {
+  if (options.token.length < 32)
+    throw new Error("API token must contain at least 32 random characters");
+  const app = Fastify({
+    logger: false,
+    bodyLimit: options.bodyBytes,
+    requestTimeout: 30000,
+  });
+  const expected = hash(options.token);
+  app.addHook("onRequest", async (req, res) => {
+    res
+      .header("Cache-Control", "no-store")
+      .header("X-Content-Type-Options", "nosniff")
+      .header("X-Robots-Tag", "noindex, nofollow");
+    if (req.url === "/health" && req.method === "GET") return;
+    const token =
+      /^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1] ?? "";
+    if (!timingSafeEqual(hash(token), expected)) {
+      res.header("WWW-Authenticate", 'Bearer realm="nora"');
+      return res.code(401).send({
+        error: {
+          code: "UNAUTHENTICATED",
+          message: "Authentification requise.",
+        },
+      });
+    }
+    if (req.headers.origin)
+      return res.code(403).send({
+        error: {
+          code: "ORIGIN_DENIED",
+          message:
+            "Cette API serveur utilise des clients authentifiés, pas des cookies navigateur.",
+        },
+      });
+  });
+  app.setErrorHandler((error, _req, res) => {
+    if (error instanceof z.ZodError)
+      return res.code(400).send({
+        error: {
+          code: "INVALID",
+          message: "Paramètres invalides.",
+          fields: error.issues.map((i) => i.path.join(".")),
+        },
+      });
+    if (error instanceof DomainError)
+      return res
+        .code(
+          error.code === "NOT_FOUND"
+            ? 404
+            : error.code === "INVALID"
+              ? 400
+              : 409,
+        )
+        .send({ error: { code: error.code, message: error.message } });
+    if ((error as { statusCode?: number }).statusCode === 413)
+      return res.code(413).send({
+        error: {
+          code: "BODY_TOO_LARGE",
+          message: "La requête dépasse la taille configurée.",
+        },
+      });
+    if ((error as { statusCode?: number }).statusCode === 400)
+      return res
+        .code(400)
+        .send({ error: { code: "INVALID", message: "JSON invalide." } });
+    if ((error as { statusCode?: number }).statusCode === 415)
+      return res.code(415).send({
+        error: {
+          code: "UNSUPPORTED_MEDIA_TYPE",
+          message: "Envoie du JSON ou une requête sans corps.",
+        },
+      });
+    return res.code(503).send({
+      error: {
+        code: "UNAVAILABLE",
+        message:
+          "Service indisponible. Conserve la même clé d’idempotence pour réessayer.",
+      },
+    });
+  });
+  app.get("/health", async () => {
+    await options.health();
+    return { ok: true };
+  });
+  app.get("/v1/capabilities", async () => ({
+    version: 1,
+    engine: missions.engine,
+    voice: false,
+    interactiveApprovals: false,
+    remoteDataConnections: false,
+  }));
+  app.post("/v1/missions", async (req, res) => {
+    const key = id.parse(req.headers["idempotency-key"]),
+      body = submitSchema.parse(req.body);
+    const value = await missions.submit(key, {
+      workspace: body.workspace,
+      prompt: body.prompt,
+      policy: body.policy,
+      maxAttempts: body.maxAttempts,
+      ...(body.sessionId ? { sessionId: body.sessionId } : {}),
+    });
+    res.header("Location", "/v1/missions/" + value.id);
+    return res.code(201).send(value);
+  });
+  app.get("/v1/missions", async (req) => {
+    const q = z
+      .object({ after: id.optional(), limit: positive.optional() })
+      .strict()
+      .parse(req.query);
+    return missions.list(
+      q.after,
+      Math.min(q.limit ?? options.pageSize, options.pageSize),
+    );
+  });
+  app.get("/v1/missions/:id", async (req) =>
+    missions.get(z.object({ id }).parse(req.params).id),
+  );
+  app.get("/v1/missions/:id/events", async (req) => {
+    const mission = z.object({ id }).parse(req.params).id;
+    const q = z
+      .object({
+        after: z.coerce.number().int().nonnegative().default(0),
+        limit: positive.optional(),
+      })
+      .strict()
+      .parse(req.query);
+    return missions.events(
+      mission,
+      q.after,
+      Math.min(q.limit ?? options.pageSize, options.pageSize),
+    );
+  });
+  app.post("/v1/missions/:id/cancel", async (req) =>
+    missions.cancel(z.object({ id }).parse(req.params).id),
+  );
+  app.post("/v1/missions/:id/retry", async (req) => {
+    const mission = z.object({ id }).parse(req.params).id,
+      key = id.parse(req.headers["idempotency-key"]);
+    const body = z
+      .object({
+        expectedVersion: z.number().int().positive(),
+        resolution: z.enum(["safe-replay", "effects-accounted-for"]),
+      })
+      .strict()
+      .parse(req.body);
+    return missions.retry(mission, body.expectedVersion, key, body.resolution);
+  });
+  app.post("/v1/missions/:id/reconcile", async (req) => {
+    const mission = z.object({ id }).parse(req.params).id,
+      key = id.parse(req.headers["idempotency-key"]);
+    const body = z
+      .object({
+        expectedVersion: z.number().int().positive(),
+        outcome: z.discriminatedUnion("status", [
+          z
+            .object({
+              status: z.literal("succeeded"),
+              result: z.string().trim().min(1),
+            })
+            .strict(),
+          z.object({ status: z.literal("cancelled") }).strict(),
+        ]),
+      })
+      .strict()
+      .parse(req.body);
+    return missions.reconcile(mission, body.expectedVersion, key, body.outcome);
+  });
+  return app;
+}

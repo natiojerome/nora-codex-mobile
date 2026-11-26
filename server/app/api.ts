@@ -1,0 +1,35 @@
+import { loadConfig, readPrivate } from "./config.js";
+import { composeData } from "./compose.js";
+import { buildApi } from "../interfaces/http/api.js";
+async function main() {
+  const config = loadConfig(),
+    data = composeData(config);
+  const api = buildApi(data.missions, {
+    token: await readPrivate(config.NORA_API_TOKEN_FILE),
+    bodyBytes: config.NORA_API_BODY_BYTES,
+    pageSize: config.NORA_PAGE_SIZE,
+    health: async () => {
+      await data.pool.query("SELECT 1");
+    },
+  });
+  try {
+    await api.listen({
+      host: config.NORA_API_HOST,
+      port: config.NORA_API_PORT,
+    });
+  } catch {
+    await data.pool.end();
+    throw new Error("API startup failed");
+  }
+  console.log(
+    JSON.stringify({ event: "api_listening", port: config.NORA_API_PORT }),
+  );
+  for (const signal of ["SIGTERM", "SIGINT"])
+    process.once(signal, () => {
+      void api.close().finally(() => data.pool.end());
+    });
+}
+main().catch(() => {
+  console.error('{"event":"api_startup_failed"}');
+  process.exitCode = 1;
+});

@@ -1,0 +1,52 @@
+import { Pool } from "pg";
+import { Missions } from "../application/missions.js";
+import { Worker } from "../application/worker.js";
+import { LocalWorkspaces } from "../modules/storage/workspaces.js";
+import { createStore } from "../modules/storage/postgres/store.js";
+import {
+  CodexEngine,
+  codexCapabilities,
+} from "../modules/engines/codex/engine.js";
+import { engineOptions, type Config } from "./config.js";
+export function composeData(config: Config) {
+  const pool = new Pool({
+    connectionString: config.NORA_DATABASE_URL,
+    max: config.NORA_DB_POOL_SIZE,
+    connectionTimeoutMillis: 5000,
+    statement_timeout: 10000,
+    application_name: "nora-harness",
+  });
+  pool.on("error", () => console.error('{"event":"database_pool_error"}'));
+  const store = createStore(pool, config.NORA_RETRY_DELAY_MS),
+    workspaces = new LocalWorkspaces(config.NORA_WORKSPACES_ROOT);
+  const missions = new Missions(
+    store,
+    workspaces,
+    {
+      maxAttempts: config.NORA_MAX_ATTEMPTS,
+      allowWorkspaceWrite: config.NORA_ALLOW_WORKSPACE_WRITE === "true",
+    },
+    codexCapabilities,
+  );
+  return { pool, store, workspaces, missions };
+}
+export async function composeWorker(config: Config) {
+  if (process.getuid?.() === 0 && config.NORA_CODEX_UID === undefined)
+    throw new Error(
+      "Root worker requires a non-root NORA_CODEX_UID/GID for the engine",
+    );
+  if (
+    (config.NORA_CODEX_UID === undefined) !==
+    (config.NORA_CODEX_GID === undefined)
+  )
+    throw new Error("Configure both engine UID and GID");
+  const data = composeData(config),
+    engine = new CodexEngine(await engineOptions(config));
+  const worker = new Worker(data.store, engine, data.workspaces, {
+    capacity: config.NORA_CAPACITY,
+    leaseSeconds: config.NORA_LEASE_SECONDS,
+    heartbeatMs: config.NORA_HEARTBEAT_MS,
+    missionTimeoutMs: config.NORA_MISSION_TIMEOUT_MS,
+  });
+  return { ...data, worker };
+}

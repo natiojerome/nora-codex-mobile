@@ -1,0 +1,199 @@
+# Nora — cadrage fonctionnel
+
+État : architecture portable approuvée ; socle backend v0.1 construit le 26 novembre 2026, interface Nora à réaliser.
+Référence : [architecture retenue](docs/ARCHITECTURE-PROPOSEE.md).
+
+## Direction visuelle retenue
+
+Jérôme retient le 26 novembre 2026 la direction « QG studio » de la planche `design/storyboard/13-qg-studio.png` : équipe de personnages illustrés plus adultes, univers vivant et fun, tons pétrole/terracotta et surfaces claires. Une vue principale à la fois sur téléphone, commandes accessibles en bas ; éviter le partage conversation/document imposé sur petit écran.
+
+Le dossier de référence est maintenant `design/interfaces-detaillees/README.md` : 108 écrans individuels (100 mobiles, 4 tablette, 4 ordinateur), bibliothèque de composants, parcours illustrés, PDF et archive des images. Les composants communs sont rendus dans des cadres exacts : téléphone 390 × 844 CSS px, rendu à 2×. Les anciens storyboards restent des explorations historiques. Les images illustrent le comportement attendu ; elles ne qualifient pas l’intégration au moteur et ne constituent pas une application publiée.
+
+La voix est l’entrée principale. Nora déduit le contexte utile, prépare et exécute les actions réversibles déjà autorisées, choisit les agents et modèles, puis présente un résultat vérifié. L’écriture, les formulaires, les réglages et les switches restent disponibles en secours. Les mêmes actions et droits s’appliquent aux deux modalités. Demander uniquement les précisions réellement manquantes. Une coupure conserve le brouillon et le contexte ; une issue externe inconnue exige une réconciliation avant tout rejeu.
+
+## Besoins exprimés par Jérôme
+
+- Une assistante personnelle pour tous ses projets et ses tâches quotidiennes.
+- Une utilisation pratique sur téléphone, autour de Codex CLI.
+- Nora aide à piloter les différents projets et conserve la vue d’ensemble.
+- Elle ne réalise pas tout elle-même : elle délègue à des sous-agents et agents spécialisés.
+- Nora et ses agents choisissent les skills adaptés aux projets et aux objectifs.
+- Ils créent de nouveaux skills pour les tâches répétitives.
+- Changer facilement de fournisseur et de LLM en conservant le cœur Codex CLI.
+- Ajouter facilement des skills, des tâches récurrentes et des workflows déclenchés par des événements.
+- Mettre les runs en file et limiter le parallélisme selon les ressources et quotas disponibles.
+- Choisir un modèle adapté à chaque tâche, sans employer systématiquement le plus cher ou le plus puissant.
+- Utiliser aussi des LLM gratuits et prévoir les interruptions, les reprises et les nouvelles tentatives.
+- Produire du code propre, modulaire et conforme aux conventions standards ; conserver des instructions et skills portables pour faciliter un changement de harness.
+- Pouvoir utiliser depuis l’interface toutes les fonctionnalités de Codex CLI, notamment la voix.
+
+## Traduction fonctionnelle proposée
+
+Nora reste l’interlocutrice principale. Elle clarifie le résultat attendu, rattache le travail au bon projet ou au quotidien, distribue les missions et restitue les résultats vérifiés.
+
+Chaque mission déléguée indique l’objectif, le contexte utile, les livrables attendus et les limites d’action. Le résultat revient à Nora avec ses preuves et ses éventuels blocages. La délégation ne vaut pas achèvement : Nora suit le travail et vérifie le résultat avant de l’annoncer terminé.
+
+Avant une mission, les agents recherchent les skills pertinents et appliquent leurs instructions. Pour une méthode répétitive, ils réutilisent ou améliorent un skill existant avant d’en créer un nouveau. Un skill conserve une procédure ; une tâche planifiée déclenche une exécution à une échéance. Les deux fonctions restent distinctes.
+
+Le pilotage doit rendre visibles les prochaines actions, les travaux délégués en cours, les résultats obtenus, les blocages et les décisions qui nécessitent Jérôme.
+
+## Extensibilité et automatisations
+
+Exigence : conserver Codex CLI comme moteur et rendre le choix fournisseur/modèle configurable, sans réécrire les projets, les skills ou les workflows. La conservation du contexte lors d’un changement de modèle devra être qualifiée ; elle n’est pas acquise par le seul changement de configuration.
+
+Point documentaire vérifié le 26 novembre 2026 : la documentation officielle indique qu’un fournisseur personnalisé ou une passerelle doit exposer un endpoint compatible Responses API. Les versions actuelles ne prennent pas en charge `wire_api = "chat"` ni un endpoint limité à Chat Completions. L’objectif de facilité de changement ne signifie donc pas compatibilité universelle immédiate. Prévoir la qualification des outils, du streaming et des conversations pour chaque fournisseur retenu ; étudier une passerelle si nécessaire sans modifier le cœur de Codex.
+
+Source : https://learn.chatgpt.com/docs/models#other-models
+
+Trois objets doivent être faciles à ajouter et à maintenir :
+
+- Skill : procédure réutilisable choisie par Nora ou ses agents.
+- Tâche récurrente : exécution planifiée avec fréquence et fuseau explicites.
+- Workflow événementiel : suite d’actions déclenchée par un événement défini, par exemple réception d’un document, nouveau message ou fin d’une mission. Ces exemples sont des pistes, pas des intégrations déjà choisies.
+
+Proposition de fonctionnement : les déclencheurs alimentent une exécution suivie par Nora, qui peut déléguer aux agents. Conserver un historique des exécutions et de leurs résultats ; gérer les doublons d’événements, les reprises après incident et les échecs sans répéter aveuglément une action externe. Les limites d’action s’appliquent aussi aux exécutions automatiques.
+
+## File d’exécution, choix des modèles et résilience
+
+Les besoins ci-dessus sont exprimés par Jérôme. Les mécanismes suivants sont une proposition de conception à qualifier avec le moteur Codex CLI.
+
+### Ordonnancement
+
+- File durable commune aux demandes directes, missions déléguées, tâches récurrentes et workflows événementiels. Une attente fournisseur ne doit pas occuper inutilement une place d’exécution.
+- Limites configurables de runs actifs au total et par fournisseur/compte/modèle, complétées par les quotas de requêtes et tokens et les limites de ressources de l’hôte. Aucun nombre de places n’est fixé sans mesure ou limite connue.
+- Priorités avec équité entre projets pour éviter qu’un projet ou des relances monopolisent la capacité. Prévoir de la capacité pour les échanges interactifs.
+- Suivre les dépendances entre missions ; un parent attendant ses sous-agents ne doit pas bloquer toutes les places dont ils ont besoin. Comptabiliser aussi les sous-agents lancés par le moteur afin de ne pas contourner les limites.
+- Empêcher deux agents de modifier concurremment les mêmes ressources incompatibles : sérialisation ou isolation du travail selon la mission.
+- États visibles proposés : en file, en cours, en attente de quota, en attente d’une dépendance ou de Jérôme, à réconcilier, réussie, échouée, annulée. Distinguer mission logique et tentatives d’exécution.
+
+### Routage des modèles
+
+- Catalogue de fournisseurs/modèles avec capacités qualifiées : outils, sorties structurées, contexte, modalités nécessaires, coût et disponibilité. Le caractère gratuit n’est pas une preuve de compatibilité ou de qualité suffisante.
+- Chaque mission précise le résultat attendu et les capacités nécessaires. Choisir le modèle le moins coûteux parmi ceux jugés suffisants pour ce résultat, en tenant compte aussi de la fiabilité et de la latence.
+- Choix d’un profil de modèle par mission ou agent ; possibilité de choix manuel. Un modèle plus puissant peut être utilisé après échec de validation, dans une politique d’escalade bornée.
+- Plafonds de coût, de tokens, de durée et de tentatives. Le recours à un fournisseur payant après un modèle gratuit doit être couvert par un budget autorisé ; aucune bascule payante implicite hors budget.
+
+### Interruptions et reprises
+
+- Sauvegarder les missions, leurs étapes, les résultats intermédiaires, les références d’artefacts et les actions effectuées, indépendamment de l’interface mobile.
+- Distinguer erreurs temporaires (quota, réseau, indisponibilité), incompatibilités et échecs de qualité : attendre et réessayer pour les premières, adapter ou arrêter pour les autres. Respecter les délais fournisseur et espacer les essais avec une part aléatoire ; plafonner les tentatives et la durée totale.
+- Écarter temporairement un fournisseur défaillant ; reprendre après son rétablissement ou utiliser un repli compatible autorisé. Éviter les boucles d’essais et les requêtes répétées pendant une coupure.
+- Détecter les workers interrompus via un bail renouvelé et empêcher un ancien worker de valider une étape après réattribution. Après une interruption, réconcilier les actions externes dont l’issue est inconnue avant toute répétition.
+- Ne pas promettre une exécution exactement une fois : utiliser les clés d’idempotence quand elles existent, sinon relire l’état ou demander une décision si l’incertitude reste matérielle.
+- Un changement de modèle reprend depuis un état et des consignes explicites, avec validation du contexte utilisable ; la migration d’un état interne de raisonnement n’est pas supposée possible.
+- L’annulation doit empêcher de nouvelles tentatives et signaler les effets déjà réalisés. Les résultats partiels et erreurs restent consultables.
+
+### Scénarios de qualification à prévoir
+
+- Dépasser la capacité configurée : les missions supplémentaires attendent et reprennent sans dépasser la limite, sous-agents compris.
+- Simuler quota épuisé et panne d’un fournisseur gratuit : attente ou repli autorisé, sans boucle ni dépense hors budget.
+- Couper un worker et redémarrer le service : mission retrouvée, progression préservée et aucun doublon d’action externe lors de la reprise.
+- Faire échouer la validation d’un résultat produit par un modèle économique : escalade bornée ou blocage explicite.
+- Saturer la file avec un parent et ses enfants : aucune impasse ; les autres projets et demandes interactives gardent accès à la capacité.
+
+## Standards, modularité et portabilité
+
+Exigence exprimée par Jérôme : utiliser notamment les fichiers `SKILL.md` et `AGENTS.md` selon leurs conventions afin de faciliter un changement de harness. Les noms de fichiers sont sensibles à la casse.
+
+Principes retenus pour le développement :
+
+- Instructions de travail du dépôt dans `AGENTS.md`. Ce fichier guide les agents ; il ne constitue pas à lui seul un registre ni une configuration d’agents spécialisés.
+- Skills en dossiers autonomes avec `SKILL.md`, métadonnées standard `name` et `description`, et ressources relatives au dossier. Garder les métadonnées spécifiques à un moteur dans une extension séparée quand nécessaire.
+- Préférer les protocoles établis, notamment MCP pour les outils et contextes externes lorsque pertinent. Éviter un format Nora propriétaire lorsqu’un standard adapté existe.
+- Isoler l’intégration à Codex dans un adaptateur. Les modules de projets, tâches, workflows, file, routage et stockage ne doivent pas dépendre de ses identifiants ou événements internes. Conserver les identifiants métier séparément des identifiants du moteur.
+- Interfaces explicites, schémas versionnés aux frontières, dépendances dirigées et responsabilités limitées par module. Ne pas multiplier les abstractions sans besoin concret.
+- Conserver les projets, décisions, messages utiles, missions et artefacts dans des formats exportables documentés. Le changement de harness doit permettre de reconstruire un contexte exploitable sans prétendre transférer son état interne.
+- Configurations, secrets et données métier séparés ; aucune dépendance à des chemins absolus propres à l’installation dans les contenus portables.
+- Pour les tâches, événements et rôles spécialisés sans format inter-harness retenu, documenter un schéma ouvert et versionné et isoler la conversion. Ne pas présenter un schéma interne comme une norme universelle.
+- Formatage, lint, vérification des types lorsque le langage le permet et tests ciblés des contrats et comportements importants. Choisir l’outillage avec la stack, encore non décidée.
+
+Preuve de portabilité à prévoir : charger un même skill sans le réécrire et transmettre un projet exporté à un second harness, en documentant les adaptations nécessaires et les capacités manquantes. Un simple adaptateur fictif ne suffira pas à démontrer une migration réelle.
+
+Références documentaires consultées le 26 novembre 2026 :
+
+- https://developers.openai.com/cookbook/examples/skills_in_api#what-is-a-skill
+- https://learn.chatgpt.com/docs/agent-configuration/agents-md#layer-project-instructions
+
+## Couverture de Codex CLI et voix
+
+Qualification ponctuelle du 26 novembre 2026 : chaîne indépendante réelle réussie **audio synthétique français → Whisper.cpp base local → app-server Codex CLI 0.167.0 → Nemotron gratuit via OpenRouter → outil natif de lecture d’un fichier → Piper local → audio décodé et retranscrit**, avec code aléatoire absent de l’entrée et retrouvé dans la sortie. Le démarrage vocal natif direct vers le même fournisseur échoue avec une erreur WebSocket 404 ; aucune impossibilité universelle n’en est déduite. Preuves et limites : `qualification/voice/README.md`. Cette preuve n’établit pas la qualité avec microphone réel, le full-duplex ou l’ergonomie sur téléphone. La pile vocale de production reste à choisir.
+
+Correction de Jérôme après revue du storyboard : **la voix est au centre de tous les parcours**, et non un mode secondaire. Réduire au minimum les opérations manuelles : exprimer une intention suffit à Nora pour organiser, déléguer et préparer/exécuter les actions déjà autorisées, sans formulaire ni validation redondante. Garder les switches, actions rapides et réglages avancés comme accès direct facultatif. Ne demander que les informations indispensables absentes ou les décisions matérielles non couvertes. Les premières vues individuelles corrigées et les nouvelles règles sont dans `design/voix-mobile/README.md` ; la série initiale reste à réviser.
+
+Contraintes de présentation : un vrai rapport de téléphone proche de 390 × 844 par vue, une seule surface principale à la fois, commandes en bas et illustrations compactes. La validité des zones tactiles, du clavier et du responsive doit être vérifiée sur interface réelle, pas déduite d’une image.
+
+Exigence : l’interface doit viser la couverture fonctionnelle de Codex CLI, pas seulement l’envoi de prompts et l’affichage de réponses. Construire un inventaire des fonctionnalités de la version retenue et suivre pour chacune : accès natif par l’intégration, adaptation nécessaire, support expérimental ou indisponibilité vérifiée. Garder cet inventaire à jour lors des changements de version. Ne pas promettre une parité complète sans qualification.
+
+Le périmètre à inventorier inclut notamment les conversations et leur reprise, les commandes de session, le choix du modèle et ses réglages, les modes de travail, les interruptions, les validations, les outils/MCP, les skills, les agents, les pièces jointes et les fonctions vocales. Cette liste est un périmètre de vérification, pas une certification de leur disponibilité via une API.
+
+Voix : permettre de parler à Nora depuis le micro du téléphone et d’entendre ses réponses, avec démarrage/arrêt de la conversation, coupure du micro et réglages de voix selon les capacités réellement exposées. Tester les permissions micro, la lecture audio, les interruptions et les coupures réseau sur téléphone réel. Distinguer conversation vocale et simple dictée ; ne pas remplacer silencieusement la première par la seconde.
+
+Point documentaire vérifié le 26 novembre 2026 : la documentation officielle décrit `/voice` ou F8, ainsi que `/voice mute`, `/voice stop` et `/voice settings`, sous réserve que la version CLI et la session prennent en charge la voix. Cela ne démontre pas à lui seul que ces fonctions sont accessibles à un client mobile personnalisé via app-server. L’exposition audio, l’authentification nécessaire, les coûts et la compatibilité avec les autres fournisseurs restent à qualifier. Le micro doit être celui du téléphone, pas celui de l’hôte distant.
+
+Source : https://learn.chatgpt.com/docs/developer-commands#talk-to-codex-with-voice
+
+Privilégier les interfaces publiques du moteur pour chaque fonction. Si une fonction n’y est pas accessible, documenter l’écart et évaluer une adaptation isolée ; ne pas coupler tout le produit à l’analyse de l’affichage terminal. La voix doit également rester un module remplaçable afin de conserver la portabilité du reste de Nora.
+
+## Points à préciser au fil du cadrage
+
+- Parcours et écrans prioritaires sur téléphone.
+- Continuité des conversations, des projets et des travaux après fermeture de l’interface.
+- Organisation des agents spécialisés et gestion des missions concurrentes.
+- Sources de vérité et réutilisation des services existants de mémoire, projets et outils.
+- Modalités de qualification et de maintenance des skills créés.
+
+## Limites actuelles
+
+Ce document ne prouve pas que les fonctions du harness existent déjà. L'architecture
+portable est retenue ; l'intégration proposée à Codex passe par un adaptateur
+app-server et reste à implémenter et qualifier sur la version choisie.
+
+## Services de données — décision du 26 novembre
+
+Jérôme retient la séparation des données durables et du moteur, avec services
+mutualisés par utilisateur sur la machine nora-mcps. Les fichiers Markdown, skills
+et ressources restent locaux sur l'hôte d'exécution, avec sauvegarde distante
+facultative à construire ; GitHub complète les sauvegardes pour les projets de code.
+
+Sur demande explicite, MCP Conversations construit et déployé sur mcps.natio.re :
+14 outils, historique ordonné privé, résumés versionnés, reçus idempotents, baux et
+reprise. Portail refait dans la direction QG studio. Les clients existants ne sont
+pas migrés implicitement. Contrat : /projects/nora-mcps/docs/CONVERSATIONS.md.
+57 contrôles SQL/SDK, 19 HTTPS, 106 portail HTTP/SQL et 17 vues navigateur vérifiés ;
+sauvegardes avant/après déploiement restaurées en environnement isolé.
+Le frontend Nora et l'adaptateur Codex restent à construire et raccorder.
+
+## Architecture du harness — accord du 26 novembre
+
+Jérôme approuve `docs/ARCHITECTURE-PROPOSEE.md` comme référence : cœur Nora
+indépendant du moteur, backend modulaire avec API et workers, Codex CLI intact
+derrière un adaptateur, services de données MCP partagés et workspaces locaux.
+TypeScript côté serveur et PostgreSQL pour l'état durable de l'orchestrateur
+sont retenus comme direction ; les versions et contrats détaillés restent à figer.
+Instructions et skills portables, formats spécifiques Nora documentés/versionnés,
+permissions et budgets imposés dans le code. La portabilité doit être prouvée
+avec de vrais harness ; aucune reprise identique de leur état interne promise.
+
+Le MCP Fichiers/Sauvegardes attend la mise en place de la structure du harness.
+Prochaine étape : construire le socle et qualifier une première exécution via
+l'adaptateur Codex, avant d'étendre aux parcours complets de l'interface.
+
+## Socle livré — 26 novembre
+
+TypeScript strict, contrats et ports indépendants du moteur, API HTTP authentifiée,
+worker, file PostgreSQL persistante, checkpoints et adaptateur app-server Codex.
+Rejeu idempotent, capacité centrale, verrou workspace/session, baux et fencing,
+annulation, reprises bornées en lecture seule et réconciliation explicite d'une
+écriture incertaine. Docker Compose et installateur Ubuntu avec profils dédiés
+AppArmor/seccomp, moteur UID1000, secrets et état hors Git.
+
+Parcours réel : mission HTTP, lecture d'un fichier synthétique dont le code est
+absent du prompt, réponse vérifiée ; nouveau processus Codex reprenant le fil et
+son contexte. Modèle gratuit vérifié à l'appel. Lecture native en conteneur
+également vérifiée. Preuves : qualification/foundation et docs/QUALIFICATION.md.
+
+Les interfaces web/mobile, voix, notifications, branchement des MCP de données,
+agents natifs, routage des modèles, budgets financiers et routines restent à réaliser.
+Ce socle n'établit pas la parité complète avec Codex ni la portabilité testée sur
+un second harness réel. Les données et conversations des clients existants restent
+dans leurs services respectifs ; aucun nouveau raccordement implicite.

@@ -1,0 +1,22 @@
+import type { Pool } from "pg";
+import type { MissionStore } from "../../../contracts/ports.js";
+import { PostgresMissions } from "./missions.js";
+import { PostgresQueue } from "./queue.js";
+export function createStore(pool: Pool, retryDelayMs: number): MissionStore {
+  const missions = new PostgresMissions(pool),
+    queue = new PostgresQueue(pool, retryDelayMs);
+  return {
+    submit: missions.submit.bind(missions),
+    get: missions.get.bind(missions),
+    list: missions.list.bind(missions),
+    events: missions.events.bind(missions),
+    requestCancellation: missions.requestCancellation.bind(missions),
+    retry: missions.retry.bind(missions),
+    reconcile: missions.reconcile.bind(missions),
+    claim: queue.claim.bind(queue),
+    heartbeat: queue.heartbeat.bind(queue),
+    checkpoint: queue.checkpoint.bind(queue),
+    record: queue.record.bind(queue),
+    finish: queue.finish.bind(queue),
+  };
+}

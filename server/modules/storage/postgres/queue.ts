@@ -1,0 +1,161 @@
+import { randomUUID } from "node:crypto";
+import type { Pool } from "pg";
+import type {
+  AttemptOutcome,
+  Claim,
+  EngineCheckpoint,
+} from "../../../contracts/mission.js";
+import { mayAutomaticallyReplay } from "../../../core/policy.js";
+import { transaction, authority, event, missionRow } from "./database.js";
+export class PostgresQueue {
+  constructor(
+    private readonly pool: Pool,
+    private readonly retryDelayMs: number,
+  ) {}
+  async claim(
+    worker: string,
+    capacity: number,
+    leaseSeconds: number,
+  ): Promise<Claim | null> {
+    return transaction(this.pool, async (db) => {
+      // A short installation-wide gate makes capacity and workspace checks atomic across workers.
+      await db.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended('nora-runtime-queue-v1',0))",
+      );
+      const expired = await db.query(
+        "SELECT * FROM nora_runtime.missions WHERE status='running' AND lease_until<=now() FOR UPDATE",
+      );
+      for (const row of expired.rows) {
+        const m = missionRow(row);
+        const status =
+          m.policy === "workspace-write"
+            ? "needs_reconciliation"
+            : m.cancelRequested
+              ? "cancelled"
+              : mayAutomaticallyReplay(m, m.attempt)
+                ? "queued"
+                : "failed";
+        await db.query(
+          "UPDATE nora_runtime.missions SET status=$2,worker_id=null,lease_token=null,lease_until=null,error_code='LEASE_EXPIRED',available_at=now(),version=version+1,updated_at=now() WHERE id=$1",
+          [m.id, status],
+        );
+        await db.query(
+          "UPDATE nora_runtime.attempts SET status='interrupted',error_code='LEASE_EXPIRED',finished_at=now() WHERE mission_id=$1 AND number=$2",
+          [m.id, m.attempt],
+        );
+        await event(db, m.id, "attempt.leaseExpired", {
+          attempt: m.attempt,
+          nextStatus: status,
+        });
+      }
+      const count = await db.query(
+        "SELECT count(*)::int AS n FROM nora_runtime.missions WHERE status='running'",
+      );
+      const limits = await db.query(
+        "SELECT capacity FROM nora_runtime.settings WHERE singleton",
+      );
+      if (
+        count.rows[0].n >= Math.min(capacity, Number(limits.rows[0].capacity))
+      )
+        return null;
+      const { rows } = await db.query(
+        "SELECT m.*,s.checkpoint FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.status='queued' AND NOT m.cancel_requested AND m.available_at<=now() AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions active WHERE (active.status='running' AND (active.workspace=m.workspace OR active.session_id=m.session_id) OR active.status='needs_reconciliation' AND (active.session_id=m.session_id OR active.workspace=m.workspace AND m.policy='workspace-write'))) ORDER BY m.available_at,m.created_at,m.id LIMIT 1 FOR UPDATE OF m",
+        [],
+      );
+      if (!rows[0]) return null;
+      const token = randomUUID(),
+        id = String(rows[0].id);
+      const claimed = await db.query(
+        "UPDATE nora_runtime.missions SET status='running',attempt=attempt+1,worker_id=$2,lease_token=$3,lease_until=now()+$4*interval '1 second',error_code=null,version=version+1,updated_at=now() WHERE id=$1 RETURNING *",
+        [id, worker, token, leaseSeconds],
+      );
+      const mission = missionRow(claimed.rows[0]);
+      await db.query(
+        "INSERT INTO nora_runtime.attempts(mission_id,number,token,status,worker_id) VALUES($1,$2,$3,'running',$4)",
+        [id, mission.attempt, token, worker],
+      );
+      await event(db, id, "attempt.started", { attempt: mission.attempt });
+      return {
+        mission,
+        token,
+        checkpoint: rows[0].checkpoint as EngineCheckpoint | null,
+      };
+    });
+  }
+  async heartbeat(claim: Claim, leaseSeconds: number) {
+    return transaction(this.pool, async (db) => {
+      const m = await authority(db, claim);
+      await db.query(
+        "UPDATE nora_runtime.missions SET lease_until=now()+$2*interval '1 second' WHERE id=$1",
+        [m.id, leaseSeconds],
+      );
+      return { cancelRequested: m.cancelRequested };
+    });
+  }
+  async checkpoint(claim: Claim, value: EngineCheckpoint) {
+    await transaction(this.pool, async (db) => {
+      const m = await authority(db, claim);
+      await db.query(
+        "UPDATE nora_runtime.sessions SET checkpoint=$2 WHERE id=$1",
+        [m.sessionId, JSON.stringify(value)],
+      );
+      await event(db, m.id, "attempt.checkpoint", {
+        threadId: value.threadId,
+        turnId: value.turnId,
+      });
+    });
+  }
+  async record(claim: Claim, kind: string, data: Record<string, unknown>) {
+    await transaction(this.pool, async (db) => {
+      await authority(db, claim);
+      await event(db, claim.mission.id, kind, data);
+    });
+  }
+  async finish(claim: Claim, outcome: AttemptOutcome) {
+    await transaction(this.pool, async (db) => {
+      const m = await authority(db, claim);
+      const requested = m.cancelRequested;
+      const initial = requested
+        ? m.policy === "workspace-write"
+          ? "needs_reconciliation"
+          : "cancelled"
+        : outcome.status;
+      const retry =
+        initial === "failed" &&
+        outcome.status !== "succeeded" &&
+        ["ENGINE_FAILED", "TIMEOUT", "WORKER_STOPPED"].includes(
+          outcome.errorCode,
+        ) &&
+        mayAutomaticallyReplay(m, m.attempt);
+      const status = retry ? "queued" : initial;
+      await db.query(
+        "UPDATE nora_runtime.missions SET status=$2,result=$3,error_code=$4,lease_until=null,lease_token=null,worker_id=null,available_at=now()+$5*interval '1 millisecond',version=version+1,updated_at=now() WHERE id=$1",
+        [
+          m.id,
+          status,
+          outcome.status === "succeeded" && !requested ? outcome.result : null,
+          requested
+            ? "CANCEL_REQUESTED"
+            : outcome.status === "succeeded"
+              ? null
+              : outcome.errorCode,
+          retry ? this.retryDelayMs : 0,
+        ],
+      );
+      await db.query(
+        "UPDATE nora_runtime.attempts SET status=$3,error_code=$4,finished_at=now() WHERE mission_id=$1 AND number=$2",
+        [
+          m.id,
+          m.attempt,
+          initial,
+          outcome.status === "succeeded" ? null : outcome.errorCode,
+        ],
+      );
+      await event(db, m.id, "attempt.finished", {
+        attempt: m.attempt,
+        status: initial,
+        nextStatus: status,
+      });
+    });
+  }
+}

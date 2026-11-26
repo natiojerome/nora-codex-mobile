@@ -1,0 +1,37 @@
+{
+  "target": [
+    390,
+    844
+  ],
+  "screens": [
+    {
+      "file": "01-accueil-vocal.png",
+      "width": 854,
+      "height": 1842,
+      "ratio": 0.46362649294245384,
+      "relative_error": 0.0033352821626436973
+    },
+    {
+      "file": "02-demande-vocale.png",
+      "width": 854,
+      "height": 1842,
+      "ratio": 0.46362649294245384,
+      "relative_error": 0.0033352821626436973
+    },
+    {
+      "file": "03-routine-par-la-voix.png",
+      "width": 854,
+      "height": 1842,
+      "ratio": 0.46362649294245384,
+      "relative_error": 0.0033352821626436973
+    },
+    {
+      "file": "04-reglages-rapides.png",
+      "width": 854,
+      "height": 1842,
+      "ratio": 0.46362649294245384,
+      "relative_error": 0.0033352821626436973
+    }
+  ],
+  "note": "Aspect ratio only; interactions and CSS sizing not validated"
+}

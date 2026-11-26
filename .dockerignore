@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+state
+workspaces
+.env*
+design
+artifacts
+qualification
+*.zip
+*.pdf

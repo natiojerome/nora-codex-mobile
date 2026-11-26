@@ -1,0 +1,190 @@
+{
+  "boards": 18,
+  "views": 102,
+  "pdf_pages": 19,
+  "images_unchanged": true,
+  "zip_verified": true,
+  "pdf_size": 36575643,
+  "images": [
+    {
+      "board": "01-accueil-acces",
+      "image": "planches/01-accueil-acces.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "815796afee913a0b8a32371e73b238e245c720d25460dca8abc181b2a33c7a76"
+    },
+    {
+      "board": "02-projets",
+      "image": "planches/02-projets-rev2.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "0586060f4a65e4ea843233aba95b27a8c62d7a151917686857b72f45e3b40541"
+    },
+    {
+      "board": "03-taches-decisions",
+      "image": "planches/03-taches-decisions.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "156369a634740ace19190d2912adf8ef545efd232f190aa063f46336c31002a2"
+    },
+    {
+      "board": "04-conversations",
+      "image": "planches/04-conversations.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "2c2feb7423e5edc6e5fc384fefcb257a9235790446189806d1e8c4c511804457"
+    },
+    {
+      "board": "05-voix",
+      "image": "planches/05-voix.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "61d1f8f422694125737bee087732a3fa1461d7800a8432be66a44b8419fa4a0b"
+    },
+    {
+      "board": "06-agents",
+      "image": "planches/06-agents-rev2.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "716b93518be540964d415545d126b17b16e54d371d47f22d1cce8b0de633c9ed"
+    },
+    {
+      "board": "07-file-runs",
+      "image": "planches/07-file-runs-rev2.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "13c5e9dd41c4e85e191e8c7acc85df7aa5d255f9ca80a65b30ac4e4fe3b44ceb"
+    },
+    {
+      "board": "08-skills",
+      "image": "planches/08-skills.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "e56e40dbe9da348f82d614b94cd11d36ed42dd2c5b5dd8dcb3df46c17b1db458"
+    },
+    {
+      "board": "09-automatisations",
+      "image": "planches/09-automatisations.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "7a88e4798b35dd0f83ec5e4d854eba29de5d8bf97e983091b8dc0ac7907b3aca"
+    },
+    {
+      "board": "10-modeles-budget",
+      "image": "planches/10-modeles-budget-rev2.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "dd5d28889177478339f1423980bd50f0cf63e8b99c4b240fd05dc049dbd5ecb8"
+    },
+    {
+      "board": "11-connexions",
+      "image": "planches/11-connexions.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "44ee18acca2327e2cb086a0abf26cee025f62cec03b59d1db2a8b8599ddefdd6"
+    },
+    {
+      "board": "12-fichiers",
+      "image": "planches/12-fichiers.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "3d8ae847f4aa4d1593e0a50e2b812202d2dac7ace2528bc9101781d65a051e20"
+    },
+    {
+      "board": "13-memoire",
+      "image": "planches/13-memoire-rev2.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "ff992742091f45ad9ee086fe0597469274750c175befbae0ffc6cdf25f2404e2"
+    },
+    {
+      "board": "14-reglages",
+      "image": "planches/14-reglages.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "fa49c35a30733c029c4044ed9e9c736de891554bdca25c0ea87bf45919bb0420"
+    },
+    {
+      "board": "15-moteur-portabilite",
+      "image": "planches/15-moteur-portabilite-rev2.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "1f0c4541cc6daed7e9adcdaac241fe130eb2815fcf494b00d07eeb5db2b41599"
+    },
+    {
+      "board": "16-etats",
+      "image": "planches/16-etats.png",
+      "screens": 6,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "3f6135ddd9a58829af65f750248a94f2eb007c1d2c41ba56238c4a6583c0d91d"
+    },
+    {
+      "board": "17-tablette",
+      "image": "planches/17-tablette.png",
+      "screens": 3,
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sha256": "113b37c9a74da0fd6549d723f757d664fae2c45c3bb600f7d63bf2081e371a95"
+    },
+    {
+      "board": "18-ordinateur",
+      "image": "planches/18-ordinateur.png",
+      "screens": 3,
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sha256": "d51c2de246bdefa297407a09dca4df93a6990ba623b45d1f3a92d703a325ff28"
+    }
+  ]
+}

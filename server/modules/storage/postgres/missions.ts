@@ -1,0 +1,214 @@
+import { createHash, randomUUID } from "node:crypto";
+import type { Pool } from "pg";
+import { DomainError, type MissionInput } from "../../../contracts/mission.js";
+import { transaction, load, event, missionRow } from "./database.js";
+export class PostgresMissions {
+  constructor(private readonly pool: Pool) {}
+  async submit(key: string, fingerprint: string, input: MissionInput) {
+    return transaction(this.pool, async (db) => {
+      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+        "request:" + key,
+      ]);
+      const receipt = await db.query(
+        "SELECT * FROM nora_runtime.requests WHERE key=$1",
+        [key],
+      );
+      if (receipt.rows[0]) {
+        if (receipt.rows[0].fingerprint !== fingerprint)
+          throw new DomainError(
+            "CONFLICT",
+            "La clé d’idempotence désigne une autre demande.",
+          );
+        return load(db, receipt.rows[0].mission_id);
+      }
+      const sessionId = input.sessionId ?? randomUUID();
+      if (input.sessionId) {
+        const sessions = await db.query(
+          "SELECT workspace FROM nora_runtime.sessions WHERE id=$1",
+          [sessionId],
+        );
+        if (!sessions.rows[0])
+          throw new DomainError("NOT_FOUND", "Session Nora introuvable.");
+        if (sessions.rows[0].workspace !== input.workspace)
+          throw new DomainError(
+            "CONFLICT",
+            "Une session ne peut pas changer de workspace.",
+          );
+      } else
+        await db.query(
+          "INSERT INTO nora_runtime.sessions(id,workspace) VALUES($1,$2)",
+          [sessionId, input.workspace],
+        );
+      const id = randomUUID();
+      await db.query(
+        "INSERT INTO nora_runtime.missions(id,session_id,workspace,prompt,policy,max_attempts) VALUES($1,$2,$3,$4,$5,$6)",
+        [
+          id,
+          sessionId,
+          input.workspace,
+          input.prompt,
+          input.policy,
+          input.maxAttempts,
+        ],
+      );
+      await db.query(
+        "INSERT INTO nora_runtime.requests(key,fingerprint,mission_id) VALUES($1,$2,$3)",
+        [key, fingerprint, id],
+      );
+      await event(db, id, "mission.created", {
+        sessionId,
+        workspace: input.workspace,
+        policy: input.policy,
+      });
+      return load(db, id);
+    });
+  }
+  get(id: string) {
+    return transaction(this.pool, (db) => load(db, id));
+  }
+  async list(after: string | undefined, limit: number) {
+    return transaction(this.pool, async (db) => {
+      if (after) await load(db, after);
+      const { rows } = await db.query(
+        "SELECT * FROM nora_runtime.missions WHERE ($1::uuid IS NULL OR (created_at,id)<(SELECT created_at,id FROM nora_runtime.missions WHERE id=$1)) ORDER BY created_at DESC,id DESC LIMIT $2",
+        [after ?? null, limit + 1],
+      );
+      return {
+        items: rows.slice(0, limit).map(missionRow),
+        nextAfter: rows.length > limit ? String(rows[limit - 1].id) : null,
+      };
+    });
+  }
+  async events(id: string, after: number, limit: number) {
+    return transaction(this.pool, async (db) => {
+      await load(db, id);
+      const { rows } = await db.query(
+        "SELECT * FROM nora_runtime.events WHERE mission_id=$1 AND sequence>$2 ORDER BY sequence LIMIT $3",
+        [id, after, limit + 1],
+      );
+      return {
+        items: rows.slice(0, limit).map((r) => ({
+          sequence: Number(r.sequence),
+          kind: String(r.kind),
+          data: r.data as Record<string, unknown>,
+          createdAt: new Date(r.created_at).toISOString(),
+        })),
+        nextAfter:
+          rows.length > limit ? Number(rows[limit - 1].sequence) : null,
+      };
+    });
+  }
+  async requestCancellation(id: string) {
+    return transaction(this.pool, async (db) => {
+      const m = await load(db, id, true);
+      if (!["queued", "running"].includes(m.status)) return m;
+      if (m.cancelRequested) return m;
+      await db.query(
+        "UPDATE nora_runtime.missions SET cancel_requested=true,status=CASE WHEN status='queued' THEN 'cancelled' ELSE status END,version=version+1,updated_at=now() WHERE id=$1",
+        [id],
+      );
+      await event(db, id, "mission.cancelRequested", {});
+      return load(db, id);
+    });
+  }
+  async retry(
+    id: string,
+    version: number,
+    key: string,
+    resolution: "safe-replay" | "effects-accounted-for",
+  ) {
+    return transaction(this.pool, async (db) => {
+      const fingerprint = createHash("sha256")
+        .update(JSON.stringify({ id, version, resolution }))
+        .digest("hex");
+      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+        "request:" + key,
+      ]);
+      const receipt = await db.query(
+        "SELECT * FROM nora_runtime.requests WHERE key=$1",
+        [key],
+      );
+      if (receipt.rows[0]) {
+        if (receipt.rows[0].fingerprint !== fingerprint)
+          throw new DomainError("CONFLICT", "Clé d’opération déjà utilisée.");
+        return load(db, id);
+      }
+      const m = await load(db, id, true);
+      if (m.version !== version)
+        throw new DomainError(
+          "CONFLICT",
+          "La mission a changé. Relis son état.",
+        );
+      if (!["failed", "cancelled", "needs_reconciliation"].includes(m.status))
+        throw new DomainError(
+          "CONFLICT",
+          "Cette mission ne peut pas être remise en file.",
+        );
+      if (
+        m.status === "needs_reconciliation" &&
+        resolution !== "effects-accounted-for"
+      )
+        throw new DomainError(
+          "CONFLICT",
+          "Vérifie les effets de la tentative interrompue avant reprise.",
+        );
+      await db.query(
+        "UPDATE nora_runtime.missions SET status='queued',cancel_requested=false,error_code=null,result=null,max_attempts=greatest(max_attempts,attempt+1),available_at=now(),version=version+1,updated_at=now() WHERE id=$1",
+        [id],
+      );
+      await db.query(
+        "INSERT INTO nora_runtime.requests(key,fingerprint,mission_id) VALUES($1,$2,$3)",
+        [key, fingerprint, id],
+      );
+      await event(db, id, "mission.retryRequested", { resolution });
+      return load(db, id);
+    });
+  }
+  async reconcile(
+    id: string,
+    version: number,
+    key: string,
+    outcome: { status: "succeeded"; result: string } | { status: "cancelled" },
+  ) {
+    return transaction(this.pool, async (db) => {
+      const fingerprint = createHash("sha256")
+        .update(JSON.stringify({ action: "reconcile", id, version, outcome }))
+        .digest("hex");
+      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+        "request:" + key,
+      ]);
+      const receipt = await db.query(
+        "SELECT * FROM nora_runtime.requests WHERE key=$1",
+        [key],
+      );
+      if (receipt.rows[0]) {
+        if (receipt.rows[0].fingerprint !== fingerprint)
+          throw new DomainError("CONFLICT", "Clé d’opération déjà utilisée.");
+        return load(db, id);
+      }
+      const m = await load(db, id, true);
+      if (m.version !== version || m.status !== "needs_reconciliation")
+        throw new DomainError(
+          "CONFLICT",
+          "Relis la mission avant de réconcilier son issue.",
+        );
+      await db.query(
+        "UPDATE nora_runtime.missions SET status=$2,result=$3,error_code=null,version=version+1,updated_at=now() WHERE id=$1",
+        [
+          id,
+          outcome.status,
+          outcome.status === "succeeded" ? outcome.result : null,
+        ],
+      );
+      await db.query(
+        "INSERT INTO nora_runtime.requests(key,fingerprint,mission_id) VALUES($1,$2,$3)",
+        [key, fingerprint, id],
+      );
+      await event(db, id, "mission.reconciled", {
+        status: outcome.status,
+        operatorVerified: true,
+      });
+      return load(db, id);
+    });
+  }
+}

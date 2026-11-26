@@ -1,0 +1,61 @@
+export type MissionStatus =
+  | "queued"
+  | "running"
+  | "succeeded"
+  | "failed"
+  | "cancelled"
+  | "needs_reconciliation";
+export type ExecutionPolicy = "read-only" | "workspace-write";
+export interface MissionInput {
+  workspace: string;
+  prompt: string;
+  sessionId?: string;
+  policy: ExecutionPolicy;
+  maxAttempts: number;
+}
+export interface Mission extends MissionInput {
+  id: string;
+  sessionId: string;
+  status: MissionStatus;
+  attempt: number;
+  version: number;
+  cancelRequested: boolean;
+  result: string | null;
+  errorCode: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface EngineCheckpoint {
+  threadId: string;
+  turnId: string | null;
+}
+export interface Claim {
+  mission: Mission;
+  token: string;
+  checkpoint: EngineCheckpoint | null;
+}
+export interface MissionEvent {
+  sequence: number;
+  kind: string;
+  data: Record<string, unknown>;
+  createdAt: string;
+}
+export interface MissionPage {
+  items: Mission[];
+  nextAfter: string | null;
+}
+export type AttemptOutcome =
+  | { status: "succeeded"; result: string }
+  | {
+      status: "failed" | "needs_reconciliation" | "cancelled";
+      errorCode: string;
+    };
+export class DomainError extends Error {
+  constructor(
+    public readonly code:
+      "INVALID" | "NOT_FOUND" | "CONFLICT" | "UNSUPPORTED" | "LEASE_LOST",
+    message: string,
+  ) {
+    super(message);
+  }
+}

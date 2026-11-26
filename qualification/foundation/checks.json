@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-26T23:53:01.147431+00:00",
+  "typecheck": true,
+  "dependencyBoundariesChecked": 61,
+  "formatCheck": true,
+  "build": true,
+  "unitAndTransport": {
+    "passed": 4,
+    "failed": 0,
+    "postgresExplicitlyExcluded": true
+  },
+  "realPostgresAndHttp": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "dockerImageBuilt": true,
+  "limitations": [
+    "No load test",
+    "No mobile UI, voice or push qualification",
+    "No second harness implementation qualification",
+    "MCP data connections not wired in this foundation"
+  ]
+}

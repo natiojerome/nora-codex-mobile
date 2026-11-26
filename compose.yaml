@@ -1,0 +1,107 @@
+name: nora-harness
+x-app: &app
+  image: ${NORA_IMAGE:-nora-harness:local}
+  build:
+    context: .
+    args:
+      NODE_IMAGE: ${NORA_NODE_IMAGE:-node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530}
+      CODEX_VERSION: 0.167.0
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=128m"]
+  pids_limit: 192
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+x-runtime-env: &runtime-env
+  NORA_DATABASE_URL: postgresql://nora_app:${NORA_DB_APP_PASSWORD:?Run scripts/install-ubuntu.sh}@postgres:5432/nora
+  NORA_WORKSPACES_ROOT: /workspaces
+  NORA_CODEX_HOME: /var/lib/nora/codex
+  NORA_CAPACITY: ${NORA_CAPACITY:-2}
+  NORA_MAX_ATTEMPTS: ${NORA_MAX_ATTEMPTS:-3}
+  NORA_ALLOW_WORKSPACE_WRITE: ${NORA_ALLOW_WORKSPACE_WRITE:-false}
+  NORA_MISSION_TIMEOUT_MS: ${NORA_MISSION_TIMEOUT_MS:-300000}
+services:
+  postgres:
+    image: ${NORA_POSTGRES_IMAGE:-postgres:18.4-bookworm@sha256:1961f96e6029a02c3812d7cb329a3b03a3ac2bb067058dec17b0f5596aca9296}
+    environment:
+      POSTGRES_USER: nora_owner
+      POSTGRES_PASSWORD: ${NORA_DB_ADMIN_PASSWORD:?Run scripts/install-ubuntu.sh}
+      POSTGRES_DB: nora
+    volumes: [database:/var/lib/postgresql]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U nora_owner -d nora"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: ${NORA_POSTGRES_MEMORY:-512m}
+    cpus: ${NORA_POSTGRES_CPUS:-1}
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+  migrate:
+    <<: *app
+    command: [migrate]
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      NORA_MIGRATION_DATABASE_URL: postgresql://nora_owner:${NORA_DB_ADMIN_PASSWORD}@postgres:5432/nora
+      NORA_RUNTIME_DATABASE_PASSWORD: ${NORA_DB_APP_PASSWORD}
+      NORA_CAPACITY: ${NORA_CAPACITY:-2}
+    mem_limit: 256m
+  api:
+    <<: *app
+    command: [api]
+    depends_on:
+      postgres: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    environment:
+      <<: *runtime-env
+      NORA_API_HOST: 0.0.0.0
+      NORA_API_TOKEN_FILE: /run/secrets/api-token
+    ports: ["127.0.0.1:${NORA_API_PORT:-8787}:8787"]
+    volumes:
+      - ${NORA_STATE_DIR:-./state}/secrets/api-token:/run/secrets/api-token:ro
+      - ${NORA_WORKSPACES_DIR:-./workspaces}:/workspaces:ro
+    restart: unless-stopped
+    mem_limit: ${NORA_API_MEMORY:-256m}
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  worker:
+    <<: *app
+    command: [worker]
+    depends_on:
+      postgres: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    environment:
+      <<: *runtime-env
+      NORA_CODEX_UID: 1000
+      NORA_CODEX_GID: 1000
+    # The root supervisor holds DB credentials; the Codex child runs as UID1000
+    # with a minimal environment and cannot read the supervisor's /proc environment.
+    cap_add: [SETUID, SETGID, KILL, CHOWN]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:./deploy/security/worker-seccomp.json
+      - apparmor:nora-harness-worker
+    volumes:
+      - ${NORA_STATE_DIR:-./state}/codex:/var/lib/nora/codex
+      - ${NORA_WORKSPACES_DIR:-./workspaces}:/workspaces
+    restart: unless-stopped
+    stop_grace_period: 20s
+    mem_limit: ${NORA_WORKER_MEMORY:-1g}
+    cpus: ${NORA_WORKER_CPUS:-1}
+volumes:
+  database:

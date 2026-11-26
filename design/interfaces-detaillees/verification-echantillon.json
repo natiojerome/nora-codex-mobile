@@ -1,0 +1,125 @@
+{
+  "at": "2026-11-26T21:06:21.888Z",
+  "renderer": "Chromium / HTML-CSS components, static image production only",
+  "browserErrors": [],
+  "externalRequestsBlocked": true,
+  "screenCount": 4,
+  "screens": [
+    {
+      "id": "S006",
+      "title": "Menu du QG",
+      "format": "mobile",
+      "file": "ecrans/S006.png",
+      "continuation": "ecrans/S006-suite.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "30f2189753412f9c8ad71547b9f5415d447ffce927ce3bd2a5fb86a57d7e457d",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Trouver avec Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S022",
+      "title": "Nora travaille",
+      "format": "mobile",
+      "file": "ecrans/S022.png",
+      "continuation": "ecrans/S022-suite.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "b311f4aba7137c3d8e849e132704c2ba3544d09a881bf172d10e835726491fe0",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Répondre à Nora",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S050",
+      "title": "Créer une récurrence",
+      "format": "mobile",
+      "file": "ecrans/S050.png",
+      "continuation": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "cabbe1fc55a9894a6b117ff9e97361ef5c99c32bf6c1b184b6218e6c172dfd2c",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S099",
+      "title": "Routine créée par la voix",
+      "format": "mobile",
+      "file": "ecrans/S099.png",
+      "continuation": "ecrans/S099-suite.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": [
+        780,
+        1688
+      ],
+      "sha256": "d127659a8f71ca6c7bd5b6d522d7a9f1ecb4e4616f2574b3cb184a565b0b9307",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "images": [],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Continuer à parler",
+          "width": 354,
+          "height": 52,
+          "withinViewport": true
+        }
+      ]
+    }
+  ]
+}

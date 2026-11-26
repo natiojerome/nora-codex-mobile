@@ -1,0 +1,130 @@
+{
+  "at": "2026-11-26T20:38:41.303654+00:00",
+  "passed": true,
+  "scope": "Synthetic French audio -> local ASR -> real Codex app-server -> third-party free model -> native read tool -> local neural TTS -> decoded audio and ASR roundtrip.",
+  "nativeVoice": {
+    "startResponse": {},
+    "firstEvent": {
+      "method": "thread/realtime/error",
+      "params": {
+        "threadId": "01a21993-479b-7761-a728-49406eeefc13",
+        "message": "unexpected status 404 Not Found: realtime websocket handshake failed"
+      }
+    },
+    "audioProduced": false,
+    "events": [
+      {
+        "method": "thread/realtime/error",
+        "message": "unexpected status 404 Not Found: realtime websocket handshake failed"
+      }
+    ]
+  },
+  "cliVersion": "0.167.0",
+  "llm": {
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "provider": "OpenRouter",
+    "pricingVerifiedZero": true,
+    "seconds": 7.541,
+    "usage": {
+      "total": {
+        "totalTokens": 7067,
+        "inputTokens": 6933,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 134,
+        "reasoningOutputTokens": 73
+      },
+      "last": {
+        "totalTokens": 3584,
+        "inputTokens": 3522,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 62,
+        "reasoningOutputTokens": 44
+      },
+      "modelContextWindow": 258400
+    }
+  },
+  "input": {
+    "synthetic": true,
+    "transcript": "Bonjour Nora, lit le fichier mission, donne le statut et le code.",
+    "semanticKeywordsPresent": true
+  },
+  "task": {
+    "toolReadProven": true,
+    "expectedCode": "7499",
+    "answer": "Statut : Le dossier est prêt. Code : 7499.",
+    "codeExact": true
+  },
+  "output": {
+    "tts": "Piper local / fr_FR-siwis-medium",
+    "ttsSeconds": 0.7993467450141907,
+    "asrRoundtrip": "Statue, le dossier est prêt.\nCode 7499.",
+    "codePreserved": true,
+    "audio": {
+      "durationSeconds": 5.055600907029478,
+      "sampleRate": 22050,
+      "channels": 1,
+      "rms": 4738.286717589451,
+      "decodedMp3": true
+    }
+  },
+  "asr": {
+    "implementation": "whisper.cpp",
+    "commit": "79b11911d9d38c4be2fc7dc8b4efeff3324c090f",
+    "model": "base multilingual",
+    "threads": 2
+  },
+  "preparationFailures": [
+    {
+      "stage": "ASR",
+      "tts": "eSpeak-ng",
+      "asr": "tiny",
+      "result": "les réfléchir à mes yeux, les donnes sont statelés sur le corde."
+    },
+    {
+      "stage": "ASR",
+      "tts": "eSpeak-ng",
+      "asr": "base",
+      "result": "Je vous note à l'éreffitier mission, qu'on resta tous les recons."
+    },
+    {
+      "stage": "TTS configuration",
+      "error": "Older Piper binary rejected five multi-codepoint English diphthong entries in newer French voice config.",
+      "resolution": "Removed these unused entries in a separate compatibility config. Neural weights unchanged; French-only qualification."
+    }
+  ],
+  "isolation": {
+    "existingConfigUnchanged": true,
+    "disposableHomeRemoved": true,
+    "chatgptCredentialsCopied": false,
+    "keyWrittenToWorkspace": false
+  },
+  "notTested": [
+    "Real microphone and phone/browser permissions",
+    "Natural speech/noise/accent coverage",
+    "Full duplex and user interruptions",
+    "Streaming speech latency",
+    "Native voice combined with separately authenticated OpenAI audio service",
+    "Other models/providers",
+    "Human perceived sound quality"
+  ],
+  "runtimeArtifacts": {
+    "whisper.cpp/models/ggml-base.bin": {
+      "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+      "bytes": 147951465
+    },
+    "fr_FR-siwis-medium.onnx": {
+      "sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+      "bytes": 63221984
+    },
+    "fr_FR-siwis-medium.onnx.json": {
+      "sha256": "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43",
+      "bytes": 6369
+    },
+    "fr_FR-siwis-medium.compat.json": {
+      "sha256": "772fa48494611b37d23fec36e4b21d3d3bd6c2c62c968699a5fd50cae5ed39b8",
+      "bytes": 3764
+    }
+  }
+}
