@@ -19,3 +19,10 @@ isolée, décrite dans traverse/IMPLEMENTATION.md.
 Traverse est jugé « moyen ». Nouvelle piste Relais : conversation comme accueil,
 panneaux de travail avec retour au fil, menu complet sans onglets, outils du fil
 dans le composeur. Démo indépendante à /lab/relais/. Signal reste conservé.
+
+
+## Index — carnet de missions
+Relais est jugé « bof ». Index explore une nouvelle composition en images : carnet
+à marque-pages latéraux, plan de travail, fiche d’équipe et parcours de connexion.
+Deux planches dans index-carnet/. Pas de nouvelle démo exécutée ou de remplacement
+produit pour cette exploration. Signal reste conservé.
