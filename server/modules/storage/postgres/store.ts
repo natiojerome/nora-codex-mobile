@@ -1,15 +1,20 @@
 import type { Pool } from "pg";
 import type { MissionStore } from "../../../contracts/ports.js";
+import { PostgresSessions } from "./sessions.js";
 import { PostgresMissions } from "./missions.js";
 import { PostgresQueue } from "./queue.js";
 export function createStore(pool: Pool, retryDelayMs: number): MissionStore {
   const missions = new PostgresMissions(pool),
+    sessions = new PostgresSessions(pool),
     queue = new PostgresQueue(pool, retryDelayMs);
   return {
     submit: missions.submit.bind(missions),
     get: missions.get.bind(missions),
     list: missions.list.bind(missions),
-    sessions: missions.sessions.bind(missions),
+    sessions: sessions.list.bind(sessions),
+    createSession: sessions.create.bind(sessions),
+    session: sessions.get.bind(sessions),
+    updateSession: sessions.update.bind(sessions),
     events: missions.events.bind(missions),
     requestCancellation: missions.requestCancellation.bind(missions),
     retry: missions.retry.bind(missions),

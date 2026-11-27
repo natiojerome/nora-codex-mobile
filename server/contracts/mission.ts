@@ -11,7 +11,16 @@ export interface EngineSelection {
   model: string;
   effort: string | null;
 }
+export interface Conversation {
+  id: string;
+  workspace: string;
+  title: string;
+  engine: EngineSelection | null;
+  createdAt: string;
+  updatedAt: string;
+}
 export interface ConversationSummary {
+  title: string;
   id: string;
   prompt: string;
   updatedAt: string;

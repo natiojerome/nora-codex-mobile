@@ -1,3 +1,4 @@
+import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
@@ -79,7 +80,13 @@ try {
   const ctx = await browser.newContext({
     viewport: { width: 320, height: 568 },
   });
+  const sessions = sessionFixture(missions, () => ({
+    provider: "chatgpt",
+    model: "fixture-model",
+    effort: "medium",
+  }));
   const backend = async (r) => {
+    if (await sessions(r)) return;
     const u = new URL(r.request().url()),
       p = u.pathname,
       method = r.request().method(),
@@ -115,11 +122,11 @@ try {
     if (p === "/ui/missions") {
       if (method === "GET") return ok({ items: missions, nextAfter: null });
       firstPayload = body;
-      if (body.sessionId) return fail(404, "NOT_FOUND");
+
       const m = {
         ...body,
         id: randomUUID(),
-        sessionId: durableSession,
+        sessionId: body.sessionId ?? durableSession,
         status: "succeeded",
         result: "Réponse synthétique",
         cancelRequested: false,
@@ -407,7 +414,7 @@ try {
   report.checks.sharedHistoryEscaped = true;
   await page.goto(origin + "/#/S122", { waitUntil: "networkidle" });
   const temporary = await page.evaluate(() =>
-    JSON.parse(sessionStorage.getItem("nora-new-sessions")).at(-1),
+    new URLSearchParams(location.hash.split("?")[1]).get("session"),
   );
   await page.evaluate((id) => {
     localStorage.setItem(
@@ -431,13 +438,13 @@ try {
   await expect(
     page.getByText("Réponse synthétique", { exact: true }),
   ).toBeVisible();
-  expect(firstPayload.sessionId).toBeUndefined();
+  expect(firstPayload.sessionId).toBe(temporary);
   expect(firstPayload.prompt).toContain("Prompt synthétique");
   const scope = await page.evaluate(
     () =>
       JSON.parse(localStorage.getItem("nora-station-v1:prompts"))[0].sessionId,
   );
-  expect(scope).toBe(durableSession);
+  expect(scope).toBe(firstPayload.sessionId);
   report.checks.firstMessageCreatesServerSessionAndKeepsPromptScope = true;
   await capture("first-message");
   for (const [width, height] of [

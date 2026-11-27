@@ -1,3 +1,4 @@
+import { state } from "./state.js";
 import { canonicalId, liveIds, aliases } from "./catalog.js";
 export interface Route {
   id: string;
@@ -33,6 +34,23 @@ export function href(
     throw Error("Unavailable product destination: " + id);
   id = canonicalId(id);
   const q = new URLSearchParams();
+  if (
+    [
+      "S021",
+      "S109",
+      "S110",
+      "S111",
+      "S112",
+      "S113",
+      "S115",
+      "S116",
+      "S121",
+      "S128",
+    ].includes(id) &&
+    state.session &&
+    !params.session
+  )
+    q.set("session", state.session);
 
   for (const [key, value] of Object.entries(params))
     if (value) q.set(key, value);

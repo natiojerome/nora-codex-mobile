@@ -33,6 +33,26 @@ export class Missions {
       .digest("hex");
     return this.store.submit(key, fingerprint, input);
   }
+  async createSession(
+    id: string,
+    workspace: string,
+    engine?: import("../contracts/mission.js").EngineSelection,
+  ) {
+    await this.workspaces.resolve(workspace);
+    return this.store.createSession(id, workspace, engine);
+  }
+  session(id: string) {
+    return this.store.session(id);
+  }
+  updateSession(
+    id: string,
+    patch: {
+      title?: string;
+      engine?: import("../contracts/mission.js").EngineSelection;
+    },
+  ) {
+    return this.store.updateSession(id, patch);
+  }
   get(id: string) {
     return this.store.get(id);
   }

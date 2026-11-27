@@ -382,6 +382,68 @@ export function buildBrowser(options: {
       res,
     );
   });
+  app.put("/ui/sessions/:id", async (req, res) => {
+    const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
+    const body = z
+      .strictObject({ workspace: z.literal("demo") })
+      .parse(req.body);
+    const profile = setup ? (await setup.status()).profile : null;
+    return upstream(
+      "PUT",
+      "/v1/sessions/" + id,
+      {
+        ...body,
+        ...(profile
+          ? {
+              engine: {
+                provider: profile.provider,
+                model: profile.model,
+                effort: profile.effort,
+              },
+            }
+          : {}),
+      },
+      undefined,
+      res,
+    );
+  });
+  app.get("/ui/sessions/:id", (req, res) =>
+    upstream(
+      "GET",
+      "/v1/sessions/" +
+        z.object({ id: z.string().uuid() }).parse(req.params).id,
+      undefined,
+      undefined,
+      res,
+    ),
+  );
+  app.patch("/ui/sessions/:id", async (req, res) => {
+    const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
+    const body = z
+      .strictObject({
+        title: z.string().trim().min(1).max(120).optional(),
+        engine: z
+          .strictObject({
+            provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+            model: z.string().max(200),
+            effort: z.string().max(30).nullable(),
+          })
+          .optional(),
+      })
+      .refine((v) => Object.keys(v).length > 0)
+      .parse(req.body);
+    if (body.engine && setup) {
+      const models = await setup.models(body.engine.provider);
+      const model = models.find((m) => m.id === body.engine!.model);
+      if (
+        !model ||
+        (body.engine.effort !== null &&
+          !model.efforts.includes(body.engine.effort))
+      )
+        return res.code(400).send({ error: { code: "MODEL_NOT_AVAILABLE" } });
+    }
+    return upstream("PATCH", "/v1/sessions/" + id, body, undefined, res);
+  });
   app.get("/ui/sessions", (req, res) => {
     const q = z
       .strictObject({ after: z.string().uuid().optional() })

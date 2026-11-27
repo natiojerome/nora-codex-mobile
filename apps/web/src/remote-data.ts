@@ -1,3 +1,4 @@
+import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
 import { route, go, href, type Route } from "./router.js";
@@ -270,7 +271,7 @@ function projectDetail(id: string) {
           ? ["goal", "task"].includes(i.kind)
           : true,
     );
-  return `<span class="badge">${esc(projectStates[p.status] ?? p.status)}</span><p class="lead">${esc(p.objective)}</p><section class="card"><h2>Prochaine action</h2><p>${esc(p.nextAction || "À définir")}</p></section><div class="data-links">${link("S012", "Réglages du projet", "sliders", { project: p.id })}${link("S010", "Objectifs et tâches", "check", { project: p.id })}${link("S011", "Blocages", "activity", { project: p.id })}</div>${p.description ? `<p class="preserve-lines">${esc(p.description)}</p>` : ""}<div class="data-statistics">${overview.statistics.map((s) => `<span class="badge">${s.count} · ${esc(kinds[s.kind] ?? s.kind)} · ${esc(itemStates[s.kind]?.[s.status] ?? s.status)}</span>`).join("")}</div><div class="actions">${["goal", "task", "blocker", "decision"].map((kind) => button("data-add-item", `+ ${kinds[kind]}`, false, `data-kind="${kind}"`)).join("")}</div>${itemForm()}${items.length ? items.map((i) => `<section class="card data-item"><span class="badge">${esc(kinds[i.kind] ?? i.kind)} · ${esc(itemStates[i.kind]?.[i.status] ?? i.status)}</span><h2>${esc(i.title)}</h2>${i.details ? `<p class="preserve-lines">${esc(i.details)}</p>` : ""}${button("data-edit-item", "Modifier", false, `data-item="${i.id}"`)}</section>`).join("") : empty("Aucun élément dans cette vue", "Ajoute le prochain résultat à atteindre ou une action utile.")}${overview.nextCursor ? button("data-more-items", "Charger la suite") : ""}${link("S007", "Tous les projets", "folder")}`;
+  return `<span class="badge">${esc(projectStates[p.status] ?? p.status)}</span><p class="lead">${esc(p.objective)}</p><section class="card"><h2>Prochaine action</h2><p>${esc(p.nextAction || "À définir")}</p></section><div class="data-links">${link("S012", "Réglages du projet", "sliders", { project: p.id })}${link("S010", "Objectifs et tâches", "check", { project: p.id })}${link("S011", "Blocages", "activity", { project: p.id })}</div>${p.description ? `<p class="preserve-lines">${esc(p.description)}</p>` : ""}<div class="data-statistics">${overview.statistics.map((s) => `<span class="badge">${s.count} · ${esc(kinds[s.kind] ?? s.kind)} · ${esc(itemStates[s.kind]?.[s.status] ?? s.status)}</span>`).join("")}</div><div class="actions">${["goal", "task", "blocker", "decision"].map((kind) => button("data-add-item", `+ ${kinds[kind]}`, false, `data-kind="${kind}"`)).join("")}</div>${items.length ? items.map((i) => `<section class="card data-item"><span class="badge">${esc(kinds[i.kind] ?? i.kind)} · ${esc(itemStates[i.kind]?.[i.status] ?? i.status)}</span><h2>${esc(i.title)}</h2>${i.details ? `<p class="preserve-lines">${esc(i.details)}</p>` : ""}${button("data-edit-item", "Modifier", false, `data-item="${i.id}"`)}</section>`).join("") : empty("Aucun élément dans cette vue", "Ajoute le prochain résultat à atteindre ou une action utile.")}${overview.nextCursor ? button("data-more-items", "Charger la suite") : ""}${link("S007", "Tous les projets", "folder")}`;
 }
 function connections() {
   const names: Record<string, string> = {
@@ -279,16 +280,64 @@ function connections() {
     memory: "Mémoire",
     vault: "Coffre",
   };
-  return `<p class="lead">Connexions MCP</p><p>Serveur de données · mcps.natio.re</p><section class="card mcp-engine"><div class="flex between"><div><h2>Outils Projets pour Nora</h2><p>Recherche et lecture de fiches dans les nouvelles conversations. Aucune modification de projet par le modèle. Maximum 12 appels par demande.</p></div><button class="mcp-toggle ${projectTools ? "enabled" : ""}" role="switch" aria-checked="${projectTools}" aria-label="Outils Projets pour les nouvelles conversations" data-action="data-toggle-project-tools" ${busy ? "disabled" : ""}><span></span></button></div><small>${projectTools ? "Activés pour les nouvelles conversations" : "Désactivés pour le moteur"}</small></section>${services.map((s) => `<section class="card mcp-service"><div class="flex between"><h2>${esc(names[s.id] ?? s.id)}</h2><span class="badge ${s.connected ? "" : "warn"}">${s.connected ? "Connecté" : s.configured ? "Accès à rétablir" : "À autoriser"}</span></div><p>${s.id === "projects" ? "Projets et objectifs dans l’interface. Deux outils de lecture peuvent être activés pour Nora." : s.id === "conversations" ? "Consultation de l’historique partagé. Les nouveaux échanges sont enregistrés sur cette installation." : s.id === "memory" ? "Connexion reconnue. Les outils mémoire ne sont pas encore exposés au moteur." : "Connexion reconnue. Aucun secret de ce coffre n’est transmis au modèle."}</p>${s.toolDetails?.length ? `<details class="mcp-tools"><summary>${s.tools} outils découverts</summary>${s.toolDetails.map((t) => `<div><code>${esc(t.name)}</code><small>${t.readOnly === true ? "Lecture" : t.readOnly === false ? "Peut modifier des données" : "Droits non précisés"}</small><p>${esc(t.description)}</p></div>`).join("")}</details>` : ""}${s.id === "projects" && s.connected ? link("S007", "Ouvrir mes projets", "folder") : s.id === "conversations" && s.connected ? link("S019", "Voir les conversations", "book") : s.id === "conversations" && (!s.configured || s.error === "DATA_AUTH_REQUIRED") ? button("data-connect-history", s.configured ? "Rétablir l’historique" : "Connecter l’historique", true) : ""}</section>`).join("")}${connect ? `<section class="card"><h2>Autoriser Conversations</h2><p>Confirme le compte MCP ${esc(state.account?.account?.email ?? "")}. Une clé du service Conversations sera créée pour cette installation. Nora l’utilise actuellement pour consulter l’historique. Les accès existants sont conservés.</p><form id="data-history-form" class="data-form"><label class="field"><span>Mot de passe du compte MCP</span><input name="password" type="password" autocomplete="current-password" maxlength="1024" required></label><label class="check-row"><input type="checkbox" name="consent" required><span>Autoriser Conversations pour cette installation.</span></label><button class="button primary" ${busy ? "disabled" : ""}>Autoriser Conversations</button></form>${button("data-close-editor", "Annuler")}</section>` : ""}`;
+  return `<p class="lead">Connexions MCP</p><p>Serveur de données · mcps.natio.re</p><section class="card mcp-engine"><div class="flex between"><div><h2>Outils Projets pour Nora</h2><p>Recherche et lecture de fiches dans les nouvelles conversations. Aucune modification de projet par le modèle. Maximum 12 appels par demande.</p></div><button class="mcp-toggle ${projectTools ? "enabled" : ""}" role="switch" aria-checked="${projectTools}" aria-label="Outils Projets pour les nouvelles conversations" data-action="data-toggle-project-tools" ${busy ? "disabled" : ""}><span></span></button></div><small>${projectTools ? "Activés pour les nouvelles conversations" : "Désactivés pour le moteur"}</small></section>${services.map((s) => `<section class="card mcp-service"><div class="flex between"><h2>${esc(names[s.id] ?? s.id)}</h2><span class="badge ${s.connected ? "" : "warn"}">${s.connected ? "Connecté" : s.configured ? "Accès à rétablir" : "À autoriser"}</span></div><p>${s.id === "projects" ? "Projets et objectifs dans l’interface. Deux outils de lecture peuvent être activés pour Nora." : s.id === "conversations" ? "Consultation de l’historique partagé. Les nouveaux échanges sont enregistrés sur cette installation." : s.id === "memory" ? "Connexion reconnue. Les outils mémoire ne sont pas encore exposés au moteur." : "Connexion reconnue. Aucun secret de ce coffre n’est transmis au modèle."}</p>${s.toolDetails?.length ? `<details class="mcp-tools"><summary>${s.tools} outils découverts</summary>${s.toolDetails.map((t) => `<div><code>${esc(t.name)}</code><small>${t.readOnly === true ? "Lecture" : t.readOnly === false ? "Peut modifier des données" : "Droits non précisés"}</small><p>${esc(t.description)}</p></div>`).join("")}</details>` : ""}${s.id === "projects" && s.connected ? link("S007", "Ouvrir mes projets", "folder") : s.id === "conversations" && s.connected ? link("S019", "Voir les conversations", "book") : s.id === "conversations" && (!s.configured || s.error === "DATA_AUTH_REQUIRED") ? button("data-connect-history", s.configured ? "Rétablir l’historique" : "Connecter l’historique", true) : ""}</section>`).join("")}`;
+}
+function historyForm() {
+  return `<section class="card"><h2>Autoriser Conversations</h2><p>Confirme le compte MCP ${esc(state.account?.account?.email ?? "")}. Une clé du service Conversations sera créée pour cette installation. Nora l’utilise actuellement pour consulter l’historique. Les accès existants sont conservés.</p><form id="data-history-form" class="data-form"><label class="field"><span>Mot de passe du compte MCP</span><input name="password" type="password" autocomplete="current-password" maxlength="1024" required></label><label class="check-row"><input type="checkbox" name="consent" required><span>Autoriser Conversations pour cette installation.</span></label><button class="button primary" ${busy ? "disabled" : ""}>Autoriser Conversations</button></form>${button("data-close-editor", "Annuler")}</section>`;
+}
+export function closeDataOverlay() {
+  editor = null;
+  connect = false;
+  error = "";
+  const r = route();
+  if (r.id === "S008") go("S007");
+  if (r.id === "S012") go("S009", { project: r.project });
+}
+export function renderDataOverlay() {
+  const r = route();
+  let content = "",
+    title = "",
+    kind = "";
+  if (editor) {
+    content = itemForm();
+    title = "Élément du projet";
+    kind = "data-item";
+  } else if (connect) {
+    content = historyForm();
+    title = "Connecter l’historique MCP";
+    kind = "data-history";
+  } else if (r.id === "S008" || r.id === "S012") {
+    content = loading
+      ? '<p role="status">Chargement…</p>'
+      : projectForm(r.id === "S008");
+    title = r.id === "S008" ? "Nouveau projet" : "Modifier le projet";
+    kind = "data-project";
+  }
+  if (kind) {
+    const saved = pending();
+    if (saved && kind !== "data-history")
+      content =
+        note(
+          "Une création reste à vérifier. La même demande sera réutilisée, sans doublon.",
+        ) +
+        `<p>${esc(saved.body.name ?? saved.body.title ?? "")}</p>` +
+        button("data-retry-create", "Vérifier la création", true);
+    showOverlay(
+      kind,
+      title,
+      (error ? `<p role="alert" class="account-error">${esc(error)}</p>` : "") +
+        content,
+    );
+  } else if (overlayKind()?.startsWith("data-")) closeOverlay();
 }
 export function dataPage(meta: Screen) {
   let body = "",
     title = meta.title;
   if (meta.id === "S007")
     body = `<form id="data-search-form" class="data-form"><label class="field"><span>Rechercher un projet</span><input name="query" type="search" value="${esc(query)}" maxlength="200"></label>${select("status", "Afficher", { "": "Tous les états", ...projectStates }, filter)}<button class="button soft">Rechercher</button></form>${link("S008", "Nouveau projet", "plus")}${projects.length ? projects.map((p) => `<a class="project-card card" href="${href("S009", { project: p.id })}"><span class="badge">${esc(projectStates[p.status] ?? p.status)}</span><h2>${esc(p.name)}</h2><p>${esc(p.objectiveExcerpt ?? p.objective ?? "")}</p><small>${esc(stamp(p.updatedAt))}</small></a>`).join("") : loading ? "" : empty("Aucun projet dans cette vue", "Crée un projet ou modifie les filtres.")}${next ? button("data-more-projects", "Charger d’autres projets") : ""}`;
-  else if (meta.id === "S008") body = projectForm(true);
+  else if (meta.id === "S008") body = link("S007", "Mes projets", "folder");
   else if (meta.id === "S012") {
-    body = projectForm(false);
+    body = projectDetail("S009");
     title = "Réglages du projet";
   } else if (meta.id === "S061") body = connections();
   else {
@@ -298,7 +347,7 @@ export function dataPage(meta: Screen) {
   const saved = pending();
   return frame(
     meta,
-    `${loading ? '<p role="status">Chargement des données MCP…</p>' : ""}${error ? `<p role="alert" class="account-error">${esc(error)}</p>` : ""}${saved ? note("Une création reste à vérifier. Réutiliser la même demande évite un doublon.") + button("data-retry-create", "Vérifier la création", true) : ""}${body}${button("data-refresh", "Actualiser")}`,
+    `${loading ? '<p role="status">Chargement des données MCP…</p>' : ""}${error && !editor && !connect && !["S008", "S012"].includes(meta.id) ? `<p role="alert" class="account-error">${esc(error)}</p>` : ""}${saved && !editor && !connect && !["S008", "S012"].includes(meta.id) ? note("Une création reste à vérifier. Réutiliser la même demande évite un doublon.") + button("data-retry-create", "Vérifier la création", true) : ""}${body}${button("data-refresh", "Actualiser")}`,
     { title },
   );
 }
@@ -441,8 +490,18 @@ export async function dataAction(
     if (action === "data-retry-create") {
       const saved = pending();
       if (saved) {
-        await request(saved.path, "POST", saved.body);
+        const result = await request<{ id: string }>(
+          saved.path,
+          "POST",
+          saved.body,
+        );
         sessionStorage.removeItem("nora-project-create");
+        editor = null;
+        if (saved.path === "/projects") go("S009", { project: result.id });
+        else {
+          const parent = /^\/projects\/([a-f0-9-]+)\/items$/.exec(saved.path);
+          if (parent) go("S010", { project: parent[1] });
+        }
         await prepareDataRoute(route(), render);
         notify("Création vérifiée.");
       }

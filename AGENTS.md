@@ -70,3 +70,8 @@ Ce projet construit une assistante mobile autour du moteur Codex CLI. Lire `CADR
   une auto-revue d’une revue indépendante.
 - Vérifier les images et la géométrie sur petit écran avec des données remplies,
   des noms longs et une réponse visible. Compter des routes ne suffit pas.
+
+## Parcours et overlays
+- Dans une vue existante, les actions Ajouter/Modifier/Connecter ouvrent un dialog visible, avec validation accessible et erreurs dans ce dialog. Ne jamais insérer un formulaire en fin de page après un clic.
+- Une conversation existe au serveur avant son premier message. Son identifiant reste dans les URLs des écrans liés. Recharger, revenir des Prompts ou des réglages, et reprendre depuis le QG ne créent pas un autre fil.
+- Distinguer les connexions fournisseurs, le défaut des nouveaux fils et le modèle propre à une conversation. Tester ces parcours de bout en bout, y compris depuis un navigateur sans stockage local.

@@ -61,6 +61,7 @@ test(
       assert.deepEqual(await migrate(admin), [
         "001_runtime.sql",
         "002_conversation_engine.sql",
+        "003_durable_conversations.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
@@ -175,6 +176,59 @@ test(
                 engine,
               }),
             /autre demande/,
+          );
+          await reset();
+        },
+      );
+      await t.test(
+        "Empty conversations and their title/model persist independently of missions and defaults",
+        async () => {
+          const id = randomUUID(),
+            engine = {
+              provider: "chatgpt" as const,
+              model: "one",
+              effort: "low",
+            };
+          await service.createSession(id, "one", engine);
+          await service.createSession(id, "one", {
+            ...engine,
+            model: "must-not-replace",
+          });
+          assert.equal(
+            (await service.sessions(undefined, 10)).items[0]?.id,
+            id,
+          );
+          assert.equal((await service.session(id)).engine?.model, "one");
+          await service.updateSession(id, {
+            title: "Fil durable",
+            engine: { ...engine, model: "two" },
+          });
+          const restarted = new Missions(
+            createStore(pool, 1),
+            workspaces,
+            { maxAttempts: 3, allowWorkspaceWrite: true },
+            codexCapabilities,
+          );
+          assert.equal((await restarted.session(id)).title, "Fil durable");
+          assert.equal((await restarted.session(id)).engine?.model, "two");
+          const first = await restarted.submit(randomUUID(), {
+              ...defaults,
+              sessionId: id,
+            }),
+            second = await restarted.submit(randomUUID(), {
+              ...defaults,
+              sessionId: id,
+              prompt: "next",
+            });
+          assert.equal(first.engine?.model, "two");
+          assert.equal(second.sessionId, id);
+          assert.equal(
+            (await restarted.sessions(undefined, 10)).items.length,
+            1,
+          );
+          await assert.rejects(
+            () => service.createSession(id, "two"),
+            /workspace/,
           );
           await reset();
         },

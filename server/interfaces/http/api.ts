@@ -5,6 +5,11 @@ import type { Missions } from "../../application/missions.js";
 import { DomainError } from "../../contracts/mission.js";
 const id = z.string().uuid(),
   positive = z.coerce.number().int().positive();
+const engineSchema = z.strictObject({
+  provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+  model: z.string().regex(/^[A-Za-z0-9._:/-]{1,200}$/),
+  effort: z.string().max(30).nullable(),
+});
 const submitSchema = z
   .object({
     workspace: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/),
@@ -151,6 +156,32 @@ export function buildApi(
       Math.min(q.limit ?? options.pageSize, options.pageSize),
       q.sessionId,
     );
+  });
+  app.put("/v1/sessions/:id", async (req) => {
+    const session = id.parse(z.object({ id }).parse(req.params).id);
+    const b = z
+      .strictObject({
+        workspace: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/),
+        engine: engineSchema.optional(),
+      })
+      .parse(req.body);
+    return missions.createSession(session, b.workspace, b.engine);
+  });
+  app.get("/v1/sessions/:id", (req) =>
+    missions.session(z.object({ id }).parse(req.params).id),
+  );
+  app.patch("/v1/sessions/:id", (req) => {
+    const b = z
+      .strictObject({
+        title: z.string().trim().min(1).max(120).optional(),
+        engine: engineSchema.optional(),
+      })
+      .refine((v) => Object.keys(v).length > 0)
+      .parse(req.body);
+    return missions.updateSession(z.object({ id }).parse(req.params).id, {
+      ...(b.title !== undefined ? { title: b.title } : {}),
+      ...(b.engine ? { engine: b.engine } : {}),
+    });
   });
   app.get("/v1/sessions", async (req) => {
     const q = z

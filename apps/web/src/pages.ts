@@ -1,8 +1,13 @@
-import { conversations, historyErrors } from "./conversations.js";
+import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
+import {
+  conversations,
+  historyErrors,
+  lastConversation,
+} from "./conversations.js";
 import { dataPage, dataRoute, sharedHistory } from "./remote-data.js";
 import { navigation, type Screen } from "./catalog.js";
 import { state } from "./state.js";
-import { route, href } from "./router.js";
+import { route, href, go } from "./router.js";
 import { prompts, preferences, archived } from "./store.js";
 import { esc, statuses } from "./ui.js";
 import { icon } from "./design-kit.js";
@@ -76,16 +81,24 @@ function promptForm(edit: boolean) {
 }
 function conversation() {
   const problem = historyErrors.get(state.session ?? "");
-  if (problem?.missing)
+  if (problem)
     return (
       empty(
-        "Conversation introuvable",
-        "Ce fil n’existe pas sur cette installation.",
-      ) + action("new-chat", "Nouvelle conversation", "newchat")
+        problem.missing
+          ? "Conversation introuvable"
+          : "Historique indisponible",
+        problem.missing
+          ? "Ce fil n’existe pas sur cette installation."
+          : "Réessaie de charger ce fil. Aucun nouveau fil n’a été créé.",
+      ) +
+      action("conversation-retry", "Réessayer", "refresh") +
+      link("S019", "Mes conversations", "book")
     );
   const history = state.missions
     .filter((m) => m.sessionId === state.session)
     .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  if (!history.length && conversations.loading)
+    return `<div class="conversation-loading" role="status"><span class="spinner"></span> Chargement de la conversation…</div>`;
   return history.length
     ? (conversations.historyNext.get(state.session ?? "")
         ? action("conversation-more", "Messages précédents", "plus")
@@ -145,7 +158,7 @@ export function actual(meta: Screen): string | null {
           ? `<section class="card soft"><h3>Suivi des demandes</h3><p>${state.missions.filter(busy).length} en cours parmi les demandes chargées</p>${link("S037", "Voir l’activité", "activity")}</section>${state.missions.length ? `<h3>Dernièrement</h3>${missionRows(state.missions.slice(-3).reverse())}` : empty("On commence ?", "Ta première demande apparaîtra ici.")}`
           : access());
       body = `<div class="home-dashboard"><div>${body}</div><aside class="desktop-home-panel"><img src="/assets/drone.png" alt=""><h2>Écrire à Nora</h2><p>Confie une demande, fais le point ou reprends une conversation.</p>${link("S021", "Écrire à Nora", "pen")}${link("S019", "Mes conversations", "book")}</aside></div>`;
-      footer = `<footer class="footer"><a class="button primary" href="${href("S122")}">${icon("pen", 20)}Écrire à Nora</a></footer>`;
+      footer = `<footer class="footer"><a class="button primary" href="${href(state.session || lastConversation() || state.missions.length ? "S021" : "S122")}">${icon("book", 20)}${state.session || lastConversation() || state.missions.length ? "Reprendre la conversation" : "Écrire à Nora"}</a></footer>`;
       break;
     case "S006":
       pageTitle = "Menu";
@@ -194,7 +207,12 @@ export function actual(meta: Screen): string | null {
           ? ids
               .map(
                 (id) =>
-                  link("S021", sessionTitle(id), "book", { session: id }) +
+                  (() => {
+                    const summary = conversations.items.find(
+                      (s) => s.id === id,
+                    );
+                    return `<a class="route-row conversation-entry" href="${href("S021", { session: id })}"><span class="rowicon">${icon("book", 18)}</span><span class="conversation-row-copy"><strong>${esc(sessionTitle(id))}</strong><small>${summary ? esc(stamp(summary.updatedAt)) : ""}${summary?.engine ? " · " + esc(summary.engine.model) : ""}</small></span>${icon("chevron", 16)}</a>`;
+                  })() +
                   (state.showArchived
                     ? `<button class="button text" data-action="restore-conversation" data-session="${id}">Restaurer sur cet appareil</button>`
                     : ""),
@@ -279,7 +297,7 @@ export function actual(meta: Screen): string | null {
       break;
     case "S110":
     case "S111":
-      body = promptForm(meta.id === "S111");
+      body = promptList();
       break;
     case "S112": {
       const p = prompts().find((x) => x.id === route().prompt);
@@ -301,10 +319,10 @@ export function actual(meta: Screen): string | null {
     default:
       return null;
   }
-  if (meta.id === "S116") {
-    body = `<div class="sheet"><div class="handle"></div><h2>Réglages de conversation</h2><span class="badge">Configuration du serveur</span>${body}</div>`;
-    footer =
-      '<footer class="footer"><button class="button primary" data-go="S021">Terminé</button></footer>';
+  if (["S116", "S128"].includes(meta.id)) {
+    body = conversation();
+    chat = true;
+    pageTitle = state.session ? sessionTitle(state.session) : "Conversation";
   }
   return frame(meta, body, {
     title: pageTitle,
@@ -313,4 +331,28 @@ export function actual(meta: Screen): string | null {
     footer,
     noNav: ["S006", "S039", "S040", "S085", "S125"].includes(meta.id),
   });
+}
+
+export function closePageOverlay() {
+  const id = route().id;
+  if (["S110", "S111"].includes(id)) go("S109");
+  else if (["S116", "S128"].includes(id))
+    go("S021", { session: state.session });
+}
+export function renderPageOverlay() {
+  const r = route();
+  if (["S110", "S111"].includes(r.id)) {
+    showOverlay(
+      "prompt",
+      r.id === "S110" ? "Nouveau prompt" : "Modifier le prompt",
+      promptForm(r.id === "S111"),
+    );
+  } else if (["S116", "S128"].includes(r.id)) {
+    showOverlay(
+      "conversation-settings",
+      "Cette conversation",
+      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("model-open", "Fournisseur et modèle", "cpu")}${link("S113", "Prompts de ce fil", "file")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages chargés", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
+    );
+  } else if (["prompt", "conversation-settings"].includes(overlayKind() ?? ""))
+    closeOverlay();
 }

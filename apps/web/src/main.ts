@@ -1,5 +1,11 @@
-import { dataAction, submitData, prepareDataRoute } from "./remote-data.js";
-import { newSession, isNewSession } from "./store.js";
+import {
+  dataAction,
+  submitData,
+  prepareDataRoute,
+  renderDataOverlay,
+  closeDataOverlay,
+} from "./remote-data.js";
+import { isNewSession } from "./store.js";
 import {
   enginePage,
   engineAction,
@@ -8,6 +14,9 @@ import {
   changeEngineModel,
   prepareEngineRoute,
   filterEngineCatalog,
+  renderProviderOverlay,
+  closeProviderOverlay,
+  connectProvider,
 } from "./engine-setup.js";
 import {
   onboarding,
@@ -18,7 +27,7 @@ import {
 import { loadCatalog, screenById, catalog } from "./catalog.js";
 import { route, go } from "./router.js";
 import { state } from "./state.js";
-import { actual } from "./pages.js";
+import { actual, renderPageOverlay, closePageOverlay } from "./pages.js";
 import {
   perform,
   submitForm,
@@ -27,17 +36,28 @@ import {
   journal,
   pendingSession,
 } from "./actions.js";
-import { request } from "./api.js";
+import { request, ApiError } from "./api.js";
 import { preferences } from "./store.js";
 import { notify, esc } from "./ui.js";
 import { applyHtml as patchHtml } from "./dom.js";
-import { modelAction, filterPicker, saveConversationModel } from "./models.js";
+import {
+  modelAction,
+  filterPicker,
+  saveConversationModel,
+  openModels,
+} from "./models.js";
 import { toggleVoice, readMessage, stopVoice } from "./voice.js";
 import {
+  conversations,
+  historyErrors,
   switchDraft,
   loadHistory,
   loadSessions,
   loadProgress,
+  readSession,
+  createConversation,
+  lastConversation,
+  rememberConversation,
   progress,
 } from "./conversations.js";
 const root = document.querySelector<HTMLDivElement>("#app")!;
@@ -45,7 +65,7 @@ function applyHtml(markup: string) {
   patchHtml(root, markup);
 }
 
-export function render() {
+function renderPage() {
   if (!catalog.length) return;
   const r = route();
   const pref = preferences();
@@ -97,6 +117,12 @@ export function render() {
     if (content) content.scrollTop = oldScroll;
   }
 }
+export function render() {
+  renderPage();
+  renderDataOverlay();
+  renderPageOverlay();
+  renderProviderOverlay();
+}
 function error(e: unknown) {
   if (!state.authenticated && state.initialized) render();
   notify(e instanceof Error ? e.message : "L’action n’a pas pu être terminée.");
@@ -113,6 +139,19 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name === "conversation-retry") {
+    void navigate().catch(error);
+    return;
+  }
+  if (name === "close-panel") {
+    closeDataOverlay();
+    closePageOverlay();
+    closeProviderOverlay();
+  }
+  if (name === "model-open-default") {
+    void openModels("default").catch(error);
+    return;
+  }
   if (name.startsWith("model-")) {
     void modelAction(name, target, render).catch(error);
     return;
@@ -157,7 +196,7 @@ document.addEventListener("submit", (event) => {
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
   if (form.id === "conversation-model-form") {
-    saveConversationModel(form, render);
+    void saveConversationModel(form, render).catch(error);
     return;
   }
   if (form.id.startsWith("data-")) {
@@ -177,7 +216,7 @@ document.addEventListener("submit", (event) => {
     return;
   }
   try {
-    submitForm(form, render);
+    void submitForm(form, render).catch(error);
   } catch (e) {
     error(e);
   }
@@ -242,20 +281,78 @@ async function navigate() {
   await prepareDataRoute(r, render);
   if (ticket !== navigationGeneration) return;
   if (r.id === "S113") state.promptTab = "active";
-  if (r.id === "S122" && !r.session && state.authenticated && !r.design)
-    switchDraft(newSession());
-  if (r.session) {
-    if (state.session !== r.session) stopVoice();
+  const chat = ["S021", "S122"].includes(r.id);
+  if (chat && state.authenticated) {
+    let id = r.session;
+    if (r.id === "S122") {
+      id ??= crypto.randomUUID();
+      history.replaceState(
+        { nora: true },
+        "",
+        location.pathname + "#/S122?session=" + id,
+      );
+      switchDraft(id);
+      conversations.loading = true;
+      render();
+      try {
+        await createConversation(id);
+      } catch (e) {
+        conversations.loading = false;
+        historyErrors.set(id, {
+          missing: false,
+          message: (e as Error).message,
+        });
+        error(e);
+        render();
+        return;
+      }
+    } else {
+      id ??= state.session ?? pendingSession() ?? lastConversation();
+      if (!id) {
+        await loadSessions();
+        id = conversations.items[0]?.id;
+      }
+      if (!id) {
+        id = crypto.randomUUID();
+        await createConversation(id);
+      }
+      if (isNewSession(id)) await createConversation(id);
+      switchDraft(id);
+    }
+    if (ticket !== navigationGeneration) return;
+    history.replaceState(
+      { nora: true },
+      "",
+      location.pathname +
+        "#/S021?session=" +
+        id +
+        (r.mission ? "&mission=" + r.mission : ""),
+    );
+    state.selectedMission = r.mission;
+    conversations.loading = true;
+    render();
+    try {
+      await readSession(id);
+    } catch (e) {
+      historyErrors.set(id, {
+        missing: e instanceof ApiError && e.status === 404,
+        message: (e as Error).message,
+      });
+      error(e);
+      render();
+      return;
+    }
+    rememberConversation(id);
+  } else if (r.session) {
     switchDraft(r.session);
+    try {
+      await readSession(r.session);
+      if (["S116", "S128"].includes(r.id)) await loadHistory(r.session);
+    } catch (e) {
+      error(e);
+    }
   }
   if (r.mission) state.selectedMission = r.mission;
-  if (
-    ["S021", "S022", "S023", "S122"].includes(r.id) &&
-    state.authenticated &&
-    !r.design &&
-    !state.session
-  )
-    switchDraft(pendingSession() ?? newSession());
   render();
   if (
     state.authenticated &&
@@ -329,9 +426,17 @@ async function start() {
 }
 document.addEventListener("change", (event) => {
   const input = event.target;
-  if (input instanceof HTMLElement && input.id.startsWith("model-")) {
+  if (
+    input instanceof HTMLElement &&
+    input.id.startsWith("model-") &&
+    input.id !== "model-provider"
+  ) {
     filterPicker();
     filterEngineCatalog();
+    return;
+  }
+  if (input instanceof HTMLSelectElement && input.id === "model-provider") {
+    void modelAction("model-provider", input, render).catch(error);
     return;
   }
   if (input instanceof HTMLSelectElement && input.id === "engine-model")
@@ -404,3 +509,30 @@ document.addEventListener("nora-network", (event) => {
 root.innerHTML =
   '<div class="initial-loading" role="status">Nora · Chargement de ton espace…</div>';
 void start();
+
+document.querySelector("#settings")?.addEventListener("cancel", () => {
+  closeDataOverlay();
+  closePageOverlay();
+  closeProviderOverlay();
+});
+document.addEventListener("nora-connect-provider", (event) => {
+  const value = (
+    event as CustomEvent<{
+      provider: string;
+      scope: "conversation" | "default";
+    }>
+  ).detail;
+  connectProvider(value.provider, value.scope);
+  render();
+});
+
+document
+  .querySelector<HTMLDialogElement>("#settings")
+  ?.addEventListener("close", () => {
+    const dialog = document.querySelector<HTMLDialogElement>("#settings")!;
+    if (!dialog.open) {
+      dialog.replaceChildren();
+      delete dialog.dataset.overlay;
+      dialog.className = "";
+    }
+  });

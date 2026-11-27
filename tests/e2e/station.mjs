@@ -1,3 +1,4 @@
+import { sessionFixture } from "./session-fixture.mjs";
 // Browser UI qualification against isolated HTTP fixtures. No real LLM or user data.
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
@@ -58,7 +59,9 @@ try {
     viewport: { width: 320, height: 568 },
     permissions: ["clipboard-read", "clipboard-write"],
   });
+  const sessions = sessionFixture(missions);
   await context.route("**/ui/**", async (r) => {
+    if (await sessions(r)) return;
     const req = r.request(),
       u = new URL(req.url()),
       name = u.pathname.slice(3);
@@ -231,7 +234,13 @@ try {
   });
   for (const meta of screens) {
     await page.evaluate((id) => (location.hash = "/" + id), meta.id);
-    await expect(page.locator(".actual")).toBeVisible();
+    await expect(
+      page.locator(
+        `[data-screen="${["S001", "S002"].includes(meta.id) ? "S002" : meta.id === "S122" ? "S021" : meta.id}"]`,
+      ),
+    ).toBeVisible();
+    if (["S021", "S122"].includes(meta.id))
+      await page.locator(".conversation-loading").waitFor({ state: "hidden" });
     expect(
       await page
         .locator(
@@ -385,8 +394,16 @@ try {
   await page
     .getByRole("button", { name: "Voir mes conversations", exact: true })
     .click();
-  await expect(page.locator('.route-row[href*="session="]')).toHaveCount(1);
-  await page.locator('.route-row[href*="session="]').click();
+  await expect(
+    page.locator(
+      `.route-row[href^="#/S021?"][href*="session=${missions[0].sessionId}"]`,
+    ),
+  ).toBeVisible();
+  await page
+    .locator(
+      `.route-row[href^="#/S021?"][href*="session=${missions[0].sessionId}"]`,
+    )
+    .click();
   report.archiveAndRestore = true;
   if (
     !postRecords[0].prompt.includes(

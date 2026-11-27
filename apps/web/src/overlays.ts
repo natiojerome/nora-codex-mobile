@@ -1,0 +1,40 @@
+import { applyHtml } from "./dom.js";
+import { esc } from "./ui.js";
+import { icon } from "./design-kit.js";
+export function overlayKind() {
+  return document.querySelector<HTMLDialogElement>("#settings")?.dataset
+    .overlay;
+}
+export function closeOverlay() {
+  const dialog = document.querySelector<HTMLDialogElement>("#settings");
+  if (dialog) {
+    dialog.close();
+    dialog.replaceChildren();
+    delete dialog.dataset.overlay;
+    dialog.className = "";
+  }
+}
+export function showOverlay(kind: string, title: string, content: string) {
+  const dialog = document.querySelector<HTMLDialogElement>("#settings")!;
+  const template = document.createElement("template");
+  template.innerHTML = content;
+  const form = template.content.querySelector<HTMLFormElement>("form[id]");
+  const submit = form?.querySelector<HTMLButtonElement>(
+    'button.primary:not([type="button"])',
+  );
+  let footer = "";
+  if (submit && form) {
+    submit.setAttribute("form", form.id);
+    footer = submit.outerHTML;
+    submit.remove();
+  }
+  const html = `<header class="panel-head"><h2>${esc(title)}</h2><button type="button" class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></header><div class="overlay-body">${template.innerHTML}</div>${footer ? `<footer class="overlay-actions">${footer}</footer>` : ""}`;
+  if (dialog.dataset.overlay === kind && dialog.open) applyHtml(dialog, html);
+  else {
+    dialog.className = "work-overlay";
+    dialog.dataset.overlay = kind;
+    dialog.innerHTML = html;
+  }
+  dialog.setAttribute("aria-label", title);
+  if (!dialog.open) dialog.showModal();
+}

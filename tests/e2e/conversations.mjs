@@ -1,3 +1,4 @@
+import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
@@ -84,7 +85,13 @@ try {
     viewport: { width: 320, height: 568 },
     permissions: ["microphone"],
   });
+  const sessions = sessionFixture(missions, () => ({
+    provider: "chatgpt",
+    model: "small",
+    effort: "low",
+  }));
   await context.route("**/ui/**", async (route) => {
+    if (await sessions(route)) return;
     const req = route.request(),
       url = new URL(req.url()),
       p = url.pathname;
@@ -343,10 +350,9 @@ try {
   await page.goto(origin + "/#/S021?session=" + second);
   await expect(page.locator(".engine-model-label")).toHaveText("small");
   await page.locator('[data-action="model-open"]').click();
-  await page
-    .locator('[data-action="model-provider"][data-provider="openrouter"]')
-    .click();
+  await page.locator("#model-provider").selectOption("openrouter");
   await expect(page.locator("#model-results .model-card")).toHaveCount(5);
+  await page.locator(".model-filter-options summary").click();
   await page.locator("#model-cost").selectOption("free");
   await expect(page.locator("#model-results .model-card")).toHaveCount(2);
   await page.locator("#model-tools").check();
@@ -365,6 +371,7 @@ try {
   await page.locator("#model-search").fill("");
   await page.locator('[data-model="free"]').click();
   await page.locator("#conversation-model-form button").click();
+  await expect(page.locator(".engine-model-label")).toHaveText("free");
   await page.locator("#prompt").fill("Autre demande");
   await page.locator('#composer [type="submit"]').click();
   await expect.poll(() => posts.length).toBe(2);

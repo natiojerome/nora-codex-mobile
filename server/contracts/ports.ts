@@ -8,8 +8,20 @@ import type {
   MissionInput,
   MissionPage,
   ConversationSummary,
+  Conversation,
+  EngineSelection,
 } from "./mission.js";
 export interface MissionStore {
+  createSession(
+    id: string,
+    workspace: string,
+    engine?: EngineSelection,
+  ): Promise<Conversation>;
+  session(id: string): Promise<Conversation>;
+  updateSession(
+    id: string,
+    patch: { title?: string; engine?: EngineSelection },
+  ): Promise<Conversation>;
   submit(
     key: string,
     fingerprint: string,

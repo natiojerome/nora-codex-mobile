@@ -1,9 +1,11 @@
+import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import {
   catalogControls,
   modelRows,
   filterModels,
   updateModelList,
   type Model,
+  openModels,
 } from "./models.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
@@ -72,6 +74,50 @@ export async function loadEngine() {
     };
   }
 }
+let providerAuth: Provider | null = null,
+  returnScope: "conversation" | "default" | null = null;
+export function connectProvider(
+  id: string,
+  scope?: "conversation" | "default",
+) {
+  if (!["chatgpt", "openai-api", "openrouter"].includes(id)) return;
+  providerAuth = id as Provider;
+  selected = providerAuth;
+  returnScope = scope ?? null;
+  error = "";
+}
+export function closeProviderOverlay() {
+  providerAuth = null;
+  returnScope = null;
+  error = "";
+}
+export function renderProviderOverlay() {
+  if (!providerAuth) {
+    if (overlayKind() === "provider-auth") closeOverlay();
+    return;
+  }
+  const p = state.engine?.providers.find((v) => v.id === providerAuth),
+    login = state.engine?.login;
+  let content = "";
+  if (providerAuth === "chatgpt")
+    content =
+      login?.status === "pending"
+        ? `<p>Autorise Codex avec ton compte ChatGPT.</p><div class="account-code"><small>Code OpenAI</small><strong>${esc(login.code)}</strong></div><a class="button primary" href="${esc(login.url)}" target="_blank" rel="noopener noreferrer">Ouvrir OpenAI</a><p role="status">En attente de ton autorisation…</p>${button("engine-cancel", "Annuler")}`
+        : `<p>${p?.connected ? `${esc(p.email ?? "Compte ChatGPT connecté")} · ${esc(p.plan ?? "Abonnement")}` : "Utilise ton abonnement ChatGPT. Aucun mot de passe n’est demandé dans Nora."}</p>${button("engine-login", p?.connected ? "Reconnecter ChatGPT" : "Connecter ChatGPT", true)}`;
+  else
+    content = `<p>${providerAuth === "openai-api" ? "Clé API OpenAI · facturation indépendante de ChatGPT." : "Clé OpenRouter · tarifs variables selon le modèle."}</p><form id="engine-key-form" class="engine-form"><label class="field"><span>Clé API</span><input name="key" type="password" autocomplete="off" maxlength="8192" ${p?.configured ? "" : "required"} placeholder="${p?.configured ? "Laisser vide pour garder la clé" : "Coller la clé API"}"></label><small>Conservée uniquement sur le serveur.</small><button class="button primary" ${busy ? "disabled" : ""}>${busy ? "Vérification…" : "Enregistrer la connexion"}</button></form>`;
+  showOverlay(
+    "provider-auth",
+    providerName(providerAuth),
+    (error ? `<p class="account-error" role="alert">${esc(error)}</p>` : "") +
+      content,
+  );
+}
+function manager() {
+  const e = state.engine,
+    p = e?.profile;
+  return `<p class="section-caption">Modèle des nouvelles conversations</p><section class="default-model-card"><div><strong>${esc(p?.model ?? "À choisir")}</strong><small>${providerName(p?.provider)}${p?.effort ? " · " + esc(p.effort) : ""}</small></div><button class="button soft" data-action="model-open-default">Modifier</button></section><p class="account-hint">Chaque conversation garde son propre modèle. Modifier ce défaut ne change pas les conversations existantes.</p><h2 class="section-title">Connexions fournisseurs</h2><div class="provider-connections">${e?.providers.map((p) => `<div class="provider-connection"><span><strong>${esc(p.name)}</strong><small>${p.id === "chatgpt" ? "Abonnement ChatGPT" : "Clé API"} · ${p.connected ? "connecté" : "à connecter"}</small></span><button class="button soft" data-action="engine-connect" data-provider="${p.id}">${p.connected ? "Gérer" : "Connecter"}</button></div>`).join("") ?? ""}</div>`;
+}
 function button(action: string, label: string, primary = false) {
   return `<button class="button ${primary ? "primary" : "soft"}" data-action="${action}" ${busy ? "disabled" : ""}>${label}</button>`;
 }
@@ -117,6 +163,11 @@ function body(summary = false) {
 }
 export function enginePage(meta?: Screen, summary = false) {
   const e = state.engine;
+  if (meta && e?.ready)
+    return frame(meta, manager(), {
+      title: "Fournisseurs et modèles",
+      noNav: true,
+    });
   const html = `${body(summary)}${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}<div class="engine-bottom">${button("engine-refresh", "Actualiser")}${e?.required ? '<a href="#/S037">Voir les demandes en cours</a><button class="button text" data-action="logout">Se déconnecter</button>' : ""}</div>`;
   if (meta)
     return frame(meta, html, { title: "Fournisseurs et modèles", noNav: true });
@@ -162,6 +213,11 @@ export async function engineAction(
   render: () => void,
 ) {
   if (busy) return;
+  if (action === "engine-connect") {
+    connectProvider(target.dataset.provider ?? "");
+    render();
+    return;
+  }
   if (action === "engine-more") {
     filterEngineCatalog(true);
     return;
@@ -223,6 +279,20 @@ export async function submitEngine(
   error = "";
   render();
   try {
+    if (providerAuth && form.id === "engine-key-form") {
+      const id = providerAuth,
+        scope = returnScope;
+      await request("/engine/key", "POST", {
+        provider: id,
+        ...(key ? { key } : {}),
+      });
+      key = undefined;
+      await loadEngine();
+      closeProviderOverlay();
+      closeOverlay();
+      if (scope) await openModels(scope, id);
+      return;
+    }
     if (form.id === "engine-key-form") {
       await request("/engine/key", "POST", {
         provider: selected,
@@ -278,8 +348,14 @@ export async function pollEngine(render: () => void) {
     if (
       (state.engine as EngineState | null)?.login?.status === "connected" &&
       selected === "chatgpt"
-    )
-      await getModels();
+    ) {
+      if (providerAuth) {
+        const scope = returnScope;
+        closeProviderOverlay();
+        closeOverlay();
+        if (scope) await openModels(scope, "chatgpt");
+      } else await getModels();
+    }
     render();
   } catch (e) {
     error = e instanceof Error ? e.message : "Connexion interrompue.";

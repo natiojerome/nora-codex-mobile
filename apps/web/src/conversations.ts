@@ -1,6 +1,6 @@
 import { state } from "./state.js";
 import { ApiError, request, type Mission, type Page } from "./api.js";
-import { isNewSession } from "./store.js";
+import { isNewSession, bindNewSession } from "./store.js";
 export interface Selection {
   provider: "chatgpt" | "openai-api" | "openrouter";
   model: string;
@@ -8,6 +8,7 @@ export interface Selection {
 }
 export interface Summary {
   id: string;
+  title?: string;
   prompt: string;
   engine: Selection | null;
   updatedAt: string;
@@ -18,9 +19,61 @@ export const conversations = {
   loading: false,
   historyNext: new Map<string, string | null>(),
 };
+export interface Conversation {
+  id: string;
+  workspace: string;
+  title: string;
+  engine: Selection | null;
+  createdAt: string;
+  updatedAt: string;
+}
+export const details = new Map<string, Conversation>();
+const lastKey = () =>
+  "nora-last-conversation:" + (state.account?.account?.id ?? "owner");
+export function lastConversation() {
+  const id = localStorage.getItem(lastKey());
+  return id && /^[0-9a-f-]{36}$/i.test(id) ? id : undefined;
+}
+export function rememberConversation(id: string) {
+  localStorage.setItem(lastKey(), id);
+}
+export async function readSession(id: string) {
+  const value = await request<Conversation>("/sessions/" + id);
+  details.set(id, value);
+  historyErrors.delete(id);
+  return value;
+}
+export async function createConversation(id: string = crypto.randomUUID()) {
+  const value = await request<Conversation>("/sessions/" + id, "PUT", {
+    workspace: "demo",
+  });
+  details.set(id, value);
+  bindNewSession(id, id);
+  historyErrors.delete(id);
+  return value;
+}
+export async function saveSelection(value: Selection) {
+  if (!state.session)
+    throw Error("Ouvre une conversation avant de choisir son modèle.");
+  const session = state.session;
+  const saved = await request<Conversation>("/sessions/" + session, "PATCH", {
+    engine: value,
+  });
+  details.set(saved.id, saved);
+  if (state.session === session) selectForConversation(value);
+}
+export async function renameConversation(id: string, title: string) {
+  const saved = await request<Conversation>("/sessions/" + id, "PATCH", {
+    title,
+  });
+  details.set(id, saved);
+  await loadSessions();
+}
 const picks = new Map<string, Selection>();
 export function selection(): Selection | null {
   const id = state.session ?? "new";
+  const saved = details.get(id);
+  if (saved?.engine) return saved.engine;
   if (picks.has(id)) return picks.get(id)!;
   try {
     const value = sessionStorage.getItem("nora-selection:" + id);
@@ -40,6 +93,7 @@ export function selection(): Selection | null {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .at(-1);
   return (
+    details.get(id)?.engine ??
     latest?.engine ??
     conversations.items.find((s) => s.id === id)?.engine ??
     state.engine?.profile ??
@@ -63,7 +117,12 @@ export function bindSelection(from: string, to: string) {
 }
 export function merge(items: Mission[]) {
   const map = new Map(state.missions.map((m) => [m.id, m]));
-  for (const m of items) map.set(m.id, m);
+  for (const m of items) {
+    map.set(m.id, m);
+    const record = details.get(m.sessionId);
+    if (record?.title === "Nouvelle conversation")
+      record.title = (m.displayPrompt ?? m.prompt).slice(0, 120);
+  }
   state.missions = [...map.values()].sort((a, b) =>
     a.createdAt.localeCompare(b.createdAt),
   );
@@ -74,7 +133,11 @@ export async function loadSessions(more = false) {
       (more && conversations.next ? "?after=" + conversations.next : ""),
   );
   conversations.items = more
-    ? [...conversations.items, ...page.items]
+    ? [
+        ...new Map(
+          [...conversations.items, ...page.items].map((s) => [s.id, s]),
+        ).values(),
+      ]
     : page.items;
   conversations.next = page.nextAfter;
 }
@@ -107,10 +170,8 @@ export function switchDraft(id: string) {
   if (state.session === id) return;
   if (state.session)
     sessionStorage.setItem("nora-draft:" + state.session, state.draft);
-  const unscoped = !state.session;
   state.session = id;
-  state.draft =
-    sessionStorage.getItem("nora-draft:" + id) ?? (unscoped ? state.draft : "");
+  state.draft = sessionStorage.getItem("nora-draft:" + id) ?? "";
   state.attachments = [];
 }
 

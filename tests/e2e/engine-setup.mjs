@@ -1,3 +1,4 @@
+import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
@@ -97,7 +98,17 @@ try {
       source: "codex",
     },
   ];
+  const sessions = sessionFixture([], () =>
+    profile
+      ? {
+          provider: profile.provider,
+          model: profile.model,
+          effort: profile.effort,
+        }
+      : null,
+  );
   await ctx.route("**/ui/**", async (r) => {
+    if (await sessions(r)) return;
     const p = new URL(r.request().url()).pathname;
     const send = (body, status = 200) =>
       r.fulfill({
@@ -228,20 +239,23 @@ try {
   await shots("ready");
   await page.getByRole("button", { name: "Commencer avec Nora" }).click();
   await expect(page.locator('[data-screen="S003"]')).toBeVisible();
-  await page.evaluate(() => (location.hash = "/S121"));
-  await expect(page.locator('input[name="model"]')).toHaveValue(
+  await page.evaluate(() => (location.hash = "/S055"));
+  await expect(page.locator(".default-model-card")).toContainText(
     "fixture-large",
   );
+  await page.locator('[data-action="model-open-default"]').click();
+  await expect(page.locator("#settings")).toContainText(
+    "Défaut des nouvelles conversations",
+  );
   await expect(page.locator('select[name="effort"]')).toHaveValue("high");
-  await page.evaluate(() => (location.hash = "/S055"));
-  await expect(
-    page.getByRole("heading", { name: "Choisis ton fournisseur." }),
-  ).toBeVisible();
-  await page.locator('[data-provider="openai-api"]').click();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page
+    .locator('[data-action="engine-connect"][data-provider="openai-api"]')
+    .click();
   await page
     .locator('input[name="key"]')
     .fill("sk-synthetic-key-only-for-fixture");
-  await page.getByRole("button", { name: "Vérifier la connexion" }).click();
+  await page.getByRole("button", { name: "Enregistrer la connexion" }).click();
   await expect(page.getByRole("alert")).toContainText("clé API est refusée");
   await expect(page.locator('input[name="key"]')).toHaveValue("");
   const stored = await page.evaluate(() =>

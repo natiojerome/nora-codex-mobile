@@ -1,0 +1,79 @@
+import type { Pool } from "pg";
+import {
+  DomainError,
+  type Conversation,
+  type EngineSelection,
+} from "../../../contracts/mission.js";
+import { transaction } from "./database.js";
+function row(r: Record<string, unknown>): Conversation {
+  return {
+    id: String(r.id),
+    workspace: String(r.workspace),
+    title: String(r.title),
+    engine: r.engine as EngineSelection | null,
+    createdAt: new Date(r.created_at as string).toISOString(),
+    updatedAt: new Date(r.updated_at as string).toISOString(),
+  };
+}
+export class PostgresSessions {
+  constructor(private readonly pool: Pool) {}
+  async create(id: string, workspace: string, engine?: EngineSelection) {
+    return transaction(this.pool, async (db) => {
+      await db.query(
+        "INSERT INTO nora_runtime.sessions(id,workspace,engine) VALUES($1,$2,$3) ON CONFLICT(id) DO NOTHING",
+        [id, workspace, engine ? JSON.stringify(engine) : null],
+      );
+      const result = await db.query(
+        "SELECT * FROM nora_runtime.sessions WHERE id=$1",
+        [id],
+      );
+      if (result.rows[0].workspace !== workspace)
+        throw new DomainError(
+          "CONFLICT",
+          "Une conversation ne peut pas changer de workspace.",
+        );
+      return row(result.rows[0]);
+    });
+  }
+  async get(id: string) {
+    const { rows } = await this.pool.query(
+      "SELECT * FROM nora_runtime.sessions WHERE id=$1",
+      [id],
+    );
+    if (!rows[0])
+      throw new DomainError("NOT_FOUND", "Conversation introuvable.");
+    return row(rows[0]);
+  }
+  async update(
+    id: string,
+    patch: { title?: string; engine?: EngineSelection },
+  ) {
+    const { rows } = await this.pool.query(
+      "UPDATE nora_runtime.sessions SET title=COALESCE($2,title),engine=COALESCE($3::jsonb,engine),updated_at=now() WHERE id=$1 RETURNING *",
+      [
+        id,
+        patch.title ?? null,
+        patch.engine ? JSON.stringify(patch.engine) : null,
+      ],
+    );
+    if (!rows[0])
+      throw new DomainError("NOT_FOUND", "Conversation introuvable.");
+    return row(rows[0]);
+  }
+  async list(after: string | undefined, limit: number) {
+    const { rows } = await this.pool.query(
+      `SELECT s.*,COALESCE(m.display_prompt,m.prompt,s.title) AS prompt FROM nora_runtime.sessions s LEFT JOIN LATERAL(SELECT display_prompt,prompt FROM nora_runtime.missions WHERE session_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1)m ON true WHERE ($1::uuid IS NULL OR (s.updated_at,s.id)<(SELECT updated_at,id FROM nora_runtime.sessions WHERE id=$1)) ORDER BY s.updated_at DESC,s.id DESC LIMIT $2`,
+      [after ?? null, limit + 1],
+    );
+    return {
+      items: rows.slice(0, limit).map((r) => ({
+        id: String(r.id),
+        title: String(r.title),
+        prompt: String(r.prompt),
+        engine: r.engine as EngineSelection | null,
+        updatedAt: new Date(r.updated_at).toISOString(),
+      })),
+      nextAfter: rows.length > limit ? String(rows[limit - 1].id) : null,
+    };
+  }
+}

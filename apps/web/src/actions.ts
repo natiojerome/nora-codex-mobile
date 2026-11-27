@@ -1,3 +1,4 @@
+import { showOverlay, closeOverlay } from "./overlays.js";
 import { stopVoice } from "./voice.js";
 import {
   selection,
@@ -5,10 +6,16 @@ import {
   merge,
   loadHistory,
   loadSessions,
+  renameConversation,
+  details,
+  rememberConversation,
+  createConversation,
   switchDraft,
+  lastConversation,
+  readSession,
 } from "./conversations.js";
 import { resetData } from "./remote-data.js";
-import { newSession, isNewSession, bindNewSession } from "./store.js";
+import { isNewSession, bindNewSession } from "./store.js";
 import { loadEngine, resetEngine } from "./engine-setup.js";
 import { resetAccountFlow, sessionState } from "./account.js";
 import { request, ApiError, type Mission, type Page } from "./api.js";
@@ -26,15 +33,12 @@ import {
   restore,
 } from "./store.js";
 import { esc, notify } from "./ui.js";
-import { icon } from "./design-kit.js";
+
 export function panel(title: string, html: string) {
-  const d = document.querySelector<HTMLDialogElement>("#settings")!;
-  d.classList.remove("model-picker");
-  d.innerHTML = `<div class="panel-head"><h2>${esc(title)}</h2><button class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></div>${html}`;
-  if (!d.open) d.showModal();
+  showOverlay("action", title, html);
 }
 export function closePanel() {
-  document.querySelector<HTMLDialogElement>("#settings")?.close();
+  closeOverlay();
 }
 let metadataAt = 0;
 export async function refresh() {
@@ -221,6 +225,7 @@ export async function send(render: () => void, verifiedRetry = false) {
       rename(mission.sessionId, pending.draft.slice(0, 80));
     const stillHere = state.session === origin;
     if (stillHere) {
+      rememberConversation(mission.sessionId);
       state.session = mission.sessionId;
       state.selectedMission = mission.id;
     }
@@ -255,15 +260,19 @@ export async function send(render: () => void, verifiedRetry = false) {
     render();
   }
 }
-function download() {
+function download(session?: string) {
   const blob = new Blob(
     [
       JSON.stringify(
         {
           version: 1,
           exportedAt: new Date().toISOString(),
-          scope: "Demandes actuellement chargées",
-          missions: state.missions,
+          scope: session
+            ? "Messages chargés de cette conversation"
+            : "Demandes actuellement chargées",
+          missions: session
+            ? state.missions.filter((m) => m.sessionId === session)
+            : state.missions,
         },
         null,
         2,
@@ -309,9 +318,8 @@ export async function perform(
       return;
     case "new-chat":
       stopVoice();
-      switchDraft(newSession());
       state.selectedMission = undefined;
-      go("S122", { session: state.session });
+      go("S122", { session: crypto.randomUUID() });
       return;
     case "refresh":
       await refresh();
@@ -456,8 +464,16 @@ export async function perform(
     case "insert-prompt": {
       const p = prompts().find((x) => x.id === el.dataset.prompt);
       if (p) {
+        if (!state.session) {
+          const id = lastConversation();
+          switchDraft(
+            id ? (await readSession(id)).id : (await createConversation()).id,
+          );
+        }
         state.draft = (state.draft ? state.draft + "\n\n" : "") + p.body;
         sessionStorage.setItem("nora-draft", state.draft);
+        if (state.session)
+          sessionStorage.setItem("nora-draft:" + state.session, state.draft);
         go("S021", { session: state.session });
         notify("Prompt inséré. Rien n’a été envoyé.");
       }
@@ -486,7 +502,7 @@ export async function perform(
       if (state.session)
         panel(
           "Renommer la conversation",
-          `<form id="rename-form"><label class="field"><span>Titre</span><input name="title" maxlength="120" required></label><button class="button primary">Enregistrer sur cet appareil</button></form>`,
+          `<form id="rename-form"><label class="field"><span>Titre</span><input name="title" maxlength="120" required value="${esc(details.get(state.session)?.title ?? title(state.session) ?? "")}"></label><button class="button primary">Enregistrer</button></form>`,
         );
       else notify("Ouvre une conversation pour la renommer.");
       return;
@@ -509,6 +525,9 @@ export async function perform(
           "Conversation masquée dans les archives de cet appareil. Les données serveur sont conservées.",
         );
       }
+      return;
+    case "export-conversation":
+      if (state.session) download(state.session);
       return;
     case "export":
       download();
@@ -538,7 +557,7 @@ export async function perform(
       notify("Cette action n’est pas disponible.");
   }
 }
-export function submitForm(form: HTMLFormElement, render: () => void) {
+export async function submitForm(form: HTMLFormElement, render: () => void) {
   const data = new FormData(form);
   if (form.id === "prompt-form") {
     if (prompts().length >= 100 && !form.dataset.prompt)
@@ -548,7 +567,8 @@ export function submitForm(form: HTMLFormElement, render: () => void) {
     if (!name || !body) throw Error("Un nom et un contenu sont nécessaires.");
     const scope =
       data.get("scope") === "conversation" ? "conversation" : "personal";
-    if (scope === "conversation" && !state.session) switchDraft(newSession());
+    if (scope === "conversation" && !state.session)
+      switchDraft((await createConversation()).id);
     savePrompt({
       id: form.dataset.prompt || crypto.randomUUID(),
       name: name.slice(0, 120),
@@ -574,7 +594,9 @@ export function submitForm(form: HTMLFormElement, render: () => void) {
     notify("Préférences enregistrées sur cet appareil.");
     render();
   } else if (form.id === "rename-form" && state.session) {
-    rename(state.session, String(data.get("title") ?? ""));
+    const session = state.session;
+    await renameConversation(session, String(data.get("title") ?? ""));
+    rename(session, String(data.get("title") ?? ""));
     closePanel();
     render();
   }

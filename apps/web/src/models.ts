@@ -1,10 +1,6 @@
 import { request } from "./api.js";
 import { state } from "./state.js";
-import {
-  selection,
-  selectForConversation,
-  type Selection,
-} from "./conversations.js";
+import { selection, saveSelection, type Selection } from "./conversations.js";
 import { esc, notify } from "./ui.js";
 import { icon } from "./design-kit.js";
 import { applyHtml } from "./dom.js";
@@ -25,6 +21,12 @@ const names = {
   "openai-api": "OpenAI API",
   openrouter: "OpenRouter",
 };
+type Scope = "conversation" | "default";
+let scope: Scope = "conversation",
+  effortValue = "",
+  saving = false;
+const currentSelection = () =>
+  scope === "default" ? state.engine?.profile : selection();
 let provider: Selection["provider"] = "chatgpt",
   models: Model[] = [],
   selected: Model | undefined,
@@ -34,7 +36,7 @@ const cache = new Map<string, { at: number; models: Model[] }>();
 const price = (n: number) =>
   new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 4 }).format(n);
 export function modelFacts(m: Model, p: string) {
-  return `<span>${p === "chatgpt" ? "Abonnement" : m.pricing ? ((m.isFree ?? (m.pricing.input === 0 && m.pricing.output === 0)) ? "Gratuit" : `${price(m.pricing.input)} / ${price(m.pricing.output)} $`) : "Prix non communiqué"}</span><span>${m.tools === true ? "Outils" : m.tools === false ? "Sans outils" : "Outils non précisés"}</span>${m.contextWindow ? `<span>${new Intl.NumberFormat("fr-FR").format(m.contextWindow)} tokens</span>` : ""}`;
+  return `<span>${p === "chatgpt" ? "Abonnement" : m.pricing ? ((m.isFree ?? (m.pricing.input === 0 && m.pricing.output === 0)) ? "Gratuit" : `${price(m.pricing.input)} / ${price(m.pricing.output)} $/M`) : "Prix non communiqué"}</span>${m.tools === null || m.tools === undefined ? "" : `<span>${m.tools ? "Outils" : "Sans outils"}</span>`}${m.contextWindow ? `<span>${new Intl.NumberFormat("fr-FR").format(m.contextWindow)} tokens</span>` : ""}`;
 }
 export function filterModels(
   items: Model[],
@@ -73,7 +75,7 @@ export function filterModels(
   });
 }
 export function catalogControls() {
-  return `<div class="model-controls"><label class="model-search">${icon("search", 18)}<input id="model-search" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"></label><div class="model-filters"><select id="model-cost" aria-label="Filtrer par tarif"><option value="all">Tous les tarifs</option><option value="free">Gratuits</option><option value="priced">Payants au token</option></select><select id="model-sort" aria-label="Trier les modèles"><option value="name">Nom A → Z</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option><option value="context">Plus de contexte</option></select><label class="tools-filter"><input id="model-tools" type="checkbox"> Outils</label></div></div><p class="model-price-note">$/M tokens · entrée / sortie. Tri par somme, hors frais annexes. Prix inconnus en dernier.</p>`;
+  return `<div class="model-controls"><label class="model-search">${icon("search", 16)}<input id="model-search" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"></label><details class="model-filter-options"><summary>Filtrer et trier</summary><div class="model-filters"><select id="model-cost" aria-label="Filtrer par tarif"><option value="all">Tous les tarifs</option><option value="free">Gratuits</option><option value="priced">Payants au token</option></select><select id="model-sort" aria-label="Trier les modèles"><option value="name">Nom A → Z</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option><option value="context">Plus de contexte</option></select><label class="tools-filter"><input id="model-tools" type="checkbox"> Outils</label></div><small>Tarifs entrée/sortie par million de tokens. Tri par somme, hors frais annexes.</small></details></div>`;
 }
 export function modelRows(
   items: Model[],
@@ -124,22 +126,37 @@ export function updateModelList(
     count.textContent = `${list.length > limit ? limit + " / " : ""}${list.length} modèle${list.length > 1 ? "s" : ""}`;
 }
 function shell() {
-  const chosen = selection();
-  return `<div class="panel-head"><div><small>Cette conversation uniquement</small><h2>Choisir le modèle</h2></div><button class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></div><div class="model-provider-tabs">${state.engine?.providers.map((p) => `<button class="${p.id === provider ? "selected" : ""}" data-action="model-provider" data-provider="${p.id}">${esc(p.name)}<small>${p.connected ? "Connecté" : p.configured ? "Configuré" : "À connecter"}</small></button>`).join("") ?? ""}</div><div id="model-catalog">${loading ? '<div class="catalog-loading" role="status"><span class="spinner"></span> Chargement du catalogue…</div>' : catalogControls() + `<p id="model-count">${models.length} modèles</p><div id="model-results" class="model-results">${modelRows(filterModels(models, "", "all", false, "name"), provider, selected?.id ?? chosen?.model ?? "")}</div>`}</div><form id="conversation-model-form"><div id="model-selection">${selectionBody()}</div><button class="button primary" ${loading || !selected ? "disabled" : ""}>Utiliser pour cette conversation</button></form>`;
+  const chosen = currentSelection(),
+    connected = state.engine?.providers.find(
+      (p) => p.id === provider,
+    )?.connected;
+  return `<div class="panel-head"><div><small>${scope === "default" ? "Défaut des nouvelles conversations" : "Cette conversation uniquement"}</small><h2>Choisir le modèle</h2></div><button class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></div><label class="picker-provider"><span>Fournisseur</span><select id="model-provider" aria-label="Fournisseur">${state.engine?.providers.map((p) => `<option value="${p.id}" ${p.id === provider ? "selected" : ""}>${esc(p.name)} · ${p.connected ? "connecté" : "à connecter"}</option>`).join("") ?? ""}</select></label><div id="model-catalog">${loading ? '<div class="catalog-loading" role="status"><span class="spinner"></span> Chargement…</div>' : !connected ? `<div class="picker-connect"><p>${esc(names[provider])} n’est pas connecté.</p><button type="button" class="button primary" data-action="model-connect">Connecter ${esc(names[provider])}</button></div>` : catalogControls() + `<p id="model-count">${models.length} modèles</p><div id="model-results" class="model-results">${modelRows(filterModels(models, "", "all", false, "name"), provider, selected?.id ?? chosen?.model ?? "")}</div>`}</div><form id="conversation-model-form"><div id="model-selection">${selectionBody()}</div><button class="button primary" ${loading || saving || !selected || !connected ? "disabled" : ""}>${saving ? "Enregistrement…" : scope === "default" ? "Définir par défaut" : "Appliquer à cette conversation"}</button></form>`;
 }
 function selectionBody() {
   return selected
-    ? `<p class="model-current">${esc(names[provider])} · <strong>${esc(selected.name)}</strong></p><label class="field"><span>Effort de raisonnement</span><select name="effort">${selected.efforts.length ? selected.efforts.map((e) => `<option ${e === selected?.defaultEffort ? "selected" : ""}>${esc(e)}</option>`).join("") : '<option value="">Géré par le fournisseur</option>'}</select></label>`
+    ? `<label class="field"><span>Raisonnement</span><select name="effort">${selected.efforts.length ? selected.efforts.map((e) => `<option ${e === effortValue ? "selected" : ""}>${esc(e)}</option>`).join("") : '<option value="">Automatique</option>'}</select></label>`
     : "";
 }
 async function load() {
   const ticket = ++generation;
   loading = true;
   const d = document.querySelector<HTMLDialogElement>("#settings")!;
-  d.classList.add("model-picker");
+  d.className = "model-picker";
+  d.dataset.overlay = "model";
+  d.setAttribute(
+    "aria-label",
+    scope === "default" ? "Modèle par défaut" : "Modèle de cette conversation",
+  );
   d.innerHTML = shell();
   if (!d.open) d.showModal();
   try {
+    if (!state.engine?.providers.find((p) => p.id === provider)?.connected) {
+      loading = false;
+      models = [];
+      selected = undefined;
+      d.innerHTML = shell();
+      return;
+    }
     const hit = cache.get(provider);
     const value =
       hit && hit.at > Date.now() - 60000
@@ -149,9 +166,13 @@ async function load() {
     models = value;
     cache.set(provider, { at: Date.now(), models });
     selected =
-      models.find((m) => m.id === selection()?.model) ??
+      models.find((m) => m.id === currentSelection()?.model) ??
       models.find((m) => m.isDefault) ??
       models[0];
+    effortValue =
+      selected?.id === currentSelection()?.model
+        ? (currentSelection()?.effort ?? selected?.defaultEffort ?? "")
+        : (selected?.defaultEffort ?? "");
     loading = false;
     d.innerHTML = shell();
   } catch (error) {
@@ -162,9 +183,16 @@ async function load() {
       `<p role="alert">${esc((error as Error).message)}</p><button class="button soft" data-go="S055">Gérer les fournisseurs</button>`;
   }
 }
-export async function openModels() {
+export async function openModels(
+  target: Scope = "conversation",
+  preferred?: Selection["provider"],
+) {
+  scope = target;
   provider =
-    selection()?.provider ?? state.engine?.profile?.provider ?? "chatgpt";
+    preferred ??
+    currentSelection()?.provider ??
+    state.engine?.profile?.provider ??
+    "chatgpt";
   selected = undefined;
   await load();
 }
@@ -178,12 +206,21 @@ export async function modelAction(
     return;
   }
   if (action === "model-provider") {
-    const p = target.dataset.provider;
+    const p =
+      target instanceof HTMLSelectElement
+        ? target.value
+        : target.dataset.provider;
     if (p && p in names) {
       provider = p as Selection["provider"];
       selected = undefined;
       await load();
     }
+    return;
+  }
+  if (action === "model-connect") {
+    document.dispatchEvent(
+      new CustomEvent("nora-connect-provider", { detail: { provider, scope } }),
+    );
     return;
   }
   if (action === "model-more") {
@@ -200,6 +237,7 @@ export async function modelAction(
   }
   if (action === "model-pick") {
     selected = models.find((m) => m.id === target.dataset.model);
+    effortValue = selected?.defaultEffort ?? "";
     const d = document.querySelector<HTMLDialogElement>("#settings")!;
     updateModelList(models, provider, selected?.id ?? "", "model-pick", d);
     d.querySelector("#model-selection")!.innerHTML = selectionBody();
@@ -218,17 +256,47 @@ export function filterPicker() {
     updateModelList(models, provider, selected?.id ?? "", "model-pick", d);
   }
 }
-export function saveConversationModel(
+export async function saveConversationModel(
   form: HTMLFormElement,
   render: () => void,
 ) {
-  if (!selected) return;
-  selectForConversation({
+  if (!selected || saving) return;
+  const value = {
     provider,
     model: selected.id,
     effort: String(new FormData(form).get("effort") ?? "") || null,
-  });
-  document.querySelector<HTMLDialogElement>("#settings")?.close();
-  notify("Modèle choisi pour les prochains messages de cette conversation.");
-  render();
+  };
+  saving = true;
+  const button = form.querySelector<HTMLButtonElement>("button.primary");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Enregistrement…";
+  }
+  try {
+    if (scope === "default") {
+      const profile = state.engine?.profile;
+      if (!profile) throw Error("Termine la configuration initiale.");
+      state.engine = await request("/engine/save", "POST", {
+        ...value,
+        name: profile.name,
+        timezone: profile.timezone,
+      });
+    } else await saveSelection(value);
+    document.querySelector<HTMLDialogElement>("#settings")?.close();
+    notify(
+      scope === "default"
+        ? "Défaut enregistré pour les nouvelles conversations."
+        : "Modèle enregistré pour cette conversation.",
+    );
+    render();
+  } finally {
+    saving = false;
+    if (button?.isConnected) {
+      button.disabled = false;
+      button.textContent =
+        scope === "default"
+          ? "Définir par défaut"
+          : "Appliquer à cette conversation";
+    }
+  }
 }

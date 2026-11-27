@@ -54,7 +54,12 @@ try {
   });
   const page = await context.newPage();
   page.on("pageerror", (e) => report.errors.push(e.message));
-  await page.goto("https://dev.natio.re/#/S122");
+  if (!input.sessionId)
+    throw Error("Existing sessionId required for read-only qualification");
+  await page.goto(
+    "https://dev.natio.re/#/S021?session=" +
+      encodeURIComponent(input.sessionId),
+  );
   await expect(page.locator("#prompt")).toBeVisible();
   const initial = await page.evaluate(() =>
     fetch("/ui/engine").then((r) => r.json()),

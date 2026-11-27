@@ -1,0 +1,3 @@
+ALTER TABLE nora_runtime.sessions ADD COLUMN title text NOT NULL DEFAULT 'Nouvelle conversation', ADD COLUMN engine jsonb, ADD COLUMN updated_at timestamptz NOT NULL DEFAULT now();
+UPDATE nora_runtime.sessions s SET title=COALESCE((SELECT left(COALESCE(m.display_prompt,m.prompt),120) FROM nora_runtime.missions m WHERE m.session_id=s.id ORDER BY m.created_at,m.id LIMIT 1),'Nouvelle conversation'),engine=(SELECT m.engine FROM nora_runtime.missions m WHERE m.session_id=s.id AND m.engine IS NOT NULL ORDER BY m.created_at DESC,m.id DESC LIMIT 1),updated_at=COALESCE((SELECT max(m.created_at) FROM nora_runtime.missions m WHERE m.session_id=s.id),s.created_at);
+CREATE INDEX sessions_recent ON nora_runtime.sessions(updated_at DESC,id DESC);

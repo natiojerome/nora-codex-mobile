@@ -22,13 +22,15 @@ export class PostgresMissions {
         return load(db, receipt.rows[0].mission_id);
       }
       const sessionId = input.sessionId ?? randomUUID();
+      let effectiveEngine = input.engine;
       if (input.sessionId) {
         const sessions = await db.query(
-          "SELECT workspace FROM nora_runtime.sessions WHERE id=$1",
+          "SELECT workspace,engine FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
           [sessionId],
         );
         if (!sessions.rows[0])
           throw new DomainError("NOT_FOUND", "Session Nora introuvable.");
+        effectiveEngine ??= sessions.rows[0].engine ?? undefined;
         if (sessions.rows[0].workspace !== input.workspace)
           throw new DomainError(
             "CONFLICT",
@@ -49,8 +51,16 @@ export class PostgresMissions {
           input.prompt,
           input.policy,
           input.maxAttempts,
-          input.engine ? JSON.stringify(input.engine) : null,
+          effectiveEngine ? JSON.stringify(effectiveEngine) : null,
           input.displayPrompt ?? null,
+        ],
+      );
+      await db.query(
+        "UPDATE nora_runtime.sessions SET title=CASE WHEN title='Nouvelle conversation' THEN left($2,120) ELSE title END,engine=COALESCE($3::jsonb,engine),updated_at=now() WHERE id=$1",
+        [
+          sessionId,
+          input.displayPrompt ?? input.prompt,
+          effectiveEngine ? JSON.stringify(effectiveEngine) : null,
         ],
       );
       await db.query(
@@ -95,22 +105,6 @@ export class PostgresMissions {
         nextAfter: rows.length > limit ? String(rows[limit - 1].id) : null,
       };
     });
-  }
-  async sessions(after: string | undefined, limit: number) {
-    const { rows } = await this.pool.query(
-      `WITH latest AS (SELECT DISTINCT ON(session_id) session_id,id,COALESCE(display_prompt,prompt) AS prompt,engine,created_at FROM nora_runtime.missions ORDER BY session_id,created_at DESC,id DESC) SELECT * FROM latest WHERE ($1::uuid IS NULL OR (created_at,session_id)<(SELECT created_at,session_id FROM latest WHERE session_id=$1)) ORDER BY created_at DESC,session_id DESC LIMIT $2`,
-      [after ?? null, limit + 1],
-    );
-    return {
-      items: rows.slice(0, limit).map((r) => ({
-        id: String(r.session_id),
-        prompt: String(r.prompt),
-        engine: r.engine ?? null,
-        updatedAt: new Date(r.created_at).toISOString(),
-      })),
-      nextAfter:
-        rows.length > limit ? String(rows[limit - 1].session_id) : null,
-    };
   }
   async events(id: string, after: number, limit: number) {
     return transaction(this.pool, async (db) => {
