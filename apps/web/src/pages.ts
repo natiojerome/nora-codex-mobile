@@ -353,11 +353,11 @@ export function actual(meta: Screen): string | null {
     case "S084":
     case "S116":
     case "S121":
-      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${link("S121", "Modèle · configuration serveur", "cpu")}${link("S043", "Skills · aperçu", "puzzle")}${link("S066", "Outils · aperçu", "tool")}${note("Lecture seule. Les changements de modèle, d’outils et d’autorisations ne sont pas encore exposés par l’API.")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}`;
+      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${link("S121", "Modèle · configuration serveur", "cpu")}${link("S043", "Skills · aperçu", "puzzle")}${link("S066", "Outils · aperçu", "tool")}${note("Lecture seule. Le fournisseur et le modèle par défaut se règlent dans Modèles. Les outils et autorisations avancés restent à raccorder.")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}`;
       break;
     case "S085":
     case "S088":
-      body = `<section class="card"><h2>Moteur natif</h2><p>${state.capabilities ? "Connexion vérifiée" : "Connexion non disponible"}</p><p>Conversation écrite · lecture seule</p><p>Voix : ${state.capabilities?.voice ? "annoncée par le moteur" : "non raccordée"}</p><p>Connexions distantes : ${state.capabilities?.remoteDataConnections ? "annoncées" : "non raccordées"}</p></section>${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
+      body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p><p>Voix : non raccordée</p><p>Outils MCP : non raccordés au moteur</p></section>${link("S055", "Fournisseurs et modèles", "cpu")}${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
       break;
     case "S089":
       body =

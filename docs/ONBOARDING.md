@@ -18,7 +18,10 @@ utiliser les mêmes services MCP ; ce lot ne rend pas le harness multi-utilisate
    cette portée est expliquée avant validation.
 4. Le serveur MCP vérifie les identifiants ou crée le compte. Sa liste d’adresses
    autorisées et sa politique de mot de passe restent appliquées.
-5. Nora affiche le compte connecté et les accès enregistrés, puis ouvre le QG.
+5. La connexion MCP termine uniquement l’étape compte. Nora impose ensuite le
+   fournisseur, sa connexion, le modèle et l’effort, puis le nom et le fuseau.
+6. Le QG devient accessible après validation de cette configuration. Voir
+   [Configuration du moteur](ENGINE-SETUP.md).
 
 Le mot de passe peut être affiché ou masqué. Une erreur vide uniquement le mot
 de passe ; l’e-mail reste dans le formulaire en mémoire. Les erreurs de mot de
@@ -91,7 +94,7 @@ restent des étapes distinctes.
 
 ## Qualification
 
-18 tests backend/auth/MCP passent ; 10 contrôles PostgreSQL/HTTP sur base
+21 tests backend/auth/MCP/moteur passent ; 10 contrôles PostgreSQL/HTTP sur base
 jetable passent séparément. Le test d’intégration direct exécute les routes
 réelles du portail et l’adaptateur Nora avec deux comptes synthétiques sur
 PostgreSQL isolé : inscription, connexion existante, mauvais mot de passe,
@@ -99,7 +102,8 @@ adresse refusée, propriétaire différent, sessions transitoires révoquées,
 reconnexion et clés conservées.
 
 Le navigateur vérifie les formulaires, affichage/masquage, effacement du mot de
-passe, e-mail conservé après erreur, confirmation et QG en 320×568 et 360×648.
+passe, e-mail conservé après erreur, passage obligatoire au fournisseur en 320×568 et 360×648.
+Le parcours moteur est qualifié séparément jusqu’au QG.
 Aucune fenêtre supplémentaire, aucun accès du navigateur au domaine MCP et
 aucun credential dans son stockage. Les 128 maquettes restent disponibles.
 

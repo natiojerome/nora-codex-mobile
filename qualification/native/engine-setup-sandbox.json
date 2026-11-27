@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-27T17:50:14.395Z",
+  "passed": true,
+  "realCodex": true,
+  "version": "0.167.0",
+  "modelCalls": 0,
+  "syntheticCredentialsOnly": true,
+  "checks": {
+    "workspaceReadable": true,
+    "authCacheDenied": true,
+    "workspaceWriteDenied": true,
+    "networkDenied": true,
+    "workspaceWriteAllowedWhenAuthorized": true,
+    "envTempWriteDenied": true,
+    "authCacheStillDeniedWithWorkspaceWrites": true,
+    "freshProviderWithoutLegacyConfig": true,
+    "realAppServerPolicyVerified": true,
+    "legacyOverrideRejected": true
+  }
+}

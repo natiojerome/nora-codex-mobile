@@ -233,3 +233,11 @@ Aucun onglet externe ni code à saisir pour l’utilisateur. Le premier rattache
 reste réservé au lien privé ; ensuite connexion au propriétaire sans rotation
 des clés. Accès Mémoire/Projets/Coffre enregistrés privés ; utilisation par les
 agents à raccorder. Voir [contrat et qualification](docs/ONBOARDING.md).
+
+## Configuration du moteur après le compte MCP — 27 novembre
+
+La connexion MCP n’est que la première étape : fournisseur, authentification,
+modèle/effort, nom et fuseau sont requis avant le QG. ChatGPT est un mode de
+connexion distinct d’OpenAI API, avec consentement officiel OpenAI. Le moteur
+recharge le profil serveur à chaque exécution ; le cache natif d’identifiants
+est masqué aux commandes des agents. Voir docs/ENGINE-SETUP.md.

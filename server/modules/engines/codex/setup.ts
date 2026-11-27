@@ -1,0 +1,422 @@
+import path from "node:path";
+import type {
+  EngineSetup,
+  EngineSetupState,
+  EngineProfile,
+  ProviderId,
+  ModelChoice,
+} from "../../../contracts/engine-setup.js";
+import { CodexRpc, type RpcOptions } from "./rpc.js";
+import {
+  privateText,
+  readProfile,
+  writePrivate,
+  selectionSchema,
+} from "./profile.js";
+import { SetupFailure } from "../../../contracts/engine-setup.js";
+interface NativeAccount {
+  type?: string;
+  email?: string;
+  planType?: string;
+}
+export class CodexSetup implements EngineSetup {
+  private rpc: CodexRpc | undefined;
+  private starting: Promise<CodexRpc> | undefined;
+  private version: string | null = null;
+  private loginState: EngineSetupState["login"] = null;
+  private loginId: string | undefined;
+  private changing = false;
+  private verified = new Map<string, number>();
+  private modelCache = new Map<
+    ProviderId,
+    { at: number; models: ModelChoice[] }
+  >();
+  constructor(
+    private readonly options: Omit<RpcOptions, "args"> & {
+      profileFile: string;
+      legacyKeyFile?: string;
+      legacyModel?: string;
+      idle: () => Promise<boolean>;
+    },
+    private readonly transport: typeof fetch = fetch,
+  ) {}
+  private native(): Promise<CodexRpc> {
+    if (this.rpc) return Promise.resolve(this.rpc);
+    if (!this.starting)
+      this.starting = this.startNative().finally(() => {
+        this.starting = undefined;
+      });
+    return this.starting;
+  }
+  private async startNative() {
+    const rpc = new CodexRpc({
+      ...this.options,
+      args: [
+        "app-server",
+        "--stdio",
+        "-c",
+        'model_provider="openai"',
+        "-c",
+        'cli_auth_credentials_store="file"',
+        "-c",
+        "features.apps=false",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.multi_agent=false",
+      ],
+    });
+    rpc.onMessage((m) => {
+      if (m.id !== undefined) {
+        rpc.reject(m.id);
+        return;
+      }
+      if (m.method === "account/login/completed") {
+        const p = m.params as { loginId?: string; success?: boolean };
+        if (p.loginId === this.loginId) {
+          this.loginState = { status: p.success ? "connected" : "failed" };
+          this.loginId = undefined;
+          this.modelCache.clear();
+        }
+      }
+    });
+    rpc.onFailure(() => {
+      if (this.rpc === rpc) this.rpc = undefined;
+      if (this.loginId) {
+        this.loginState = { status: "failed" };
+        this.loginId = undefined;
+      }
+    });
+    try {
+      const init = await rpc.call<{ userAgent?: string }>("initialize", {
+        clientInfo: { name: "nora_engine_setup", version: "0.1.0" },
+        capabilities: { experimentalApi: false },
+      });
+      rpc.notify("initialized");
+      this.version = init.userAgent?.match(/\b\d+\.\d+\.\d+\b/)?.[0] ?? null;
+      this.rpc = rpc;
+      return rpc;
+    } catch {
+      await rpc.close();
+      throw new SetupFailure("UNAVAILABLE");
+    }
+  }
+  private async account(): Promise<NativeAccount | null> {
+    const rpc = await this.native();
+    return (
+      await rpc.call<{ account: NativeAccount | null }>("account/read", {
+        refreshToken: false,
+      })
+    ).account;
+  }
+  private keyFile(provider: "openai-api" | "openrouter") {
+    return path.join(
+      path.dirname(this.options.profileFile),
+      provider === "openrouter" ? "openrouter.key" : "openai.key",
+    );
+  }
+  private async credential(provider: "openai-api" | "openrouter") {
+    const managed = await privateText(this.keyFile(provider));
+    return (
+      (
+        managed ??
+        (provider === "openrouter" && this.options.legacyKeyFile
+          ? await privateText(this.options.legacyKeyFile)
+          : null)
+      )?.trim() ?? null
+    );
+  }
+  private async json(url: string, key?: string) {
+    const r = await this.transport(url, {
+      headers: key ? { Authorization: "Bearer " + key } : {},
+      signal: AbortSignal.timeout(15000),
+      redirect: "error",
+    });
+    if (!r.ok)
+      throw new SetupFailure(
+        r.status === 401 || r.status === 403 ? "INVALID_KEY" : "UNAVAILABLE",
+      );
+    const raw = await r.text();
+    if (raw.length > 4 * 1024 * 1024) throw new SetupFailure("UNAVAILABLE");
+    return JSON.parse(raw) as { data: unknown };
+  }
+  private async verify(provider: "openai-api" | "openrouter", key: string) {
+    const cacheKey = provider;
+    if ((this.verified.get(cacheKey) ?? 0) > Date.now() - 30000) return;
+    await this.json(
+      provider === "openrouter"
+        ? "https://openrouter.ai/api/v1/key"
+        : "https://api.openai.com/v1/models",
+      key,
+    );
+    this.verified.set(cacheKey, Date.now());
+  }
+  async status(): Promise<EngineSetupState> {
+    const profile = await readProfile(this.options.profileFile);
+    let account: NativeAccount | null = null,
+      available = true;
+    try {
+      account = await this.account();
+    } catch {
+      available = false;
+    }
+    const routerKey = await this.credential("openrouter"),
+      apiKey = await this.credential("openai-api");
+    if (profile?.provider === "openrouter" && routerKey)
+      await this.verify("openrouter", routerKey).catch(() =>
+        this.verified.delete("openrouter"),
+      );
+    if (profile?.provider === "openai-api" && apiKey)
+      await this.verify("openai-api", apiKey).catch(() =>
+        this.verified.delete("openai-api"),
+      );
+    const providers: EngineSetupState["providers"] = [
+      {
+        id: "chatgpt",
+        name: "ChatGPT",
+        configured: account?.type === "chatgpt",
+        connected: account?.type === "chatgpt",
+        ...(account?.type === "chatgpt" && account.email
+          ? { email: account.email }
+          : {}),
+        ...(account?.type === "chatgpt" && account.planType
+          ? { plan: account.planType }
+          : {}),
+      },
+      {
+        id: "openai-api",
+        name: "OpenAI API",
+        configured: !!apiKey,
+        connected:
+          account?.type === "apiKey" && this.verified.has("openai-api"),
+      },
+      {
+        id: "openrouter",
+        name: "OpenRouter",
+        configured: !!routerKey,
+        connected: this.verified.has("openrouter"),
+      },
+    ];
+    const ready =
+      available &&
+      !!profile &&
+      !!providers.find((p) => p.id === profile.provider)?.connected;
+    return {
+      required: !ready,
+      busy: this.changing,
+      ready,
+      available,
+      version: this.version,
+      profile,
+      providers,
+      login: this.loginState,
+    };
+  }
+  private async mutation<T>(work: () => Promise<T>) {
+    if (this.changing) throw new SetupFailure("BUSY_RUNS");
+    this.changing = true;
+    try {
+      if (!(await this.options.idle())) throw new SetupFailure("BUSY_RUNS");
+      return await work();
+    } finally {
+      this.changing = false;
+    }
+  }
+  async login() {
+    return this.mutation(async () => {
+      if (this.loginId) return this.loginState;
+      const rpc = await this.native();
+      const v = await rpc.call<{
+        type: string;
+        loginId: string;
+        verificationUrl: string;
+        userCode: string;
+      }>("account/login/start", { type: "chatgptDeviceCode" });
+      const url = new URL(v.verificationUrl);
+      if (
+        v.type !== "chatgptDeviceCode" ||
+        url.protocol !== "https:" ||
+        url.origin !== "https://auth.openai.com" ||
+        !!url.username ||
+        !!url.password ||
+        !/^[-A-Z0-9]{4,32}$/.test(v.userCode) ||
+        !v.loginId
+      )
+        throw new SetupFailure("UNAVAILABLE");
+      this.loginId = v.loginId;
+      this.loginState = { status: "pending", url: url.href, code: v.userCode };
+      return this.loginState;
+    });
+  }
+  async cancel() {
+    if (this.loginId) {
+      const rpc = await this.native();
+      await rpc.call("account/login/cancel", { loginId: this.loginId });
+    }
+    this.loginId = undefined;
+    this.loginState = { status: "cancelled" };
+    return { ok: true };
+  }
+  async key(provider: "openai-api" | "openrouter", value?: string) {
+    const key = value ?? (await this.credential(provider));
+    if (!key) throw new SetupFailure("LOGIN_REQUIRED");
+    if (!/^[^\s]{16,8192}$/.test(key)) throw new SetupFailure("INVALID_KEY");
+    return this.mutation(async () => {
+      this.verified.delete(provider);
+      await this.verify(provider, key);
+      if (provider === "openai-api") {
+        if (this.loginId) await this.cancel();
+        await (
+          await this.native()
+        ).call("account/login/start", { type: "apiKey", apiKey: key });
+      }
+      await writePrivate(this.keyFile(provider), key);
+      this.modelCache.delete(provider);
+      return { ok: true };
+    });
+  }
+  async models(provider: ProviderId): Promise<ModelChoice[]> {
+    if (provider !== "openrouter") {
+      const a = await this.account();
+      if (provider === "chatgpt" ? a?.type !== "chatgpt" : a?.type !== "apiKey")
+        throw new SetupFailure("LOGIN_REQUIRED");
+    }
+    const cache = this.modelCache.get(provider);
+    if (cache && cache.at > Date.now() - 60000) return cache.models;
+    let result: ModelChoice[] = [];
+    if (provider !== "openrouter") {
+      const account = await this.account();
+      if (
+        provider === "chatgpt"
+          ? account?.type !== "chatgpt"
+          : account?.type !== "apiKey"
+      )
+        throw new SetupFailure("LOGIN_REQUIRED");
+      if (provider === "openai-api") {
+        const key = await this.credential(provider);
+        if (!key) throw new SetupFailure("LOGIN_REQUIRED");
+        await this.verify(provider, key);
+      }
+      const rpc = await this.native();
+      let cursor: string | undefined;
+      for (let page = 0; page < 5; page++) {
+        const v = await rpc.call<{
+          data: {
+            id: string;
+            model: string;
+            displayName: string;
+            supportedReasoningEfforts?: { reasoningEffort: string }[];
+            defaultReasoningEffort?: string;
+            isDefault?: boolean;
+          }[];
+          nextCursor?: string | null;
+        }>("model/list", {
+          modelProvider: "openai",
+          limit: 100,
+          includeHidden: false,
+          ...(cursor ? { cursor } : {}),
+        });
+        result.push(
+          ...v.data.map((m) => ({
+            id: m.model,
+            name: m.displayName || m.model,
+            efforts:
+              m.supportedReasoningEfforts?.map((e) => e.reasoningEffort) ?? [],
+            defaultEffort: m.defaultReasoningEffort ?? null,
+            isDefault: !!m.isDefault,
+            source: "codex" as const,
+          })),
+        );
+        if (!v.nextCursor) break;
+        cursor = v.nextCursor;
+      }
+    } else {
+      const key = await this.credential(provider);
+      if (!key) throw new SetupFailure("LOGIN_REQUIRED");
+      await this.verify(provider, key);
+      const value = await this.json("https://openrouter.ai/api/v1/models", key);
+      if (!Array.isArray(value.data)) throw new SetupFailure("UNAVAILABLE");
+      result = value.data
+        .filter(
+          (
+            m: unknown,
+          ): m is {
+            id: string;
+            name?: string;
+            supported_parameters?: string[];
+          } =>
+            !!m &&
+            typeof m === "object" &&
+            "id" in m &&
+            typeof m.id === "string",
+        )
+        .filter(
+          (m) =>
+            m.id === this.options.legacyModel ||
+            m.supported_parameters?.includes("tools"),
+        )
+        .map((m) => ({
+          id: m.id,
+          name: m.name || m.id,
+          efforts: m.id === this.options.legacyModel ? ["low"] : [],
+          defaultEffort: m.id === this.options.legacyModel ? "low" : null,
+          isDefault: m.id === this.options.legacyModel,
+          source: "provider" as const,
+        }));
+      result.sort(
+        (a, b) =>
+          Number(b.isDefault) - Number(a.isDefault) ||
+          Number(b.id.endsWith(":free")) - Number(a.id.endsWith(":free")) ||
+          a.name.localeCompare(b.name),
+      );
+    }
+    result = result
+      .filter((m) => /^[A-Za-z0-9._:/-]{1,200}$/.test(m.id))
+      .slice(0, 1000);
+    this.modelCache.set(provider, { at: Date.now(), models: result });
+    return result;
+  }
+  async save(input: Omit<EngineProfile, "version" | "completedAt">) {
+    const selected = selectionSchema.parse(input);
+    return this.mutation(async () => {
+      if (selected.provider === "chatgpt") {
+        const account = await (
+          await this.native()
+        ).call<{ account: NativeAccount | null }>("account/read", {
+          refreshToken: true,
+        });
+        if (account.account?.type !== "chatgpt")
+          throw new SetupFailure("LOGIN_REQUIRED");
+      }
+      const models = await this.models(selected.provider),
+        model = models.find((m) => m.id === selected.model);
+      if (
+        !model ||
+        (selected.effort !== null && !model.efforts.includes(selected.effort))
+      )
+        throw new SetupFailure("MODEL_NOT_AVAILABLE");
+      if (selected.provider === "openai-api") {
+        const key = await this.credential("openai-api");
+        if (!key) throw new SetupFailure("LOGIN_REQUIRED");
+        await (
+          await this.native()
+        ).call("account/login/start", { type: "apiKey", apiKey: key });
+      }
+      if (this.loginId) await this.cancel();
+      await writePrivate(
+        this.options.profileFile,
+        JSON.stringify({
+          ...selected,
+          version: 1,
+          completedAt: new Date().toISOString(),
+        }),
+      );
+      return this.status();
+    });
+  }
+  async close() {
+    await this.cancel().catch(() => {});
+    await this.rpc?.close();
+    this.rpc = undefined;
+  }
+}

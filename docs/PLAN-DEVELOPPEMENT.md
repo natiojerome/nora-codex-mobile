@@ -4,13 +4,21 @@ Proposition du 27 novembre 2026, fondée sur l’état du dépôt 5370073.
 Jérôme confirme que la connexion fonctionne. Ce plan ne vaut pas réalisation
 des lots ni autorisation de dépenses supplémentaires.
 
+## Correction prioritaire : terminer l’onboarding
+
+La connexion MCP seule ne termine pas l’installation. Le lot moteur ajoute le
+choix ChatGPT/OpenAI API/OpenRouter, la connexion réelle, le catalogue natif,
+le modèle/effort, le nom et le fuseau, puis une confirmation. Voir
+[contrat, sécurité et limites](ENGINE-SETUP.md). Les demandes utilisent ces
+réglages ; le routage automatique reste un lot distinct.
+
 ## Point de départ
 
 Livré : compte MCP dans Nora, sessions privées, moteur Codex, file persistante,
 annulation/reprise, interface Station claire et catalogue de 128 vues.
 Projets, mémoire, conversations et coffre existent sur le serveur MCP, mais leur
 utilisation effective par les agents reste à raccorder. Des interactions comme
-Prompts et préférences sont encore locales ; 66 vues sont des aperçus identifiés.
+Prompts et préférences sont encore locales ; 64 vues sont des aperçus identifiés après ce raccordement.
 
 Une installation par propriétaire, plusieurs appareils ; serveur MCP partagé
 entre comptes. Pas d’import implicite des conversations Heart. Le core Codex CLI

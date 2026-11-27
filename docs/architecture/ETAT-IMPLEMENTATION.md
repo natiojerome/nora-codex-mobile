@@ -14,11 +14,18 @@
 - UFW : règles actives/configurées, accès temporaire au seul verrou UFW.
 - Caddy : domaines de la configuration disque, sans exposer sa configuration brute.
 - UI Station claire publiée : 128 routes HTML/CSS navigables, logo Nora, drone et composants communs. Conversations, missions, journal, annulation et sessions raccordés. Prompts, brouillons, préférences et archives/restauration sur l’appareil ; fichiers texte inclus dans les demandes.
-- Catalogue et mode maquette explicite pour tous les écrans. 30 vues liées aux API, 16 locales, 16 états/limites réels, 66 aperçus de services absents. Voir design/station-claire/IMPLEMENTATION-WEB.md.
+- Catalogue et mode maquette explicite pour tous les écrans. 33 vues liées aux API, 16 locales, 15 états/limites réels, 64 aperçus de services absents. Voir design/station-claire/IMPLEMENTATION-WEB.md.
 - Sessions privées côté serveur ; aucun jeton API dans le navigateur.
 - Onboarding : création/connexion au compte MCP dans Nora, sans onglet externe, client Nora distinct,
   propriétaire unique, accès Mémoire/Projets/Coffre privés enregistrés. Leur
   utilisation dans le moteur reste à raccorder. Voir ../ONBOARDING.md.
+
+- Configuration initiale du moteur : ChatGPT, OpenAI API et OpenRouter visibles,
+  autorisation native ChatGPT par code, clés API privées, catalogue réel, modèle,
+  effort, nom et fuseau persistés. Le worker recharge le choix à chaque run.
+  Les nouvelles demandes sont bloquées tant que la configuration est incomplète.
+  La connexion personnelle ChatGPT reste à autoriser par le propriétaire ; aucun
+  appel de génération n’est effectué pendant cette configuration. Voir ../ENGINE-SETUP.md.
 
 ## À implémenter ou qualifier
 
@@ -31,8 +38,8 @@
   routage de modèles/budgets avancés.
 - Installation complète depuis une seconde VM vierge : ce lot qualifie
   l’installation par étapes puis sa réexécution sur le serveur dédié.
-- Les 128 vues intégrées ne représentent pas 128 fonctions métier raccordées : les 66 aperçus restent identifiés et ne simulent pas de succès backend.
-- Synchronisation serveur des Prompts/préférences/archives et télémétrie réelle contexte, modèles, quotas et tokens.
+- Les 128 vues intégrées ne représentent pas 128 fonctions métier raccordées : les 64 aperçus restent identifiés et ne simulent pas de succès backend.
+- Synchronisation serveur des Prompts/préférences/archives et télémétrie réelle contexte, quotas et tokens. Le modèle par défaut est maintenant configurable.
 
 Le refus des MCP natifs dans l’adaptateur Codex reste en place tant que leurs
 effets et quotas ne sont pas intégrés. Les deux MCP lecture sont utilisables

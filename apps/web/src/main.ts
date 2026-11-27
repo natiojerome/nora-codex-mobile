@@ -1,4 +1,13 @@
 import {
+  loadEngine,
+  enginePage,
+  engineAction,
+  submitEngine,
+  pollEngine,
+  changeEngineModel,
+  prepareEngineRoute,
+} from "./engine-setup.js";
+import {
   onboarding,
   sessionState,
   accountAction,
@@ -55,6 +64,29 @@ export function render() {
     renderingPreview = false;
     return;
   }
+  if (!r.design && state.authenticated && state.account?.accountRequired) {
+    if (
+      (state.engine?.required ?? true) &&
+      !["S037", "S016", "S040"].includes(r.id)
+    ) {
+      renderingPreview = false;
+      document.title = "Configurer Nora";
+      applyHtml(enginePage());
+      return;
+    }
+    if (r.id === "S002" && state.engine?.ready) {
+      renderingPreview = false;
+      document.title = "Nora est configurée";
+      applyHtml(enginePage(undefined, true));
+      return;
+    }
+    if (["S055", "S060", "S121"].includes(r.id)) {
+      renderingPreview = false;
+      document.title = "Fournisseurs et modèles · Nora";
+      applyHtml(enginePage(screenById(r.id)!));
+      return;
+    }
+  }
   if (
     !r.design &&
     state.account?.accountRequired &&
@@ -109,6 +141,10 @@ document.addEventListener("click", (event) => {
     location.reload();
     return;
   }
+  if (name.startsWith("engine-")) {
+    void engineAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("account-")) {
     void accountAction(name, render).catch(error);
     return;
@@ -132,6 +168,10 @@ document.addEventListener("submit", (event) => {
     notify("Aperçu : aucune donnée n’a été enregistrée.");
     return;
   }
+  if (form.id.startsWith("engine-")) {
+    void submitEngine(form, render, refresh).catch(error);
+    return;
+  }
   if (form.id === "account-form") {
     void submitAccount(form, render, refresh).catch(error);
     return;
@@ -150,7 +190,7 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
-  if (renderingPreview || el.closest("#account-form")) return;
+  if (renderingPreview || el.closest("#account-form,.engine-form")) return;
   if (el.id === "prompt") {
     state.draft = el.value;
     sessionStorage.setItem("nora-draft", state.draft);
@@ -176,6 +216,12 @@ document.addEventListener("input", (event) => {
 async function navigate() {
   if (!catalog.length) return;
   const r = route();
+  if (
+    state.authenticated &&
+    !r.design &&
+    ["S055", "S060", "S121"].includes(r.id)
+  )
+    await prepareEngineRoute(r.id);
   if (r.id === "S113") state.promptTab = "active";
   if (r.id === "S122" && !r.session && state.authenticated && !r.design)
     state.session = crypto.randomUUID();
@@ -216,7 +262,10 @@ async function start() {
     } else if (history.state === null)
       history.replaceState({ nora: false }, "", location.href);
     await sessionState();
-    if (state.authenticated) await refresh();
+    if (state.authenticated) {
+      await loadEngine();
+      await refresh();
+    }
     state.initialized = true;
     await navigate();
   } catch (e) {
@@ -228,6 +277,14 @@ async function start() {
       root.innerHTML = `<main class="load-error"><h1>Nora</h1><p>${esc(state.error)}</p><button data-action="reload">Réessayer</button></main>`;
   }
 }
+document.addEventListener("change", (event) => {
+  const input = event.target;
+  if (input instanceof HTMLSelectElement && input.id === "engine-model")
+    changeEngineModel(input.value, render);
+});
+setInterval(() => {
+  void pollEngine(render);
+}, 2000);
 window.addEventListener("hashchange", () => {
   if (location.hash.startsWith("#access=")) void start();
   else void navigate();

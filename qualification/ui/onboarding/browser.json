@@ -1,12 +1,13 @@
 {
-  "at": "2026-11-27T16:46:27.375Z",
+  "at": "2026-11-27T17:48:56.017Z",
   "fixtureOnly": true,
   "modelCalls": 0,
   "passed": true,
   "states": [
     "inline registration, password visibility and invitation policy",
     "incorrect password clears only the password",
-    "same-page login and QG, no popup or credential in storage",
+    "MCP connection continues to provider setup; onboarding remains incomplete",
+    "same-page MCP login continues setup, no popup or credential in storage",
     "owner-bound installation"
   ],
   "screenshots": [
@@ -15,9 +16,7 @@
     "qualification/ui/onboarding/login-inline-320.png",
     "qualification/ui/onboarding/login-inline-360.png",
     "qualification/ui/onboarding/login-error-320.png",
-    "qualification/ui/onboarding/login-error-360.png",
-    "qualification/ui/onboarding/connected-inline-320.png",
-    "qualification/ui/onboarding/connected-inline-360.png"
+    "qualification/ui/onboarding/login-error-360.png"
   ],
   "errors": [],
   "externalRequests": 0

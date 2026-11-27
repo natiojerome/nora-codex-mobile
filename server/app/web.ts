@@ -1,4 +1,5 @@
 import path from "node:path";
+import { LocalEngineSetup } from "../modules/engine-setup/client.js";
 import { DeviceAccount } from "../modules/accounts/device-account.js";
 import { readPrivate } from "./config.js";
 import { BrowserAuth } from "../interfaces/http/browser-auth.js";
@@ -16,6 +17,7 @@ async function main() {
     origin,
     auth,
     accounts,
+    engineSetup: new LocalEngineSetup(),
     apiToken: await readPrivate(
       process.env.NORA_WEB_TOKEN_FILE ?? "/etc/nora/web-api-token",
     ),

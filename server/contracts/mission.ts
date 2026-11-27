@@ -26,6 +26,9 @@ export interface Mission extends MissionInput {
   updatedAt: string;
 }
 export interface EngineCheckpoint {
+  permissionProfile?: string;
+  provider?: string;
+  model?: string;
   threadId: string;
   turnId: string | null;
 }

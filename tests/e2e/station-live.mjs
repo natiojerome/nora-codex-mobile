@@ -107,6 +107,10 @@ try {
         fetch("/ui/missions").then((r) => r.status),
       );
       expect(privateStatus).toBe(401);
+      expect(
+        await page.evaluate(() => fetch("/ui/engine").then((r) => r.status)),
+      ).toBe(401);
+      report.enginePrivateApiDeniedBeforeBinding = true;
       for (const [width, height] of [
         [320, 568],
         [360, 648],

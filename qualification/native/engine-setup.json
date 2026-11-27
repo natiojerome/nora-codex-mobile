@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-27T17:48:48.633Z",
+  "passed": true,
+  "deployed": true,
+  "modelCalls": 0,
+  "accountWrites": 0,
+  "configurationWrites": 0,
+  "version": "0.167.0",
+  "setupRequired": true,
+  "providers": [
+    {
+      "id": "chatgpt",
+      "configured": false,
+      "connected": false
+    },
+    {
+      "id": "openai-api",
+      "configured": false,
+      "connected": false
+    },
+    {
+      "id": "openrouter",
+      "configured": true,
+      "connected": false
+    }
+  ],
+  "checks": {
+    "brokerAvailable": true,
+    "originRejected": true,
+    "providerMetadataReadable": true,
+    "unrelatedUserDenied": true,
+    "nora-api": true,
+    "nora-web": true,
+    "nora-worker": true,
+    "nora-engine-setup": true
+  },
+  "catalogCount": 360
+}

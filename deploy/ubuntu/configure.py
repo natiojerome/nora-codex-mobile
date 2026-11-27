@@ -117,6 +117,7 @@ run(['systemctl','daemon-reload'])
 run(['systemctl','enable','nora-api','nora-worker'])
 run(['systemctl','restart','nora-api','nora-worker'])
 if (current/'dist/server/app/web.js').exists():run(['systemctl','enable','--now','nora-web']);run(['systemctl','restart','nora-web'])
+if (current/'dist/server/app/engine-setup.js').exists():run([sys.executable,str(ROOT/'deploy/ubuntu/deploy-engine.py')])
 print('Native services configured. No credentials printed.')
 
 # Publish only the compiled public assets and the cookie-authenticated gateway.

@@ -1,3 +1,4 @@
+import { loadEngine, resetEngine } from "./engine-setup.js";
 import { resetAccountFlow, sessionState } from "./account.js";
 import { request, ApiError, type Mission, type Page } from "./api.js";
 import { state, type Capabilities, type Event } from "./state.js";
@@ -24,6 +25,7 @@ export function closePanel() {
 }
 export async function refresh() {
   if (!state.authenticated) return;
+  await loadEngine();
   const result = await Promise.allSettled([
     request<Page>("/missions"),
     request<Capabilities>("/capabilities"),
@@ -467,6 +469,8 @@ export async function perform(
     case "logout":
       await request("/logout", "POST");
       resetAccountFlow();
+      resetEngine();
+      state.engine = null;
       await sessionState();
       state.authenticated = false;
       state.missions = [];

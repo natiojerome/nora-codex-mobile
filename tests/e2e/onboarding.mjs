@@ -83,6 +83,35 @@ try {
             }
           : {}),
       });
+    if (u.pathname === "/ui/engine")
+      return send({
+        required: true,
+        ready: false,
+        available: true,
+        version: "0.167.0",
+        profile: null,
+        providers: [
+          {
+            id: "chatgpt",
+            name: "ChatGPT",
+            configured: false,
+            connected: false,
+          },
+          {
+            id: "openai-api",
+            name: "OpenAI API",
+            configured: false,
+            connected: false,
+          },
+          {
+            id: "openrouter",
+            name: "OpenRouter",
+            configured: false,
+            connected: false,
+          },
+        ],
+        login: null,
+      });
     if (u.pathname === "/ui/account/connect") {
       const input = req.postDataJSON();
       submissions++;
@@ -197,11 +226,14 @@ try {
   await page.locator('[name="password"]').fill("synthetic successful");
   await page.getByRole("button", { name: "Me connecter à Nora" }).click();
   await expect(
-    page.getByText("alice@example.test", { exact: true }),
+    page.getByRole("heading", { name: "Choisis ton fournisseur." }),
   ).toBeVisible();
-  await shot("connected-inline");
-  await page.getByRole("button", { name: "Ouvrir mon QG" }).click();
-  await expect(page.locator('[data-screen="S003"]')).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Commencer avec Nora" }),
+  ).toHaveCount(0);
+  report.states.push(
+    "MCP connection continues to provider setup; onboarding remains incomplete",
+  );
   expect(context.pages().length).toBe(1);
   expect(report.externalRequests).toBe(0);
   expect(privateCalls).toBe(0);
@@ -224,7 +256,7 @@ try {
     page.getByRole("button", { name: "Créer un compte" }),
   ).toHaveCount(0);
   report.states.push(
-    "same-page login and QG, no popup or credential in storage",
+    "same-page MCP login continues setup, no popup or credential in storage",
     "owner-bound installation",
   );
   expect(report.errors).toEqual([]);

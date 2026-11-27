@@ -1,4 +1,5 @@
 import type { SessionState } from "./account.js";
+import type { EngineState } from "./engine-setup.js";
 import type { Mission } from "./api.js";
 export interface Attachment {
   id: string;
@@ -21,6 +22,7 @@ export interface Event {
 }
 export const state = {
   authenticated: false,
+  engine: null as EngineState | null,
   account: null as SessionState | null,
   showArchived: false,
   promptTab: "insert" as "insert" | "active",

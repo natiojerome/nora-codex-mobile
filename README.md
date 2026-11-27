@@ -11,6 +11,8 @@ La [série QG studio antérieure](design/interfaces-detaillees/README.md) reste 
 interface Nora publiée. [L’onboarding du compte MCP](docs/ONBOARDING.md) permet
 de créer un compte ou de se connecter directement dans Nora, sans quitter l’application. Le lien privé prépare
 le premier rattachement ; l’accès aux missions exige ensuite le compte propriétaire.
+L’onboarding continue avec le [fournisseur, le modèle et les préférences](docs/ENGINE-SETUP.md) :
+ChatGPT, OpenAI API ou OpenRouter. La connexion au compte MCP ne suffit pas.
 [Configuration et preuves](infra/dev/README.md).
 
 ## Architecture et premier lot MCP locaux
@@ -51,7 +53,7 @@ cd nora-codex-mobile
 sudo env NORA_PUBLIC_ORIGIN=https://votre-domaine bash deploy/ubuntu/install-native.sh
 ```
 
-Puis connecter le fournisseur Codex et émettre un lien d’accès personnel.
+Puis émettre un lien d’accès personnel et terminer le compte MCP et le fournisseur dans Nora.
 [Guide natif, connexion et exploitation](deploy/ubuntu/README.md).
 
 API et base restent en loopback ; Caddy sert les fichiers publics et transmet

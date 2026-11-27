@@ -8,7 +8,9 @@
 
 S001 propose les formulaires de création et de connexion dans Nora ; le serveur
 MCP valide le compte sans navigation externe pour l’utilisateur.
-S002 confirme le compte et les accès enregistrés. Premier rattachement réservé
+S002 continue avec le fournisseur, la connexion, le modèle/effort et les préférences,
+puis confirme la configuration complète. S055/S060/S121 utilisent les mêmes composants
+et API dans les réglages. [Captures du parcours moteur](web/engine-setup/README.md). Premier rattachement réservé
 au lien privé ; reconnexion au même propriétaire sans rotation des clés.
 [Captures compactes et enchaînement](web/onboarding/README.md) ·
 [Contrat et limites](../../docs/ONBOARDING.md).
@@ -26,9 +28,9 @@ de validation antérieure à ce raccordement.
 
 ## Limites explicites
 
-30 vues sont liées aux API existantes, 16 à des interactions locales et 16 affichent des états réels ou les limites disponibles. **66 vues restent des aperçus clairement marqués**, car leurs services ne sont pas encore raccordés. Toutes restent accessibles pour revoir les parcours sans annoncer de faux succès.
+33 vues sont liées aux API existantes, 16 à des interactions locales et 15 affichent des états réels ou les limites disponibles. **64 vues restent des aperçus clairement marqués**, car leurs services ne sont pas encore raccordés. Toutes restent accessibles pour revoir les parcours sans annoncer de faux succès.
 
-Voix et images, projets MCP, agents, routines, workflows, routage avancé et administration distante ne sont pas activés par cette intégration visuelle. Le modèle est configuré sur le serveur. Fournisseur/modèle effectifs, contexte, quotas et tokens non remontés restent non communiqués. La durée affichée est le temps création → dernière mise à jour, attente comprise ; le détail le précise.
+Voix et images, projets MCP, agents, routines, workflows, routage avancé et administration distante ne sont pas activés par cette intégration visuelle. Le fournisseur et le modèle par défaut sont configurés dans Nora et enregistrés sur le serveur. Le contexte, les quotas et les tokens non remontés restent non communiqués ; une sélection ne constitue pas une preuve d’exécution du modèle. La durée affichée est le temps création → dernière mise à jour, attente comprise ; le détail le précise.
 
 Le mode maquette `?design=1` est disponible pour chaque vue, y compris celles déjà raccordées ; les données d’exemple et les limites sont indiquées. Ce mode ne soumet aucune mission ni configuration à un service. Les Prompts et préférences locaux ne sont pas une synchronisation de mémoire ou de données MCP.
 
@@ -102,12 +104,12 @@ Les captures privées sont prises dans une session de qualification séparée et
 | S052 | Éditer un workflow | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S052) | [Voir](https://dev.natio.re/#/S052?design=1) |
 | S053 | Historique et essai | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S053) | [Voir](https://dev.natio.re/#/S053?design=1) |
 | S054 | Régler une étape | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S054) | [Voir](https://dev.natio.re/#/S054?design=1) |
-| S055 | Catalogue des modèles | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S055) | [Voir](https://dev.natio.re/#/S055?design=1) |
+| S055 | Catalogue des modèles | API fournisseur / Codex | [Ouvrir](https://dev.natio.re/#/S055) | [Voir](https://dev.natio.re/#/S055?design=1) |
 | S056 | Fiche modèle | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S056) | [Voir](https://dev.natio.re/#/S056?design=1) |
 | S057 | Choix automatique | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S057) | [Voir](https://dev.natio.re/#/S057?design=1) |
 | S058 | Budgets API | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S058) | [Voir](https://dev.natio.re/#/S058?design=1) |
 | S059 | Quotas abonnement | État réel / limites | [Ouvrir](https://dev.natio.re/#/S059) | [Voir](https://dev.natio.re/#/S059?design=1) |
-| S060 | Ajouter un fournisseur | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S060) | [Voir](https://dev.natio.re/#/S060?design=1) |
+| S060 | Ajouter un fournisseur | API fournisseur / Codex | [Ouvrir](https://dev.natio.re/#/S060) | [Voir](https://dev.natio.re/#/S060?design=1) |
 | S061 | Mes connexions | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S061) | [Voir](https://dev.natio.re/#/S061?design=1) |
 | S062 | Ajouter un MCP | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S062) | [Voir](https://dev.natio.re/#/S062?design=1) |
 | S063 | Autorisation externe | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S063) | [Voir](https://dev.natio.re/#/S063?design=1) |
@@ -168,7 +170,7 @@ Les captures privées sont prises dans une session de qualification séparée et
 | S118 | Détail des quotas | État réel / limites | [Ouvrir](https://dev.natio.re/#/S118) | [Voir](https://dev.natio.re/#/S118?design=1) |
 | S119 | Détail de la réponse | État réel / limites | [Ouvrir](https://dev.natio.re/#/S119) | [Voir](https://dev.natio.re/#/S119?design=1) |
 | S120 | Relancer une demande | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S120) | [Voir](https://dev.natio.re/#/S120?design=1) |
-| S121 | Choisir le modèle | État réel / limites | [Ouvrir](https://dev.natio.re/#/S121) | [Voir](https://dev.natio.re/#/S121?design=1) |
+| S121 | Choisir le modèle | API fournisseur / Codex | [Ouvrir](https://dev.natio.re/#/S121) | [Voir](https://dev.natio.re/#/S121?design=1) |
 | S122 | Conversation vide | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S122) | [Voir](https://dev.natio.re/#/S122?design=1) |
 | S123 | Données non communiquées | État réel / limites | [Ouvrir](https://dev.natio.re/#/S123) | [Voir](https://dev.natio.re/#/S123?design=1) |
 | S124 | Fournisseurs de voix | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S124) | [Voir](https://dev.natio.re/#/S124?design=1) |

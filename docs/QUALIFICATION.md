@@ -279,3 +279,32 @@ clé, mission ou appel LLM n’est créé par cet essai de production.
 Preuves : qualification/native/onboarding-direct-portal.json et
 qualification/ui/onboarding/browser.json. Sources, parcours et captures actuels :
 [docs/ONBOARDING.md](ONBOARDING.md).
+
+## Onboarding du moteur — 27 novembre
+
+Codex 0.167.0 : 21 tests backend/MCP/auth/moteur passent ; le test SQL ordinaire
+reste explicitement ignoré sans base. Les 10 contrôles PostgreSQL/HTTP tournent
+séparément sur un conteneur jetable. Les tests moteur utilisent un vrai processus
+NDJSON synthétique et le transport Unix/HTTP : catalogue, connexion, clés,
+persistance privée, réglages relus par le worker, refus de reprise incompatible
+et refus de configuration affaiblissant la protection des credentials.
+
+PLAYWRIGHT_BROWSERS_PATH=/var/cache/neo-playwright node tests/e2e/engine-setup.mjs
+vérifie le parcours à 320×568 et 360×648, sans débordement : fournisseur,
+autorisation simulée, modèle/effort, préférences, confirmation, réglages, erreur
+de clé, absence de secret en stockage navigateur. Le test compte MCP exige
+maintenant le passage à la configuration moteur plutôt qu’un QG prématuré.
+
+Sous root, après build, node scripts/qualify-engine-sandbox.mjs utilise le vrai
+binaire Codex et uniquement des identifiants synthétiques : lecture du workspace,
+refus du cache auth, refus d’écriture/réseau, écriture autorisée dans le workspace,
+refus d’écriture dans TMPDIR, configuration d’un fournisseur sur installation vierge, validation de config/read et refus des anciennes
+surcharges sandbox. Aucun appel LLM. Preuve : qualification/native/engine-setup-sandbox.json.
+
+La connexion personnelle ChatGPT et une réponse de génération avec le modèle
+choisi restent à valider par le propriétaire. L’autorisation ChatGPT ne peut
+pas être remplacée par un compte MCP ni par les credentials d’une autre installation.
+
+Le contrôle déployé scripts/qualify-engine-setup.mjs lit le socket réel et le
+catalogue OpenRouter sans changer de compte/profil : services actifs, origine
+refusée, accès interdit à un autre UID. qualification/native/engine-setup.json.

@@ -1,5 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { readProfile, privateText } from "../modules/engines/codex/profile.js";
 import { z } from "zod";
 const positive = (fallback: number) =>
   z.coerce.number().int().positive().default(fallback);
@@ -13,6 +14,7 @@ const envSchema = z.object({
   NORA_CODEX_HOME: z.string().default("./state/codex"),
   NORA_CODEX_BIN: z.string().default("codex"),
   NORA_CODEX_MODEL: z.string().optional(),
+  NORA_ENGINE_PROFILE_FILE: z.string().default("/etc/nora/engine/runtime.json"),
   NORA_CODEX_PROVIDER: z.string().optional(),
   NORA_CODEX_EFFORT: z.string().optional(),
   NORA_CODEX_UID: optionalInt,
@@ -79,6 +81,14 @@ export function redactor(secrets: readonly string[]) {
   };
 }
 export async function engineOptions(config: Config) {
+  const profile = await readProfile(config.NORA_ENGINE_PROFILE_FILE);
+  const provider = profile
+    ? profile.provider === "openrouter"
+      ? "openrouter"
+      : "openai"
+    : config.NORA_CODEX_PROVIDER;
+  const model = profile?.model ?? config.NORA_CODEX_MODEL;
+  const effort = profile ? profile.effort : config.NORA_CODEX_EFFORT;
   const home = path.resolve(config.NORA_CODEX_HOME);
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
@@ -87,23 +97,68 @@ export async function engineOptions(config: Config) {
     CODEX_HOME: home,
   };
   const secrets: string[] = [];
-  if (config.NORA_CODEX_PROVIDER_KEY_FILE && config.NORA_CODEX_PROVIDER_ENV) {
+  if (profile?.provider === "openrouter") {
+    const managed = await privateText(
+      path.join(
+        path.dirname(config.NORA_ENGINE_PROFILE_FILE),
+        "openrouter.key",
+      ),
+    );
+    const secret =
+      managed?.trim() ??
+      (config.NORA_CODEX_PROVIDER_KEY_FILE
+        ? await readPrivate(config.NORA_CODEX_PROVIDER_KEY_FILE)
+        : null);
+    if (!secret) throw Error("OpenRouter credential missing");
+    secrets.push(secret);
+    env.NORA_PROVIDER_KEY = secret;
+  } else if (
+    !profile &&
+    config.NORA_CODEX_PROVIDER_KEY_FILE &&
+    config.NORA_CODEX_PROVIDER_ENV
+  ) {
     const secret = await readPrivate(config.NORA_CODEX_PROVIDER_KEY_FILE);
     secrets.push(secret);
     env[config.NORA_CODEX_PROVIDER_ENV] = secret;
   }
+  if (profile?.provider === "openai-api") {
+    const key = await privateText(
+      path.join(path.dirname(config.NORA_ENGINE_PROFILE_FILE), "openai.key"),
+    );
+    if (key) secrets.push(key.trim());
+  }
   return {
     command: config.NORA_CODEX_BIN,
+    protectedHome: home,
     env,
     timeoutMs: config.NORA_RPC_TIMEOUT_MS,
     maxFrameBytes: config.NORA_MAX_FRAME_BYTES,
     instructions: await readFile(config.NORA_INSTRUCTIONS_FILE, "utf8"),
     redact: redactor(secrets),
-    ...(config.NORA_CODEX_MODEL ? { model: config.NORA_CODEX_MODEL } : {}),
-    ...(config.NORA_CODEX_PROVIDER
-      ? { provider: config.NORA_CODEX_PROVIDER }
+    ...(model ? { model } : {}),
+    ...(profile
+      ? {
+          extraArgs: [
+            "-c",
+            'cli_auth_credentials_store="file"',
+            "-c",
+            "model_provider=" + JSON.stringify(provider),
+            "-c",
+            "model=" + JSON.stringify(model),
+            ...(profile.provider === "openrouter"
+              ? [
+                  "-c",
+                  'model_providers.openrouter={name="OpenRouter",base_url="https://openrouter.ai/api/v1",wire_api="responses",env_key="NORA_PROVIDER_KEY",request_max_retries=0,stream_max_retries=0}',
+                ]
+              : []),
+          ],
+        }
       : {}),
-    ...(config.NORA_CODEX_EFFORT ? { effort: config.NORA_CODEX_EFFORT } : {}),
+    ...(provider ? { provider } : {}),
+    ...(config.NORA_CODEX_PROVIDER
+      ? { legacyProvider: config.NORA_CODEX_PROVIDER }
+      : {}),
+    ...(effort ? { effort } : {}),
     ...(config.NORA_CODEX_UID === undefined
       ? {}
       : { uid: config.NORA_CODEX_UID }),

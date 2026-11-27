@@ -26,20 +26,17 @@ pour changer de version. Le retour arrière de migrations n’est pas automatis�
 ## Connexion du moteur
 
 Une installation fraîche ne récupère pas la session Codex d’une autre machine.
-Connecter son propre compte, par exemple depuis un dossier accessible :
+Après connexion au compte MCP, choisir ChatGPT, OpenAI API ou OpenRouter dans
+Nora, autoriser le fournisseur, choisir modèle/effort, puis nom et fuseau.
+ChatGPT utilise le device flow officiel OpenAI ; aucun mot de passe fournisseur
+n’est demandé par Nora. Les clés API sont vérifiées et conservées privées.
+[Contrat, services et limites](../../docs/ENGINE-SETUP.md).
 
-```bash
-cd /srv/nora/projects/demo
-sudo -u nora-engine env HOME=/var/lib/nora CODEX_HOME=/var/lib/nora/codex codex login --device-auth
-sudo systemctl restart nora-worker
-```
-
-Un autre fournisseur peut être configuré dans le `config.toml` natif et les
-réglages de service. Sur nora-dev uniquement, OpenRouter est configuré avec
-un modèle `:free`, sans fallback payant, après vérification du tarif nul.
-Sa clé est privée, hors dépôt, et n’est donnée ni à l’API ni au navigateur.
-Le plafond de tentatives Nora ne compte pas les reprises HTTP internes d’un
-fournisseur ; celles-ci sont désactivées dans cette configuration de test.
+Le broker nora-engine-setup dispose d’un socket Unix privé, sans port TCP.
+Les réglages persistés sont relus à chaque run. Un changement est refusé si
+des demandes sont actives ; le lecteur et l’annulation restent disponibles.
+Sur nora-dev, la configuration OpenRouter historique reste conservée jusqu’au
+choix du propriétaire. Aucun compte ChatGPT n’est connecté implicitement.
 
 ## Accès à l’interface
 

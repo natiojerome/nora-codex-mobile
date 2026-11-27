@@ -41,7 +41,7 @@ export async function composeWorker(config: Config) {
   )
     throw new Error("Configure both engine UID and GID");
   const data = composeData(config),
-    engine = new CodexEngine(await engineOptions(config));
+    engine = new CodexEngine(() => engineOptions(config));
   const worker = new Worker(data.store, engine, data.workspaces, {
     capacity: config.NORA_CAPACITY,
     leaseSeconds: config.NORA_LEASE_SECONDS,

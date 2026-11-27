@@ -1,0 +1,303 @@
+import { request } from "./api.js";
+import { state } from "./state.js";
+import { brand, icon } from "./design-kit.js";
+import { esc } from "./ui.js";
+import { go } from "./router.js";
+import { frame } from "./components.js";
+import type { Screen } from "./catalog.js";
+import { preferences, savePreferences } from "./store.js";
+type Provider = "chatgpt" | "openai-api" | "openrouter";
+export interface EngineState {
+  required: boolean;
+  ready: boolean;
+  available: boolean;
+  version: string | null;
+  profile: {
+    provider: Provider;
+    model: string;
+    effort: string | null;
+    name: string;
+    timezone: string;
+  } | null;
+  providers: {
+    id: Provider;
+    name: string;
+    configured: boolean;
+    connected: boolean;
+    email?: string;
+    plan?: string;
+  }[];
+  login: { status: string; url?: string; code?: string } | null;
+}
+interface Model {
+  id: string;
+  name: string;
+  efforts: string[];
+  defaultEffort: string | null;
+  isDefault: boolean;
+  source: string;
+}
+let selected: Provider | undefined;
+let stage: "providers" | "auth" | "model" | "prefs" = "providers";
+let models: Model[] = [],
+  model = "",
+  effort = "",
+  busy = false,
+  error = "",
+  polling = false;
+const providerName = (p?: string) =>
+  p === "chatgpt"
+    ? "ChatGPT"
+    : p === "openai-api"
+      ? "OpenAI API"
+      : p === "openrouter"
+        ? "OpenRouter"
+        : "Non choisi";
+export async function loadEngine() {
+  if (!state.authenticated || !state.account?.accountRequired) return;
+  try {
+    state.engine = await request<EngineState>("/engine");
+    if (!selected && state.engine.login?.status === "pending") {
+      selected = "chatgpt";
+      stage = "auth";
+    }
+  } catch {
+    state.engine = {
+      required: true,
+      ready: false,
+      available: false,
+      version: null,
+      profile: null,
+      providers: [],
+      login: null,
+    };
+  }
+}
+function button(action: string, label: string, primary = false) {
+  return `<button class="button ${primary ? "primary" : "soft"}" data-action="${action}" ${busy ? "disabled" : ""}>${label}</button>`;
+}
+function body(summary = false) {
+  const e = state.engine;
+  if (!e)
+    return `<h1>Configurer Nora.</h1><p role="status">Connexion au moteur Codex…</p>`;
+  if (!e.available)
+    return `<h1>Préparer le moteur.</h1><p>Codex n’est pas joignable pour le moment. Ton compte MCP reste connecté.</p>${button("engine-refresh", "Réessayer", true)}`;
+  if (summary && e.ready && e.profile) {
+    const p = e.profile;
+    return `<span class="badge">Configuration enregistrée</span><h1>Nora est configurée.</h1><div class="engine-summary"><p><strong>Compte MCP</strong><span>${esc(state.account?.account?.email ?? "Connecté")}</span></p><p><strong>Fournisseur</strong><span>${providerName(p.provider)}</span></p><p><strong>Modèle</strong><span>${esc(p.model)}</span></p><p><strong>Effort</strong><span>${esc(p.effort ?? "Par défaut")}</span></p><p><strong>Ton profil</strong><span>${esc(p.name)} · ${esc(p.timezone)}</span></p></div><p class="account-hint">Connexion reconnue et modèle choisi. Aucun appel de génération pendant la configuration.</p><button class="button primary" data-go="S003">Commencer avec Nora ${icon("chevron", 18)}</button>${button("engine-providers", "Modifier la configuration")}`;
+  }
+  if (stage === "providers") {
+    return `<span class="badge">Moteur · Codex ${esc(e.version ?? "")}</span><h1>Choisis ton fournisseur.</h1><p>Ton compte MCP conserve tes données. Le fournisseur exécute les demandes de Nora.</p><div class="engine-provider-list">${(
+      ["chatgpt", "openai-api", "openrouter"] as Provider[]
+    )
+      .map((id) => {
+        const p = e.providers.find((v) => v.id === id),
+          active = e.profile?.provider === id;
+        return `<button class="engine-provider" data-action="engine-provider" data-provider="${id}" ${busy ? "disabled" : ""}><span class="rowicon">${icon(id === "openai-api" ? "lock" : "link", 22)}</span><span><strong>${providerName(id)}</strong><small>${id === "chatgpt" ? "Connexion avec ton compte ChatGPT" : id === "openai-api" ? "Clé API · facturation OpenAI distincte" : "Clé API · modèles de plusieurs fournisseurs"}</small><em>${active ? "Fournisseur actuel" : p?.connected ? "Connecté" : p?.configured ? "Accès déjà configuré" : "À connecter"}</em></span>${icon("chevron", 16)}</button>`;
+      })
+      .join(
+        "",
+      )}</div>${e.profile ? `<p class="account-hint">Modèle actuel : ${esc(e.profile.model)}</p>` : ""}`;
+  }
+  const provider = e.providers.find((p) => p.id === selected);
+  if (stage === "auth" && selected) {
+    if (selected === "chatgpt") {
+      const login = e.login;
+      return `<span class="badge">ChatGPT · connexion officielle</span><h1>Connecter ChatGPT.</h1><p>Autorise Codex auprès d’OpenAI. Ton mot de passe ChatGPT n’est jamais demandé par Nora.</p>${login?.status === "pending" ? `<div class="account-code"><small>Code à saisir chez OpenAI</small><strong>${esc(login.code ?? "")}</strong></div><a class="button primary" href="${esc(login.url ?? "")}" target="_blank" rel="noopener noreferrer">Autoriser sur OpenAI ${icon("chevron", 18)}</a><p class="account-hint" role="status">En attente de l’autorisation… Reviens ici après validation, Nora reprend automatiquement.</p>${button("engine-cancel", "Annuler la connexion")}` : `${provider?.connected ? `<p>${esc(provider.email ?? "Compte connecté")} · ${esc(provider.plan ?? "Abonnement reconnu")}</p>${button("engine-models", "Choisir le modèle", true)}` : button("engine-login", "Connecter mon compte ChatGPT", true)}${login?.status === "failed" ? '<p class="account-error">La connexion a échoué ou a expiré. Réessaie.</p>' : ""}`}${button("engine-providers", "Changer de fournisseur")}`;
+    }
+    return `<span class="badge">${providerName(selected)}</span><h1>Connecter ton fournisseur.</h1><p>${selected === "openai-api" ? "L’accès API OpenAI est facturé séparément de ton abonnement ChatGPT." : "La clé permet à Codex d’utiliser les modèles de ton compte OpenRouter."}</p><form id="engine-key-form" class="engine-form"><label class="field"><span>Clé API</span><input name="key" type="password" autocomplete="off" maxlength="8192" ${provider?.configured ? "" : "required"} placeholder="${provider?.configured ? "Laisser vide pour utiliser la clé enregistrée" : "Coller ta clé API"}" ${busy ? "disabled" : ""}></label><p class="account-hint">Stockage privé côté serveur. La clé ne sera pas réaffichée.</p><button class="button primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Vérification…" : "Vérifier la connexion"}</button></form>${selected === "openai-api" ? '<p class="account-hint">Codex utilise un mode de connexion OpenAI à la fois. Passer à la clé API remplace sa connexion ChatGPT.</p>' : ""}${button("engine-providers", "Changer de fournisseur")}`;
+  }
+  if (stage === "model" && selected) {
+    const current = models.find((m) => m.id === model);
+    return `<span class="badge">${providerName(selected)}</span><h1>Choisis ton modèle.</h1><form id="engine-model-form" class="engine-form"><label class="field"><span>Modèle par défaut</span><select id="engine-model" name="model" required ${busy ? "disabled" : ""}>${models.map((m) => `<option value="${esc(m.id)}" ${m.id === model ? "selected" : ""}>${esc(m.name)} · ${esc(m.id)}</option>`).join("")}</select></label><label class="field"><span>Effort de raisonnement</span><select name="effort" ${busy ? "disabled" : ""}>${current?.efforts.length ? current.efforts.map((v) => `<option value="${esc(v)}" ${v === effort ? "selected" : ""}>${esc(v)}</option>`).join("") : '<option value="">Géré par le fournisseur</option>'}</select></label><p class="account-hint">${selected === "openrouter" ? "Catalogue OpenRouter avec outils. L’exécution de chaque modèle n’a pas été testée." : "Liste et efforts renvoyés par le Codex installé pour cette connexion."}</p><button class="button primary" type="submit" ${busy || !models.length ? "disabled" : ""}>Continuer</button></form>${button("engine-providers", "Changer de fournisseur")}`;
+  }
+  const name = e.profile?.name ?? preferences().name;
+  const timezone =
+    e.profile?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return `<span class="badge">Derniers réglages</span><h1>Tes préférences.</h1><form id="engine-preferences-form" class="engine-form"><label class="field"><span>Comment t’appeler ?</span><input name="name" maxlength="100" required value="${esc(name)}" ${busy ? "disabled" : ""}></label><label class="field"><span>Fuseau horaire</span><input name="timezone" list="engine-timezones" maxlength="100" required value="${esc(timezone)}" ${busy ? "disabled" : ""}><datalist id="engine-timezones"><option value="Indian/Reunion"><option value="Europe/Paris"><option value="UTC"></datalist></label><div class="engine-summary"><p><strong>Fournisseur</strong><span>${providerName(selected)}</span></p><p><strong>Modèle</strong><span>${esc(model)}</span></p><p><strong>Effort</strong><span>${esc(effort || "Par défaut")}</span></p></div><p class="account-hint">Les demandes restent en lecture seule. La voix, les agents et les automatisations seront raccordés dans les prochains lots.</p><button class="button primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Enregistrement…" : "Valider et terminer"}</button></form>${button("engine-models", "Revoir le modèle")}`;
+}
+export function enginePage(meta?: Screen, summary = false) {
+  const e = state.engine;
+  const html = `${body(summary)}${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}<div class="engine-bottom">${button("engine-refresh", "Actualiser")}${e?.required ? '<a href="#/S037">Voir les demandes en cours</a><button class="button text" data-action="logout">Se déconnecter</button>' : ""}</div>`;
+  if (meta)
+    return frame(meta, html, { title: "Fournisseurs et modèles", noNav: true });
+  const phase = e?.ready
+    ? 5
+    : stage === "prefs"
+      ? 5
+      : stage === "providers"
+        ? 2
+        : stage === "auth"
+          ? 3
+          : 4;
+  return `<main class="app actual onboarding engine-setup" data-screen="S002">${brand()}<section class="content"><div class="onboarding-wrap"><div class="onboarding-progress" aria-label="Étape ${phase} sur 5">${[1, 2, 3, 4, 5].map((n) => `<span class="${n <= phase ? "done" : ""}"></span>`).join("")}</div><div class="onboarding-copy">${html}</div></div></section></main>`;
+}
+async function getModels() {
+  if (!selected) return;
+  models = await request<Model[]>("/engine/models?provider=" + selected);
+  const current = state.engine?.profile;
+  const m =
+    models.find((v) => v.id === current?.model) ||
+    models.find((v) => v.isDefault) ||
+    models[0];
+  model = m?.id ?? "";
+  effort =
+    current?.model === m?.id &&
+    current?.effort &&
+    m?.efforts.includes(current.effort)
+      ? current.effort
+      : (m?.defaultEffort ?? m?.efforts[0] ?? "");
+  stage = "model";
+}
+export function changeEngineModel(id: string, render: () => void) {
+  const m = models.find((v) => v.id === id);
+  if (!m) return;
+  model = m.id;
+  effort = m.defaultEffort ?? m.efforts[0] ?? "";
+  render();
+}
+export async function engineAction(
+  action: string,
+  target: HTMLElement,
+  render: () => void,
+) {
+  if (busy) return;
+  error = "";
+  if (action === "engine-providers") {
+    stage = "providers";
+    go("S055");
+    render();
+    return;
+  }
+  busy = true;
+  render();
+  try {
+    if (action === "engine-refresh") await loadEngine();
+    if (action === "engine-provider") {
+      const p = target.dataset.provider;
+      if (!["chatgpt", "openai-api", "openrouter"].includes(p ?? "")) return;
+      selected = p as Provider;
+      if (state.engine?.providers.find((v) => v.id === selected)?.connected)
+        await getModels();
+      else stage = "auth";
+    }
+    if (action === "engine-login") {
+      await request("/engine/login", "POST", {});
+      await loadEngine();
+    }
+    if (action === "engine-cancel") {
+      await request("/engine/cancel", "POST", {});
+      await loadEngine();
+    }
+    if (action === "engine-models") await getModels();
+  } catch (e) {
+    error = e instanceof Error ? e.message : "Configuration indisponible.";
+  } finally {
+    busy = false;
+    render();
+  }
+}
+export async function submitEngine(
+  form: HTMLFormElement,
+  render: () => void,
+  refresh: () => Promise<void>,
+) {
+  if (busy || !selected) return;
+  const data = new FormData(form);
+  let key: string | undefined;
+  if (form.id === "engine-key-form") {
+    key = String(data.get("key") ?? "");
+    data.delete("key");
+    const input = form.querySelector<HTMLInputElement>('[name="key"]');
+    if (input) input.value = "";
+  }
+  busy = true;
+  error = "";
+  render();
+  try {
+    if (form.id === "engine-key-form") {
+      await request("/engine/key", "POST", {
+        provider: selected,
+        ...(key ? { key } : {}),
+      });
+      key = undefined;
+      await loadEngine();
+      await getModels();
+    } else if (form.id === "engine-model-form") {
+      model = String(data.get("model") ?? "");
+      effort = String(data.get("effort") ?? "");
+      stage = "prefs";
+    } else if (form.id === "engine-preferences-form") {
+      const value = await request<EngineState>("/engine/save", "POST", {
+        provider: selected,
+        model,
+        effort: effort || null,
+        name: String(data.get("name") ?? ""),
+        timezone: String(data.get("timezone") ?? ""),
+      });
+      state.engine = value;
+      if (!value.ready)
+        throw Error(
+          "La connexion au fournisseur doit être rétablie avant de terminer.",
+        );
+      savePreferences({ ...preferences(), name: value.profile!.name });
+      await refresh();
+      go("S002");
+    }
+  } catch (e) {
+    error =
+      e instanceof Error
+        ? e.message
+        : "La configuration n’a pas pu être enregistrée.";
+  } finally {
+    key = undefined;
+    busy = false;
+    render();
+  }
+}
+export async function pollEngine(render: () => void) {
+  if (
+    polling ||
+    busy ||
+    !state.authenticated ||
+    document.hidden ||
+    state.engine?.login?.status !== "pending"
+  )
+    return;
+  polling = true;
+  try {
+    await loadEngine();
+    if (
+      (state.engine as EngineState | null)?.login?.status === "connected" &&
+      selected === "chatgpt"
+    )
+      await getModels();
+    render();
+  } catch (e) {
+    error = e instanceof Error ? e.message : "Connexion interrompue.";
+  } finally {
+    polling = false;
+  }
+}
+export function resetEngine() {
+  selected = undefined;
+  stage = "providers";
+  models = [];
+  model = "";
+  effort = "";
+  error = "";
+}
+
+export async function prepareEngineRoute(id: string) {
+  if (!state.engine?.ready) return;
+  if (id === "S055" || id === "S060") stage = "providers";
+  if (id === "S121" && state.engine.profile) {
+    selected = state.engine.profile.provider;
+    try {
+      await getModels();
+    } catch (e) {
+      stage = "auth";
+      error = e instanceof Error ? e.message : "Connexion requise.";
+    }
+  }
+}

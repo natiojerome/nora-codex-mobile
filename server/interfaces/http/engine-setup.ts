@@ -1,0 +1,76 @@
+import Fastify from "fastify";
+import { z } from "zod";
+import {
+  SetupFailure,
+  type EngineSetup,
+} from "../../contracts/engine-setup.js";
+export function buildEngineSetup(engine: EngineSetup) {
+  const app = Fastify({ logger: false, bodyLimit: 16384 });
+  app.addHook("onRequest", async (req, res) => {
+    res.header("Cache-Control", "no-store");
+    if (req.headers.origin)
+      return res.code(403).send({ error: { code: "ORIGIN_DENIED" } });
+  });
+  app.setErrorHandler((e, _req, res) =>
+    res
+      .code(
+        e instanceof z.ZodError
+          ? 400
+          : e instanceof SetupFailure && e.code === "BUSY_RUNS"
+            ? 409
+            : e instanceof SetupFailure && e.code === "LOGIN_REQUIRED"
+              ? 401
+              : 503,
+      )
+      .send({
+        error: {
+          code:
+            e instanceof SetupFailure
+              ? e.code
+              : e instanceof z.ZodError
+                ? "INVALID"
+                : "UNAVAILABLE",
+        },
+      }),
+  );
+  app.get("/status", () => engine.status());
+  app.get("/models", (req) =>
+    engine.models(
+      z
+        .strictObject({
+          provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+        })
+        .parse(req.query).provider,
+    ),
+  );
+  app.post("/login", async (req) => {
+    z.strictObject({}).parse(req.body);
+    return engine.login();
+  });
+  app.post("/cancel", async (req) => {
+    z.strictObject({}).parse(req.body);
+    return engine.cancel();
+  });
+  app.post("/key", (req) => {
+    const b = z
+      .strictObject({
+        provider: z.enum(["openai-api", "openrouter"]),
+        key: z.string().max(8192).optional(),
+      })
+      .parse(req.body);
+    return engine.key(b.provider, b.key);
+  });
+  app.post("/save", (req) => {
+    const b = z
+      .strictObject({
+        provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+        model: z.string().max(200),
+        effort: z.string().nullable(),
+        name: z.string().max(100),
+        timezone: z.string().max(100),
+      })
+      .parse(req.body);
+    return engine.save(b);
+  });
+  return app;
+}

@@ -1,3 +1,7 @@
+import {
+  executionPermissions,
+  checkExecutionPermissions,
+} from "./permissions.js";
 import { z } from "zod";
 import { DomainError } from "../../../contracts/mission.js";
 import type { Engine } from "../../../contracts/ports.js";
@@ -16,6 +20,8 @@ export interface CodexOptions extends Omit<RpcOptions, "cwd" | "args"> {
   instructions: string;
   effort?: string;
   extraArgs?: string[];
+  legacyProvider?: string;
+  protectedHome?: string;
   redact(text: string): string;
 }
 const threadResponse = z.object({
@@ -32,11 +38,41 @@ const paramsSchema = z
   .passthrough();
 export class CodexEngine implements Engine {
   readonly capabilities = codexCapabilities;
-  constructor(private readonly options: CodexOptions) {}
+  constructor(
+    private readonly source: CodexOptions | (() => Promise<CodexOptions>),
+  ) {}
   async execute(input: Parameters<Engine["execute"]>[0]): Promise<string> {
     const { mission, directory, signal } = input;
+    const options =
+      typeof this.source === "function" ? await this.source() : this.source;
+    if (
+      input.checkpoint &&
+      (input.checkpoint.provider ?? options.legacyProvider) &&
+      (input.checkpoint.provider ?? options.legacyProvider) !== options.provider
+    )
+      throw new DomainError(
+        "UNSUPPORTED",
+        "Cette conversation utilise un autre fournisseur. Ouvre une nouvelle conversation.",
+      );
+    const permissions = options.protectedHome
+      ? executionPermissions(options.protectedHome, mission.policy)
+      : null;
+    if (
+      permissions &&
+      input.checkpoint &&
+      input.checkpoint.permissionProfile !== permissions.name
+    )
+      throw new DomainError(
+        "UNSUPPORTED",
+        "Cette ancienne conversation requiert un nouveau fil pour appliquer la protection des identifiants.",
+      );
+    await input.onEvent("engine.configuration", {
+      provider: options.provider ?? "openai",
+      model: options.model ?? null,
+      effort: options.effort ?? null,
+    });
     const rpc = new CodexRpc({
-      ...this.options,
+      ...options,
       cwd: directory,
       args: [
         "app-server",
@@ -55,7 +91,8 @@ export class CodexEngine implements Engine {
         "features.image_generation=false",
         "-c",
         'web_search="disabled"',
-        ...(this.options.extraArgs ?? []),
+        ...(options.extraArgs ?? []),
+        ...(permissions?.args ?? []),
       ],
     });
     let threadId: string | null = null,
@@ -117,7 +154,7 @@ export class CodexEngine implements Engine {
       if (message.method === "turn/completed" && p.turn) {
         if (turnId && p.turn.id !== turnId) return;
         if (p.turn.status === "completed")
-          resolveDone(this.options.redact(lastText));
+          resolveDone(options.redact(lastText));
         else rejectDone(new Error("Codex turn did not complete"));
       }
     };
@@ -132,15 +169,21 @@ export class CodexEngine implements Engine {
         capabilities: { experimentalApi: false },
       });
       rpc.notify("initialized");
+      if (permissions)
+        checkExecutionPermissions(
+          await rpc.call("config/read", {
+            includeLayers: false,
+            cwd: directory,
+          }),
+          permissions,
+        );
       const common = {
         cwd: directory,
         approvalPolicy: "never",
-        sandbox: mission.policy,
-        developerInstructions: this.options.instructions,
-        ...(this.options.model ? { model: this.options.model } : {}),
-        ...(this.options.provider
-          ? { modelProvider: this.options.provider }
-          : {}),
+        ...(permissions ? {} : { sandbox: mission.policy }),
+        developerInstructions: options.instructions,
+        ...(options.model ? { model: options.model } : {}),
+        ...(options.provider ? { modelProvider: options.provider } : {}),
         excludeTurns: true,
       };
       const response = input.checkpoint
@@ -150,7 +193,13 @@ export class CodexEngine implements Engine {
           })
         : await rpc.call("thread/start", common);
       threadId = threadResponse.parse(response).thread.id;
-      await input.onCheckpoint({ threadId, turnId: null });
+      await input.onCheckpoint({
+        threadId,
+        turnId: null,
+        ...(permissions ? { permissionProfile: permissions.name } : {}),
+        ...(options.provider ? { provider: options.provider } : {}),
+        ...(options.model ? { model: options.model } : {}),
+      });
       // Native MCP tools can have external effects even with a filesystem read-only policy.
       // Until their authorization/budgets are integrated, refuse configured servers explicitly.
       const mcp = z.object({ data: z.array(z.unknown()) }).parse(
@@ -179,11 +228,17 @@ export class CodexEngine implements Engine {
         input: [{ type: "text", text: mission.prompt, text_elements: [] }],
         cwd: directory,
         approvalPolicy: "never",
-        sandboxPolicy,
-        ...(this.options.effort ? { effort: this.options.effort } : {}),
+        ...(permissions ? {} : { sandboxPolicy }),
+        ...(options.effort ? { effort: options.effort } : {}),
       });
       turnId = turnResponse.parse(started).turn.id;
-      await input.onCheckpoint({ threadId, turnId });
+      await input.onCheckpoint({
+        threadId,
+        turnId,
+        ...(permissions ? { permissionProfile: permissions.name } : {}),
+        ...(options.provider ? { provider: options.provider } : {}),
+        ...(options.model ? { model: options.model } : {}),
+      });
       const text = await done;
       await eventWork;
       if (signal.aborted) throw new Error("Execution interrupted");

@@ -1,4 +1,8 @@
 import Fastify from "fastify";
+import {
+  SetupFailure,
+  type EngineSetup,
+} from "../../contracts/engine-setup.js";
 import { randomBytes } from "node:crypto";
 import type { AccountAccess } from "../../contracts/account.js";
 import { z } from "zod";
@@ -10,6 +14,7 @@ export function buildBrowser(options: {
   apiOrigin: string;
   bodyBytes?: number;
   accounts?: AccountAccess;
+  engineSetup?: EngineSetup;
 }) {
   const app = Fastify({
     logger: false,
@@ -50,12 +55,69 @@ export function buildBrowser(options: {
       return res.code(401).send({ error: { code: "UNAUTHENTICATED" } });
   });
   app.setErrorHandler((error, _req, res) =>
-    res.code(error instanceof z.ZodError ? 400 : 503).send({
-      error: {
-        code: error instanceof z.ZodError ? "INVALID" : "UNAVAILABLE",
-      },
-    }),
+    res
+      .code(
+        error instanceof z.ZodError
+          ? 400
+          : error instanceof SetupFailure && error.code === "BUSY_RUNS"
+            ? 409
+            : error instanceof SetupFailure && error.code === "LOGIN_REQUIRED"
+              ? 401
+              : 503,
+      )
+      .send({
+        error: {
+          code:
+            error instanceof SetupFailure
+              ? error.code
+              : error instanceof z.ZodError
+                ? "INVALID"
+                : "UNAVAILABLE",
+        },
+      }),
   );
+  const setup = options.engineSetup;
+  if (setup) {
+    app.get("/ui/engine", () => setup.status());
+    app.get("/ui/engine/models", (req) =>
+      setup.models(
+        z
+          .strictObject({
+            provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+          })
+          .parse(req.query).provider,
+      ),
+    );
+    app.post("/ui/engine/login", (req) => {
+      z.strictObject({}).parse(req.body);
+      return setup.login();
+    });
+    app.post("/ui/engine/cancel", (req) => {
+      z.strictObject({}).parse(req.body);
+      return setup.cancel();
+    });
+    app.post("/ui/engine/key", { bodyLimit: 16384 }, (req) => {
+      const b = z
+        .strictObject({
+          provider: z.enum(["openai-api", "openrouter"]),
+          key: z.string().max(8192).optional(),
+        })
+        .parse(req.body);
+      return setup.key(b.provider, b.key);
+    });
+    app.post("/ui/engine/save", (req) => {
+      const b = z
+        .strictObject({
+          provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+          model: z.string().max(200),
+          effort: z.string().nullable(),
+          name: z.string().max(100),
+          timezone: z.string().max(100),
+        })
+        .parse(req.body);
+      return setup.save(b);
+    });
+  }
   app.get("/ui/session", async (req) => {
     const connected = await authenticated(req.headers.cookie);
     const account = accounts?.state();
@@ -254,15 +316,24 @@ export function buildBrowser(options: {
       res,
     );
   });
-  app.post("/ui/missions", (req, res) =>
-    upstream(
+  app.post("/ui/missions", async (req, res) => {
+    if (setup) {
+      const status = await setup.status();
+      if (!status.ready)
+        return res.code(409).send({ error: { code: "ENGINE_SETUP_REQUIRED" } });
+      if (status.busy || status.login?.status === "pending")
+        return res
+          .code(409)
+          .send({ error: { code: "ENGINE_SETUP_IN_PROGRESS" } });
+    }
+    return upstream(
       "POST",
       "/v1/missions",
       req.body,
       z.string().uuid().parse(req.headers["idempotency-key"]),
       res,
-    ),
-  );
+    );
+  });
   app.post("/ui/missions/:id/cancel", (req, res) => {
     const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
     return upstream(

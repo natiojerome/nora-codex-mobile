@@ -85,12 +85,13 @@ p(
 );
 p(
   "01.2",
-  title("Bienvenue à bord.", "Compte MCP connecté · exemple de présentation.") +
-    row("Mémoire", "Accès enregistré", { ico: "book", status: "Configuré" }) +
-    row("Projets", "Accès enregistré", { ico: "folder", status: "Configuré" }) +
-    row("Coffre", "Accès enregistré", { ico: "lock", status: "Configuré" }) +
-    note("L’utilisation de ces accès par les agents sera raccordée dans les prochaines étapes."),
-  { header: "Compte connecté", buttons: [["Ouvrir mon QG", "primary", "home"]], noNav: true },
+  title("Configurer le moteur.", "Le compte MCP est connecté ; la configuration continue.") +
+    row("Fournisseur", "ChatGPT, OpenAI API ou OpenRouter", { ico: "link" }) +
+    row("Connexion", "Autorisation officielle ou clé API", { ico: "lock" }) +
+    row("Modèle et effort", "Catalogue du fournisseur choisi", { ico: "cpu" }) +
+    row("Tes préférences", "Nom et fuseau horaire", { ico: "settings" }) +
+    note("Exemple du parcours. Le QG s’ouvre après validation de la configuration complète."),
+  { header: "Configurer Nora", buttons: [["Choisir mon fournisseur", "primary", "link"]], noNav: true },
 );
 p(
   "01.3",
