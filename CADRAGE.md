@@ -5,6 +5,8 @@ Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déplo
 
 Décision du 27 novembre : Nora/Node.js/Codex et Caddy natifs sur Ubuntu, gérés par systemd ; PostgreSQL dans Docker. Docker disponible mais facultatif pour chaque projet. L’installateur devra gérer Docker, Node.js, Codex, Caddy et UFW en préservant l’existant. Le script tout-Compose livré reste à adapter et requalifier.
 
+Le nom du produit est **Nora**. « Neo » désignait la nouvelle version, sans faire partie de son nom. L’en-tête affiche Nora seule ; le titre de chaque écran figure séparément dans le contenu, sans fil d’Ariane.
+
 ## Direction visuelle retenue
 
 Jérôme retient le 26 novembre 2026 la direction « QG studio » de la planche `design/storyboard/13-qg-studio.png` : équipe de personnages illustrés plus adultes, univers vivant et fun, tons pétrole/terracotta et surfaces claires. Une vue principale à la fois sur téléphone, commandes accessibles en bas ; éviter le partage conversation/document imposé sur petit écran.

@@ -99,3 +99,17 @@ Voir qualification/native et qualification/ui. Les captures mobiles ont des
 cadres390×844 réels, sans coque ni faux écran ; les tests n’émulent pas le clavier
 matériel d’un téléphone ou toutes ses permissions. Micro, push et SDK Capacitor
 restent hors qualification. Les essais modèle sont séparés de la CI.
+
+## Identité Nora et titres — 27 novembre
+
+L’interface utilise le nom Nora seul dans l’en-tête. Les titres Le QG, Conversation,
+Projets et Activité sont séparés du nom, sans fil d’Ariane ni préfixe décoratif.
+Le titre du navigateur suit la vue courante. Les chemins techniques existants
+restent compatibles avec l’installation ; aucune donnée ni session n’est migrée.
+La vérification visuelle de cette correction n’appelle aucun modèle.
+
+Contrôles passés : check, format:check, build et 14 tests (suite PostgreSQL
+explicitement ignorée, stockage inchangé). Vérification Chromium sur les quatre
+vues en 360×780, 390×844, 768×1024 et 1440×900 : aucun débordement horizontal,
+aucune erreur JavaScript ; titres de page et titre navigateur contrôlés.
+Preuves : `qualification/ui/branding.json` et captures `*-nora.png`.

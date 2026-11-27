@@ -46,10 +46,10 @@ try {
     .click();
   await page
     .getByRole("textbox", { name: "Ta demande à Nora" })
-    .fill("Réponds exactement : Bonjour depuis Neo Nora");
+    .fill("Réponds exactement : Bonjour depuis Nora");
   await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await page
-    .getByText("Bonjour depuis Neo Nora", { exact: true })
+    .getByText("Bonjour depuis Nora", { exact: true })
     .waitFor({ timeout: 180000 });
   report.realBrowserMissionSucceeded = true;
   await page.screenshot({
@@ -57,9 +57,7 @@ try {
     fullPage: false,
   });
   await page.getByRole("button", { name: "Activité", exact: true }).click();
-  await page
-    .getByRole("heading", { name: "L’activité", exact: true })
-    .waitFor();
+  await page.getByRole("heading", { name: "Activité", exact: true }).waitFor();
   report.activityNavigation = true;
   await page.reload({ waitUntil: "networkidle" });
   const session = await page.evaluate(() =>

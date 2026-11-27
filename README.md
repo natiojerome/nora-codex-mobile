@@ -8,7 +8,7 @@ dans [le dossier design](design/interfaces-detaillees/README.md).
 ## Environnement de validation UI
 
 [dev.natio.re](https://dev.natio.re) sur le serveur dédié nora-dev : HTTPS vérifié,
-première interface Neo Nora publiée. Les missions sont privées ; le lien
+première interface Nora publiée. Les missions sont privées ; le lien
 personnel donne accès à une session sécurisée.
 [Configuration et preuves](infra/dev/README.md).
 

@@ -82,7 +82,7 @@ Codex et plusieurs agents. Ne pas déduire une capacité de charge de ce résult
 ## Domaine de validation UI
 
 **https://dev.natio.re** pointe sur ce serveur via une entrée A OVH à TTL300.
-Ce sera l’adresse partagée de revue de l’interface Neo Nora, sur téléphone,
+Ce sera l’adresse partagée de revue de l’interface Nora, sur téléphone,
 tablette et navigateur. Elle affiche actuellement un message d’accueil texte ;
 aucune application ni galerie d’images n’a été publiée implicitement.
 
