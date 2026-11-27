@@ -113,3 +113,17 @@ explicitement ignorée, stockage inchangé). Vérification Chromium sur les quat
 vues en 360×780, 390×844, 768×1024 et 1440×900 : aucun débordement horizontal,
 aucune erreur JavaScript ; titres de page et titre navigateur contrôlés.
 Preuves : `qualification/ui/branding.json` et captures `*-nora.png`.
+
+## Fil d’Ariane compact — ajustement du 27 novembre
+
+La demande suivante conserve le titre dans l’en-tête : Nora est reliée par un
+chevron discret à une capsule contenant le titre courant. Une liste ordonnée
+nommée Fil d’Ariane et aria-current identifient le contexte ; Nora ramène au QG.
+Le contenu ne répète plus les titres. Les vérifications précédentes restent
+l’historique de la première correction.
+
+Contrôles passés : check, format:check, build, 14 tests (suite PostgreSQL
+ignorée explicitement), puis Chromium sur les quatre vues en 320×740, 360×780,
+390×844, 768×1024 et 1440×900. Aucun chevauchement de l’en-tête, débordement
+ou erreur JavaScript. Retour au QG par Nora vérifié, aucun appel modèle.
+Preuves : `qualification/ui/breadcrumbs.json` et captures `*-breadcrumbs.png`.

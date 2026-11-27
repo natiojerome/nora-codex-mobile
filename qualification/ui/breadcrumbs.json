@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-27T13:04:02.142Z",
+  "passed": true,
+  "viewports": [
+    {
+      "width": 320,
+      "height": 740,
+      "pages": 4,
+      "headerFits": true
+    },
+    {
+      "width": 360,
+      "height": 780,
+      "pages": 4,
+      "headerFits": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "pages": 4,
+      "headerFits": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "pages": 4,
+      "headerFits": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "pages": 4,
+      "headerFits": true
+    }
+  ],
+  "errors": [],
+  "modelCalls": 0
+}

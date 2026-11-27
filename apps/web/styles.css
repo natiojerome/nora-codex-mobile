@@ -102,6 +102,52 @@ h1,
   margin: 23px 0 12px;
   line-height: 1.15;
 }
+.breadcrumbs {
+  min-width: 0;
+}
+.breadcrumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.current-page {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.breadcrumb-chevron {
+  display: flex;
+  color: #a8bdb6;
+}
+.breadcrumb-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+.page-chip {
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  background: #ffffff0d;
+  color: #f1e7d2;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.conversation-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+}
+main > section:not(.welcome):not(.chat) {
+  padding-top: 20px;
+}
 h2 {
   font-size: 1.15rem;
   line-height: 1.35;
