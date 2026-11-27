@@ -72,3 +72,8 @@ Voir `qualification/admin/native-read.json`.
 nora-tests a été contrôlé et reste plein. Les contrôles de ce lot sont légers,
 locaux et sans modification des services ; la CI utilise son propre runner.
 Les tests de mutation pare-feu/proxy et d’installation native restent à faire.
+
+La CI vérifie les modèles d’unités avec `node scripts/check-systemd.mjs`, qui
+résout Node sur le runner dans une copie temporaire, sans installation système.
+La première exécution CI a détecté l’absence de `/usr/bin/node` sur le runner ;
+le contrôle tient maintenant compte du chemin fourni par setup-node.
