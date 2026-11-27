@@ -4,20 +4,40 @@ Décision de Jérôme le 27 novembre 2026 : poursuivre le développement et les 
 sur un nouveau serveur Hetzner dédié à ce projet. Ne plus utiliser l’hôte Nora
 ou le serveur nora-tests plein pour les essais système de ce projet.
 
-Statut : création du CX33 `nora-dev` autorisée par Jérôme à 8,99 € HT/mois
-IPv4 comprise, mais le catalogue fournisseur indique CX33 indisponible dans
-les trois localisations européennes (fsn1, nbg1, hel1). Serveur non provisionné.
-L’alternative x86 4 vCPU/8 Go disponible, CPX32 à Helsinki, coûte 30,49 € HT/mois
-IPv4 comprise et exige une nouvelle décision. Voir `preflight.json`.
-Aucune commande de création ni dépense engagée. Le projet peut encore recevoir
-des modifications de documentation locales ; les travaux exécutables suivants
-seront déplacés sur la nouvelle machine une fois son accès validé.
+## Machine créée et accès vérifiés
+
+`nora-dev` : **CPX02 à Helsinki**, Ubuntu 24.04 x86_64, IPv4 `2.29.218.6`.
+1 vCPU, 1 Go RAM, 20 Go disque, 2 Go swap. Prix serveur vérifié auprès du
+fournisseur : 4,99 € HT/mois ; IPv4 : 0,50 €, soit **5,49 € HT/mois** hors
+surconsommation et options. Aucun backup payant, volume ou autre option ajouté.
+Les ressources restent facturées tant qu’elles existent, même éteintes.
+
+Après l’indisponibilité du CX33, Jérôme a précisé vouloir un serveur peu cher
+pour tester. Le CPX02 est choisi sous le plafond déjà autorisé, sans commander
+l’alternative CPX32 plus chère. `preflight.json` reste la trace de la recherche
+précédente ; l’état courant vérifié est dans `server.json`.
+
+Accès depuis l’hôte Nora : `ssh nora-dev` (compte de développement sans sudo) et
+`ssh nora-dev-root` (maintenance). Clé durable dédiée conservée hors Git ; clé
+hôte enregistrée au premier contact sur l’IP fournie par l’API authentifiée,
+puis vérification stricte. Les deux connexions ont été revérifiées après UFW.
+Aucune clé privée n’est copiée dans le dépôt ou sur le serveur de développement.
+
+`bootstrap-host.sh` prépare uniquement cette machine nommée `nora-dev` : compte,
+Git, répertoire de projet, swap et UFW en préservant les ports SSH détectés.
+`install-node.sh` installe Node24.22.3 natif depuis l’archive officielle dont le
+SHA256 est épinglé ; ce n’est pas l’installateur général du produit.
+Les futurs services devront résoudre le binaire Node sous `/usr/local/bin`.
+
+Nora complète, Docker, Codex et Caddy restent à installer. Aucun compte ou session
+fournisseur LLM n’a été copié implicitement.
 
 ## Cible technique proposée
 
 - Ubuntu 24.04 LTS x86_64, pour rester dans le périmètre déjà exploré.
-- Proposition initiale : 4 vCPU, 8 Go de RAM, 80 Go de disque ; offre, disponibilité
-  et coût à vérifier avant commande, sans dimensionnement supérieur implicite.
+- Petite machine retenue pour tester à faible coût. Commencer avec une exécution
+  et des builds séquentiels. Le swap absorbe des pointes, pas une charge soutenue.
+  Mesurer disque/mémoire avant d’augmenter la concurrence ou de lancer une pile complète.
 - Un dossier `/projects/nora-codex-mobile` pour les sources et les tests.
 - Installation native de Node.js, Codex, Caddy et UFW ; PostgreSQL Docker.
 - Les projets et tests utilisent des conteneurs seulement lorsqu’ils en ont besoin.
