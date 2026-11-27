@@ -31,3 +31,9 @@ conservés et nouveaux tests Journal/roster/composeur, zéro API et aucune erreu
 navigateur. Cartouche Prototype, erreurs/reprises et absence de secrets saisis
 dans localStorage vérifiées. Revue des planches de l’implémentation, avec correction
 de l’onglet actif pour Dossiers et Équipe.
+
+Publication et contrôle HTTPS réussis : assets conformes, navigation et Journal
+locaux, sélection agent/skills/personnalité et connexion/reprise vérifiés à 320 px.
+Zéro API, aucune erreur navigateur. Produit et trois autres pistes préservés byte
+pour byte ; aucun service modifié. Preuves : live.json et deployment.json dans
+qualification/ui/traverse. Démo : https://dev.natio.re/lab/traverse/.
