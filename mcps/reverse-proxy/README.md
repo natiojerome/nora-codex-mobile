@@ -4,7 +4,7 @@ Serveur MCP local stdio indépendant de `nora-firewall`. Après construction à 
 racine, le client lance directement :
 
 ```text
-node /opt/nora/mcps/reverse-proxy/dist/main.js
+node /opt/nora/current/mcps/reverse-proxy/dist/main.js
 ```
 
 `NORA_PROXY_SOCKET` sélectionne le socket ; défaut :

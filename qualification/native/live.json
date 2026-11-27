@@ -1,0 +1,9 @@
+{
+  "firstMission": "f2727587-8a1e-4105-94de-09e5493000e1",
+  "secondMission": "9741fc66-d9f4-4510-b3e6-0cee76a4d3e3",
+  "nativeServices": true,
+  "fileReadCodeAbsentFromPrompt": true,
+  "contextPreserved": true,
+  "provider": "OpenRouter free",
+  "result": "passed"
+}

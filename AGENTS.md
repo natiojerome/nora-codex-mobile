@@ -47,3 +47,12 @@ Ce projet construit une assistante mobile autour du moteur Codex CLI. Lire `CADR
 - npm run check et npm run build construisent les workspaces avant de contrôler le backend existant. Ne pas déplacer server/ sans un lot de migration dédié.
 - Les MCP locaux actuels ne font que lire et préparer des aperçus non exécutables. Ne pas exposer une mutation tant que son audit, verrouillage, idempotence et retour arrière ne sont pas qualifiés.
 - Les unités natives d’observation sont des modèles non déployés. Le diagnostic Ubuntu est en lecture seule ; l’installation native complète reste à qualifier.
+
+## Première tranche native et web
+
+- Développer et tester sur nora-dev ; le miroir local sert à la continuité et au push GitHub.
+- Le frontend apps/web est un workspace TypeScript sans framework runtime ; réutiliser les visuels approuvés, pas des données métier fictives présentées comme réelles.
+- Le navigateur appelle la passerelle de session ; ne jamais intégrer le jeton API dans le JS public ni permettre un proxy arbitraire vers l’API.
+- Tester origine, cookie, usage unique et déconnexion après un changement d’authentification. Les liens d’accès sont des credentials temporaires : jamais en Git ou dans un rapport de test.
+- Les tests PostgreSQL peuvent utiliser --no-build pour contrôler des artefacts déjà compilés sans changer leurs propriétaires ; garder leur base temporaire dédiée.
+- Préserver les données /etc/nora et /var/lib/nora et les volumes lors des déploiements. Les limites mémoire/concurrence sont des réglages initiaux pour le serveur1Go.

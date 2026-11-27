@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-27T09:28:58.104Z",
+  "passed": true,
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 360,
+      "height": 780,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "consoleErrors": [],
+  "realBrowserMissionSucceeded": true,
+  "activityNavigation": true,
+  "sessionSurvivedReload": true,
+  "privateMissionAccessDenied": true,
+  "magicLinkOneUse": true
+}

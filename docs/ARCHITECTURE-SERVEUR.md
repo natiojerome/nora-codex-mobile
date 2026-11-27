@@ -3,7 +3,8 @@
 Décision de déploiement : Ubuntu existant, Nora/Node.js/Codex et Caddy natifs,
 PostgreSQL conteneurisé. Docker est disponible pour les projets qui en ont besoin,
 sans être obligatoire. Cette cible remplace le tout-Compose comme installation
-par défaut. L’installateur livré précédemment reste à adapter et à requalifier.
+par défaut. Une première installation native est désormais implémentée et qualifiée sur
+nora-dev ; voir deploy/ubuntu/README.md et les preuves qualification/native.
 Aucun service hôte n’a été installé ou migré pour documenter cette décision.
 
 ```mermaid
@@ -92,4 +93,5 @@ Deux MCP locaux indépendants piloteront UFW (`nora-firewall`) et Caddy
 (`nora-reverse-proxy`). Chacun aura ses permissions, son exécuteur privilégié
 restreint et son cycle de vie. Les futurs skills pourront coordonner leurs
 outils. Voir [les contrats des MCP locaux](MCP-ADMIN-LOCAL.md).
-Ces composants et leur installation restent à implémenter.
+La lecture et les aperçus sont implémentés, avec observateurs qualifiés sous
+systemd. Les mutations et leur audit restent à implémenter.

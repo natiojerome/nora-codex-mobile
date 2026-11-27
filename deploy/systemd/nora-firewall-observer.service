@@ -1,6 +1,6 @@
 [Unit]
 Description=Nora UFW read-only observer
-After=ufw.service
+After=ufw.service systemd-tmpfiles-setup.service
 
 [Service]
 Type=simple
@@ -14,6 +14,8 @@ RuntimeDirectoryMode=0750
 UMask=0117
 NoNewPrivileges=true
 ProtectSystem=strict
+# UFW takes this shared lock even for status. Rule/config directories stay read-only.
+ReadWritePaths=/run/ufw.lock
 ProtectHome=true
 PrivateTmp=true
 # Keep the host network namespace: otherwise this would observe another firewall.

@@ -1,7 +1,7 @@
 {
   "at": "2026-11-27T08:34:32.141760+00:00",
   "name": "nora-dev",
-  "provider": "hetzner",
+  "provider": "OpenRouter free model; credential outside repository",
   "serverId": 177906654,
   "creationOperationId": "0f6110e4-b674-4f24-9446-6face28bf595",
   "type": "cpx02",
@@ -30,10 +30,10 @@
   "maintenanceAlias": "nora-dev-root",
   "firewall": "UFW active; TCP 22,80,443 allowed IPv4/IPv6",
   "node": "v24.22.3",
-  "applicationInstalled": false,
-  "dockerInstalled": false,
+  "applicationInstalled": true,
+  "dockerInstalled": true,
   "caddyInstalled": true,
-  "codexInstalled": false,
+  "codexInstalled": true,
   "verifiedAt": "2026-11-27T08:36:08.769396+00:00",
   "repositoryCopied": true,
   "qualifiedSourceCommit": "c55b9b9e5515c53cd165599be120efd14027db10",
@@ -51,6 +51,20 @@
   "caddyVersion": "2.11.9",
   "previewDomain": "dev.natio.re",
   "previewUrl": "https://dev.natio.re",
-  "previewPlaceholderOnline": true,
-  "frontendImplemented": false
+  "previewPlaceholderOnline": false,
+  "frontendImplemented": true,
+  "frontendScope": [
+    "QG",
+    "conversation",
+    "activity",
+    "demo-workspace"
+  ],
+  "nativeServices": [
+    "nora-api",
+    "nora-worker",
+    "nora-web"
+  ],
+  "database": "PostgreSQL18 Docker loopback54329",
+  "runtimeQualification": "qualification/native/runtime.json",
+  "uiQualification": "qualification/ui/browser.json"
 }

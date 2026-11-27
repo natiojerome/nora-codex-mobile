@@ -77,3 +77,25 @@ La CI vérifie les modèles d’unités avec `node scripts/check-systemd.mjs`, q
 résout Node sur le runner dans une copie temporaire, sans installation système.
 La première exécution CI a détecté l’absence de `/usr/bin/node` sur le runner ;
 le contrôle tient maintenant compte du chemin fourni par setup-node.
+
+## Première tranche native et UI
+
+Sur nora-dev :14 tests unitaires/MCP/auth,10 contrôles PostgreSQL isolés sans
+skip, mission gratuite avec lecture réelle et reprise de fil, refus natifs
+écriture/réseau et lecture de l’environnement du superviseur. API, worker et
+passerelle ont été redémarrés ; résultats et session navigateur conservés.
+Deux observateurs MCP ont répondu à un vrai client non privilégié sous systemd.
+Le verrou temporaire UFW a nécessité une exception d’écriture ciblée, désormais
+présente dans le modèle et préparée via tmpfiles. Aucun outil apply exposé.
+
+Playwright/Chromium sur le serveur dédié :390×844,360×780,768×1024,1440×900,
+sans débordement horizontal. Mission envoyée depuis le navigateur et réponse
+réelle observée, navigation activité, session après reload, accès missions
+refusé sans cookie, lien à usage unique et aucune erreur JS capturée.
+Une première passe a révélé la navigation vers un fragment sans rechargement ;
+le client traite maintenant hashchange et le scénario repasse.
+
+Voir qualification/native et qualification/ui. Les captures mobiles ont des
+cadres390×844 réels, sans coque ni faux écran ; les tests n’émulent pas le clavier
+matériel d’un téléphone ou toutes ses permissions. Micro, push et SDK Capacitor
+restent hors qualification. Les essais modèle sont séparés de la CI.

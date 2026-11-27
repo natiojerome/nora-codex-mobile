@@ -20,6 +20,8 @@
   "caddyAdminLoopbackOnly": true,
   "robots": "noindex, nofollow",
   "cacheControl": "no-store",
-  "publishedContent": "Plain-text placeholder only; UI implementation pending",
-  "sshVerifiedAfterSetup": true
+  "publishedContent": "First functional QG/conversation/activity UI. Private missions require an owner session.",
+  "sshVerifiedAfterSetup": true,
+  "frontendPublished": true,
+  "apiPublicBearerExposed": false
 }

@@ -1,14 +1,15 @@
 # Nora — socle du harness portable
 
 Assistante mobile autour de Codex CLI : données partagées par MCP, workspaces et
-skills locaux, moteur derrière un adaptateur. **Version 0.1 : backend fonctionnel ;
-interfaces web/mobile encore à réaliser.** Les 108 écrans validés sont conservés
+skills locaux, moteur derrière un adaptateur. **Première tranche web fonctionnelle : QG, conversation et activité ;
+le reste des interfaces reste à réaliser.** Les 108 écrans validés sont conservés
 dans [le dossier design](design/interfaces-detaillees/README.md).
 
 ## Environnement de validation UI
 
 [dev.natio.re](https://dev.natio.re) sur le serveur dédié nora-dev : HTTPS vérifié,
-message d’accueil temporaire. Le frontend Neo Nora reste à implémenter.
+première interface Neo Nora publiée. Les missions sont privées ; le lien
+personnel donne accès à une session sécurisée.
 [Configuration et preuves](infra/dev/README.md).
 
 ## Architecture et premier lot MCP locaux
@@ -27,7 +28,8 @@ message d’accueil temporaire. Le frontend Neo Nora reste à implémenter.
 - Capacité globale configurée en base, verrous par workspace/session et protection contre les workers périmés.
 - Reprises bornées en lecture seule ; écriture d'issue incertaine soumise à réconciliation explicite.
 - Adaptateur Codex app-server 0.167.0 : exécution, reprise native d'un fil, interruption et refus des validations non prises en charge.
-- Déploiement Docker Compose pour Ubuntu : API, worker, PostgreSQL et migrations.
+- Installation native Ubuntu : API/worker/passerelle sous systemd, PostgreSQL Docker, Caddy et UFW.
+- Première UI mobile : QG, conversation, activité et espace démo.
 - Code TypeScript strict, frontières de dépendances contrôlées et tests reproductibles.
 
 Les services Mémoire, Projets, Conversations, Coffre, Mail et Recherche existent
@@ -36,34 +38,25 @@ Pas encore de voix mobile, notifications push, délégation native, routage auto
 des modèles, routines ou workflow événementiel. Les capacités exposées par l'API
 indiquent ces écarts ; ce socle ne prétend pas couvrir toutes les fonctions Codex.
 
-## Installation Ubuntu
+## Installation Ubuntu native
 
-**Cible révisée le 27 novembre :** Nora/Node.js/Codex natifs avec systemd, Caddy
-et UFW ; PostgreSQL Docker et conteneurs de projets facultatifs. Voir
-[l’architecture serveur](docs/ARCHITECTURE-SERVEUR.md). Le script ci-dessous
-correspond encore au socle tout-Compose précédemment qualifié ; son adaptation
-native n’est pas encore livrée.
-
-Prérequis : Git, Python3, AppArmor (apparmor_parser), Docker Engine et le plugin Docker Compose. Le dépôt est
-privé : autoriser son accès GitHub sur le serveur, sans placer de token dans l'URL.
+Ubuntu24.04 x86_64, Git et Python3 ; le script installe les autres prérequis.
+Le domaine doit pointer sur la machine. Autoriser l’accès au dépôt privé sans
+placer de token dans son URL :
 
 ```bash
 git clone https://github.com/natiojerome/nora-codex-mobile.git
 cd nora-codex-mobile
-sudo bash scripts/install-ubuntu.sh
+sudo env NORA_PUBLIC_ORIGIN=https://votre-domaine bash deploy/ubuntu/install-native.sh
 ```
 
-Puis connecter explicitement cette installation Codex :
+Puis connecter le fournisseur Codex et émettre un lien d’accès personnel.
+[Guide natif, connexion et exploitation](deploy/ubuntu/README.md).
 
-```bash
-sudo docker compose run --rm --no-deps worker codex login --device-auth
-```
-
-L'API écoute par défaut uniquement sur `127.0.0.1:8787`. PostgreSQL n'est pas
-publié sur l'hôte. Le jeton API et les mots de passe sont générés localement et
-exclus de Git ; l'installateur les préserve lorsqu'il est relancé.
-
-[Installation, première mission et exploitation](deploy/UBUNTU.md).
+API et base restent en loopback ; Caddy sert les fichiers publics et transmet
+les appels navigateur à une passerelle avec sessions privées. Secrets et état
+ne sont pas dans Git. Le déploiement tout-Compose précédent reste conservé comme
+[option historique](deploy/UBUNTU.md), pas comme commande d’installation par défaut.
 
 ## Développement
 

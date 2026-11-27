@@ -1,20 +1,81 @@
-# Installation native Ubuntu — en cours
+# Installation native Ubuntu
 
-La cible est décrite dans [l’architecture serveur](../../docs/ARCHITECTURE-SERVEUR.md).
-Le nouvel installateur complet n’est pas encore livré. Le script historique
-`scripts/install-ubuntu.sh` installe le socle tout-Compose, pas la nouvelle cible.
+Cible qualifiée : Ubuntu24.04 x86_64. Nora/Node/Codex/Caddy natifs, PostgreSQL
+Docker, API en loopback et navigateur via une passerelle distincte.
 
-Première commande disponible :
+Depuis un checkout privé autorisé :
 
 ```bash
-bash deploy/ubuntu/doctor.sh
+sudo env NORA_PUBLIC_ORIGIN=https://votre-domaine bash deploy/ubuntu/install-native.sh
 ```
 
-Ce diagnostic lit les versions et disponibilités. Il ne prouve pas la santé des
-services, ne vérifie pas les connexions ou la compatibilité complète des versions,
-n’installe rien, ne modifie aucune règle et ne démarre aucun service.
+Le domaine doit pointer vers la machine et les ports80/443 être disponibles.
+L’installateur préserve une installation Node compatible, installe Docker/Compose,
+Codex0.167.0 et Caddy si absents, construit le code sous le propriétaire du
+checkout, applique les migrations et prépare les services. UFW préserve les
+ports SSH configurés et celui de la connexion courante. Aucun reset UFW, volume
+supprimé ou service tiers arrêté. Le compte Codex est distinct du superviseur.
 
-Le futur installateur gérera Docker/Compose, Node.js, Codex, Caddy, UFW et les
-prérequis natifs, puis comptes, répertoires, migrations et unités systemd. Il devra
-préserver services, configuration, propriétaires des projets et port SSH réel.
-L’émission d’un certificat public nécessitera un domaine et un DNS appropriés.
+Secrets dans `/etc/nora`, état Codex et sessions navigateur dans `/var/lib/nora`,
+workspaces dans `/srv/nora/projects`. Ne pas les commiter. L’état SQL est un
+volume Docker. Les migrations sont vérifiées par checksum. Une nouvelle
+exécution préserve les identifiants et données. Les versions déployées sont
+sous `/opt/nora/releases`, avec un lien `current` ; ne pas supprimer les données
+pour changer de version. Le retour arrière de migrations n’est pas automatisé.
+
+## Connexion du moteur
+
+Une installation fraîche ne récupère pas la session Codex d’une autre machine.
+Connecter son propre compte, par exemple depuis un dossier accessible :
+
+```bash
+cd /srv/nora/projects/demo
+sudo -u nora-engine env HOME=/var/lib/nora CODEX_HOME=/var/lib/nora/codex codex login --device-auth
+sudo systemctl restart nora-worker
+```
+
+Un autre fournisseur peut être configuré dans le `config.toml` natif et les
+réglages de service. Sur nora-dev uniquement, OpenRouter est configuré avec
+un modèle `:free`, sans fallback payant, après vérification du tarif nul.
+Sa clé est privée, hors dépôt, et n’est donnée ni à l’API ni au navigateur.
+Le plafond de tentatives Nora ne compte pas les reprises HTTP internes d’un
+fournisseur ; celles-ci sont désactivées dans cette configuration de test.
+
+## Accès à l’interface
+
+Le QG public permet la revue visuelle. Les missions exigent une session privée.
+L’opérateur émet un lien personnel, valable30 minutes et utilisable une seule fois :
+
+```bash
+sudo node scripts/issue-ui-access.mjs /etc/nora/owner-link-prive
+```
+
+Lire ce fichier en privé pour ouvrir le lien. Le fragment est consommé par le
+navigateur puis retiré de l’adresse ; la session utilise un cookie Secure,
+HttpOnly, SameSite=Strict, et peut être révoquée par déconnexion. Aucun jeton
+API ne passe dans le navigateur. La session expire après7 jours. Cette version
+est destinée à un propriétaire ; comptes multiples et récupération autonome
+ne sont pas livrés. Ne pas publier le lien personnel dans un ticket ou un dépôt.
+
+## Exploitation et limites
+
+`bash deploy/ubuntu/doctor.sh` lit les dépendances. Les unités API/worker/web
+sont générées avec le chemin Node réel et gérées par systemd. Le worker arrête
+tout le groupe de processus à l’arrêt. Les observateurs MCP lecture sont
+installés sur demande, pas activés en permanence sur la machine1Go.
+Leur socket et leur groupe sont séparés ; UFW n’a d’accès d’écriture qu’à son
+verrou temporaire, pas aux fichiers de règles. Les mutations restent à réaliser.
+
+Les paramètres sont locaux : capacité initiale1, PostgreSQL192Mo, API/web128Mo
+et worker512Mo. Ce sont des réglages pour le petit serveur, modifiables via
+configuration Compose et drop-ins systemd, pas des plafonds produit. Les
+sessions/API/configurations privées sont indépendantes des fichiers statiques.
+La sandbox Codex a été testée en commande positive, refus d’écriture et de
+réseau. Son profil AppArmor autorise les namespaces uniquement pour le binaire
+natif épinglé ; aucune désactivation globale d’AppArmor.
+
+La qualification de ce lot couvre l’installation par étapes puis la réexécution
+du script sur nora-dev, une mission réelle, la reprise d’un fil et la persistance
+après redémarrage. Un second test depuis une VM vierge n’a pas été réalisé.
+La sauvegarde/restauration complète du harness reste reportée ; Git conserve
+le code, pas la base ou les credentials.

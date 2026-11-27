@@ -1,0 +1,24 @@
+name: nora-native
+services:
+  postgres:
+    image: postgres:18.4-bookworm@sha256:1961f96e6029a02c3812d7cb329a3b03a3ac2bb067058dec17b0f5596aca9296
+    environment:
+      POSTGRES_USER: nora_owner
+      POSTGRES_DB: nora
+      POSTGRES_PASSWORD: ${NORA_DB_ADMIN_PASSWORD:?required}
+    command: [postgres, -c, shared_buffers=16MB, -c, max_connections=30]
+    ports: ["127.0.0.1:${NORA_DB_PORT:-54329}:5432"]
+    volumes: [database:/var/lib/postgresql]
+    mem_limit: ${NORA_PG_MEMORY:-192m}
+    cpus: ${NORA_PG_CPUS:-0.5}
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U nora_owner -d nora"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+volumes:
+  database:

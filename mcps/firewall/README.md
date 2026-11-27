@@ -3,7 +3,7 @@
 Serveur MCP local stdio indépendant. Installer les dépendances à la racine avec
 `npm ci --include=dev --ignore-scripts`, puis `npm run build`.
 
-Le client MCP lance directement `node /opt/nora/mcps/firewall/dist/main.js`, avec
+Le client MCP lance directement `node /opt/nora/current/mcps/firewall/dist/main.js`, avec
 `NORA_FIREWALL_SOCKET=/run/nora-firewall/observer.sock` si un autre chemin est requis.
 Ne pas utiliser `npm run` comme commande de transport : ses messages ne sont pas
 le protocole MCP. Aucun port HTTP public ni credential modèle n’est nécessaire.

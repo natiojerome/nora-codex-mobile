@@ -1,0 +1,6 @@
+{
+  "positiveSandboxCommand": true,
+  "readOnlyWriteDenied": true,
+  "commandNetworkDenied": true,
+  "supervisorEnvironmentDenied": true
+}

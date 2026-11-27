@@ -7,10 +7,10 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "npm run build:modules && tsc && node scripts/copy-assets.mjs",
-    "check": "npm run build:modules && tsc --noEmit && node scripts/check-boundaries.mjs",
-    "format": "prettier --write server tests packages mcps 'scripts/*.{mjs,ts}' package.json tsconfig.json compose.yaml",
-    "format:check": "prettier --check server tests packages mcps 'scripts/*.{mjs,ts}' package.json tsconfig.json compose.yaml",
+    "build": "npm run build:backend && npm run build:web",
+    "check": "npm run build:modules && tsc --noEmit && node scripts/check-boundaries.mjs && tsc -p apps/web/tsconfig.json --noEmit",
+    "format": "prettier --write server tests packages mcps apps 'scripts/*.{mjs,ts}' package.json tsconfig.json compose.yaml",
+    "format:check": "prettier --check server tests packages mcps apps 'scripts/*.{mjs,ts}' package.json tsconfig.json compose.yaml",
     "test": "node --test dist/tests/*.test.js",
     "test:postgres": "node scripts/test-postgres.mjs",
     "start:api": "node dist/server/app/api.js",
@@ -19,7 +19,9 @@
     "qualify:codex": "node dist/scripts/qualify-codex.js",
     "build:modules": "tsc -b packages/admin-core mcps/firewall mcps/reverse-proxy",
     "mcp:firewall": "npm run start --workspace @nora/firewall",
-    "mcp:reverse-proxy": "npm run start --workspace @nora/reverse-proxy"
+    "mcp:reverse-proxy": "npm run start --workspace @nora/reverse-proxy",
+    "build:web": "npm run build --workspace @nora/web",
+    "build:backend": "npm run build:modules && tsc && node scripts/copy-assets.mjs"
   },
   "dependencies": {
     "fastify": "5.12.8",
@@ -27,14 +29,16 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@playwright/test": "1.65.1",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
-    "typescript": "7.0.2",
     "prettier": "3.10.1",
-    "@modelcontextprotocol/client": "2.4.0"
+    "typescript": "7.0.2"
   },
   "workspaces": [
     "packages/*",
-    "mcps/*"
+    "mcps/*",
+    "apps/*"
   ]
 }

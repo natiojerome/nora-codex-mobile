@@ -203,3 +203,12 @@ dans leurs services respectifs ; aucun nouveau raccordement implicite.
 ## Lot monorepo et MCP locaux du 27 novembre
 
 Structure cible et automatisations documentées dans docs/architecture/. Deux MCP indépendants implémentés en stdio pour observation et aperçus uniquement : UFW et Caddy. Primitives communes sans logique métier système ; dépendances npm explicites. Diagnostic Ubuntu et modèles d’unités des observateurs ajoutés. Aucun changement du pare-feu, reverse proxy ou service de l’hôte effectué. Mutations, installation native complète, automatisations, frontend et intégrations restent à réaliser.
+
+## Première chaîne utilisable publiée
+
+Le27 novembre : nora-dev héberge désormais le QG/conversation/activité sur
+https://dev.natio.re, avec accès privé aux missions et vrai moteur Codex natif.
+PostgreSQL reste conteneurisé. Modèle OpenRouter gratuit pour ce premier essai,
+clé hors Git et hors navigateur. Build,14 tests unitaires/MCP/auth,10 contrôles
+PostgreSQL, mission/reprise natives et parcours navigateur qualifiés. Les futures
+fonctionnalités et l’application des changements UFW/Caddy restent à construire.

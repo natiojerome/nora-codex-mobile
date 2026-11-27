@@ -1,25 +1,20 @@
-# Unités natives — premiers modèles
+# Unités natives d’observation MCP
 
-Ces unités concernent uniquement les observateurs en lecture des deux MCP.
-Elles ne sont pas installées automatiquement. Leur syntaxe est contrôlée ;
-leur exécution sous systemd reste à qualifier sur un Ubuntu isolé.
+Les deux observateurs lecture ont été exécutés et qualifiés sur nora-dev.
+`configure.py` résout Node et le chemin `/opt/nora/current`, crée les groupes
+séparés, installe les unités et le tmpfile UFW. Les services restent arrêtés par
+défaut pour limiter la mémoire ; l’opérateur peut les démarrer à la demande.
 
-Le déploiement devra créer `/opt/nora`, construire les workspaces et créer
-séparément les groupes `nora-firewall-readers` et `nora-proxy-readers`.
-Seuls les clients autorisés rejoindront le groupe de lecture correspondant.
-Node est attendu en `/usr/bin/node`, UFW en `/usr/sbin/ufw`, Caddy en `/usr/bin/caddy`.
+Les clients autorisés utilisent les groupes nora-firewall-readers ou
+nora-proxy-readers. Ne pas lancer les clients MCP stdio en root. Le serveur
+privilégié expose uniquement son snapshot via un socket protégé, jamais un shell.
 
-Ne pas lancer directement un MCP stdio en root. Les unités démarrent un
-observateur restreint ; le client MCP sans privilèges lit son socket Unix.
-Aucun outil d’écriture n’est livré ici. Les futurs exécuteurs de mutation auront
-leurs propres opérations et droits ; l’observateur ne deviendra pas un shell.
+UFW crée/prend `/run/ufw.lock` même pour consulter l’état. L’unité autorise ce seul
+fichier en écriture ; systemd-tmpfiles le prépare au démarrage. Les fichiers de
+règles restent en lecture seule. Le namespace réseau de l’hôte est conservé pour
+observer le vrai pare-feu. Caddy ne dispose pas de cette exception.
 
-Pas de redémarrage automatique dans ces premiers modèles : une terminaison
-brutale peut laisser un socket à inspecter. Le code refuse d’effacer un socket
-préexistant. Le futur installateur devra gérer ce cycle sans supprimer un socket
-encore utilisé. Aucun fichier système existant n’est modifié par ce dossier.
-
-`node scripts/check-systemd.mjs` vérifie une copie temporaire de ces modèles avec
-le chemin Node de la machine de test. Le runner GitHub utilise un chemin de
-toolcache différent de `/usr/bin/node`. L’installateur natif devra également
-résoudre le chemin réel du binaire installé avant de rendre les unités.
+`node scripts/check-systemd.mjs` vérifie la syntaxe dans une copie temporaire
+avec le Node du runner. La qualification native distincte est conservée dans
+qualification/native/observers.json. Les futurs exécuteurs de mutation restent
+à implémenter avec leurs propres droits et contrôles.

@@ -1,7 +1,7 @@
 name: Foundation checks
 on:
   push:
-    paths: ['server/**', 'mcps/**', 'packages/**', 'tests/**', 'scripts/**', 'package*.json', 'tsconfig*.json', 'compose.yaml', 'Dockerfile', 'deploy/**', '.github/workflows/**']
+    paths: ['apps/**', 'server/**', 'mcps/**', 'packages/**', 'tests/**', 'scripts/**', 'package*.json', 'tsconfig*.json', 'compose.yaml', 'Dockerfile', 'deploy/**', '.github/workflows/**']
   pull_request:
   workflow_dispatch:
 permissions:

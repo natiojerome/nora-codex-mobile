@@ -1,29 +1,40 @@
 # État vérifiable de l’implémentation
 
-## Socle existant
+## Disponible et qualifié sur nora-dev
 
-Backend `server/` : API propriétaire, file PostgreSQL, workers, adaptateur Codex,
-reprises et réconciliation. Déploiement tout-Compose précédemment qualifié,
-conservé comme historique ; la nouvelle cible par défaut est native Ubuntu.
+- API propriétaire, file PostgreSQL, workers, adaptateur Codex, annulation,
+  reprises et réconciliation. Les identifiants métier restent indépendants du moteur.
+- Installation native Ubuntu : Node/Codex/Caddy, Docker pour PostgreSQL, services
+  API/worker/passerelle, permissions et groupes séparés, sandbox Codex conservée.
+- Mission réelle gratuite, lecture par outil, reprise du contexte dans un autre
+  processus et résultats conservés après redémarrage des services.
+- Quatre workspaces npm : admin-core, firewall, reverse-proxy et web.
+- Deux MCP stdio indépendants, observation et aperçus non exécutables. Leurs
+  observateurs ont été testés sous systemd puis arrêtés pour économiser la mémoire.
+- UFW : règles actives/configurées, accès temporaire au seul verrou UFW.
+- Caddy : domaines de la configuration disque, sans exposer sa configuration brute.
+- UI publiée : QG, conversation texte, espace démo, activité, annulation,
+  connexion personnelle et déconnexion. Personnages et couleurs validés réutilisés.
+- Sessions privées côté serveur ; aucun jeton API dans le navigateur.
 
-## Premier lot monorepo / MCP locaux
+## À implémenter ou qualifier
 
-- Trois workspaces npm : `@nora/admin-core`, `@nora/firewall`, `@nora/reverse-proxy`.
-- Deux serveurs MCP stdio séparés, SDK officiel 2.4.0. Aucun appel LLM nécessaire.
-- Chaque MCP propose un état et un aperçu structuré : aucune mutation exposée.
-- Deux observateurs locaux séparés, sockets Unix protégés par permissions OS.
-- UFW : lecture des règles actives et configurées, même lorsque le pare-feu est inactif.
-- Caddy : domaines extraits de la configuration disque adaptée par Caddy ; ne
-  retourne pas la configuration brute. Ne certifie ni runtime ni certificat.
-- Préflight Ubuntu en lecture seule et modèles d’unités systemd des observateurs.
+- Mutations et rollback des MCP UFW/Caddy, plans persistants, audit durable et
+  inventaire complet d’exposition Docker. Les aperçus actuels ne sont ni des
+  autorisations ni des opérations persistées : executable reste false.
+- Voix mobile, notifications, comptes multiples et récupération autonome d’accès.
+- Connexion des vrais projets et autres données de nora-mcps.
+- Automatisations horaires/événements, exécuteurs déterministes, délégation et
+  routage de modèles/budgets avancés.
+- Installation complète depuis une seconde VM vierge : ce lot qualifie
+  l’installation par étapes puis sa réexécution sur le serveur dédié.
+- Les108 écrans de référence ne sont pas108 écrans fonctionnels.
 
-## Non livré
+Le refus des MCP natifs dans l’adaptateur Codex reste en place tant que leurs
+effets et quotas ne sont pas intégrés. Les deux MCP lecture sont utilisables
+indépendamment via un client MCP local autorisé. Le service de sauvegarde du
+harness reste reporté ; Git conserve uniquement le code et les preuves non secrètes.
 
-Application des plans, retours arrière, audit durable, contrôle complet des ports
-Docker et de l’accès SSH, vérification runtime/HTTPS, installateur natif complet,
-services d’automatisation et frontend. Les aperçus ne sont pas des plans autorisés
-ou des opérations persistées. Leur champ `executable` est toujours `false`.
-
-Les observateurs ne sont pas installés sur l’hôte et les MCP ne sont pas raccordés
-automatiquement au moteur Nora. Le refus des MCP natifs dans le socle Codex reste
-en place tant que leurs effets et permissions ne sont pas intégrés à sa politique.
+Preuves récentes : qualification/native et qualification/ui. Les rapports
+foundation/admin conservent l’historique des lots précédents, pas un état courant
+implicite de toutes les fonctionnalités.

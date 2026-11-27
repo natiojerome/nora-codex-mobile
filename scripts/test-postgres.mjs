@@ -58,7 +58,8 @@ try {
     docker(["inspect", "--format", "{{json .NetworkSettings.Ports}}", name]),
   );
   const port = bindings["5432/tcp"][0].HostPort;
-  execFileSync("npm", ["run", "build"], { stdio: "inherit" });
+  if (!process.argv.includes("--no-build"))
+    execFileSync("npm", ["run", "build"], { stdio: "inherit" });
   const child = spawn(
     process.execPath,
     ["--test", "dist/tests/postgres.test.js"],

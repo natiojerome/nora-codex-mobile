@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-27T09:33:04.739763+00:00",
+  "passed": true,
+  "nativeMissionAndResume": true,
+  "missionResultsSurvivedRestart": true,
+  "browserSessionSurvivedServiceRestart": true,
+  "postgresPublishedOnlyLoopback": true,
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "providerPricingVerifiedZero": true,
+  "apiWorkerNative": true,
+  "codexNonRoot": true,
+  "ufwActiveSshRetained": true,
+  "sandbox": {
+    "positiveCommand": true,
+    "readOnlyWriteDenied": true,
+    "commandNetworkDenied": true,
+    "supervisorEnvironmentDenied": true
+  }
+}

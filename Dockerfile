@@ -4,11 +4,12 @@ WORKDIR /app
 COPY package.json package-lock.json tsconfig.json tsconfig.base.json ./
 COPY packages ./packages
 COPY mcps ./mcps
+COPY apps ./apps
 RUN npm ci --include=dev --ignore-scripts
 COPY server ./server
 COPY tests ./tests
 COPY scripts ./scripts
-RUN npm run check && npm run build && npm prune --omit=dev --ignore-scripts
+RUN npm run check && npm run build:backend && npm prune --omit=dev --ignore-scripts
 
 FROM ${NODE_IMAGE} AS runtime
 ARG CODEX_VERSION=0.167.0
