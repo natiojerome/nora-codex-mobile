@@ -88,7 +88,8 @@ Sources : [Caddy reverse proxy](https://caddyserver.com/docs/quick-starts/revers
 
 ## Administration locale par MCP
 
-UFW et Caddy seront pilotables via un MCP local standard, indépendant du harness,
-avec deux modules et un exécuteur privilégié restreint. Les futurs skills
-coordonneront ses outils. Voir [le contrat du MCP local](MCP-ADMIN-LOCAL.md).
-Ce composant et son installation restent à implémenter.
+Deux MCP locaux indépendants piloteront UFW (`nora-firewall`) et Caddy
+(`nora-reverse-proxy`). Chacun aura ses permissions, son exécuteur privilégié
+restreint et son cycle de vie. Les futurs skills pourront coordonner leurs
+outils. Voir [les contrats des MCP locaux](MCP-ADMIN-LOCAL.md).
+Ces composants et leur installation restent à implémenter.
