@@ -1,0 +1,15 @@
+Edit this two-screen Nora UI design board. Preserve its light sci-fi palette, Nora wordmark with orange orbit, both phone frames, overall settings sheet and library layout, processor/puzzle/wrench/shield/document icons. Make terminology strictly consistent and use the ONE UI feature label "Prompts" everywhere.
+
+Text changes are mandatory:
+- Outside caption above right phone: change "Prompts personnalisés" to exactly "Prompts".
+- Right phone main title: change "Prompts personnalisés" to exactly "Prompts".
+- Left phone settings row now "Instructions personnalisées": change label to exactly "Prompts", keep document icon; change secondary value "Style concis" to "Style concis · 1 actif".
+- Right phone tab "Messages": change to "À insérer".
+- Right phone tab "Instructions": change to "Pour la conversation". Keep document icon for BOTH prompt-related tabs. Make the tabs fit on a small phone with normal legible compact text.
+- Right explanatory line now "Les instructions s’appliquent à la conversation.": replace with "Des prompts à insérer ou à garder actifs."
+- Right subtitle replace with "Tes prompts réutilisables".
+- Keep "Rechercher un prompt", "Créer un prompt", "Insérer", saved prompt titles and previews, and "Insérer remplit le brouillon. Rien n’est envoyé automatiquement."
+- Left small explanatory note replace with "Ces réglages s’appliquent à cette conversation."
+Never use the word "Instructions" or phrase "personnalisées" anywhere in the output. No new terminology synonyms for Prompts. Main headers on BOTH screens must retain the SAME visible Nora logo with orange orbit. Conversation title "Refonte accueil" and single project subtitle "Projet · Site Natio" stay on the left; library title "Prompts" on the right. Do not repeat project name elsewhere.
+Keep all other meanings: processor=Modèle, puzzle=Skills, wrench=Outils, shield=Autorisations, document=Prompts, sliders=settings. Do not change a document to sparkles or sliders.
+Please preserve mobile proportions, French spelling, coherent shared components and the two complete screens.

@@ -7,6 +7,10 @@ Décision du 27 novembre : Nora/Node.js/Codex et Caddy natifs sur Ubuntu, géré
 
 Le nom du produit est **Nora**. « Neo » désignait la nouvelle version, sans faire partie de son nom. L’en-tête associe Nora à un fil d’Ariane compact : chevron discret et titre de la vue dans une capsule. Le titre n’est pas répété dans le contenu.
 
+## Conventions communes
+
+Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de messages sont consignées dans [les conventions UI](docs/CONVENTIONS-UI.md). Elles sont indépendantes de la validation du thème graphique.
+
 ## Direction visuelle retenue
 
 Jérôme retient le 26 novembre 2026 la direction « QG studio » de la planche `design/storyboard/13-qg-studio.png` : équipe de personnages illustrés plus adultes, univers vivant et fun, tons pétrole/terracotta et surfaces claires. Une vue principale à la fois sur téléphone, commandes accessibles en bas ; éviter le partage conversation/document imposé sur petit écran.
