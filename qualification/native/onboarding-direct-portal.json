@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-27T16:42:59.342Z",
+  "passed": true,
+  "httpSqlChecks": 48,
+  "realPostgres": true,
+  "syntheticDataOnly": true,
+  "portalRoutesUnchanged": true,
+  "directRegistration": true,
+  "existingAccountLogin": true,
+  "reconnectWithoutKeyRotation": true,
+  "crossAccountDenied": true,
+  "portalSessionsRevoked": true,
+  "passwordNotPersisted": true,
+  "modelCalls": 0
+}

@@ -2,7 +2,7 @@ import {
   onboarding,
   sessionState,
   accountAction,
-  pollAccount,
+  submitAccount,
 } from "./account.js";
 import { loadCatalog, screenById, catalog, liveIds } from "./catalog.js";
 import { route, go } from "./router.js";
@@ -132,6 +132,10 @@ document.addEventListener("submit", (event) => {
     notify("Aperçu : aucune donnée n’a été enregistrée.");
     return;
   }
+  if (form.id === "account-form") {
+    void submitAccount(form, render, refresh).catch(error);
+    return;
+  }
   if (form.id === "composer") {
     void send(render).catch(error);
     return;
@@ -146,7 +150,7 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
-  if (renderingPreview) return;
+  if (renderingPreview || el.closest("#account-form")) return;
   if (el.id === "prompt") {
     state.draft = el.value;
     sessionStorage.setItem("nora-draft", state.draft);
@@ -234,12 +238,6 @@ window.addEventListener("online", () => {
 window.addEventListener("offline", () =>
   notify("Hors ligne. Le brouillon est conservé."),
 );
-setInterval(() => {
-  void pollAccount(render, refresh).catch(error);
-}, 1000);
-window.addEventListener("focus", () => {
-  void pollAccount(render, refresh).catch(error);
-});
 let polling = false,
   ticks = 0;
 setInterval(() => {

@@ -1,108 +1,123 @@
-# Onboarding du compte Nora
+# Compte Nora — création et connexion intégrées
 
-Lot du 27 novembre 2026 : création ou connexion à un compte sur
-[mcps.natio.re](https://mcps.natio.re), avec le parcours par code utilisé par Heart.
-Le nouveau harness utilise le client distinct `nora` ; Heart garde `nora-heart`.
-Une installation Nora appartient à un seul compte. Plusieurs installations peuvent
-utiliser le même serveur MCP ; ce lot ne transforme pas Nora en serveur multi-utilisateur.
+L’utilisateur crée son compte ou se connecte **directement dans Nora**, sans
+ouvrir le portail, recopier de code ni changer d’onglet. Le serveur
+[mcps.natio.re](https://mcps.natio.re) reste l’autorité des comptes.
+Cette décision remplace le parcours humain par code livré au début du lot.
 
-## Parcours
+Une installation Nora appartient à un compte. Plusieurs installations peuvent
+utiliser les mêmes services MCP ; ce lot ne rend pas le harness multi-utilisateur.
 
-1. Le propriétaire ouvre le lien privé d’installation initial. Il réserve le droit
-   de rattacher cette machine ; il ne remplace plus la connexion au compte.
-2. Nora propose **Créer un compte** ou **J’ai déjà un compte**. Après rattachement,
-   seule la connexion au compte propriétaire est proposée.
-3. Nora demande une autorisation au portail, affiche le code et le bouton pour
-   continuer sur mcps.natio.re. L’inscription ajoute `screen_hint=signup`.
-4. Email, mot de passe et consentement restent sur le portail. L’inscription reste
-   réservée aux adresses autorisées par son propriétaire.
-5. Nora attend côté serveur, au minimum cinq secondes entre les polls. Le refus,
-   l’expiration, le ralentissement et un autre compte sont traités explicitement.
-6. Au premier rattachement, le bootstrap délivre les accès Mémoire, Projets et
-   Coffre pour cet UUID d’installation. Identité et URLs de services sont vérifiées
-   avant stockage privé et ouverture de la session locale.
-7. Une reconnexion vérifie l’identité du compte sans rappeler le bootstrap :
-   aucune rotation de clés MCP. La page de confirmation ouvre ensuite le QG.
+## Parcours humain
 
-Le code dure dix minutes. Un rechargement conserve le handle local du parcours ;
-un redémarrage de la passerelle oblige à recommencer un parcours en attente.
-Le compte, l’UUID et les accès déjà enregistrés survivent au redémarrage.
-Les erreurs d’issue inconnue ne rejouent pas automatiquement le bootstrap.
+1. Le lien privé initial permet au propriétaire de rattacher cette installation.
+   Une fois le compte associé, une reconnexion ordinaire ne demande plus ce lien.
+2. Nora propose **Créer un compte** et **J’ai déjà un compte**.
+3. Le formulaire demande seulement e-mail et mot de passe. Le bouton de validation
+   associe l’installation au compte et autorise Mémoire, Projets et Coffre ;
+   cette portée est expliquée avant validation.
+4. Le serveur MCP vérifie les identifiants ou crée le compte. Sa liste d’adresses
+   autorisées et sa politique de mot de passe restent appliquées.
+5. Nora affiche le compte connecté et les accès enregistrés, puis ouvre le QG.
 
-## Contrats et responsabilités
+Le mot de passe peut être affiché ou masqué. Une erreur vide uniquement le mot
+de passe ; l’e-mail reste dans le formulaire en mémoire. Les erreurs de mot de
+passe, adresse non autorisée, limites de tentatives, réseau et propriétaire
+différent sont distinguées. Une inscription d’issue inconnue n’est jamais
+rejouée automatiquement : Nora propose une connexion si le compte existe déjà.
 
-- `server/contracts/account.ts` : port indépendant du portail et du harness.
-- `server/modules/accounts/device-account.ts` : adaptateur du device flow,
-  état privé atomique et rattachement exclusif du propriétaire.
-- `server/app/web.ts` : assemblage de l’adaptateur dans la passerelle.
-- `server/interfaces/http/browser.ts` : session locale et protection HTTP.
-- `apps/web/src/account.ts` : présentation et attente, sans credentials MCP.
+## Frontières et protocole
 
-Endpoints de la passerelle : GET/POST `/ui/session`, POST `/ui/account/start`
-avec intent login/register, POST `/ui/account/poll` avec un handle local, POST `/ui/account/cancel` et POST `/ui/logout`. Annuler ou se déconnecter
-invalide le parcours côté passerelle. Les POST exigent l’origine exacte. Le handle doit être
-accompagné du cookie de parcours HttpOnly ; il ne suffit pas à ouvrir une session.
-Le device_code et le bearer du portail ne sont jamais renvoyés au navigateur.
+Le navigateur appelle uniquement la passerelle Nora :
+POST `/ui/account/connect` avec intent login/register, email, password et
+consent=true. Le nom est facultatif dans le contrat serveur pour les autres
+clients. La passerelle impose origine exacte, taille et schéma stricts, ainsi
+que le lien opérateur avant le premier rattachement. Elle ne permet pas de choisir
+une URL arbitraire ni de remplacer le propriétaire.
 
-Le portail expose `/oauth/device_authorization` et `/oauth/token` selon le device
-flow RFC 8628, avec une identité de compte dans sa réponse. Son endpoint historique
-`/api/heart/bootstrap` est partagé : le nom du chemin ne change pas le client.
-La migration additive 011 du dépôt nora-mcps lie les grants au client explicite.
-Les échanges croisés Nora/Heart sont refusés ; les appels existants Heart restent
-compatibles. Cette extension de bootstrap n’est pas un contrat OAuth générique.
+La passerelle utilise les routes existantes du portail : /api/auth/login ou
+register, /api/me, puis le device flow du client `nora` et son consentement
+/authentification côté serveur. Le compte identifié par /api/me est aussi
+vérifié dans le grant avant tout bootstrap. L’humain reste dans Nora.
+
+La session du portail est transitoire et reste dans l’adaptateur. Nora tente
+sa révocation dans un finally, y compris après un refus ou une erreur. Sa perte
+réseau peut empêcher la révocation ; le cookie n’est alors ni conservé ni
+renvoyé au navigateur. Le portail garde ses mécanismes d’expiration/révocation.
+
+La première association obtient les accès via le bootstrap historique
+/api/heart/bootstrap. Les URLs attendues sont /memory, /projects et /vault sur
+l’autorité configurée. Une reconnexion au même propriétaire vérifie son identité
+sans rappeler le bootstrap : aucune rotation de ses clés.
+
+Heart conserve son parcours et son client `nora-heart`. Les routes et le schéma
+du portail n’ont pas été modifiés pour ce parcours intégré. La migration additive
+011 et le client Nora du lot précédent restent requis. Les endpoints locaux de
+device flow restent disponibles pour compatibilité, sans être présentés dans
+le nouveau formulaire.
+
+## Modules
+
+- `server/contracts/account.ts` : identité, résultat et port du compte.
+- `server/modules/accounts/portal-session.ts` : session transitoire du portail,
+  connexion/inscription et autorisation via ses routes existantes.
+- `server/modules/accounts/device-account.ts` : liaison de l’installation,
+  identité attendue, bootstrap et persistance privée.
+- `server/interfaces/http/browser.ts` : contrôles HTTP et cookie Nora.
+- `apps/web/src/account.ts` : formulaires, erreurs et confirmation.
 
 ## Données et sécurité
 
-État dans `/var/lib/nora/web/account/installation.json` : version, UUID stable,
-autorité, identité et accès MCP. Dossier 0700, fichier 0600, propriétaire nora-web,
-écriture temporaire exclusive, fsync, renommage atomique et refus des symlinks.
-Le worker, les modèles et le JS public ne reçoivent pas ces credentials.
+Les identifiants transitent du formulaire à la passerelle, puis au serveur MCP
+en HTTPS. Le mot de passe n’est enregistré ni dans les fichiers Nora, ni dans
+localStorage/sessionStorage, ni dans les logs ou dans le contexte des agents.
+Les corps de requête et les erreurs brutes ne sont pas journalisés. Les
+gestionnaires de mots de passe du navigateur restent utilisables.
 
-Les sessions locales durent sept jours, Secure/HttpOnly/SameSite=Strict, et portent
-l’UUID du compte. Un ancien cookie d’accès privé peut préparer le premier
-rattachement ; il ne peut plus lire les missions. Après rattachement, seuls les
-cookies liés au propriétaire accèdent à l’API. La déconnexion efface les deux
-cookies et les données privées chargées dans l’interface.
+État privé : /var/lib/nora/web/account/installation.json, UUID stable, autorité,
+identité et accès MCP ; dossier 0700 et fichier 0600, écriture atomique avec
+fsync, refus des symlinks. Ni le moteur ni le JS public ne reçoivent les clés.
 
-Un compte différent est refusé même après un consentement valable sur le portail.
-Changer le propriétaire requiert une opération administrative distincte, non
-exposée par ce lot. Aucune migration implicite de données Heart ou MCP.
-Les missions locales existantes restent celles de cette installation et deviennent
-accessibles à son propriétaire après connexion. Les sessions locales ne consultent
-pas le portail à chaque requête : une désactivation distante n’est donc pas une
-révocation immédiate de leur cookie.
+La session Nora dure sept jours : Secure/HttpOnly/SameSite=Strict, liée à l’UUID
+du propriétaire, révocable par déconnexion. L’ancien accès opérateur seul ne
+permet pas de lire les missions. Un autre compte, même valide, est refusé.
+Les sessions Nora ne consultent pas le portail à chaque requête : désactiver le
+compte distant ne révoque pas immédiatement un cookie local déjà délivré.
 
-## Qualification et limites
+Les missions existantes restent celles de l’installation. Aucun transfert
+d’historique Heart ni migration implicite des données MCP. L’utilisation des
+accès enregistrés par les agents, la synchronisation des Prompts et la voix
+restent des étapes distinctes.
 
-- 16 tests backend/auth/MCP passent ; le cas SQL ignoré hors configuration est
-  exécuté séparément : 10 contrôles PostgreSQL/HTTP passent sur base jetable.
-- Portail : 121 contrôles HTTP/SQL, deux comptes synthétiques et compatibilité Heart.
-- Navigateur : inscription, connexion existante, attente après reload, refus,
-  expiration, mauvais propriétaire, confirmation et QG ; 320×568 et 360×648.
-- Les 128 routes design et les 128 routes normales restent qualifiées avec fixtures.
-- Essai HTTPS séparé : portail réel et autorisation en attente, sans créer de compte,
-  délivrer de clé ou appeler un LLM. Le rattachement réel du propriétaire demande
-  son consentement dans le portail ; il n’est pas effectué par les tests.
+## Qualification
 
-Preuves : `qualification/native/onboarding-portal.json`,
-`qualification/ui/onboarding/browser.json`, `qualification/ui/station/live.json` et `qualification/native/onboarding-deployment.json`.
-Le portail correspond au commit 057abe9 de son dépôt séparé.
-Captures : [parcours compact](../design/station-claire/web/onboarding/README.md).
+18 tests backend/auth/MCP passent ; 10 contrôles PostgreSQL/HTTP sur base
+jetable passent séparément. Le test d’intégration direct exécute les routes
+réelles du portail et l’adaptateur Nora avec deux comptes synthétiques sur
+PostgreSQL isolé : inscription, connexion existante, mauvais mot de passe,
+adresse refusée, propriétaire différent, sessions transitoires révoquées,
+reconnexion et clés conservées.
 
-Les accès MCP sont **enregistrés**, pas encore utilisés par les agents. Ce lot
-n’importe pas les projets ou conversations et ne synchronise pas les Prompts.
-Les identifiants de fournisseurs LLM et la voix restent des étapes distinctes.
-Aucun crédit LLM n’est consommé par cette qualification.
+Le navigateur vérifie les formulaires, affichage/masquage, effacement du mot de
+passe, e-mail conservé après erreur, confirmation et QG en 320×568 et 360×648.
+Aucune fenêtre supplémentaire, aucun accès du navigateur au domaine MCP et
+aucun credential dans son stockage. Les 128 maquettes restent disponibles.
+
+Preuves : qualification/native/onboarding-direct-portal.json,
+qualification/ui/onboarding/browser.json et qualification/ui/station/live.json.
+Le test HTTPS de production soumet uniquement un compte fictif inexistant en
+mode connexion, vérifie son rejet puis déconnecte sa session QA. Il ne crée ni
+compte, ni clé, ni mission ; aucun LLM n’est appelé.
+[Captures actuelles](../design/station-claire/web/onboarding/README.md).
+
+Test direct isolé : scripts/qualify-account-portal.mjs, après build, avec les
+variables PORTAL_TEST_* d’une base qa_portal_ jetable et NORA_PORTAL_TEST_MODULE
+pointant sur le serveur compilé du portail. Le script refuse une base ordinaire.
 
 ## Déploiement
 
-Construire sous l’utilisateur du code. Sous root, `deploy/ubuntu/deploy-gateway.py`
-copie une release de la passerelle, remplace son lien atomiquement et redémarre
-uniquement nora-web. Échec de santé : retour à la release précédente. API, worker,
-missions, sessions et état du compte sont conservés. Le déploiement statique
-`deploy/ubuntu/deploy-web.py` conserve également l’ancienne release ; son manifeste
-inclut désormais les SHA-256 de tous les modules JS/CSS. Une réinstallation native
-avance aussi le lien web-current, évitant de conserver une passerelle épinglée.
-
-Le portail a reçu une sauvegarde chiffrée préalable avec copie hors machine et
-SHA-256 concordants. Ses services MCP et le runtime Heart ne sont pas redéployés.
+Après build sous le propriétaire du code, deploy/ubuntu/deploy-gateway.py copie
+la passerelle, avance web-current et redémarre uniquement nora-web, avec retour
+à la release précédente si sa santé échoue. Le déploiement statique conserve
+aussi la release précédente et les empreintes de tous les JS/CSS. État du compte,
+sessions, API, worker et données préservés.

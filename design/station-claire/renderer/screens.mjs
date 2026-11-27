@@ -77,7 +77,7 @@ p(
   "01.1",
   portrait(true) +
     title("Bienvenue à bord.", "Ton compte, d’un assistant à l’autre.") +
-    note("Mémoire, projets et coffre sur mcps.natio.re. Ton mot de passe reste sur le portail.") +
+    note("Mémoire, projets et coffre sur mcps.natio.re. Crée ton compte ou connecte-toi directement dans Nora.") +
     act("Créer un compte", "primary", "plus") +
     act("J’ai déjà un compte", "soft", "lock") +
     '<p class="muted">Inscription réservée aux adresses autorisées.</p>',

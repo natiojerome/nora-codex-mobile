@@ -1,23 +1,22 @@
-# Onboarding — implémentation Station claire
+# Compte Nora — formulaires intégrés
 
-Captures réelles du frontend compilé, avec données de qualification synthétiques :
-aucun mot de passe, device_code ou accès MCP n’apparaît dans ces images.
+Tout se fait dans Nora : choix → e-mail/mot de passe → confirmation → QG.
+Aucun nouvel onglet, code ou aller-retour au portail pour l’utilisateur.
 
-- [Accueil 320×568](welcome-320.png) · [360×648](welcome-360.png)
-- [Autorisation 320×568](authorize-320.png) · [360×648](authorize-360.png)
-- [Refus 320×568](refused-320.png) · [360×648](refused-360.png)
-- [Compte connecté 320×568](connected-320.png) · [360×648](connected-360.png)
+- [Créer un compte · 320×568](register-inline-320.png) · [360×648](register-inline-360.png)
+- [Se connecter · 320×568](login-inline-320.png) · [360×648](login-inline-360.png)
+- [Mot de passe incorrect · 320×568](login-error-320.png) · [360×648](login-error-360.png)
+- [Compte connecté · 320×568](connected-inline-320.png) · [360×648](connected-inline-360.png)
 
-Enchaînement : lien privé initial → création/connexion → portail MCP dans un
-autre onglet → autorisation → reprise automatique → confirmation → QG.
-Le consentement reste sur le portail ; les formulaires email/mot de passe ne
-sont pas dupliqués dans Nora. Reconnexion : même compte, sans recréer les clés.
+Captures du frontend compilé avec comptes fictifs : aucun mot de passe ni clé
+n’est montré. Champs compatibles avec les gestionnaires de mots de passe ;
+Afficher/Masquer garde la saisie. Après erreur, l’e-mail reste et le mot de passe
+est vidé. Le consentement aux trois services est explicite avant validation.
+Le nom pourra être renseigné plus tard ; ce parcours ne demande que deux champs.
 
-Le logo à orbite et le drone communs sont conservés. Trois repères compacts
-indiquent compte, autorisation et confirmation. Les écrans longs défilent sur
-petit téléphone. Aucun changement du thème clair ni du vocabulaire Prompts.
+Logo à orbite, drone et surfaces Station claire conservés. Les contenus longs
+défilent sur petit téléphone. Les anciennes images de transfert vers le portail
+sont retirées ; Git en garde l’historique. Les PDF globaux restent la validation
+visuelle initiale ; ce dossier documente le parcours implémenté.
 
-Les sources S001/S002 du renderer et le catalogue web reflètent ce parcours.
-Les anciens PDF et PNG globaux sont la série de validation visuelle antérieure ;
-ce dossier fait référence pour le parcours de compte réellement implémenté.
-Voir [contrat et limites](../../../../docs/ONBOARDING.md).
+[Contrat, sécurité et limites](../../../../docs/ONBOARDING.md).

@@ -16,8 +16,8 @@ Vérification : npm run check, npm run format:check, npm run build, npm test, np
 
 Déploiement : construire sous le propriétaire du code, puis exécuter deploy/ubuntu/deploy-web.py sous root. Ce script remplace atomiquement le lien statique et conserve l’ancienne release sans redémarrer les services.
 
-Onboarding : `src/account.ts` présente le parcours du compte MCP et conserve
-uniquement le handle de parcours dans sessionStorage. Le serveur détient les
+Onboarding : `src/account.ts` présente les formulaires du compte MCP directement
+dans Nora. Le mot de passe est transmis pour cette requête, sans stockage local. Le serveur détient les
 credentials ; les missions sont bloquées avant connexion au propriétaire.
 Tests : `node tests/e2e/onboarding.mjs` (fixtures, sans compte réel) ; le test
-HTTPS vérifie le portail et l’attente sans créer de compte ni clé.
+HTTPS vérifie un refus de connexion fictive sur le portail réel sans créer de compte ni clé.

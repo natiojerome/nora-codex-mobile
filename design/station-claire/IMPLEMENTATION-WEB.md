@@ -6,7 +6,8 @@
 
 ## Onboarding de compte MCP
 
-S001 propose création ou connexion sur mcps.natio.re via autorisation par code.
+S001 propose les formulaires de création et de connexion dans Nora ; le serveur
+MCP valide le compte sans navigation externe pour l’utilisateur.
 S002 confirme le compte et les accès enregistrés. Premier rattachement réservé
 au lien privé ; reconnexion au même propriétaire sans rotation des clés.
 [Captures compactes et enchaînement](web/onboarding/README.md) ·

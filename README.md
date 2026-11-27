@@ -9,7 +9,7 @@ La [série QG studio antérieure](design/interfaces-detaillees/README.md) reste 
 
 [dev.natio.re](https://dev.natio.re) sur le serveur dédié nora-dev : HTTPS vérifié,
 interface Nora publiée. [L’onboarding du compte MCP](docs/ONBOARDING.md) permet
-de créer un compte ou de se connecter comme dans Heart. Le lien privé prépare
+de créer un compte ou de se connecter directement dans Nora, sans quitter l’application. Le lien privé prépare
 le premier rattachement ; l’accès aux missions exige ensuite le compte propriétaire.
 [Configuration et preuves](infra/dev/README.md).
 

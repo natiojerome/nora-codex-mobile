@@ -226,8 +226,10 @@ fonctionnalités et l’application des changements UFW/Caddy restent à constru
 
 ## Onboarding du compte MCP — 27 novembre
 
-Création/connexion sur le portail MCP via device flow, client `nora` distinct de
-Heart. Premier rattachement réservé au lien privé ; ensuite connexion au compte
-propriétaire sans rotation des clés. Les accès Mémoire, Projets et Coffre sont
-enregistrés côté serveur. Aucun transfert d’historique ni activation des outils
-MCP dans le moteur. Voir [contrat et qualification](docs/ONBOARDING.md).
+Création et connexion directement dans les formulaires de Nora. Le serveur MCP
+reste l’autorité des comptes ; les identifiants lui sont transmis en HTTPS par
+la passerelle, sans stockage durable ni accès des agents au mot de passe.
+Aucun onglet externe ni code à saisir pour l’utilisateur. Le premier rattachement
+reste réservé au lien privé ; ensuite connexion au propriétaire sans rotation
+des clés. Accès Mémoire/Projets/Coffre enregistrés privés ; utilisation par les
+agents à raccorder. Voir [contrat et qualification](docs/ONBOARDING.md).

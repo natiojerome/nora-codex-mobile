@@ -35,6 +35,7 @@ export function buildBrowser(options: {
       return res.code(403).send({ error: { code: "ORIGIN_REQUIRED" } });
     if (
       req.url === "/ui/account/start" ||
+      req.url === "/ui/account/connect" ||
       req.url === "/ui/account/cancel" ||
       req.url === "/ui/account/poll" ||
       req.url === "/ui/logout"
@@ -78,6 +79,42 @@ export function buildBrowser(options: {
     };
   });
   if (accounts) {
+    app.post("/ui/account/connect", { bodyLimit: 8192 }, async (req, res) => {
+      const input = z
+        .strictObject({
+          intent: z.enum(["login", "register"]),
+          email: z.string().trim().email().max(254),
+          password: z.string().min(1).max(1024),
+          name: z.string().trim().max(120).optional(),
+          consent: z.literal(true),
+        })
+        .parse(req.body);
+      const status = accounts.state();
+      if (
+        !status.configured &&
+        !(await options.auth.valid(options.auth.token(req.headers.cookie)))
+      )
+        return res
+          .code(403)
+          .send({ error: { code: "INSTALLATION_LINK_REQUIRED" } });
+      if (status.configured && input.intent === "register")
+        return res
+          .code(409)
+          .send({ error: { code: "INSTALLATION_ALREADY_BOUND" } });
+      const result = await accounts.connect({
+        intent: input.intent,
+        email: input.email,
+        password: input.password,
+        ...(input.name === undefined ? {} : { name: input.name }),
+      });
+      if (result.status === "connected") {
+        const session = await options.auth.issue(result.account.id);
+        await options.auth.logout(options.auth.token(req.headers.cookie));
+        res.header("Set-Cookie", options.auth.cookie(session));
+      }
+      return result;
+    });
+
     app.post("/ui/account/cancel", async (req, res) => {
       z.strictObject({}).parse(req.body);
       const browser = loginBrowser(req.headers.cookie);

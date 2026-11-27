@@ -1,4 +1,4 @@
-// Browser onboarding fixtures. Real portal SQL and gateway security have separate suites.
+// Inline account browser qualification: no portal tab, password persistence or model call.
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
@@ -6,11 +6,8 @@ import path from "node:path";
 const dist = path.resolve("apps/web/dist");
 const server = createServer(async (req, res) => {
   try {
-    const pathname = new URL(req.url, "http://localhost").pathname;
-    const file = path.resolve(
-      dist,
-      "." + (pathname === "/" ? "/index.html" : pathname),
-    );
+    const p = new URL(req.url, "http://localhost").pathname;
+    const file = path.resolve(dist, "." + (p === "/" ? "/index.html" : p));
     if (!file.startsWith(dist + path.sep)) return res.writeHead(403).end();
     res.setHeader(
       "Content-Type",
@@ -42,28 +39,34 @@ const report = {
   states: [],
   screenshots: [],
   errors: [],
+  externalRequests: 0,
 };
 let configured = false,
   authenticated = false,
   bootstrapReady = false,
-  pollStatus = "pending",
+  result = "auth_failed",
   privateCalls = 0,
-  starts = [];
+  submissions = 0;
 try {
   await mkdir("qualification/ui/onboarding", { recursive: true });
   const context = await browser.newContext({
     viewport: { width: 320, height: 568 },
   });
-  await context.route("**/ui/**", async (route) => {
+  await context.route("**/*", async (route) => {
     const req = route.request(),
-      p = new URL(req.url()).pathname;
+      u = new URL(req.url());
+    if (u.origin !== origin) {
+      report.externalRequests++;
+      return route.abort();
+    }
+    if (!u.pathname.startsWith("/ui/")) return route.continue();
     const send = (v, status = 200) =>
       route.fulfill({
         status,
         contentType: "application/json",
         body: JSON.stringify(v),
       });
-    if (p === "/ui/session")
+    if (u.pathname === "/ui/session")
       return send({
         authenticated,
         accountRequired: true,
@@ -80,28 +83,21 @@ try {
             }
           : {}),
       });
-    if (p === "/ui/account/cancel") return send({ ok: true });
-    if (p === "/ui/account/start") {
-      const intent = req.postDataJSON().intent;
-      starts.push(intent);
-      return send({
-        flowId: "f".repeat(64),
-        userCode: "ABCDEF0123",
-        url:
-          "https://mcps.natio.re/connect?user_code=ABCDEF0123" +
-          (intent === "register" ? "&screen_hint=signup" : ""),
-        interval: 5,
-        expiresIn: 600,
-      });
-    }
-    if (p === "/ui/account/poll") {
-      if (pollStatus === "connected") {
+    if (u.pathname === "/ui/account/connect") {
+      const input = req.postDataJSON();
+      submissions++;
+      expect(input.consent).toBe(true);
+      expect(input.email).toBe("alice@example.test");
+      if (result === "connected") {
         authenticated = true;
         configured = true;
       }
-      return send({ status: pollStatus, interval: 5 });
+      return send({
+        status: result,
+        ...(result === "weak_password" ? { passwordMin: 15 } : {}),
+      });
     }
-    if (p === "/ui/logout") {
+    if (u.pathname === "/ui/logout") {
       authenticated = false;
       return send({ ok: true });
     }
@@ -109,8 +105,9 @@ try {
       privateCalls++;
       return send({}, 401);
     }
-    if (p === "/ui/missions") return send({ items: [], nextAfter: null });
-    if (p === "/ui/capabilities")
+    if (u.pathname === "/ui/missions")
+      return send({ items: [], nextAfter: null });
+    if (u.pathname === "/ui/capabilities")
       return send({
         version: 1,
         engine: { name: "Fixture" },
@@ -118,97 +115,106 @@ try {
         interactiveApprovals: false,
         remoteDataConnections: false,
       });
-    throw Error("Unexpected route " + p);
+    throw Error("Unexpected API route");
   });
   const page = await context.newPage();
   page.on("pageerror", (e) => report.errors.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") report.errors.push(m.text());
   });
-  await page.clock.install();
   await page.goto(origin);
   await expect(
     page.getByText("Cette installation attend son propriétaire.", {
       exact: false,
     }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Créer un compte" }),
-  ).toHaveCount(0);
-  report.states.push("unclaimed installation cannot be taken over publicly");
+  expect(
+    await page.getByRole("button", { name: "Créer un compte" }).count(),
+  ).toBe(0);
   bootstrapReady = true;
   await page.reload();
+  await page.getByRole("button", { name: "Créer un compte" }).click();
   await expect(
-    page.getByRole("button", { name: "Créer un compte" }),
+    page.getByRole("heading", { name: "Créer ton compte." }),
   ).toBeVisible();
   async function shot(name) {
     for (const width of [320, 360]) {
       await page.setViewportSize({ width, height: width === 320 ? 568 : 648 });
-      const overflow = await page.evaluate(() =>
-        [...document.querySelectorAll("body,.content,.onboarding-wrap")].some(
-          (e) => e.scrollWidth > e.clientWidth + 1,
+      expect(
+        await page.evaluate(() =>
+          [...document.querySelectorAll("body,.content,.onboarding-wrap")].some(
+            (e) => e.scrollWidth > e.clientWidth + 1,
+          ),
         ),
-      );
-      expect(overflow).toBe(false);
+      ).toBe(false);
       const file = "qualification/ui/onboarding/" + name + "-" + width + ".png";
       await page.screenshot({ path: file, fullPage: true });
       report.screenshots.push(file);
     }
   }
-  await shot("welcome");
-  await page.getByRole("button", { name: "Créer un compte" }).click();
-  await expect(
-    page.getByRole("link", { name: "Continuer sur mcps.natio.re" }),
-  ).toHaveAttribute("href", /screen_hint=signup/);
-  expect(starts).toEqual(["register"]);
-  await shot("authorize");
-  await page.reload();
-  await expect(page.getByText("ABCDEF0123", { exact: true })).toBeVisible();
-  report.states.push(
-    "registration handoff and pending authorization survive reload",
+  await shot("register-inline");
+  await page.locator('[name="email"]').fill("alice@example.test");
+  await page.locator('[name="password"]').fill("synthetic secret phrase");
+  await page.getByRole("button", { name: "Afficher le mot de passe" }).click();
+  await expect(page.locator('[name="password"]')).toHaveAttribute(
+    "type",
+    "text",
   );
-  pollStatus = "denied";
-  await page.clock.fastForward(6000);
-  await expect(page.getByRole("alert")).toContainText("Connexion refusée");
-  report.states.push("refusal");
-  await shot("refused");
-  pollStatus = "pending";
+  await expect(page.locator('[name="password"]')).toHaveValue(
+    "synthetic secret phrase",
+  );
+  await page.getByRole("button", { name: "Masquer le mot de passe" }).click();
+  result = "registration_denied";
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByRole("alert")).toContainText("adresse est autorisée");
+  await expect(page.locator('[name="password"]')).toHaveValue("");
+  report.states.push(
+    "inline registration, password visibility and invitation policy",
+  );
+  result = "weak_password";
+  await page.locator('[name="password"]').fill("short");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByRole("alert")).toContainText("15 caractères");
+  await page.getByRole("button", { name: "Retour", exact: true }).click();
   await page.getByRole("button", { name: "J’ai déjà un compte" }).click();
-  await expect(
-    page.getByRole("link", { name: "Continuer sur mcps.natio.re" }),
-  ).not.toHaveAttribute("href", /signup/);
-  pollStatus = "wrong_account";
-  await page.clock.fastForward(6000);
-  await expect(page.getByRole("alert")).toContainText("compte propriétaire");
-  report.states.push("existing account and wrong owner");
-  await page.getByRole("button", { name: "J’ai déjà un compte" }).click();
-  await expect(page.getByText("ABCDEF0123", { exact: true })).toBeVisible();
-  pollStatus = "pending";
-  await page.clock.fastForward(601000);
-  await expect(page.getByRole("alert")).toContainText("expiré");
-  report.states.push("expiration");
-  await page.getByRole("button", { name: "J’ai déjà un compte" }).click();
-  await expect(page.getByText("ABCDEF0123", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Annuler et recommencer" }).click();
-  await expect(
-    page.getByRole("button", { name: "J’ai déjà un compte" }),
-  ).toBeVisible();
-  report.states.push("cancel pending authorization");
-  await page.getByRole("button", { name: "J’ai déjà un compte" }).click();
-  await expect(page.getByText("ABCDEF0123", { exact: true })).toBeVisible();
-  pollStatus = "connected";
-  await page.clock.fastForward(6000);
-  await expect(
-    page.getByRole("heading", { name: "Bienvenue à bord." }),
-  ).toBeVisible();
+  await expect(page.locator('[name="name"]')).toHaveCount(0);
+  await shot("login-inline");
+  result = "auth_failed";
+  await page.locator('[name="password"]').fill("synthetic wrong");
+  await page.getByRole("button", { name: "Me connecter à Nora" }).click();
+  await expect(page.getByRole("alert")).toContainText("incorrect");
+  await expect(page.locator('[name="email"]')).toHaveValue(
+    "alice@example.test",
+  );
+  await expect(page.locator('[name="password"]')).toHaveValue("");
+  await shot("login-error");
+  report.states.push("incorrect password clears only the password");
+  result = "wrong_account";
+  await page.locator('[name="password"]').fill("synthetic other owner");
+  await page.getByRole("button", { name: "Me connecter à Nora" }).click();
+  await expect(page.getByRole("alert")).toContainText("propriétaire");
+  result = "connected";
+  await page.locator('[name="password"]').fill("synthetic successful");
+  await page.getByRole("button", { name: "Me connecter à Nora" }).click();
   await expect(
     page.getByText("alice@example.test", { exact: true }),
   ).toBeVisible();
-  await shot("connected");
+  await shot("connected-inline");
   await page.getByRole("button", { name: "Ouvrir mon QG" }).click();
   await expect(page.locator('[data-screen="S003"]')).toBeVisible();
-  report.states.push("connected summary and QG");
+  expect(context.pages().length).toBe(1);
+  expect(report.externalRequests).toBe(0);
   expect(privateCalls).toBe(0);
+  expect(submissions).toBe(5);
+  const storage = await page.evaluate(() =>
+    JSON.stringify({
+      local: { ...localStorage },
+      session: { ...sessionStorage },
+    }),
+  );
+  expect(storage).not.toContain("synthetic");
+  expect(storage).not.toContain("password");
+  expect(storage).not.toContain("nora-account-flow");
   authenticated = false;
   await page.reload();
   await expect(
@@ -217,7 +223,10 @@ try {
   await expect(
     page.getByRole("button", { name: "Créer un compte" }),
   ).toHaveCount(0);
-  report.states.push("bound installation offers account login only");
+  report.states.push(
+    "same-page login and QG, no popup or credential in storage",
+    "owner-bound installation",
+  );
   expect(report.errors).toEqual([]);
   report.passed = true;
 } finally {

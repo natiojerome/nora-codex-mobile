@@ -1,27 +1,24 @@
 {
-  "at": "2026-11-27T16:26:08.749Z",
+  "at": "2026-11-27T16:46:27.375Z",
   "fixtureOnly": true,
   "modelCalls": 0,
   "passed": true,
   "states": [
-    "unclaimed installation cannot be taken over publicly",
-    "registration handoff and pending authorization survive reload",
-    "refusal",
-    "existing account and wrong owner",
-    "expiration",
-    "cancel pending authorization",
-    "connected summary and QG",
-    "bound installation offers account login only"
+    "inline registration, password visibility and invitation policy",
+    "incorrect password clears only the password",
+    "same-page login and QG, no popup or credential in storage",
+    "owner-bound installation"
   ],
   "screenshots": [
-    "qualification/ui/onboarding/welcome-320.png",
-    "qualification/ui/onboarding/welcome-360.png",
-    "qualification/ui/onboarding/authorize-320.png",
-    "qualification/ui/onboarding/authorize-360.png",
-    "qualification/ui/onboarding/refused-320.png",
-    "qualification/ui/onboarding/refused-360.png",
-    "qualification/ui/onboarding/connected-320.png",
-    "qualification/ui/onboarding/connected-360.png"
+    "qualification/ui/onboarding/register-inline-320.png",
+    "qualification/ui/onboarding/register-inline-360.png",
+    "qualification/ui/onboarding/login-inline-320.png",
+    "qualification/ui/onboarding/login-inline-360.png",
+    "qualification/ui/onboarding/login-error-320.png",
+    "qualification/ui/onboarding/login-error-360.png",
+    "qualification/ui/onboarding/connected-inline-320.png",
+    "qualification/ui/onboarding/connected-inline-360.png"
   ],
-  "errors": []
+  "errors": [],
+  "externalRequests": 0
 }

@@ -12,163 +12,134 @@ export interface SessionState {
   account?: { id: string; email: string };
   services?: string[];
 }
-interface Flow {
-  flowId: string;
-  userCode: string;
-  url: string;
-  interval: number;
-  expiresIn: number;
-  expiresAt: number;
-  next: number;
-}
-let flow: Flow | undefined;
+type Outcome = { status: string; passwordMin?: number };
+let mode: "login" | "register" | null = null;
 let busy = false,
   status = "",
-  polling = false;
-try {
-  const value: unknown = JSON.parse(
-    sessionStorage.getItem("nora-account-flow") ?? "null",
-  );
-  if (value && typeof value === "object") {
-    const f = value as Flow;
-    if (
-      /^[a-f0-9]{64}$/.test(f.flowId) &&
-      /^[A-Z0-9]{6,16}$/.test(f.userCode) &&
-      f.expiresAt > Date.now() &&
-      f.expiresAt < Date.now() + 600001 &&
-      Number.isFinite(f.interval) &&
-      f.interval >= 5 &&
-      f.interval <= 60 &&
-      new URL(f.url).origin === "https://mcps.natio.re" &&
-      new URL(f.url).pathname === "/connect"
-    )
-      flow = { ...f, next: Date.now() };
-  }
-} catch {
-  /* An invalid local flow is discarded. */
-}
-function clear() {
-  flow = undefined;
-  sessionStorage.removeItem("nora-account-flow");
-}
+  email = "",
+  name = "";
+sessionStorage.removeItem("nora-account-flow");
 export async function sessionState() {
   const session = await request<SessionState>("/session");
   state.account = session;
   state.authenticated = session.authenticated;
-  if (session.authenticated) clear();
   return session;
 }
 export function onboarding() {
   const session = state.account;
   const locked = !session?.configured && !session?.bootstrapReady;
-  const active = !!flow && flow.expiresAt > Date.now();
-  const phase = state.authenticated ? 3 : active ? 2 : 1;
+  const register = mode === "register";
+  const phase = state.authenticated ? 3 : mode ? 2 : 1;
+  const form = `<span class="badge">${register ? "Un compte pour tes assistants" : "Ton compte Nora"}</span><h1>${register ? "Créer ton compte." : "Heureuse de te retrouver."}</h1><form id="account-form" class="account-form">
+ <label class="field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required value="${esc(email)}" ${busy ? "disabled" : ""}></label>
+ <label class="field"><span>Mot de passe</span><div class="account-password"><input id="account-password" name="password" type="password" autocomplete="${register ? "new-password" : "current-password"}" maxlength="1024" required ${busy ? "disabled" : ""}><button class="iconbutton" type="button" data-action="account-eye" aria-label="Afficher le mot de passe" aria-pressed="false" ${busy ? "disabled" : ""}>${icon("eye", 18)}</button></div></label>
+ ${register ? '<p class="account-hint">Choisis une phrase longue. L’inscription reste réservée aux adresses autorisées.</p>' : ""}
+ <p class="account-consent">En continuant, tu associes cette installation à ton compte et autorises ses accès Mémoire, Projets et Coffre.</p>
+ <button class="button primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Connexion en cours…" : register ? "Créer mon compte" : "Me connecter à Nora"} ${icon(busy ? "clock" : "chevron", 18)}</button>
+ </form><button class="button text" data-action="account-reset" ${busy ? "disabled" : ""}>Retour</button>`;
   const body = state.authenticated
     ? `<span class="badge">Compte connecté</span><h1>Bienvenue à bord.</h1><p class="account-email">${esc(session?.account?.email ?? "")}</p><div class="account-services">${(session?.services ?? []).map((s) => `<span>${icon("check", 15)}${esc(({ memory: "Mémoire", projects: "Projets", vault: "Coffre" } as Record<string, string>)[s] ?? s)}</span>`).join("")}</div><p>Les accès MCP de cette installation sont enregistrés. Leur utilisation par les agents sera raccordée dans les prochaines étapes.</p><button class="button primary" data-go="S003">Ouvrir mon QG ${icon("chevron", 18)}</button>`
-    : active && flow
-      ? `<span class="badge">Autorisation du compte</span><h1>Un dernier feu vert.</h1><p>Sur le portail, ${flow.url.includes("screen_hint=signup") ? "crée ton compte, puis autorise" : "connecte-toi, puis autorise"} cette installation de Nora.</p><div class="account-code"><small>Vérifie ce code sur le portail</small><strong>${esc(flow.userCode)}</strong></div><a class="button primary" href="${esc(flow.url)}" target="_blank" rel="noopener noreferrer">Continuer sur mcps.natio.re ${icon("chevron", 18)}</a><p class="account-wait" role="status">${icon("clock", 16)} En attente de ton autorisation…</p><p class="account-hint">Reviens ici après validation. Nora reprend automatiquement. Le code expire après 10 minutes.</p><button class="button text" data-action="account-reset">Annuler et recommencer</button>`
-      : `<span class="badge">Ton compte, d’un assistant à l’autre</span><h1>${session?.configured ? "Heureuse de te retrouver." : "Bienvenue à bord."}</h1><p>${session?.configured ? "Connecte-toi au compte associé à cette installation." : "Retrouve tes repères : mémoire, projets et coffre, sur ton serveur MCP."}</p>${locked ? `<div class="callout">${icon("lock", 18)}<span>Cette installation attend son propriétaire. Ouvre le lien privé d’installation pour associer ton compte.</span></div>` : `<div class="account-actions">${!session?.configured ? `<button class="button primary" data-action="account-register" ${busy ? "disabled" : ""}>Créer un compte ${icon("plus", 18)}</button>` : ""}<button class="button ${session?.configured ? "primary" : "soft"}" data-action="account-login" ${busy ? "disabled" : ""}>${busy ? "Préparation…" : "J’ai déjà un compte"} ${icon("chevron", 18)}</button></div>`}${!session?.configured ? '<p class="account-hint">L’inscription est réservée aux adresses autorisées sur le portail.</p>' : ""}`;
-  return `<main class="app actual onboarding" data-screen="${state.authenticated ? "S002" : "S001"}">${brand()}<section class="content"><div class="onboarding-wrap"><div class="onboarding-progress" aria-label="Étape ${phase} sur 3">${[1, 2, 3].map((n) => `<span class="${n <= phase ? "done" : ""}"></span>`).join("")}</div><img class="onboarding-drone" src="/assets/drone.png" alt="Le drone Nora"><div class="onboarding-copy">${body}${status || state.error ? `<p class="account-error" role="alert">${esc(status || state.error)}</p>` : ""}</div><div class="account-authority">${icon("lock", 14)} mcps.natio.re · Ton mot de passe reste sur le portail</div></div></section></main>`;
+    : mode && !locked
+      ? form
+      : `<span class="badge">Ton compte, d’un assistant à l’autre</span><h1>${session?.configured ? "Heureuse de te retrouver." : "Bienvenue à bord."}</h1><p>${session?.configured ? "Connecte-toi au compte associé à cette installation." : "Retrouve tes repères : mémoire, projets et coffre, sur ton serveur MCP."}</p>${locked ? `<div class="callout">${icon("lock", 18)}<span>Cette installation attend son propriétaire. Ouvre le lien privé d’installation pour associer ton compte.</span></div>` : `<div class="account-actions">${!session?.configured ? `<button class="button primary" data-action="account-register">Créer un compte ${icon("plus", 18)}</button>` : ""}<button class="button ${session?.configured ? "primary" : "soft"}" data-action="account-login">J’ai déjà un compte ${icon("chevron", 18)}</button></div>`}`;
+  return `<main class="app actual onboarding" data-screen="${state.authenticated ? "S002" : "S001"}">${brand()}<section class="content"><div class="onboarding-wrap"><div class="onboarding-progress" aria-label="Étape ${phase} sur 3">${[1, 2, 3].map((n) => `<span class="${n <= phase ? "done" : ""}"></span>`).join("")}</div><img class="onboarding-drone" src="/assets/drone.png" alt="Le drone Nora"><div class="onboarding-copy">${body}${status || state.error ? `<p class="account-error" role="alert">${esc(status || state.error)}</p>` : ""}</div><div class="account-authority">${icon("lock", 14)} Compte géré par mcps.natio.re</div>${mode && !state.authenticated ? '<p class="account-privacy">Mot de passe transmis en HTTPS au serveur MCP, jamais enregistré par Nora.</p>' : ""}</div></section></main>`;
 }
-export async function accountAction(name: string, render: () => void) {
-  if (name === "account-reset") {
-    clear();
-    busy = true;
-    status = "";
-    render();
-    try {
-      await request("/account/cancel", "POST", {});
-    } catch {
-      status =
-        "Arrêté sur cet appareil. Le code distant expirera automatiquement.";
-    } finally {
-      busy = false;
-      render();
+export async function accountAction(action: string, render: () => void) {
+  if (busy) return;
+  if (action === "account-eye") {
+    const input = document.querySelector<HTMLInputElement>("#account-password");
+    const button = document.querySelector<HTMLButtonElement>(
+      '[data-action="account-eye"]',
+    );
+    if (input && button) {
+      input.type = input.type === "password" ? "text" : "password";
+      button.setAttribute("aria-pressed", String(input.type === "text"));
+      button.setAttribute(
+        "aria-label",
+        input.type === "text"
+          ? "Masquer le mot de passe"
+          : "Afficher le mot de passe",
+      );
     }
     return;
   }
-  if (busy) return;
-  clear();
+  mode =
+    action === "account-register"
+      ? "register"
+      : action === "account-login"
+        ? "login"
+        : null;
+  status = "";
+  state.error = "";
+  render();
+  document
+    .querySelector<HTMLInputElement>('[name="email"]')
+    ?.focus({ preventScroll: true });
+}
+export async function submitAccount(
+  form: HTMLFormElement,
+  render: () => void,
+  connected: () => Promise<void>,
+) {
+  if (busy || !mode) return;
+  const values = new FormData(form);
+  email = String(values.get("email") ?? "").trim();
+  name = String(values.get("name") ?? "").trim();
+  const password = String(values.get("password") ?? "");
+  values.delete("password");
+  const field = form.querySelector<HTMLInputElement>('[name="password"]');
+  if (field) field.value = "";
   busy = true;
   status = "";
+  state.error = "";
   render();
   try {
-    const f = await request<Omit<Flow, "expiresAt" | "next">>(
-      "/account/start",
-      "POST",
-      { intent: name === "account-register" ? "register" : "login" },
-    );
-    const url = new URL(f.url);
-    if (url.origin !== "https://mcps.natio.re" || url.pathname !== "/connect")
-      throw Error("Portail de connexion invalide.");
-    flow = {
-      ...f,
-      expiresAt: Date.now() + f.expiresIn * 1000,
-      next: Date.now() + f.interval * 1000,
-    };
-    sessionStorage.setItem("nora-account-flow", JSON.stringify(flow));
+    // Credentials live only in this request; never in state, storage, metrics or logs.
+    const result = await request<Outcome>("/account/connect", "POST", {
+      intent: mode,
+      email,
+      password,
+      ...(mode === "register" ? { name } : {}),
+      consent: true,
+    });
+    if (result.status === "connected") {
+      await sessionState();
+      mode = null;
+      go("S002");
+      try {
+        await connected();
+      } catch {
+        status =
+          "Compte connecté. Les demandes ne sont pas disponibles pour le moment.";
+      }
+    } else
+      status =
+        result.status === "weak_password"
+          ? `Utilise au moins ${result.passwordMin ?? 15} caractères pour ton mot de passe.`
+          : ((
+              {
+                auth_failed: "Adresse e-mail ou mot de passe incorrect.",
+                registration_denied:
+                  "Inscription impossible. Vérifie que ton adresse est autorisée, ou connecte-toi si le compte existe déjà.",
+                rate_limited:
+                  "Trop de tentatives. Attends quelques minutes avant de réessayer.",
+                wrong_account:
+                  "Ce compte n’est pas le propriétaire de cette installation.",
+                unavailable:
+                  "La connexion n’a pas pu être confirmée. Réessaie. Si tu venais de créer le compte, choisis « J’ai déjà un compte ».",
+              } as Record<string, string>
+            )[result.status] ?? "Connexion indisponible.");
   } catch {
-    status = "La connexion au serveur MCP n’a pas pu démarrer. Réessaie.";
+    status =
+      "Connexion interrompue. Réessaie ; si le compte a déjà été créé, utilise la connexion.";
   } finally {
     busy = false;
     render();
   }
 }
-export async function pollAccount(
-  render: () => void,
-  connected: () => Promise<void>,
-) {
-  const f = flow;
-  if (!f || polling || document.hidden) return;
-  if (f.expiresAt <= Date.now()) {
-    clear();
-    status = "Ce code a expiré. Tu peux recommencer.";
-    render();
-    return;
-  }
-  if (f.next > Date.now()) return;
-  polling = true;
-  f.next = Date.now() + f.interval * 1000;
-  try {
-    const result = await request<{ status: string; interval?: number }>(
-      "/account/poll",
-      "POST",
-      { flowId: f.flowId },
-    );
-    if (flow !== f) return;
-    if (result.status === "pending") {
-      f.interval = Math.max(5, result.interval ?? f.interval);
-      f.next = Date.now() + f.interval * 1000;
-      return;
-    }
-    clear();
-    if (result.status === "connected") {
-      await sessionState();
-      go("S002");
-      await connected();
-    } else
-      status =
-        (
-          {
-            denied: "Connexion refusée sur le portail. Tu peux recommencer.",
-            expired:
-              "Ce code a expiré ou le serveur a redémarré. Recommence la connexion.",
-            wrong_account:
-              "Ce compte n’est pas celui de cette installation. Reconnecte-toi au compte propriétaire.",
-            unavailable:
-              "La connexion n’a pas pu être finalisée. Tes données sont conservées ; recommence avec un nouveau code.",
-          } as Record<string, string>
-        )[result.status] ?? "Connexion indisponible.";
-    render();
-  } catch {
-    status =
-      "Connexion interrompue. Nora réessaie tant que le code reste valide.";
-    render();
-  } finally {
-    polling = false;
-  }
-}
 export function resetAccountFlow() {
-  clear();
+  mode = null;
   status = "";
+  email = "";
+  name = "";
 }

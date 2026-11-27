@@ -58,7 +58,7 @@ test("MCP account: first bind, private persistence, reconnect without rotating k
         services: Object.fromEntries(
           ["memory", "projects", "vault"].map((s) => [
             s,
-            { url: "https://mcps.natio.re/" + s + "/mcp", token: secrets.key },
+            { url: "https://mcps.natio.re/" + s, token: secrets.key },
           ]),
         ),
       };
@@ -183,6 +183,7 @@ test("Account gateway: operator first bind, CSRF, browser binding, account sessi
     browser = "",
     starts = 0;
   const accounts = {
+    connect: async () => ({ status: "connected" as const, account: owner }),
     state: () => ({
       required: true as const,
       configured,

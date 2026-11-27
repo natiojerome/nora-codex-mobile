@@ -22,7 +22,26 @@ export type LoginResult =
   | { status: "expired" | "denied" | "wrong_account" | "unavailable" };
 export interface AccountAccess {
   state(): AccountState;
+  connect(input: AccountCredentials): Promise<DirectLoginResult>;
   cancel(browser: string): void;
   start(intent: "login" | "register", browser: string): Promise<LoginFlow>;
   poll(flowId: string, browser: string): Promise<LoginResult>;
 }
+
+export interface AccountCredentials {
+  intent: "login" | "register";
+  email: string;
+  password: string;
+  name?: string;
+}
+export type DirectLoginResult =
+  | { status: "connected"; account: AccountIdentity }
+  | { status: "weak_password"; passwordMin: number }
+  | {
+      status:
+        | "auth_failed"
+        | "registration_denied"
+        | "rate_limited"
+        | "wrong_account"
+        | "unavailable";
+    };

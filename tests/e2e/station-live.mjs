@@ -92,6 +92,11 @@ try {
     await page.goto(link.trim(), { waitUntil: "networkidle" });
     await expect(page.locator(".actual")).toBeVisible();
     await expect.poll(() => page.url()).not.toContain("access=");
+    await page
+      .getByText("Installation prête. Connecte ton compte MCP.", {
+        exact: true,
+      })
+      .waitFor();
     const account = await page.evaluate(() =>
       fetch("/ui/session").then((r) => r.json()),
     );
@@ -122,27 +127,33 @@ try {
         path: "qualification/ui/onboarding/live-welcome.png",
       });
       await page.getByRole("button", { name: "J’ai déjà un compte" }).click();
-      const authorize = page.getByRole("link", {
-        name: "Continuer sur mcps.natio.re",
-      });
-      await expect(authorize).toBeVisible();
-      const url = new URL(await authorize.getAttribute("href"));
-      expect(url.origin).toBe("https://mcps.natio.re");
-      expect(url.pathname).toBe("/connect");
-      const portal = await context.newPage();
-      await portal.goto(url.href, { waitUntil: "networkidle" });
-      await expect(
-        portal.getByRole("button", { name: "Se connecter", exact: true }),
-      ).toBeVisible();
-      await portal.close();
-      // Wait for one real device poll, without approving or creating an account.
-      const result = await page.waitForResponse(
-        (r) => r.url().endsWith("/ui/account/poll"),
-        { timeout: 15000 },
+      await expect(page.locator("#account-form")).toBeVisible();
+      await expect(page.locator('[name="password"]')).toHaveAttribute(
+        "type",
+        "password",
       );
-      expect((await result.json()).status).toBe("pending");
       await page.screenshot({
-        path: "qualification/ui/onboarding/live-authorization.png",
+        path: "qualification/ui/onboarding/live-login-inline.png",
+      });
+      await page
+        .locator('[name="email"]')
+        .fill("nora-inline-probe@example.invalid");
+      await page
+        .locator('[name="password"]')
+        .fill("synthetic invalid account probe");
+      await page.getByRole("button", { name: "Me connecter à Nora" }).click();
+      await expect(page.getByRole("alert")).toContainText("incorrect");
+      await expect(page.locator('[name="password"]')).toHaveValue("");
+      expect(context.pages().length).toBe(1);
+      const storage = await page.evaluate(() =>
+        JSON.stringify({
+          local: { ...localStorage },
+          session: { ...sessionStorage },
+        }),
+      );
+      expect(storage).not.toContain("synthetic invalid");
+      await page.screenshot({
+        path: "qualification/ui/onboarding/live-login-error.png",
       });
       const logout = await page.request.post(origin + "/ui/logout", {
         headers: { origin },
@@ -157,8 +168,11 @@ try {
       report.onboarding = {
         operatorBootstrap: true,
         privateApiDeniedBeforeBinding: true,
-        livePortalLogin: true,
-        devicePending: true,
+        inlineLogin: true,
+        livePortalAuthRejectedSyntheticAccount: true,
+        noPopup: true,
+        passwordCleared: true,
+        passwordNotStored: true,
         accountNotCreated: true,
         keysNotIssued: true,
         qaSessionLoggedOut: true,

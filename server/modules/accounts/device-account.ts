@@ -1,3 +1,8 @@
+import { PortalSession } from "./portal-session.js";
+import type {
+  AccountCredentials,
+  DirectLoginResult,
+} from "../../contracts/account.js";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdir, open, readFile, rename, lstat, unlink } from "node:fs/promises";
 import path from "node:path";
@@ -31,6 +36,7 @@ interface Pending {
   interval: number;
   busy: boolean;
   cancelled?: boolean;
+  expectedAccount?: string;
   result?: LoginResult;
 }
 /** First-party device flow: portal passwords and MCP credentials stay server-side. */
@@ -38,6 +44,7 @@ export class DeviceAccount implements AccountAccess {
   private data!: Saved;
   private flows = new Map<string, Pending>();
   private binding = false;
+  private connecting = false;
   constructor(
     private readonly folder: string,
     private readonly server = "https://mcps.natio.re",
@@ -151,6 +158,37 @@ export class DeviceAccount implements AccountAccess {
       value: JSON.parse(text) as Record<string, unknown>,
     };
   }
+  async connect(input: AccountCredentials): Promise<DirectLoginResult> {
+    if (this.connecting || this.binding) return { status: "unavailable" };
+    if (input.intent === "register" && this.data.account)
+      return { status: "wrong_account" };
+    this.connecting = true;
+    const portal = new PortalSession(this.server, this.transport);
+    const browser = randomBytes(32).toString("hex");
+    try {
+      const rejected = await portal.authenticate(input);
+      if (rejected) return rejected;
+      const account = await portal.identity();
+      if (this.data.account && this.data.account.id !== account.id)
+        return { status: "wrong_account" };
+      const flow = await this.start("login", browser);
+      await portal.approve(flow.userCode);
+      // The grant has never been polled; the portal permits its first poll immediately.
+      const pending = this.flows.get(flow.flowId)!;
+      pending.next = this.clock();
+      pending.expectedAccount = account.id;
+      const result = await this.poll(flow.flowId, browser);
+      if (result.status !== "connected") return { status: "unavailable" };
+      if (result.account.id !== account.id) return { status: "unavailable" };
+      return result;
+    } catch {
+      return { status: "unavailable" };
+    } finally {
+      this.cancel(browser);
+      await portal.close();
+      this.connecting = false;
+    }
+  }
   cancel(browser: string) {
     for (const [id, flow] of this.flows)
       if (flow.browser === browser) {
@@ -217,7 +255,7 @@ export class DeviceAccount implements AccountAccess {
       const u = new URL(s.url);
       if (
         u.origin !== this.server ||
-        u.pathname !== "/" + name + "/mcp" ||
+        u.pathname !== "/" + name ||
         u.search ||
         u.hash ||
         u.username ||
@@ -269,6 +307,8 @@ export class DeviceAccount implements AccountAccess {
           account: identity,
         })
         .parse(response.value);
+      if (f.expectedAccount && grant.account.id !== f.expectedAccount)
+        return (f.result = { status: "wrong_account" });
       if (this.data.account) {
         if (this.data.account.id !== grant.account.id)
           return (f.result = { status: "wrong_account" });

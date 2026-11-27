@@ -252,3 +252,30 @@ Anciennes releases conservées. État local, sessions et données préservés.
 Preuves : qualification/native/onboarding-portal.json,
 qualification/ui/onboarding/browser.json, qualification/ui/station/live.json.
 [Contrat, sécurité et limites](ONBOARDING.md).
+
+
+## Compte directement dans Nora — révision du 27 novembre
+
+La demande suivante remplace les allers-retours humains du lot précédent :
+formulaires e-mail/mot de passe dans Nora, appel BFF aux routes existantes du
+portail, autorisation du client Nora puis bootstrap côté serveur. Aucun changement
+du runtime Heart ou des routes du portail. Mot de passe jamais persisté, cookie
+du portail transitoire révoqué en finally, sessions et clés hors du navigateur.
+
+18 tests backend/auth/MCP passent. 10 contrôles PostgreSQL/HTTP sur base jetable
+passent. Une intégration supplémentaire utilise le vrai serveur du portail et
+l’adaptateur Nora sur PostgreSQL isolé : 48 contrôles, création, connexion à un
+compte existant, erreurs, isolation A/B, reconnexion sans rotation des clés et
+révocation des sessions transitoires. Elle vérifie aussi les URLs réellement
+délivrées par le portail (/memory, /projects, /vault).
+
+Chromium vérifie inscription/connexion dans un seul onglet en 320×568 et 360×648 :
+Afficher/Masquer, e-mail conservé après erreur, mot de passe vidé, aucune donnée
+d’authentification dans localStorage/sessionStorage et aucun accès du navigateur
+au domaine MCP. Test HTTPS distinct : un compte .invalid en mode connexion est
+refusé par le vrai serveur, puis la session QA est déconnectée. Aucun compte,
+clé, mission ou appel LLM n’est créé par cet essai de production.
+
+Preuves : qualification/native/onboarding-direct-portal.json et
+qualification/ui/onboarding/browser.json. Sources, parcours et captures actuels :
+[docs/ONBOARDING.md](ONBOARDING.md).

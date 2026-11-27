@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-27T16:26:34.355Z",
+  "at": "2026-11-27T16:48:45.993Z",
   "passed": true,
   "deployed": true,
   "modelCalls": 0,
@@ -35,13 +35,13 @@
   "cspPresent": true,
   "allJavaScriptAndCssHashesVerified": true,
   "release": {
-    "at": "20261127T162611596412",
+    "at": "20261127T164844876821",
     "screens": 128,
-    "styleSha256": "ff9ed8d7922355aca978f84ba7778f970cb6df42248f870dbfba811cb46b6833",
-    "catalogSha256": "49f52758e4f24c6dccbbe346b751ae6c3856be2e0e230d7d92b6801bd12173a7",
-    "mainSha256": "3aacc4ddd7d6dc1b5538a4bf3cbc10e9d68a0b626851ca88b8bb6994d6cf1894",
+    "styleSha256": "cfd27c4a7ec4bd2513a298eaa71dd3b822199f9b1860993647b7667648d45eca",
+    "catalogSha256": "c1432636040cbe38b3caba6f6bbe6239f4a4cceb7ed0cfd563b65901596d460e",
+    "mainSha256": "50883396a11b52ed2ada1714d99cd891b25d0880adbc765a85961dc5fa709e39",
     "assetsSha256": {
-      "styles.css": "ff9ed8d7922355aca978f84ba7778f970cb6df42248f870dbfba811cb46b6833",
+      "styles.css": "cfd27c4a7ec4bd2513a298eaa71dd3b822199f9b1860993647b7667648d45eca",
       "assets/pages.js": "7ad97624d85fcb2418451c716defaf9bb88f5495e8f8ff09f179f635ffe37192",
       "assets/store.js": "7aa04a8e79a9788bf7c654503344402d90b65684280e51a0569ab4423b8d25aa",
       "assets/catalog.js": "1b854ffc32e123494b93a2667eaf7a64acade165e725347089fd086625152c76",
@@ -50,20 +50,23 @@
       "assets/api.js": "69173f57059a33f9d30123b42ba247db66571f24d82b90817a243e11ad155115",
       "assets/actions.js": "3294936f15da5863d2a582c7ecd2522a2db35f3658b33dd43cd9de69d62637c3",
       "assets/router.js": "d52ca65405d5c7ef444c8d75440e296f907357e4fe69099635f49c42e1b06f40",
-      "assets/main.js": "3aacc4ddd7d6dc1b5538a4bf3cbc10e9d68a0b626851ca88b8bb6994d6cf1894",
+      "assets/main.js": "50883396a11b52ed2ada1714d99cd891b25d0880adbc765a85961dc5fa709e39",
       "assets/ui.js": "37fa8e080902af65e2b1d048896fd4771334dccf24b009869ea98a537de81019",
       "assets/components.js": "2f1a7c31e3deb2d006b8bd69bff6ae38a04549d01eb1897ae61493b640f380ed",
       "assets/preview.js": "7935a9204cbd7ea863e7067416ec2fd549a14fa1dd0310f4c3009dbdb29f5a45",
       "assets/state.js": "c75dfe554d05febfabf7b05c247b2a97d3ac8d0b26690f910bfea43517647f1a",
-      "assets/account.js": "652b1c66295979bdf6f9341eaa1b573691461a136b6911717a889cdef4492d56"
+      "assets/account.js": "feb7c8e345ef0df87e0954d934bc3a8314e3e566d642a4b38a1e8d38745335cd"
     }
   },
   "deployedDesignRoutes": 128,
   "onboarding": {
     "operatorBootstrap": true,
     "privateApiDeniedBeforeBinding": true,
-    "livePortalLogin": true,
-    "devicePending": true,
+    "inlineLogin": true,
+    "livePortalAuthRejectedSyntheticAccount": true,
+    "noPopup": true,
+    "passwordCleared": true,
+    "passwordNotStored": true,
     "accountNotCreated": true,
     "keysNotIssued": true,
     "qaSessionLoggedOut": true

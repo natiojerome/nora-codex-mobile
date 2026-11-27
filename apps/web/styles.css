@@ -746,3 +746,66 @@ html[data-motion="reduced"] *:after {
     margin-top: 14px;
   }
 }
+
+.account-form {
+  text-align: left;
+  margin-top: 18px;
+}
+.account-form .field {
+  margin: 0 0 13px;
+}
+.account-form input {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+}
+.account-form small {
+  color: #6a7385;
+  font-weight: 400;
+}
+.account-password {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+.account-password input {
+  border: 0;
+  background: transparent;
+  flex: 1;
+}
+.account-password:focus-within {
+  outline: 2px solid #678ed9;
+  outline-offset: 2px;
+}
+.account-password .iconbutton {
+  flex: 0 0 44px;
+}
+.account-form .account-consent {
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 12px 0 16px;
+}
+.account-privacy {
+  font-size: 11px;
+  color: #657086;
+  text-align: center;
+  line-height: 1.4;
+  margin: 8px 0 0;
+}
+.onboarding:has(.account-form) .onboarding-drone {
+  width: 64px;
+  height: 64px;
+}
+@media (max-height: 650px) {
+  .onboarding:has(.account-form) .onboarding-drone {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 5px;
+  }
+  .account-form {
+    margin-top: 12px;
+  }
+}
