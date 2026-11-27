@@ -1,6 +1,6 @@
 # Nora — cadrage fonctionnel
 
-État : architecture portable approuvée ; socle backend v0.1 construit le 26 novembre 2026, première interface web livrée ; refonte Station claire intégrée au frontend sur 128 routes ; raccordement des services restant à compléter.
+État : architecture portable approuvée ; socle backend v0.1 construit le 26 novembre 2026, première interface web livrée ; refonte Station claire intégrée au frontend sur 128 routes ; onboarding de compte MCP intégré ; utilisation des services par les agents restant à compléter.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 
 Décision du 27 novembre : Nora/Node.js/Codex et Caddy natifs sur Ubuntu, gérés par systemd ; PostgreSQL dans Docker. Docker disponible mais facultatif pour chaque projet. L’installateur devra gérer Docker, Node.js, Codex, Caddy et UFW en préservant l’existant. Le script tout-Compose livré reste à adapter et requalifier.
@@ -222,3 +222,12 @@ PostgreSQL reste conteneurisé. Modèle OpenRouter gratuit pour ce premier essai
 clé hors Git et hors navigateur. Build,14 tests unitaires/MCP/auth,10 contrôles
 PostgreSQL, mission/reprise natives et parcours navigateur qualifiés. Les futures
 fonctionnalités et l’application des changements UFW/Caddy restent à construire.
+
+
+## Onboarding du compte MCP — 27 novembre
+
+Création/connexion sur le portail MCP via device flow, client `nora` distinct de
+Heart. Premier rattachement réservé au lien privé ; ensuite connexion au compte
+propriétaire sans rotation des clés. Les accès Mémoire, Projets et Coffre sont
+enregistrés côté serveur. Aucun transfert d’historique ni activation des outils
+MCP dans le moteur. Voir [contrat et qualification](docs/ONBOARDING.md).

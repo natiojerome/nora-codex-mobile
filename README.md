@@ -8,8 +8,9 @@ La [série QG studio antérieure](design/interfaces-detaillees/README.md) reste 
 ## Environnement de validation UI
 
 [dev.natio.re](https://dev.natio.re) sur le serveur dédié nora-dev : HTTPS vérifié,
-première interface Nora publiée. Les missions sont privées ; le lien
-personnel donne accès à une session sécurisée.
+interface Nora publiée. [L’onboarding du compte MCP](docs/ONBOARDING.md) permet
+de créer un compte ou de se connecter comme dans Heart. Le lien privé prépare
+le premier rattachement ; l’accès aux missions exige ensuite le compte propriétaire.
 [Configuration et preuves](infra/dev/README.md).
 
 ## Architecture et premier lot MCP locaux
@@ -33,7 +34,7 @@ personnel donne accès à une session sécurisée.
 - Code TypeScript strict, frontières de dépendances contrôlées et tests reproductibles.
 
 Les services Mémoire, Projets, Conversations, Coffre, Mail et Recherche existent
-séparément dans `nora-mcps`. **Leur raccordement à ce backend n'est pas livré ici.**
+séparément dans `nora-mcps`. **Les accès Mémoire, Projets et Coffre sont enregistrés par l’onboarding ; leur utilisation par les agents reste à raccorder.**
 Pas encore de voix mobile, notifications push, délégation native, routage automatique
 des modèles, routines ou workflow événementiel. Les capacités exposées par l'API
 indiquent ces écarts ; ce socle ne prétend pas couvrir toutes les fonctions Codex.

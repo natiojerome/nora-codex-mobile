@@ -4,6 +4,17 @@
 
 [Ouvrir le catalogue dans Nora](https://dev.natio.re/#/catalogue) · [Ouvrir la conversation](https://dev.natio.re/#/S021)
 
+## Onboarding de compte MCP
+
+S001 propose création ou connexion sur mcps.natio.re via autorisation par code.
+S002 confirme le compte et les accès enregistrés. Premier rattachement réservé
+au lien privé ; reconnexion au même propriétaire sans rotation des clés.
+[Captures compactes et enchaînement](web/onboarding/README.md) ·
+[Contrat et limites](../../docs/ONBOARDING.md).
+Les captures publiques d’accueil précédentes ci-dessous sont historiques ; le
+site ouvre maintenant le parcours de compte. Les PDF globaux restent la série
+de validation antérieure à ce raccordement.
+
 ## Ce qui fonctionne
 
 - Session privée, conversations, demandes, réponses, historique chargé, journal et annulation sur l’API existante.
@@ -14,7 +25,7 @@
 
 ## Limites explicites
 
-28 vues sont liées aux API existantes, 16 à des interactions locales et 18 affichent des états réels ou les limites disponibles. **66 vues restent des aperçus clairement marqués**, car leurs services ne sont pas encore raccordés. Toutes restent accessibles pour revoir les parcours sans annoncer de faux succès.
+30 vues sont liées aux API existantes, 16 à des interactions locales et 16 affichent des états réels ou les limites disponibles. **66 vues restent des aperçus clairement marqués**, car leurs services ne sont pas encore raccordés. Toutes restent accessibles pour revoir les parcours sans annoncer de faux succès.
 
 Voix et images, projets MCP, agents, routines, workflows, routage avancé et administration distante ne sont pas activés par cette intégration visuelle. Le modèle est configuré sur le serveur. Fournisseur/modèle effectifs, contexte, quotas et tokens non remontés restent non communiqués. La durée affichée est le temps création → dernière mise à jour, attente comprise ; le détail le précise.
 
@@ -36,8 +47,8 @@ Les captures privées sont prises dans une session de qualification séparée et
 
 | ID | Écran | Intégration | Interface | Maquette |
 |---|---|---|---|---|
-| S001 | Bienvenue | État réel / limites | [Ouvrir](https://dev.natio.re/#/S001) | [Voir](https://dev.natio.re/#/S001?design=1) |
-| S002 | Premier démarrage | État réel / limites | [Ouvrir](https://dev.natio.re/#/S002) | [Voir](https://dev.natio.re/#/S002?design=1) |
+| S001 | Bienvenue | API compte MCP | [Ouvrir](https://dev.natio.re/#/S001) | [Voir](https://dev.natio.re/#/S001?design=1) |
+| S002 | Premier démarrage | API compte MCP | [Ouvrir](https://dev.natio.re/#/S002) | [Voir](https://dev.natio.re/#/S002?design=1) |
 | S003 | Le QG | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S003) | [Voir](https://dev.natio.re/#/S003?design=1) |
 | S004 | Recherche globale | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S004) | [Voir](https://dev.natio.re/#/S004?design=1) |
 | S005 | Notifications | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S005) | [Voir](https://dev.natio.re/#/S005?design=1) |

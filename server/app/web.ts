@@ -1,3 +1,5 @@
+import path from "node:path";
+import { DeviceAccount } from "../modules/accounts/device-account.js";
 import { readPrivate } from "./config.js";
 import { BrowserAuth } from "../interfaces/http/browser-auth.js";
 import { buildBrowser } from "../interfaces/http/browser.js";
@@ -5,13 +7,15 @@ async function main() {
   const origin = process.env.NORA_WEB_ORIGIN;
   if (!origin || !origin.startsWith("https://"))
     throw Error("HTTPS origin required");
-  const auth = new BrowserAuth(
-    process.env.NORA_WEB_STATE ?? "/var/lib/nora/web",
-  );
+  const folder = process.env.NORA_WEB_STATE ?? "/var/lib/nora/web";
+  const auth = new BrowserAuth(folder);
+  const accounts = new DeviceAccount(path.join(folder, "account"));
+  await accounts.init();
   await auth.init();
   const app = buildBrowser({
     origin,
     auth,
+    accounts,
     apiToken: await readPrivate(
       process.env.NORA_WEB_TOKEN_FILE ?? "/etc/nora/web-api-token",
     ),

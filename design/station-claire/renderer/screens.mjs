@@ -76,45 +76,21 @@ const sens = () =>
 p(
   "01.1",
   portrait(true) +
-    title("Bienvenue au QG.", "Retrouve Nora et tes projets.") +
-    field("Adresse e-mail", "", {
-      type: "email",
-      help: "Exemple : jerome@example.com",
-    }) +
-    more("Utiliser mon serveur"),
-  {
-    header: "Bienvenue",
-    buttons: [["Se connecter", "primary", "lock"]],
-    noNav: true,
-    textAlt: "Besoin d’aide ?",
-  },
+    title("Bienvenue à bord.", "Ton compte, d’un assistant à l’autre.") +
+    note("Mémoire, projets et coffre sur mcps.natio.re. Ton mot de passe reste sur le portail.") +
+    act("Créer un compte", "primary", "plus") +
+    act("J’ai déjà un compte", "soft", "lock") +
+    '<p class="muted">Inscription réservée aux adresses autorisées.</p>',
+  { header: "Mon compte", noNav: true },
 );
 p(
   "01.2",
-  title(
-    "Préparons ton QG.",
-    "Nora t’accompagne ; tu peux aussi régler les détails.",
-  ) +
-    row("Moteur à connecter", "Une connexion est nécessaire", {
-      ico: "server",
-      status: "À configurer",
-      tone: "warn",
-    }) +
-    row("Heure de La Réunion", "Indian/Reunion · UTC+4", {
-      ico: "globe",
-      status: "Détectée",
-    }) +
-    row("Importer tes projets", "Facultatif, tu peux le faire plus tard", {
-      ico: "download",
-      status: "Plus tard",
-      tone: "neutral",
-    }),
-  {
-    header: "Premier démarrage",
-    buttons: [["Préparer avec Nora", "primary", "mic"]],
-    textAlt: "Configurer manuellement",
-    noNav: true,
-  },
+  title("Bienvenue à bord.", "Compte MCP connecté · exemple de présentation.") +
+    row("Mémoire", "Accès enregistré", { ico: "book", status: "Configuré" }) +
+    row("Projets", "Accès enregistré", { ico: "folder", status: "Configuré" }) +
+    row("Coffre", "Accès enregistré", { ico: "lock", status: "Configuré" }) +
+    note("L’utilisation de ces accès par les agents sera raccordée dans les prochaines étapes."),
+  { header: "Compte connecté", buttons: [["Ouvrir mon QG", "primary", "home"]], noNav: true },
 );
 p(
   "01.3",

@@ -1,4 +1,6 @@
 import Fastify from "fastify";
+import { randomBytes } from "node:crypto";
+import type { AccountAccess } from "../../contracts/account.js";
 import { z } from "zod";
 import { BrowserAuth } from "./browser-auth.js";
 export function buildBrowser(options: {
@@ -7,11 +9,22 @@ export function buildBrowser(options: {
   apiToken: string;
   apiOrigin: string;
   bodyBytes?: number;
+  accounts?: AccountAccess;
 }) {
   const app = Fastify({
     logger: false,
     bodyLimit: options.bodyBytes ?? 1048576,
   });
+  const accounts = options.accounts;
+  const loginBrowser = (cookie?: string) =>
+    /(?:^|;\s*)__Host-nora-login=([a-f0-9]{64})(?:;|$)/.exec(cookie ?? "")?.[1];
+  const authenticated = async (cookie?: string) => {
+    const token = options.auth.token(cookie);
+    if (!(await options.auth.valid(token))) return false;
+    if (!accounts) return true;
+    const owner = accounts.state().account;
+    return !!owner && (await options.auth.account(token)) === owner.id;
+  };
   app.addHook("onRequest", async (req, res) => {
     res
       .header("Cache-Control", "no-store")
@@ -21,11 +34,18 @@ export function buildBrowser(options: {
     if (req.method !== "GET" && req.headers.origin !== options.origin)
       return res.code(403).send({ error: { code: "ORIGIN_REQUIRED" } });
     if (
+      req.url === "/ui/account/start" ||
+      req.url === "/ui/account/cancel" ||
+      req.url === "/ui/account/poll" ||
+      req.url === "/ui/logout"
+    )
+      return;
+    if (
       req.url === "/ui/session" &&
       (req.method === "GET" || req.method === "POST")
     )
       return;
-    if (!(await options.auth.valid(options.auth.token(req.headers.cookie))))
+    if (!(await authenticated(req.headers.cookie)))
       return res.code(401).send({ error: { code: "UNAUTHENTICATED" } });
   });
   app.setErrorHandler((error, _req, res) =>
@@ -35,11 +55,94 @@ export function buildBrowser(options: {
       },
     }),
   );
-  app.get("/ui/session", async (req) => ({
-    authenticated: await options.auth.valid(
-      options.auth.token(req.headers.cookie),
-    ),
-  }));
+  app.get("/ui/session", async (req) => {
+    const connected = await authenticated(req.headers.cookie);
+    const account = accounts?.state();
+    return {
+      authenticated: connected,
+      ...(account
+        ? {
+            accountRequired: true,
+            configured: account.configured,
+            server: account.server,
+            bootstrapReady:
+              !account.configured &&
+              (await options.auth.valid(
+                options.auth.token(req.headers.cookie),
+              )),
+            ...(connected
+              ? { account: account.account, services: account.services }
+              : {}),
+          }
+        : {}),
+    };
+  });
+  if (accounts) {
+    app.post("/ui/account/cancel", async (req, res) => {
+      z.strictObject({}).parse(req.body);
+      const browser = loginBrowser(req.headers.cookie);
+      if (browser) accounts.cancel(browser);
+      res.header(
+        "Set-Cookie",
+        "__Host-nora-login=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0",
+      );
+      return { ok: true };
+    });
+    app.post("/ui/account/start", async (req, res) => {
+      const { intent } = z
+        .strictObject({ intent: z.enum(["login", "register"]) })
+        .parse(req.body);
+      const status = accounts.state();
+      if (
+        !status.configured &&
+        !(await options.auth.valid(options.auth.token(req.headers.cookie)))
+      )
+        return res
+          .code(403)
+          .send({ error: { code: "INSTALLATION_LINK_REQUIRED" } });
+      if (status.configured && intent === "register")
+        return res
+          .code(409)
+          .send({ error: { code: "INSTALLATION_ALREADY_BOUND" } });
+      const browser = randomBytes(32).toString("hex");
+      const flow = await accounts.start(intent, browser);
+      res.header(
+        "Set-Cookie",
+        `__Host-nora-login=${browser}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=600`,
+      );
+      return flow;
+    });
+    app.post("/ui/account/poll", async (req, res) => {
+      const { flowId } = z
+        .strictObject({ flowId: z.string().regex(/^[a-f0-9]{64}$/) })
+        .parse(req.body);
+      const browser = loginBrowser(req.headers.cookie);
+      if (!browser)
+        return res
+          .code(401)
+          .send({ error: { code: "LOGIN_BROWSER_REQUIRED" } });
+      // Before first binding, the operator cookie must still be valid.
+      if (
+        !accounts.state().configured &&
+        !(await options.auth.valid(options.auth.token(req.headers.cookie)))
+      )
+        return res
+          .code(403)
+          .send({ error: { code: "INSTALLATION_LINK_REQUIRED" } });
+      const result = await accounts.poll(flowId, browser);
+      if (result.status === "connected") {
+        const previous = options.auth.token(req.headers.cookie);
+        const session = await options.auth.issue(result.account.id);
+        await options.auth.logout(previous);
+        if ((await accounts.poll(flowId, browser)).status !== "connected") {
+          await options.auth.logout(session);
+          return { status: "expired" };
+        }
+        res.header("Set-Cookie", options.auth.cookie(session));
+      }
+      return result;
+    });
+  }
   app.post("/ui/session", async (req, res) => {
     const { ticket } = z
       .strictObject({ ticket: z.string().regex(/^[a-f0-9]{64}$/) })
@@ -47,7 +150,10 @@ export function buildBrowser(options: {
     try {
       const session = await options.auth.claim(ticket);
       res.header("Set-Cookie", options.auth.cookie(session));
-      return { authenticated: true };
+      return {
+        authenticated: !accounts,
+        ...(accounts ? { accountRequired: true } : {}),
+      };
     } catch {
       return res
         .code(401)
@@ -55,11 +161,13 @@ export function buildBrowser(options: {
     }
   });
   app.post("/ui/logout", async (req, res) => {
+    const browser = loginBrowser(req.headers.cookie);
+    if (browser) accounts?.cancel(browser);
     await options.auth.logout(options.auth.token(req.headers.cookie));
-    res.header(
-      "Set-Cookie",
+    res.header("Set-Cookie", [
       "__Host-nora-session=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0",
-    );
+      "__Host-nora-login=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0",
+    ]);
     return { ok: true };
   });
   async function upstream(

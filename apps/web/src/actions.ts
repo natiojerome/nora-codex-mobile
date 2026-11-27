@@ -1,3 +1,4 @@
+import { resetAccountFlow, sessionState } from "./account.js";
 import { request, ApiError, type Mission, type Page } from "./api.js";
 import { state, type Capabilities, type Event } from "./state.js";
 import { go, route } from "./router.js";
@@ -228,6 +229,10 @@ export async function perform(
       closePanel();
       return;
     case "connection":
+      if (state.account?.accountRequired) {
+        go("S001");
+        return;
+      }
       panel(
         "Connexion",
         "<p>Ouvre ton lien personnel d’accès dans ce navigateur. La page dev.natio.re seule affiche l’aperçu public.</p><p>Le lien est temporaire et à usage unique. Une session ouverte reste privée.</p>",
@@ -461,6 +466,8 @@ export async function perform(
       return;
     case "logout":
       await request("/logout", "POST");
+      resetAccountFlow();
+      await sessionState();
       state.authenticated = false;
       state.missions = [];
       state.events = [];

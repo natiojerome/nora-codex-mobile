@@ -1,3 +1,9 @@
+import {
+  onboarding,
+  sessionState,
+  accountAction,
+  pollAccount,
+} from "./account.js";
 import { loadCatalog, screenById, catalog, liveIds } from "./catalog.js";
 import { route, go } from "./router.js";
 import { state } from "./state.js";
@@ -49,6 +55,16 @@ export function render() {
     renderingPreview = false;
     return;
   }
+  if (
+    !r.design &&
+    state.account?.accountRequired &&
+    (!state.authenticated || r.id === "S002" || r.id === "S001")
+  ) {
+    renderingPreview = false;
+    document.title = "Mon compte · Nora";
+    applyHtml(onboarding());
+    return;
+  }
   const meta = screenById(r.id)!;
   renderingPreview = r.design || !liveIds.has(r.id);
   document.title = meta.title + " · Nora";
@@ -91,6 +107,10 @@ document.addEventListener("click", (event) => {
   }
   if (name === "reload") {
     location.reload();
+    return;
+  }
+  if (name.startsWith("account-")) {
+    void accountAction(name, render).catch(error);
     return;
   }
   void perform(name, target, render).catch(error);
@@ -184,16 +204,14 @@ async function start() {
       history.replaceState({ nora: false }, "", location.pathname);
       try {
         await request("/session", "POST", { ticket });
-        notify("Bienvenue dans ton espace.");
+        notify("Installation prête. Connecte ton compte MCP.");
       } catch (e) {
         state.error = (e as Error).message;
         location.hash = "/S125";
       }
     } else if (history.state === null)
       history.replaceState({ nora: false }, "", location.href);
-    state.authenticated = (
-      await request<{ authenticated: boolean }>("/session")
-    ).authenticated;
+    await sessionState();
     if (state.authenticated) await refresh();
     state.initialized = true;
     await navigate();
@@ -216,6 +234,12 @@ window.addEventListener("online", () => {
 window.addEventListener("offline", () =>
   notify("Hors ligne. Le brouillon est conservé."),
 );
+setInterval(() => {
+  void pollAccount(render, refresh).catch(error);
+}, 1000);
+window.addEventListener("focus", () => {
+  void pollAccount(render, refresh).catch(error);
+});
 let polling = false,
   ticks = 0;
 setInterval(() => {

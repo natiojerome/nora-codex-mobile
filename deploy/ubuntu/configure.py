@@ -77,6 +77,10 @@ if (ROOT/'apps/web/dist/index.html').exists(): shutil.copytree(ROOT/'apps/web/di
 current=pathlib.Path('/opt/nora/current');candidate=current.with_name('next')
 if candidate.is_symlink():candidate.unlink()
 candidate.symlink_to(release);candidate.replace(current)
+# A full installation also advances the independently deployable web gateway.
+web_current=pathlib.Path('/opt/nora/web-current');web_next=web_current.with_name('web-next')
+if web_next.is_symlink():web_next.unlink()
+web_next.symlink_to(release);web_next.replace(web_current)
 # Dedicated DB configuration: admin credentials are not given to API or engine.
 shutil.copyfile(ROOT/'deploy/postgres/compose.yaml',ETC/'postgres.compose.yaml')
 private(ETC/'postgres.env','NORA_DB_ADMIN_PASSWORD='+cfg['adminPassword']+'\nNORA_DB_PORT='+str(cfg['dbPort'])+'\n')

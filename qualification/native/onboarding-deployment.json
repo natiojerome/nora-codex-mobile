@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-27T16:27:23.204169+00:00",
+  "passed": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "gateway": "/opt/nora/web-releases/20261127T162609452465",
+  "runtimeHashesVerified": {
+    "application/missions.js": "bc9fbda039e73149517ad9f79635940588f5b165e59763953d105d3909c4cdcf",
+    "application/worker.js": "4b98412cfa83d3c3aee0f35379444327f7fbf73884325264a792e9061c65a967",
+    "contracts/mission.js": "f9c211dc384d941219ae0240abc3b2dcb3730fa99f93c72b5d6529a04b3ae9a9",
+    "contracts/ports.js": "f70648a9229f2df4d46f3cc0daafce2139e3f4408c5c4bbdaaf1169fd771aa7d",
+    "contracts/account.js": "e0f335fae01fef7554f6be025e19de7f1e6fc673302975be86050f681ba6a41d",
+    "app/config.js": "b3a2a2d5457cc68c87d54ef14ed06a90511677b2daa1ce2bb1be4c007798214f",
+    "app/migrate.js": "a53953d6adc450dd41662edfa157d40e01a849f28af724f286ddccd9aa784276",
+    "app/compose.js": "7b35762717e294d114fd17440c8e12863e421dd46e0d2dff1673250a0d536584",
+    "app/api.js": "a8966b56f7935efa2524201ca242faedd1aceb7f441aca07107c0157f0d05fb2",
+    "app/web.js": "99cbbdd0f090a495eb03aea613182a7f0fd6275ba72eda1c16845a0d65a9cdf4",
+    "app/worker.js": "eb1b63db0a04be0ea9d3812ac9061c1c78c9ef9e61656b38d8f2b93ddbe2d1ab",
+    "core/policy.js": "ddbf6e8df1af02d15de10ccde7324f07189ae27fdefebe2669ba9964c9a3daba",
+    "modules/accounts/device-account.js": "5c6b5d1e352462bf6e734bc0aede34c34dcd1513716d9ce1e9b7cb840e1557b2",
+    "modules/storage/workspaces.js": "06d7db8a4cd44a092576a26d0247e7678659107f4b48e13bcb8a3fd6087ac716",
+    "modules/engines/codex/engine.js": "d42fe1f5c8f8b4d8bae0b65663a5b5db86deab625422e91690e0424af4a04cad",
+    "modules/engines/codex/rpc.js": "83e6dfd3570a466be6550ce20bcc024b183e5c7e84424225b805543954de1bb5",
+    "modules/storage/postgres/migrate.js": "e9dc962d0d98f7e771cd1f9f163f5b3bd9df99eb718f018230dc01b3ce659ef7",
+    "modules/storage/postgres/store.js": "3d23c5d3e0c50e5e137a00e2e92e9db464b6d02db5f7a7cfd93e560766c5ea72",
+    "modules/storage/postgres/missions.js": "dfefb82e548dccf2e5e669914e66db8c65a7b3076edceb1c7740e1621d50db05",
+    "modules/storage/postgres/database.js": "d7d1f059f785a0ba46ec57b2cf45d977a91117165001d514fd506c0a0f53a413",
+    "modules/storage/postgres/queue.js": "49fa5dcc641b4f06a7de58358dce25ef319481fba35cb1be82a40b831e684456",
+    "interfaces/http/api.js": "bb12d4424c06c505b2784143bd69cc31960ed858f3184ec4442afc1764e2e89e",
+    "interfaces/http/browser.js": "fe77c4709ad3b2e73ad293eacdcbf254102c47f4ce68197e91289a1b2a8c5ca1",
+    "interfaces/http/browser-auth.js": "04a42bbe6464b70c077d0aaf3ef93a81c75cf3c111caecda976ad1aa937ebc4f"
+  },
+  "static": {
+    "at": "20261127T162611596412",
+    "screens": 128,
+    "styleSha256": "ff9ed8d7922355aca978f84ba7778f970cb6df42248f870dbfba811cb46b6833",
+    "catalogSha256": "49f52758e4f24c6dccbbe346b751ae6c3856be2e0e230d7d92b6801bd12173a7",
+    "mainSha256": "3aacc4ddd7d6dc1b5538a4bf3cbc10e9d68a0b626851ca88b8bb6994d6cf1894",
+    "assetsSha256": {
+      "styles.css": "ff9ed8d7922355aca978f84ba7778f970cb6df42248f870dbfba811cb46b6833",
+      "assets/pages.js": "7ad97624d85fcb2418451c716defaf9bb88f5495e8f8ff09f179f635ffe37192",
+      "assets/store.js": "7aa04a8e79a9788bf7c654503344402d90b65684280e51a0569ab4423b8d25aa",
+      "assets/catalog.js": "1b854ffc32e123494b93a2667eaf7a64acade165e725347089fd086625152c76",
+      "assets/design.css": "4ff8d981311a53ac378f555b3e95a2144920b93727dacd1ce82f875fb8071859",
+      "assets/design-kit.js": "efcd6dcd4c1d07d3ea23eb322b86d442a10aec855790c299422f1fc86ecee423",
+      "assets/api.js": "69173f57059a33f9d30123b42ba247db66571f24d82b90817a243e11ad155115",
+      "assets/actions.js": "3294936f15da5863d2a582c7ecd2522a2db35f3658b33dd43cd9de69d62637c3",
+      "assets/router.js": "d52ca65405d5c7ef444c8d75440e296f907357e4fe69099635f49c42e1b06f40",
+      "assets/main.js": "3aacc4ddd7d6dc1b5538a4bf3cbc10e9d68a0b626851ca88b8bb6994d6cf1894",
+      "assets/ui.js": "37fa8e080902af65e2b1d048896fd4771334dccf24b009869ea98a537de81019",
+      "assets/components.js": "2f1a7c31e3deb2d006b8bd69bff6ae38a04549d01eb1897ae61493b640f380ed",
+      "assets/preview.js": "7935a9204cbd7ea863e7067416ec2fd549a14fa1dd0310f4c3009dbdb29f5a45",
+      "assets/state.js": "c75dfe554d05febfabf7b05c247b2a97d3ac8d0b26690f910bfea43517647f1a",
+      "assets/account.js": "652b1c66295979bdf6f9341eaa1b573691461a136b6911717a889cdef4492d56"
+    }
+  },
+  "services": {
+    "nora-api": "active",
+    "nora-worker": "active",
+    "nora-web": "active"
+  },
+  "ownerConfigured": false,
+  "accountFileMode": "0o600",
+  "portalMigration": "011_device_clients.sql",
+  "portalSourceCommit": "057abe9",
+  "encryptedPortalBackupOffMachine": true,
+  "backupSha256": "1e2ccd37d80d5a6c6987da4aec4ee0eaf30bc0ece1f4ed11c5a1adf82adae71a",
+  "limits": [
+    "Live owner consent has not been performed by QA",
+    "MCP credentials registered by onboarding are not yet passed to engine tools"
+  ]
+}

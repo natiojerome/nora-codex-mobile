@@ -224,3 +224,31 @@ restent imposées par le serveur. Les données locales sont explicitement locale
 Dernière exécution de la suite UI : les 128 routes normales passent en 320×568 ; les 128 routes design passent en 360×780. Archivage/restauration locaux vérifiés. Les captures déployées incluent la navigation latérale à 1440×900.
 
 La revue visuelle a corrigé une taille native de drone dans l’état conversation vide. Un contrôle de débordement interne des régions de contenu et une borne explicite de l’avatar ont été ajoutés. La qualification HTTPS compare aussi les SHA-256 du JS principal, du CSS et du catalogue servis avec le build vérifié. Les Prompts actifs à portée conversation sont vérifiés dans le payload de la fixture, sans appel modèle.
+
+
+## Onboarding MCP — 27 novembre
+
+Création/connexion par code, client Nora distinct de Heart, premier rattachement
+par lien opérateur, propriétaire unique et session liée à son UUID. 16 tests
+backend/auth/MCP passent ; 10 contrôles SQL/HTTP passent séparément sur base
+jetable. Le portail passe 121 contrôles HTTP/SQL avec deux comptes synthétiques,
+isolation des clients, compatibilité des scopes Heart et non-rotation de ses clés
+lors du bootstrap d’une autre installation Nora.
+
+La suite navigateur onboarding couvre création/connexion, code conservé après
+reload, refus, expiration, mauvais compte, confirmation et QG, en 320×568 et
+360×648. Le catalogue conserve 128 vues design et 128 vues normales testées
+avec fixtures. Le test HTTPS vérifie 128 maquettes, tous les modules JS/CSS
+servis et cinq viewports : 320×568, 360×648, 390×844, 768×1024, 1440×900.
+Une session QA à usage unique ouvre le portail réel, attend un poll réel puis
+se déconnecte. Aucun compte ou clé n’est créé par ce test. Le consentement du
+propriétaire reste à faire dans son navigateur.
+
+Déploiement : passerelle web et frontend uniquement sur nora-dev ; migration
+additive 011 et portail sur nora-mcps après sauvegarde chiffrée copiée hors
+machine avec SHA-256 concordant. API, worker et services MCP non redémarrés.
+Anciennes releases conservées. État local, sessions et données préservés.
+
+Preuves : qualification/native/onboarding-portal.json,
+qualification/ui/onboarding/browser.json, qualification/ui/station/live.json.
+[Contrat, sécurité et limites](ONBOARDING.md).

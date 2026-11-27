@@ -53,6 +53,16 @@ try {
     release.catalogSha256 !== (await hash("apps/web/dist/assets/catalog.json"))
   )
     throw Error("Deployed assets differ from verified build");
+  for (const [asset, expected] of Object.entries(release.assetsSha256 ?? {})) {
+    expect(expected).toBe(await hash("apps/web/dist/" + asset));
+    const served = await context.request.get(origin + "/" + asset);
+    expect(
+      createHash("sha256")
+        .update(await served.body())
+        .digest("hex"),
+    ).toBe(expected);
+  }
+  report.allJavaScriptAndCssHashesVerified = !!release.assetsSha256;
   report.release = release;
 
   const all = await page.evaluate(() =>
@@ -80,62 +90,132 @@ try {
   await page.setViewportSize({ width: 360, height: 780 });
   if (link.trim()) {
     await page.goto(link.trim(), { waitUntil: "networkidle" });
-    await page
-      .getByText("Bienvenue dans ton espace.", { exact: true })
-      .waitFor();
-    if (page.url().includes("access=")) throw Error("Ticket retained in URL");
-    await page.locator("#notice.visible").waitFor({ state: "hidden" });
-    await page.evaluate(() => (location.hash = "/S122"));
-    await expect(page.locator("#prompt")).toBeVisible();
-    const avatar = await page.locator(".chat-empty>img").boundingBox();
-    if (!avatar || avatar.width > 100 || avatar.height > 100)
-      throw Error("Empty conversation avatar not constrained");
-    report.emptyAvatarBounded = true;
-    for (const [width, height] of [
-      [320, 568],
-      [360, 648],
-      [390, 844],
-      [768, 1024],
-      [1440, 900],
-    ]) {
-      await page.setViewportSize({ width, height });
-      if (
-        !(await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ))
-      )
-        throw Error("Live conversation overflow");
-      const input = await page.locator("#prompt").boundingBox();
-      if (input.y < 0 || input.y + input.height > height)
-        throw Error("Composer out of screen");
-      report.viewports.push({ width, height, passed: true });
+    await expect(page.locator(".actual")).toBeVisible();
+    await expect.poll(() => page.url()).not.toContain("access=");
+    const account = await page.evaluate(() =>
+      fetch("/ui/session").then((r) => r.json()),
+    );
+    if (account.accountRequired) {
+      if (!account.configured) expect(account.bootstrapReady).toBe(true);
+      expect(account.authenticated).toBe(false);
+      const privateStatus = await page.evaluate(() =>
+        fetch("/ui/missions").then((r) => r.status),
+      );
+      expect(privateStatus).toBe(401);
+      for (const [width, height] of [
+        [320, 568],
+        [360, 648],
+        [390, 844],
+        [768, 1024],
+        [1440, 900],
+      ]) {
+        await page.setViewportSize({ width, height });
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        report.viewports.push({ width, height, passed: true });
+      }
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.screenshot({
+        path: "qualification/ui/onboarding/live-welcome.png",
+      });
+      await page.getByRole("button", { name: "J’ai déjà un compte" }).click();
+      const authorize = page.getByRole("link", {
+        name: "Continuer sur mcps.natio.re",
+      });
+      await expect(authorize).toBeVisible();
+      const url = new URL(await authorize.getAttribute("href"));
+      expect(url.origin).toBe("https://mcps.natio.re");
+      expect(url.pathname).toBe("/connect");
+      const portal = await context.newPage();
+      await portal.goto(url.href, { waitUntil: "networkidle" });
+      await expect(
+        portal.getByRole("button", { name: "Se connecter", exact: true }),
+      ).toBeVisible();
+      await portal.close();
+      // Wait for one real device poll, without approving or creating an account.
+      const result = await page.waitForResponse(
+        (r) => r.url().endsWith("/ui/account/poll"),
+        { timeout: 15000 },
+      );
+      expect((await result.json()).status).toBe("pending");
+      await page.screenshot({
+        path: "qualification/ui/onboarding/live-authorization.png",
+      });
+      const logout = await page.request.post(origin + "/ui/logout", {
+        headers: { origin },
+        data: {},
+      });
+      expect(logout.status()).toBe(200);
+      const after = await page.evaluate(() =>
+        fetch("/ui/session").then((r) => r.json()),
+      );
+      expect(after.authenticated).toBe(false);
+      expect(after.bootstrapReady).toBe(false);
+      report.onboarding = {
+        operatorBootstrap: true,
+        privateApiDeniedBeforeBinding: true,
+        livePortalLogin: true,
+        devicePending: true,
+        accountNotCreated: true,
+        keysNotIssued: true,
+        qaSessionLoggedOut: true,
+      };
+    } else {
+      await page.evaluate(() => (location.hash = "/S122"));
+      await expect(page.locator("#prompt")).toBeVisible();
+      const avatar = await page.locator(".chat-empty>img").boundingBox();
+      if (!avatar || avatar.width > 100 || avatar.height > 100)
+        throw Error("Empty conversation avatar not constrained");
+      report.emptyAvatarBounded = true;
+      for (const [width, height] of [
+        [320, 568],
+        [360, 648],
+        [390, 844],
+        [768, 1024],
+        [1440, 900],
+      ]) {
+        await page.setViewportSize({ width, height });
+        if (
+          !(await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ))
+        )
+          throw Error("Live conversation overflow");
+        const input = await page.locator("#prompt").boundingBox();
+        if (input.y < 0 || input.y + input.height > height)
+          throw Error("Composer out of screen");
+        report.viewports.push({ width, height, passed: true });
+      }
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page.screenshot({
+        path: "qualification/ui/station/live-conversation.png",
+      });
+      await page.evaluate(() => (location.hash = "/S116"));
+      await page.screenshot({
+        path: "qualification/ui/station/live-settings.png",
+      });
+      await page.evaluate(() => (location.hash = "/S006"));
+      await page.screenshot({ path: "qualification/ui/station/live-menu.png" });
+      await page.evaluate(() => (location.hash = "/S109"));
+      await page.screenshot({
+        path: "qualification/ui/station/live-prompts.png",
+      });
+      await page.evaluate(() => (location.hash = "/S083"));
+      await page
+        .getByRole("button", {
+          name: "Se déconnecter de ce navigateur",
+          exact: true,
+        })
+        .click();
+      await page.evaluate(() => (location.hash = "/S019"));
+      await expect(
+        page.getByRole("heading", { name: "Ton espace est privé" }),
+      ).toBeVisible();
+      report.privateSessionAndLogout = true;
     }
-    await page.setViewportSize({ width: 360, height: 780 });
-    await page.screenshot({
-      path: "qualification/ui/station/live-conversation.png",
-    });
-    await page.evaluate(() => (location.hash = "/S116"));
-    await page.screenshot({
-      path: "qualification/ui/station/live-settings.png",
-    });
-    await page.evaluate(() => (location.hash = "/S006"));
-    await page.screenshot({ path: "qualification/ui/station/live-menu.png" });
-    await page.evaluate(() => (location.hash = "/S109"));
-    await page.screenshot({
-      path: "qualification/ui/station/live-prompts.png",
-    });
-    await page.evaluate(() => (location.hash = "/S083"));
-    await page
-      .getByRole("button", {
-        name: "Se déconnecter de ce navigateur",
-        exact: true,
-      })
-      .click();
-    await page.evaluate(() => (location.hash = "/S019"));
-    await expect(
-      page.getByRole("heading", { name: "Ton espace est privé" }),
-    ).toBeVisible();
-    report.privateSessionAndLogout = true;
   }
   if (report.errors.length || report.missionWrites)
     throw Error("Live errors or unintended mission");

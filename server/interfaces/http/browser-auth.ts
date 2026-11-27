@@ -9,7 +9,10 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-const record = z.strictObject({ expiresAt: z.number().finite() });
+const record = z.strictObject({
+  expiresAt: z.number().finite(),
+  accountId: z.string().uuid().optional(),
+});
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 export class BrowserAuth {
   constructor(
@@ -34,10 +37,16 @@ export class BrowserAuth {
     const entry = record.parse(JSON.parse(await readFile(file, "utf8")));
     if (entry.expiresAt <= Date.now()) throw Error("Expired ticket");
     await rename(file, file + ".used"); // Only one process/request can consume this file.
+    return this.issue();
+  }
+  async issue(accountId?: string): Promise<string> {
     const session = randomBytes(32).toString("hex");
     await writeFile(
       this.file("sessions", session),
-      JSON.stringify({ expiresAt: Date.now() + this.lifetimeMs }),
+      JSON.stringify({
+        expiresAt: Date.now() + this.lifetimeMs,
+        ...(accountId ? { accountId } : {}),
+      }),
       { mode: 0o600, flag: "wx" },
     );
     return session;
@@ -58,6 +67,12 @@ export class BrowserAuth {
     } catch {
       return false;
     }
+  }
+  async account(session: string | undefined): Promise<string | undefined> {
+    if (!session || !(await this.valid(session))) return undefined;
+    return record.parse(
+      JSON.parse(await readFile(this.file("sessions", session), "utf8")),
+    ).accountId;
   }
   async logout(session: string | undefined) {
     if (session) await unlink(this.file("sessions", session)).catch(() => {});

@@ -51,7 +51,8 @@ sudo node scripts/issue-ui-access.mjs /etc/nora/owner-link-prive
 ```
 
 Lire ce fichier en privé pour ouvrir le lien. Le fragment est consommé par le
-navigateur puis retiré de l’adresse ; la session utilise un cookie Secure,
+navigateur puis retiré de l’adresse. Il prépare le premier rattachement au compte MCP ;
+la connexion au propriétaire est ensuite obligatoire pour les missions. La session utilise un cookie Secure,
 HttpOnly, SameSite=Strict, et peut être révoquée par déconnexion. Aucun jeton
 API ne passe dans le navigateur. La session expire après7 jours. Cette version
 est destinée à un propriétaire ; comptes multiples et récupération autonome
@@ -79,3 +80,10 @@ du script sur nora-dev, une mission réelle, la reprise d’un fil et la persist
 après redémarrage. Un second test depuis une VM vierge n’a pas été réalisé.
 La sauvegarde/restauration complète du harness reste reportée ; Git conserve
 le code, pas la base ou les credentials.
+
+
+Mises à jour de la passerelle seules : `deploy-gateway.py`, après build, sous
+root. Release et lien web-current distincts ; redémarre seulement nora-web et
+revient à la release précédente si sa santé échoue. L’état privé du compte et
+les sessions ne sont pas copiés dans les releases. Une réinstallation native
+met également à jour web-current. Voir [onboarding](../../docs/ONBOARDING.md).

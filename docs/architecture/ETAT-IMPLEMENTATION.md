@@ -14,8 +14,11 @@
 - UFW : règles actives/configurées, accès temporaire au seul verrou UFW.
 - Caddy : domaines de la configuration disque, sans exposer sa configuration brute.
 - UI Station claire publiée : 128 routes HTML/CSS navigables, logo Nora, drone et composants communs. Conversations, missions, journal, annulation et sessions raccordés. Prompts, brouillons, préférences et archives/restauration sur l’appareil ; fichiers texte inclus dans les demandes.
-- Catalogue et mode maquette explicite pour tous les écrans. 28 vues liées aux API, 16 locales, 18 états/limites réels, 66 aperçus de services absents. Voir design/station-claire/IMPLEMENTATION-WEB.md.
+- Catalogue et mode maquette explicite pour tous les écrans. 30 vues liées aux API, 16 locales, 16 états/limites réels, 66 aperçus de services absents. Voir design/station-claire/IMPLEMENTATION-WEB.md.
 - Sessions privées côté serveur ; aucun jeton API dans le navigateur.
+- Onboarding : création/connexion au compte MCP comme Heart, client Nora distinct,
+  propriétaire unique, accès Mémoire/Projets/Coffre privés enregistrés. Leur
+  utilisation dans le moteur reste à raccorder. Voir ../ONBOARDING.md.
 
 ## À implémenter ou qualifier
 

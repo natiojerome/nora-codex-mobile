@@ -98,3 +98,13 @@ réelles privées dans les futures versions de démonstration publiques.
 L’API Nora n’est pas exposée par cette configuration. Le port admin Caddy2019
 reste en loopback. Les futurs MCP de mutation ne sont pas impliqués ni qualifiés
 par ce déploiement manuel.
+
+
+## État actuel — onboarding MCP
+
+Le placeholder historique décrit plus haut est remplacé par l’application
+Station claire. Le 27 novembre, le compte MCP devient obligatoire avant
+l’accès aux missions : inscription ou connexion sur mcps.natio.re, puis
+consentement de rattachement. Le premier lien opérateur prépare ce parcours ;
+il ne donne plus accès directement aux données. Le catalogue design reste public.
+Voir ../../docs/ONBOARDING.md et les preuves qualification/ui/onboarding.

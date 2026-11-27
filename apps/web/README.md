@@ -15,3 +15,9 @@ Les données locales restent sur cet appareil, ne sont pas une sauvegarde MCP et
 Vérification : npm run check, npm run format:check, npm run build, npm test, npm run test:ui (navigateur installé). Qualification déployée sans mission : node tests/e2e/station-live.mjs, lien QA éventuel sur stdin. Le fichier de lien ne doit jamais entrer dans Git.
 
 Déploiement : construire sous le propriétaire du code, puis exécuter deploy/ubuntu/deploy-web.py sous root. Ce script remplace atomiquement le lien statique et conserve l’ancienne release sans redémarrer les services.
+
+Onboarding : `src/account.ts` présente le parcours du compte MCP et conserve
+uniquement le handle de parcours dans sessionStorage. Le serveur détient les
+credentials ; les missions sont bloquées avant connexion au propriétaire.
+Tests : `node tests/e2e/onboarding.mjs` (fixtures, sans compte réel) ; le test
+HTTPS vérifie le portail et l’attente sans créer de compte ni clé.

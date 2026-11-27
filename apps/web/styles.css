@@ -601,3 +601,148 @@ html[data-motion="reduced"] *:after {
   font-size: 12px;
   color: var(--muted);
 }
+
+/* Account onboarding: one decision per step, compact on small phones. */
+.onboarding {
+  margin: 0 auto;
+}
+.onboarding .content {
+  display: flex;
+  padding: 16px 20px;
+}
+.onboarding-wrap {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+}
+.onboarding-progress {
+  display: flex;
+  gap: 6px;
+  margin: 0 auto 12px;
+  width: 92px;
+}
+.onboarding-progress span {
+  flex: 1;
+  height: 3px;
+  background: #dce3ec;
+  border-radius: 8px;
+}
+.onboarding-progress .done {
+  background: #557dca;
+}
+.onboarding-drone {
+  display: block;
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  margin: 0 auto 10px;
+}
+.onboarding-copy {
+  text-align: center;
+}
+.onboarding-copy h1 {
+  font-size: clamp(23px, 6vw, 30px);
+  line-height: 1.15;
+  margin: 14px 0 10px;
+  letter-spacing: -0.7px;
+}
+.onboarding-copy p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5a667b;
+  margin: 10px 0 16px;
+}
+.onboarding-copy .badge {
+  font-size: 11px;
+  max-width: 100%;
+  white-space: normal;
+}
+.account-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.onboarding-copy .button {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+}
+.onboarding-copy .account-hint {
+  font-size: 12px;
+}
+.account-code {
+  border: 1px solid #cedbec;
+  background: #f1f6ff;
+  border-radius: 16px;
+  padding: 13px;
+  margin: 18px 0;
+}
+.account-code small {
+  display: block;
+  color: #596a81;
+  font-size: 12px;
+}
+.account-code strong {
+  display: block;
+  font-size: 25px;
+  letter-spacing: 3px;
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.account-wait {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+.account-authority {
+  margin: 22px auto 4px;
+  font-size: 11px;
+  color: #657086;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.onboarding-copy .account-error {
+  border: 1px solid #e7b7a2;
+  border-radius: 12px;
+  padding: 10px;
+  color: #8c3f28;
+  background: #fff4ec;
+}
+.account-services {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+.account-services span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  background: #e9f3f0;
+  padding: 6px 9px;
+  border-radius: 10px;
+}
+.account-email {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 650px) {
+  .onboarding-drone {
+    width: 76px;
+    height: 76px;
+  }
+  .onboarding .content {
+    padding: 12px 18px;
+  }
+  .account-authority {
+    margin-top: 14px;
+  }
+  .account-actions {
+    margin-top: 14px;
+  }
+}

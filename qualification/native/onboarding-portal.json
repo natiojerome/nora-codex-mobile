@@ -1,0 +1,7 @@
+{
+  "httpSqlChecksPassed": 121,
+  "realPostgres": true,
+  "syntheticDataOnly": true,
+  "at": "2026-11-27T16:16:17.150680+00:00",
+  "temporaryDatabaseRoleAndCredentialsRemoved": true
+}

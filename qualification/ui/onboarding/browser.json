@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-27T16:26:08.749Z",
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "passed": true,
+  "states": [
+    "unclaimed installation cannot be taken over publicly",
+    "registration handoff and pending authorization survive reload",
+    "refusal",
+    "existing account and wrong owner",
+    "expiration",
+    "cancel pending authorization",
+    "connected summary and QG",
+    "bound installation offers account login only"
+  ],
+  "screenshots": [
+    "qualification/ui/onboarding/welcome-320.png",
+    "qualification/ui/onboarding/welcome-360.png",
+    "qualification/ui/onboarding/authorize-320.png",
+    "qualification/ui/onboarding/authorize-360.png",
+    "qualification/ui/onboarding/refused-320.png",
+    "qualification/ui/onboarding/refused-360.png",
+    "qualification/ui/onboarding/connected-320.png",
+    "qualification/ui/onboarding/connected-360.png"
+  ],
+  "errors": []
+}

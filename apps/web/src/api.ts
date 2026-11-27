@@ -41,7 +41,7 @@ export async function request<T>(
   if (!res.ok)
     throw new ApiError(
       res.status === 401
-        ? "Ouvre ton lien personnel pour accéder à Nora."
+        ? "Connecte-toi à ton compte pour accéder à Nora."
         : res.status === 400
           ? "Le moteur refuse cette demande. Vérifie la taille du texte et les options."
           : res.status === 413

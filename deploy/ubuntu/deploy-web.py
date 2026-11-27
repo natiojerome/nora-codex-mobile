@@ -31,6 +31,7 @@ def main():
     release.parent.mkdir(exist_ok=True, mode=0o755)
     shutil.copytree(source, release, ignore=shutil.ignore_patterns("*.map", "*.d.ts"))
     metadata = {"at": stamp, "screens": 128, "styleSha256": hashlib.sha256((release / "styles.css").read_bytes()).hexdigest(), "catalogSha256": hashlib.sha256((release / "assets/catalog.json").read_bytes()).hexdigest(), "mainSha256": hashlib.sha256((release / "assets/main.js").read_bytes()).hexdigest()}
+    metadata["assetsSha256"] = {str(p.relative_to(release)): hashlib.sha256(p.read_bytes()).hexdigest() for p in release.rglob("*") if p.is_file() and p.suffix in (".js", ".css")}
     (release / "release.json").write_text(json.dumps(metadata) + "\n")
     for p in [release, *release.rglob("*")]:
         p.chmod(0o755 if p.is_dir() else 0o644)
