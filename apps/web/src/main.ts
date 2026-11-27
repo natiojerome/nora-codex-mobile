@@ -1,174 +1,259 @@
-import { request, type Mission, type Page } from "./api.js";
-import { icon, notify } from "./ui.js";
-import { composer, screen, titles, type View } from "./screens.js";
+import { loadCatalog, screenById, catalog, liveIds } from "./catalog.js";
+import { route, go } from "./router.js";
+import { state } from "./state.js";
+import { actual, catalogPage } from "./pages.js";
+import { preview, bindPreview, previewGo } from "./preview.js";
+import { perform, submitForm, send, refresh, journal } from "./actions.js";
+import { request } from "./api.js";
+import { preferences } from "./store.js";
+import { notify, esc } from "./ui.js";
 const root = document.querySelector<HTMLDivElement>("#app")!;
-let authenticated = false,
-  missions: Mission[] = [],
-  nextAfter: string | null = null,
-  sessionId: string | undefined,
-  view: View = "home",
-  pending = false;
-let draft = sessionStorage.getItem("nora-draft") ?? "",
-  submitKey: string | undefined;
-function render() {
-  document.title = `${titles[view]} · Nora`;
-  const state = {
-    view,
-    authenticated,
-    missions,
-    sessionId,
-    nextAfter,
-    pending,
-    draft,
-  };
-  const tabs = ["home", "chat", "projects", "activity"] as const;
-  root.innerHTML = `<header><div class="breadcrumbs" role="navigation" aria-label="Fil d’Ariane"><ol><li><a class="brand" href="#" id="brand" aria-label="Nora, accueil">Nora</a></li><li class="current-page" aria-current="page"><span class="breadcrumb-chevron">${icon("chevron")}</span><h1 class="page-chip">${titles[view]}</h1></li></ol></div><button class="icon-button" id="menu" aria-label="Réglages et connexion">${icon("menu")}</button></header><main tabindex="-1">${screen(state)}</main>${authenticated && view === "chat" ? `<div class="dock chat-dock">${composer(state)}</div>` : ""}<nav aria-label="Navigation principale">${tabs.map((tab, i) => `<button data-view="${tab}" ${view === tab ? 'aria-current="page"' : ""}>${icon(tab === "projects" ? "folder" : tab === "chat" ? "pen" : tab)}<span>${["QG", "Conversation", "Projets", "Activité"][i]}</span></button>`).join("")}</nav>`;
-  root
-    .querySelectorAll<HTMLButtonElement>("[data-view]")
-    .forEach((b) => (b.onclick = () => go(b.dataset.view! as View)));
-  root.querySelector("#brand")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    go("home");
-  });
-  root.querySelector("#menu")?.addEventListener("click", settings);
-  root
-    .querySelectorAll("[data-connection]")
-    .forEach((b) => b.addEventListener("click", settings));
-  root.querySelector("#new-chat")?.addEventListener("click", () => {
-    sessionId = undefined;
-    render();
-  });
-  root.querySelectorAll<HTMLButtonElement>("[data-mission]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        sessionId = missions.find((m) => m.id === b.dataset.mission)?.sessionId;
-        go("chat");
-      }),
-  );
-  root.querySelectorAll<HTMLButtonElement>("[data-cancel]").forEach(
-    (b) =>
-      (b.onclick = async () => {
-        try {
-          await request("/missions/" + b.dataset.cancel + "/cancel", "POST");
-          await refresh();
-        } catch (e) {
-          notify((e as Error).message);
-        }
-      }),
-  );
-  root.querySelector("#more")?.addEventListener("click", async () => {
-    try {
-      const p = await request<Page>("/missions?after=" + nextAfter);
-      missions.push(...p.items);
-      nextAfter = p.nextAfter;
-      render();
-    } catch (e) {
-      notify((e as Error).message);
-    }
-  });
-  const input = root.querySelector<HTMLTextAreaElement>("#prompt");
-  input?.addEventListener("input", () => {
-    draft = input.value;
-    sessionStorage.setItem("nora-draft", draft);
-    submitKey = undefined;
-  });
-  root.querySelector("#composer")?.addEventListener("submit", send);
+let renderingPreview = false;
+function applyHtml(markup: string) {
+  const template = document.createElement("template");
+  template.innerHTML = markup;
+  // Keep decoded public illustrations alive instead of reloading them on each update.
+  const images = Array.from(
+    root.querySelectorAll<HTMLImageElement>("img"),
+  ).filter((img) => img.complete && img.naturalWidth > 0);
+  for (const next of template.content.querySelectorAll<HTMLImageElement>(
+    "img",
+  )) {
+    const i = images.findIndex(
+      (img) => img.getAttribute("src") === next.getAttribute("src"),
+    );
+    if (i < 0) continue;
+    const previous = images.splice(i, 1)[0]!;
+    for (const attribute of Array.from(previous.attributes))
+      if (!next.hasAttribute(attribute.name))
+        previous.removeAttribute(attribute.name);
+    for (const attribute of Array.from(next.attributes))
+      if (previous.getAttribute(attribute.name) !== attribute.value)
+        previous.setAttribute(attribute.name, attribute.value);
+    next.replaceWith(previous);
+  }
+  root.replaceChildren(template.content);
 }
-function go(target: View) {
-  view = target;
-  render();
-  window.scrollTo({ top: 0 });
-}
-async function send(event: Event) {
-  event.preventDefault();
-  if (pending || !draft.trim()) return;
-  if (!authenticated) {
-    notify("Ouvre ton lien personnel pour lancer une mission.");
+
+export function render() {
+  if (!catalog.length) return;
+  const r = route();
+  const pref = preferences();
+  document.documentElement.dataset.scale = pref.scale;
+  document.documentElement.dataset.motion = pref.reduceMotion
+    ? "reduced"
+    : "system";
+  if (r.id === "catalogue") {
+    applyHtml(catalogPage());
+    document.title = "Toutes les interfaces · Nora";
+    renderingPreview = false;
     return;
   }
-  pending = true;
-  submitKey ??= crypto.randomUUID();
-  render();
-  try {
-    const m = await request<Mission>(
-      "/missions",
-      "POST",
-      {
-        workspace: "demo",
-        prompt: draft.trim(),
-        policy: "read-only",
-        maxAttempts: 1,
-        ...(sessionId ? { sessionId } : {}),
-      },
-      submitKey,
-    );
-    sessionId = m.sessionId;
-    draft = "";
-    sessionStorage.removeItem("nora-draft");
-    submitKey = undefined;
-    await refresh();
-  } catch (e) {
-    notify((e as Error).message);
-  } finally {
-    pending = false;
-    render();
+  const meta = screenById(r.id)!;
+  renderingPreview = r.design || !liveIds.has(r.id);
+  document.title = meta.title + " · Nora";
+  const oldContent = root.querySelector<HTMLElement>(".content");
+  const oldScroll = oldContent?.scrollTop ?? 0;
+  const same =
+    oldContent?.closest<HTMLElement>("[data-screen]")?.dataset.screen === r.id;
+  applyHtml(renderingPreview ? preview(meta) : (actual(meta) ?? preview(meta)));
+  if (renderingPreview) bindPreview(root, meta);
+  if (same) {
+    const content = root.querySelector(".content");
+    if (content) content.scrollTop = oldScroll;
   }
 }
-async function refresh() {
-  if (!authenticated) return;
-  const p = await request<Page>("/missions");
-  const byId = new Map(missions.map((m) => [m.id, m]));
-  p.items.forEach((m) => byId.set(m.id, m));
-  missions = [...byId.values()];
-  nextAfter = p.nextAfter;
-  const input = root.querySelector<HTMLTextAreaElement>("#prompt");
-  if (document.activeElement !== input && !pending) render();
+function error(e: unknown) {
+  if (!state.authenticated && state.initialized) render();
+  notify(e instanceof Error ? e.message : "L’action n’a pas pu être terminée.");
 }
-function settings() {
-  const modal = document.querySelector<HTMLDialogElement>("#settings")!;
-  modal.innerHTML = `<button class="icon-button light close" id="close-settings" aria-label="Fermer">${icon("close")}</button><h2>${authenticated ? "Ton espace" : "Connexion"}</h2>${authenticated ? "<p>Tu es connecté. Tes conversations et tes missions sont privées.</p>" : "<p>Pour te connecter, ouvre ton <strong>lien personnel d’accès</strong> dans ce navigateur.</p><p>La page dev.natio.re est un aperçu public. Ton lien personnel ouvre ton espace privé. Il est temporaire et à usage unique.</p>"}<div class="availability"><h3>Disponible dans cette version</h3><p>Conversation écrite et suivi des missions dans l’espace de test, sans modifier les fichiers.</p><h3>À venir</h3><p>Voix, connexion de tes projets et automatisations.</p></div>${authenticated ? '<button class="secondary" id="logout">Se déconnecter</button>' : ""}`;
-  modal
-    .querySelector("#close-settings")
-    ?.addEventListener("click", () => modal.close());
-  modal.querySelector("#logout")?.addEventListener("click", async () => {
-    await request("/logout", "POST");
-    authenticated = false;
-    missions = [];
-    sessionId = undefined;
-    modal.close();
-    go("home");
-  });
-  modal.showModal();
+document.addEventListener("click", (event) => {
+  const target = (event.target as Element).closest<HTMLElement>(
+    "[data-go],[data-action]",
+  );
+  if (!target) return;
+  event.preventDefault();
+  if (target.dataset.go) {
+    if (renderingPreview) previewGo(target.dataset.go);
+    else go(target.dataset.go);
+    return;
+  }
+  const name = target.dataset.action!;
+  if (name === "exit-preview") {
+    location.hash = "/" + (liveIds.has(route().id) ? route().id : "S003");
+    return;
+  }
+  if (renderingPreview && !target.closest("dialog") && name !== "back") {
+    notify(
+      "Aperçu de l’interface : ce service n’est pas encore raccordé. Aucune action réelle n’a été exécutée.",
+    );
+    return;
+  }
+  if (name === "reload") {
+    location.reload();
+    return;
+  }
+  void perform(name, target, render).catch(error);
+});
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Enter" &&
+    (event.target as HTMLElement).matches('[role="link"][data-go]')
+  ) {
+    event.preventDefault();
+    (event.target as HTMLElement).click();
+  }
+});
+document.addEventListener("submit", (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  event.preventDefault();
+  if (renderingPreview) {
+    notify("Aperçu : aucune donnée n’a été enregistrée.");
+    return;
+  }
+  if (form.id === "composer") {
+    void send(render).catch(error);
+    return;
+  }
+  try {
+    submitForm(form, render);
+  } catch (e) {
+    error(e);
+  }
+});
+document.addEventListener("input", (event) => {
+  const el = event.target;
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
+    return;
+  if (renderingPreview) return;
+  if (el.id === "prompt") {
+    state.draft = el.value;
+    sessionStorage.setItem("nora-draft", state.draft);
+    return;
+  }
+  const query = el.value.toLocaleLowerCase("fr-FR");
+  const selector =
+    el.id === "catalog-search"
+      ? ".catalog-entry"
+      : el.id === "prompt-search"
+        ? ".prompt-item"
+        : el.id === "mission-search"
+          ? ".mission-entry"
+          : null;
+  if (selector) {
+    root.querySelectorAll<HTMLElement>(selector).forEach((item) => {
+      item.hidden = !(item.dataset.name ?? item.textContent ?? "")
+        .toLocaleLowerCase("fr-FR")
+        .includes(query);
+    });
+  }
+});
+async function navigate() {
+  if (!catalog.length) return;
+  const r = route();
+  if (r.id === "S113") state.promptTab = "active";
+  if (r.id === "S122" && !r.session && state.authenticated && !r.design)
+    state.session = crypto.randomUUID();
+  if (r.session) state.session = r.session;
+  if (r.mission) state.selectedMission = r.mission;
+  if (
+    ["S021", "S022", "S023", "S122"].includes(r.id) &&
+    state.authenticated &&
+    !r.design &&
+    !state.session
+  )
+    state.session = crypto.randomUUID();
+  render();
+  if (r.id === "S040" && !r.design) {
+    try {
+      await journal();
+      if (route().id === "S040") render();
+    } catch (e) {
+      error(e);
+    }
+  }
+  if (history.state === null)
+    history.replaceState({ nora: true }, "", location.href);
 }
 async function start() {
-  render();
   try {
+    await loadCatalog();
     const ticket = new URLSearchParams(location.hash.slice(1)).get("access");
     if (ticket) {
-      history.replaceState(null, "", location.pathname);
-      await request("/session", "POST", { ticket });
-      notify("Bienvenue dans ton espace.");
-    }
-    authenticated = (await request<{ authenticated: boolean }>("/session"))
-      .authenticated;
-    await refresh();
+      history.replaceState({ nora: false }, "", location.pathname);
+      try {
+        await request("/session", "POST", { ticket });
+        notify("Bienvenue dans ton espace.");
+      } catch (e) {
+        state.error = (e as Error).message;
+        location.hash = "/S125";
+      }
+    } else if (history.state === null)
+      history.replaceState({ nora: false }, "", location.href);
+    state.authenticated = (
+      await request<{ authenticated: boolean }>("/session")
+    ).authenticated;
+    if (state.authenticated) await refresh();
+    state.initialized = true;
+    await navigate();
   } catch (e) {
-    notify((e as Error).message);
+    state.error = (e as Error).message;
+    if (catalog.length) {
+      render();
+      notify(state.error);
+    } else
+      root.innerHTML = `<main class="load-error"><h1>Nora</h1><p>${esc(state.error)}</p><button data-action="reload">Réessayer</button></main>`;
   }
-  render();
 }
-void start();
 window.addEventListener("hashchange", () => {
-  void start();
+  if (location.hash.startsWith("#access=")) void start();
+  else void navigate();
 });
-let fetching = false;
+window.addEventListener("online", () => {
+  if (state.authenticated) void refresh().then(render).catch(error);
+});
+window.addEventListener("offline", () =>
+  notify("Hors ligne. Le brouillon est conservé."),
+);
+let polling = false,
+  ticks = 0;
 setInterval(() => {
-  if (!fetching && !document.hidden) {
-    fetching = true;
-    void refresh()
-      .catch(() => {})
-      .finally(() => {
-        fetching = false;
-      });
-  }
-}, 3000);
+  if (polling || state.pending || !state.authenticated || document.hidden)
+    return;
+  ticks++;
+  if (
+    !state.missions.some((m) => ["queued", "running"].includes(m.status)) &&
+    ticks % 3 !== 0
+  )
+    return;
+  polling = true;
+  const previous = JSON.stringify(state.missions);
+  void refresh()
+    .then(() => {
+      const focused = document.activeElement;
+      if (
+        JSON.stringify(state.missions) !== previous &&
+        !(
+          focused instanceof HTMLInputElement ||
+          focused instanceof HTMLTextAreaElement ||
+          focused instanceof HTMLSelectElement
+        ) &&
+        !document.querySelector("dialog[open]") &&
+        ["S003", "S021", "S022", "S037", "S039", "S041", "S097"].includes(
+          route().id,
+        )
+      )
+        render();
+    })
+    .catch(() => {
+      if (!state.authenticated) render();
+    })
+    .finally(() => {
+      polling = false;
+    });
+}, 5000);
+// Show the empty native shell before any authenticated data arrives.
+root.innerHTML =
+  '<div class="initial-loading" role="status">Nora · Chargement de ton espace…</div>';
+void start();

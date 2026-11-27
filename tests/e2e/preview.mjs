@@ -41,9 +41,7 @@ try {
     report.viewports.push({ width: w, height: h, noHorizontalOverflow: fits });
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page
-    .getByRole("button", { name: "Écrire à Nora", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Écrire à Nora", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Ta demande à Nora" })
     .fill("Réponds exactement : Bonjour depuis Nora");
@@ -56,7 +54,7 @@ try {
     path: "qualification/ui/conversation.png",
     fullPage: false,
   });
-  await page.getByRole("button", { name: "Activité", exact: true }).click();
+  await page.getByRole("link", { name: "Activité", exact: true }).click();
   await page.getByRole("heading", { name: "Activité", exact: true }).waitFor();
   report.activityNavigation = true;
   await page.reload({ waitUntil: "networkidle" });
@@ -80,7 +78,7 @@ try {
   report.privateMissionAccessDenied = true;
   await guestPage.goto(link.trim(), { waitUntil: "networkidle" });
   await guestPage
-    .getByText("Ouvre ton lien personnel pour accéder à Nora.", { exact: true })
+    .getByRole("heading", { name: "Lien expiré", exact: true })
     .waitFor();
   report.magicLinkOneUse = true;
   if (report.consoleErrors.length) throw Error("Browser JS errors");

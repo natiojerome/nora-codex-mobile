@@ -1,0 +1,150 @@
+// Read-only qualification on the deployed site. Optional one-use QA URL on stdin.
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { chromium, expect } from "@playwright/test";
+import { mkdir, writeFile } from "node:fs/promises";
+let link = "";
+for await (const part of process.stdin) link += part;
+const origin = "https://dev.natio.re";
+const browser = await chromium.launch({ headless: true });
+const report = {
+  at: new Date().toISOString(),
+  passed: false,
+  deployed: true,
+  modelCalls: 0,
+  missionWrites: 0,
+  errors: [],
+  viewports: [],
+};
+try {
+  await mkdir("qualification/ui/station", { recursive: true });
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 780 },
+  });
+  await context.route("**/ui/missions", async (r) => {
+    if (r.request().method() === "POST") {
+      report.missionWrites++;
+      return r.abort();
+    }
+    return r.continue();
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => report.errors.push(e.message));
+  page.on("console", (m) => {
+    if (
+      m.type() === "error" &&
+      /Content Security Policy|Refused to/.test(m.text())
+    )
+      report.errors.push(m.text());
+  });
+  const response = await page.goto(origin, { waitUntil: "networkidle" });
+  if (response.status() !== 200) throw Error("Site unavailable");
+  report.cspPresent = Boolean(response.headers()["content-security-policy"]);
+  const release = await page.evaluate(() =>
+    fetch("/release.json").then((r) => r.json()),
+  );
+  const hash = async (file) =>
+    createHash("sha256")
+      .update(await readFile(file))
+      .digest("hex");
+  if (
+    release.mainSha256 !== (await hash("apps/web/dist/assets/main.js")) ||
+    release.styleSha256 !== (await hash("apps/web/dist/styles.css")) ||
+    release.catalogSha256 !== (await hash("apps/web/dist/assets/catalog.json"))
+  )
+    throw Error("Deployed assets differ from verified build");
+  report.release = release;
+
+  const all = await page.evaluate(() =>
+    fetch("/assets/catalog.json").then((r) => r.json()),
+  );
+  if (all.length !== 128) throw Error("Missing deployed screen routes");
+  for (const s of all) {
+    await page.evaluate((id) => (location.hash = "/" + id + "?design=1"), s.id);
+    await expect(page.locator(`[data-screen="${s.id}"]`)).toBeVisible();
+    if (
+      !(await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ))
+    )
+      throw Error("Overflow " + s.id);
+  }
+  report.deployedDesignRoutes = 128;
+  await page.evaluate(() => (location.hash = "/S003"));
+  await page.screenshot({ path: "qualification/ui/station/live-public.png" });
+  await page.evaluate(() => (location.hash = "/S021?design=1"));
+  await page.screenshot({ path: "qualification/ui/station/live-design.png" });
+  await page.evaluate(() => (location.hash = "/S003"));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({ path: "qualification/ui/station/live-desktop.png" });
+  await page.setViewportSize({ width: 360, height: 780 });
+  if (link.trim()) {
+    await page.goto(link.trim(), { waitUntil: "networkidle" });
+    await page
+      .getByText("Bienvenue dans ton espace.", { exact: true })
+      .waitFor();
+    if (page.url().includes("access=")) throw Error("Ticket retained in URL");
+    await page.locator("#notice.visible").waitFor({ state: "hidden" });
+    await page.evaluate(() => (location.hash = "/S122"));
+    await expect(page.locator("#prompt")).toBeVisible();
+    const avatar = await page.locator(".chat-empty>img").boundingBox();
+    if (!avatar || avatar.width > 100 || avatar.height > 100)
+      throw Error("Empty conversation avatar not constrained");
+    report.emptyAvatarBounded = true;
+    for (const [width, height] of [
+      [320, 568],
+      [360, 648],
+      [390, 844],
+      [768, 1024],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      if (
+        !(await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ))
+      )
+        throw Error("Live conversation overflow");
+      const input = await page.locator("#prompt").boundingBox();
+      if (input.y < 0 || input.y + input.height > height)
+        throw Error("Composer out of screen");
+      report.viewports.push({ width, height, passed: true });
+    }
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.screenshot({
+      path: "qualification/ui/station/live-conversation.png",
+    });
+    await page.evaluate(() => (location.hash = "/S116"));
+    await page.screenshot({
+      path: "qualification/ui/station/live-settings.png",
+    });
+    await page.evaluate(() => (location.hash = "/S006"));
+    await page.screenshot({ path: "qualification/ui/station/live-menu.png" });
+    await page.evaluate(() => (location.hash = "/S109"));
+    await page.screenshot({
+      path: "qualification/ui/station/live-prompts.png",
+    });
+    await page.evaluate(() => (location.hash = "/S083"));
+    await page
+      .getByRole("button", {
+        name: "Se déconnecter de ce navigateur",
+        exact: true,
+      })
+      .click();
+    await page.evaluate(() => (location.hash = "/S019"));
+    await expect(
+      page.getByRole("heading", { name: "Ton espace est privé" }),
+    ).toBeVisible();
+    report.privateSessionAndLogout = true;
+  }
+  if (report.errors.length || report.missionWrites)
+    throw Error("Live errors or unintended mission");
+  report.passed = true;
+} finally {
+  await browser.close();
+  await writeFile(
+    "qualification/ui/station/live.json",
+    JSON.stringify(report, null, 2) + "\n",
+  );
+}
+console.log(JSON.stringify(report));

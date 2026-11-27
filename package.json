@@ -21,7 +21,8 @@
     "mcp:firewall": "npm run start --workspace @nora/firewall",
     "mcp:reverse-proxy": "npm run start --workspace @nora/reverse-proxy",
     "build:web": "npm run build --workspace @nora/web",
-    "build:backend": "npm run build:modules && tsc && node scripts/copy-assets.mjs"
+    "build:backend": "npm run build:modules && tsc && node scripts/copy-assets.mjs",
+    "test:ui": "node tests/e2e/station.mjs"
   },
   "dependencies": {
     "fastify": "5.12.8",

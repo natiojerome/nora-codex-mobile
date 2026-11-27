@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Atomically deploy built static assets, preserving services, sessions and previous releases."""
+from datetime import datetime, timezone
+from pathlib import Path
+import hashlib
+import json
+import os
+import shutil
+import uuid
+
+
+def main():
+    if os.geteuid() != 0:
+        raise SystemExit("Run as root after building as the source owner")
+    workspace = Path(__file__).resolve().parents[2]
+    source = workspace / "apps/web/dist"
+    for name in ["index.html", "styles.css", "assets/main.js", "assets/catalog.json", "assets/design.css", "assets/design-kit.js", "assets/drone.png", "assets/logo.png"]:
+        if not (source / name).is_file():
+            raise SystemExit("Build the web workspace first")
+    if source.is_symlink() or any(p.is_symlink() for p in source.rglob("*")):
+        raise SystemExit("Static build must not contain symlinks")
+    catalogue = json.loads((source / "assets/catalog.json").read_text())
+    if len(catalogue) != 128 or len({s["id"] for s in catalogue}) != 128:
+        raise SystemExit("Incomplete screen catalogue")
+    link = Path("/var/www/neo-nora")  # Preserve the existing Caddy root.
+    if not link.is_symlink():
+        raise SystemExit("Existing static root is required; run the native installer first")
+    previous = str(link.resolve())
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
+    release = Path("/var/www/nora-ui-releases") / stamp
+    release.parent.mkdir(exist_ok=True, mode=0o755)
+    shutil.copytree(source, release, ignore=shutil.ignore_patterns("*.map", "*.d.ts"))
+    metadata = {"at": stamp, "screens": 128, "styleSha256": hashlib.sha256((release / "styles.css").read_bytes()).hexdigest(), "catalogSha256": hashlib.sha256((release / "assets/catalog.json").read_bytes()).hexdigest(), "mainSha256": hashlib.sha256((release / "assets/main.js").read_bytes()).hexdigest()}
+    (release / "release.json").write_text(json.dumps(metadata) + "\n")
+    for p in [release, *release.rglob("*")]:
+        p.chmod(0o755 if p.is_dir() else 0o644)
+    staged = link.with_name(".nora-ui-" + uuid.uuid4().hex)
+    staged.symlink_to(release, target_is_directory=True)
+    os.replace(staged, link)
+    log = release.parent / "deployments.jsonl"
+    fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    with os.fdopen(fd, "a") as stream:
+        stream.write(json.dumps({**metadata, "release": str(release), "previous": previous}) + "\n")
+    print(json.dumps({"deployed": str(release), "previous": previous, **metadata}))
+
+
+if __name__ == "__main__":
+    main()

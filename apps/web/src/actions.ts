@@ -1,0 +1,524 @@
+import { request, ApiError, type Mission, type Page } from "./api.js";
+import { state, type Capabilities, type Event } from "./state.js";
+import { go, route } from "./router.js";
+import {
+  preferences,
+  savePreferences,
+  prompts,
+  savePrompt,
+  removePrompt,
+  rename,
+  archive,
+  restore,
+} from "./store.js";
+import { esc, notify } from "./ui.js";
+import { icon } from "./design-kit.js";
+export function panel(title: string, html: string) {
+  const d = document.querySelector<HTMLDialogElement>("#settings")!;
+  d.innerHTML = `<div class="panel-head"><h2>${esc(title)}</h2><button class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></div>${html}`;
+  if (!d.open) d.showModal();
+}
+export function closePanel() {
+  document.querySelector<HTMLDialogElement>("#settings")?.close();
+}
+export async function refresh() {
+  if (!state.authenticated) return;
+  const result = await Promise.allSettled([
+    request<Page>("/missions"),
+    request<Capabilities>("/capabilities"),
+  ]);
+  const missions = result[0],
+    caps = result[1];
+  if (missions.status === "fulfilled") {
+    const map = new Map(state.missions.map((m) => [m.id, m]));
+    for (const m of missions.value.items) map.set(m.id, m);
+    state.missions = [...map.values()].sort(
+      (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
+    );
+    state.nextAfter = missions.value.nextAfter;
+    state.error = "";
+  } else {
+    if (missions.reason instanceof ApiError && missions.reason.status === 401) {
+      state.authenticated = false;
+      state.missions = [];
+      state.events = [];
+      state.capabilities = null;
+    }
+    state.error = String(
+      missions.reason instanceof Error
+        ? missions.reason.message
+        : missions.reason,
+    );
+    throw missions.reason;
+  }
+  if (caps.status === "fulfilled") state.capabilities = caps.value;
+}
+export async function journal() {
+  const id = route().mission ?? state.selectedMission;
+  if (!id || !state.authenticated) return;
+  const events = await request<Event[]>("/missions/" + id + "/events");
+  if (id === (route().mission ?? state.selectedMission)) state.events = events;
+}
+interface PendingSend {
+  key: string;
+  draft: string;
+  payload: {
+    workspace: string;
+    prompt: string;
+    policy: "read-only";
+    maxAttempts: number;
+    sessionId?: string;
+  };
+}
+function outstanding(): PendingSend | undefined {
+  try {
+    const p: unknown = JSON.parse(
+      sessionStorage.getItem("nora-pending-send") ?? "null",
+    );
+    if (p && typeof p === "object" && "key" in p && "payload" in p) {
+      const value = p as Partial<PendingSend>;
+      if (
+        typeof value.key === "string" &&
+        /^[a-f0-9-]{36}$/i.test(value.key) &&
+        typeof value.draft === "string" &&
+        value.payload?.workspace === "demo" &&
+        value.payload.policy === "read-only" &&
+        value.payload.maxAttempts === 1 &&
+        typeof value.payload.prompt === "string"
+      )
+        return value as PendingSend;
+    }
+  } catch {
+    /* Corrupt local state is ignored. */
+  }
+  return undefined;
+}
+export async function send(render: () => void, verifiedRetry = false) {
+  if (state.pending || route().design) return;
+  if (!state.authenticated) {
+    panel(
+      "Connexion",
+      "<p>Ouvre ton lien personnel dans ce navigateur pour envoyer une demande.</p>",
+    );
+    return;
+  }
+  if (!navigator.onLine) {
+    notify("Tu es hors ligne. Le brouillon est conservé.");
+    return;
+  }
+  let previous = outstanding();
+  if (previous && previous.draft !== state.draft && !verifiedRetry) {
+    panel(
+      "Vérifier l’envoi précédent",
+      `<p>Le résultat de l’envoi précédent n’est pas confirmé. Le vérifier avec la même clé évite un doublon.</p><p>${esc(previous.draft.slice(0, 200))}</p><button class="button primary" data-action="verify-send">Vérifier cet envoi</button>`,
+    );
+    return;
+  }
+  if (!previous) {
+    if (!state.draft.trim()) return;
+    const active = prompts().filter(
+      (p) =>
+        p.usage === "active" &&
+        p.active &&
+        (p.scope !== "conversation" || p.sessionId === state.session),
+    );
+    const prefix = active.length
+      ? "Prompts actifs choisis par l’utilisateur :\n" +
+        active.map((p) => p.body).join("\n\n") +
+        "\n\nDemande :\n"
+      : "";
+    const attached = state.attachments.length
+      ? "\n\nFichiers joints par l’utilisateur :\n" +
+        state.attachments
+          .map((f) => `--- ${f.name} ---\n${f.text}`)
+          .join("\n\n")
+      : "";
+    const payload: PendingSend["payload"] = {
+      workspace: "demo",
+      prompt: prefix + state.draft.trim() + attached,
+      policy: "read-only",
+      maxAttempts: 1,
+      ...(state.session ? { sessionId: state.session } : {}),
+    };
+    if (new TextEncoder().encode(JSON.stringify(payload)).length > 700000) {
+      notify(
+        "Le contenu est trop volumineux. Retire des fichiers ou raccourcis les Prompts.",
+      );
+      return;
+    }
+    previous = { key: crypto.randomUUID(), draft: state.draft, payload };
+    sessionStorage.setItem("nora-pending-send", JSON.stringify(previous));
+  }
+  const pending = previous;
+  state.pending = true;
+  render();
+  try {
+    const mission = await request<Mission>(
+      "/missions",
+      "POST",
+      pending.payload,
+      pending.key,
+    );
+    state.session = mission.sessionId;
+    state.selectedMission = mission.id;
+    state.missions.push(mission);
+    if (state.draft === pending.draft) {
+      state.draft = "";
+      sessionStorage.removeItem("nora-draft");
+      state.attachments = [];
+    }
+    sessionStorage.removeItem("nora-pending-send");
+    await refresh();
+    closePanel();
+    go("S021", { session: mission.sessionId, mission: mission.id });
+  } catch (e) {
+    if (e instanceof ApiError && [400, 413, 415, 422].includes(e.status))
+      sessionStorage.removeItem("nora-pending-send");
+    if (e instanceof ApiError && e.status === 401) {
+      state.authenticated = false;
+      state.missions = [];
+      state.events = [];
+    }
+    notify((e as Error).message);
+  } finally {
+    state.pending = false;
+    render();
+  }
+}
+function download() {
+  const blob = new Blob(
+    [
+      JSON.stringify(
+        {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          scope: "Demandes actuellement chargées",
+          missions: state.missions,
+        },
+        null,
+        2,
+      ),
+    ],
+    { type: "application/json" },
+  );
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "nora-demandes.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+export async function perform(
+  name: string,
+  el: HTMLElement,
+  render: () => void,
+) {
+  const id =
+    el.dataset.mission ??
+    el.closest<HTMLElement>("[data-mission]")?.dataset.mission ??
+    route().mission ??
+    state.selectedMission;
+  const m = state.missions.find((x) => x.id === id);
+  switch (name) {
+    case "back":
+      if (history.state?.nora) history.back();
+      else go("S003");
+      return;
+    case "close-panel":
+      closePanel();
+      return;
+    case "connection":
+      panel(
+        "Connexion",
+        "<p>Ouvre ton lien personnel d’accès dans ce navigateur. La page dev.natio.re seule affiche l’aperçu public.</p><p>Le lien est temporaire et à usage unique. Une session ouverte reste privée.</p>",
+      );
+      return;
+    case "voice":
+      go("S098");
+      return;
+    case "photo":
+      notify("L’envoi d’images n’est pas encore raccordé au moteur.");
+      return;
+    case "new-chat":
+      state.session = crypto.randomUUID();
+      state.selectedMission = undefined;
+      go("S122", { session: state.session });
+      return;
+    case "refresh":
+      await refresh();
+      notify("État actualisé.");
+      render();
+      return;
+    case "load-more":
+      if (state.nextAfter) {
+        const p = await request<Page>("/missions?after=" + state.nextAfter);
+        const map = new Map(state.missions.map((m) => [m.id, m]));
+        for (const x of p.items) map.set(x.id, x);
+        state.missions = [...map.values()];
+        state.nextAfter = p.nextAfter;
+        render();
+      }
+      return;
+    case "copy":
+      if (m) {
+        const text = el.dataset.who === "user" ? m.prompt : (m.result ?? "");
+        await navigator.clipboard.writeText(text);
+        notify("Copié.");
+      }
+      return;
+    case "response-details":
+      if (id) state.selectedMission = id;
+      go("S119", { mission: id });
+      return;
+    case "retry":
+      if (!m) return;
+      if (["running", "queued", "needs_reconciliation"].includes(m.status)) {
+        notify(
+          m.status === "needs_reconciliation"
+            ? "Vérifie l’issue de cette demande avant de la relancer."
+            : "Cette demande est encore en cours.",
+        );
+        return;
+      }
+      state.selectedMission = m.id;
+      panel(
+        "Relancer cette demande ?",
+        `<p>Une nouvelle demande sera ajoutée dans cette conversation. Le résultat précédent restera conservé.</p><p>${esc(m.prompt.slice(0, 240))}</p><button class="button primary" data-action="retry-confirm" data-mission="${m.id}">Relancer</button>`,
+      );
+      return;
+    case "retry-confirm":
+      if (outstanding()) {
+        panel(
+          "Un envoi reste à vérifier",
+          '<p>Vérifie l’envoi précédent avant de créer une nouvelle tentative.</p><button class="button primary" data-action="verify-send">Vérifier cet envoi</button>',
+        );
+        return;
+      }
+      if (m) {
+        closePanel();
+        state.draft = m.prompt;
+        state.session = m.sessionId;
+        sessionStorage.setItem(
+          "nora-pending-send",
+          JSON.stringify({
+            key: crypto.randomUUID(),
+            draft: m.prompt,
+            payload: {
+              workspace: m.workspace,
+              prompt: m.prompt,
+              policy: "read-only",
+              maxAttempts: 1,
+              sessionId: m.sessionId,
+            },
+          }),
+        );
+        sessionStorage.setItem("nora-draft", state.draft);
+        go("S021", { session: m.sessionId });
+        await send(render);
+      }
+      return;
+    case "verify-send":
+      await send(render, true);
+      return;
+    case "cancel":
+      if (m) {
+        state.selectedMission = m.id;
+        panel(
+          "Arrêter la demande ?",
+          `<p>L’arrêt sera demandé au moteur ; le résultat déjà enregistré reste conservé.</p><button class="button primary" data-action="cancel-confirm" data-mission="${m.id}">Demander l’arrêt</button>`,
+        );
+      }
+      return;
+    case "cancel-confirm":
+      if (m) {
+        await request("/missions/" + m.id + "/cancel", "POST");
+        closePanel();
+        await refresh();
+        render();
+      }
+      return;
+    case "choose-file": {
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.multiple = true;
+      fileInput.accept =
+        ".txt,.md,.csv,.json,.ts,.js,.html,.css,.py,.yaml,.yml,.xml,.log";
+      fileInput.onchange = async () => {
+        try {
+          for (const f of Array.from(fileInput.files ?? [])) {
+            if (f.size > 100000 || state.attachments.length >= 4)
+              throw Error("Maximum 4 fichiers de 100 Ko.");
+            const text = await f.text();
+            if (text.includes("\u0000"))
+              throw Error("Ce fichier ne semble pas être du texte.");
+            state.attachments.push({
+              id: crypto.randomUUID(),
+              name: f.name,
+              text,
+              bytes: f.size,
+            });
+          }
+          render();
+        } catch (e) {
+          notify((e as Error).message);
+          render();
+        }
+      };
+      fileInput.click();
+      return;
+    }
+    case "remove-file":
+      state.attachments = state.attachments.filter(
+        (f) => f.id !== el.dataset.file,
+      );
+      render();
+      return;
+    case "insert-prompt": {
+      const p = prompts().find((x) => x.id === el.dataset.prompt);
+      if (p) {
+        state.draft = (state.draft ? state.draft + "\n\n" : "") + p.body;
+        sessionStorage.setItem("nora-draft", state.draft);
+        go("S021", { session: state.session });
+        notify("Prompt inséré. Rien n’a été envoyé.");
+      }
+      return;
+    }
+    case "prompt-tab":
+      state.promptTab = el.dataset.tab === "active" ? "active" : "insert";
+      render();
+      return;
+    case "toggle-prompt": {
+      const p = prompts().find((x) => x.id === el.dataset.prompt);
+      if (p) {
+        savePrompt({ ...p, active: !p.active });
+        render();
+      }
+      return;
+    }
+    case "delete-prompt":
+      if (el.dataset.prompt) {
+        removePrompt(el.dataset.prompt);
+        go("S109");
+        notify("Prompt supprimé sur cet appareil.");
+      }
+      return;
+    case "font": {
+      const p = preferences();
+      savePreferences({
+        ...p,
+        scale: p.scale === "normal" ? "large" : "normal",
+      });
+      render();
+      return;
+    }
+    case "motion": {
+      const p = preferences();
+      savePreferences({ ...p, reduceMotion: !p.reduceMotion });
+      render();
+      return;
+    }
+    case "rename":
+      if (state.session)
+        panel(
+          "Renommer la conversation",
+          `<form id="rename-form"><label class="field"><span>Titre</span><input name="title" maxlength="120" required></label><button class="button primary">Enregistrer sur cet appareil</button></form>`,
+        );
+      else notify("Ouvre une conversation pour la renommer.");
+      return;
+    case "show-archives":
+      state.showArchived = !state.showArchived;
+      render();
+      return;
+    case "restore-conversation":
+      if (el.dataset.session) {
+        restore(el.dataset.session);
+        render();
+        notify("Conversation restaurée sur cet appareil.");
+      }
+      return;
+    case "archive":
+      if (state.session) {
+        archive(state.session);
+        go("S019");
+        notify(
+          "Conversation masquée dans les archives de cet appareil. Les données serveur sont conservées.",
+        );
+      }
+      return;
+    case "export":
+      download();
+      return;
+    case "notifications":
+      if (!("Notification" in window)) {
+        notify("Notifications non prises en charge dans ce navigateur.");
+        return;
+      }
+      notify(
+        (await Notification.requestPermission()) === "granted"
+          ? "Notifications autorisées pour ce navigateur. Le push en arrière-plan reste à raccorder."
+          : "Notifications non autorisées.",
+      );
+      return;
+    case "logout":
+      await request("/logout", "POST");
+      state.authenticated = false;
+      state.missions = [];
+      state.events = [];
+      state.attachments = [];
+      state.session = undefined;
+      state.capabilities = null;
+      state.draft = "";
+      sessionStorage.removeItem("nora-draft");
+      sessionStorage.removeItem("nora-pending-send");
+      closePanel();
+      go("S003");
+      render();
+      return;
+    default:
+      notify(
+        "Ce service n’est pas encore raccordé. Cette vue reste un aperçu de l’interface.",
+      );
+  }
+}
+export function submitForm(form: HTMLFormElement, render: () => void) {
+  const data = new FormData(form);
+  if (form.id === "prompt-form") {
+    if (prompts().length >= 100 && !form.dataset.prompt)
+      throw Error("La bibliothèque locale est limitée à 100 prompts.");
+    const name = String(data.get("name") ?? "").trim(),
+      body = String(data.get("body") ?? "").trim();
+    if (!name || !body) throw Error("Un nom et un contenu sont nécessaires.");
+    const scope =
+      data.get("scope") === "conversation" ? "conversation" : "personal";
+    if (scope === "conversation" && !state.session)
+      state.session = crypto.randomUUID();
+    savePrompt({
+      id: form.dataset.prompt || crypto.randomUUID(),
+      name: name.slice(0, 120),
+      body: body.slice(0, 16000),
+      usage: data.get("usage") === "active" ? "active" : "insert",
+      scope,
+      sessionId: scope === "conversation" ? state.session : undefined,
+      active: data.get("usage") === "active",
+      updatedAt: new Date().toISOString(),
+    });
+    state.promptTab = data.get("usage") === "active" ? "active" : "insert";
+    notify("Prompt enregistré sur cet appareil.");
+    go("S109");
+  } else if (form.id === "preferences-form") {
+    savePreferences({
+      ...preferences(),
+      name: String(data.get("name") ?? "Jérôme")
+        .trim()
+        .slice(0, 70),
+      scale: data.get("scale") === "large" ? "large" : "normal",
+      reduceMotion: data.get("reduceMotion") === "on",
+    });
+    notify("Préférences enregistrées sur cet appareil.");
+    render();
+  } else if (form.id === "rename-form" && state.session) {
+    rename(state.session, String(data.get("title") ?? ""));
+    closePanel();
+    render();
+  }
+}

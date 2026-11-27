@@ -1,0 +1,37 @@
+import type { Mission } from "./api.js";
+export interface Attachment {
+  id: string;
+  name: string;
+  text: string;
+  bytes: number;
+}
+export interface Capabilities {
+  version: number;
+  engine: unknown;
+  voice: boolean;
+  interactiveApprovals: boolean;
+  remoteDataConnections: boolean;
+}
+export interface Event {
+  sequence: number;
+  kind: string;
+  data: Record<string, unknown>;
+  createdAt: string;
+}
+export const state = {
+  authenticated: false,
+  showArchived: false,
+  promptTab: "insert" as "insert" | "active",
+  missions: [] as Mission[],
+  nextAfter: null as string | null,
+  capabilities: null as Capabilities | null,
+  events: [] as Event[],
+  selectedMission: undefined as string | undefined,
+  session: undefined as string | undefined,
+  draft: sessionStorage.getItem("nora-draft") ?? "",
+  pending: false,
+  submitKey: undefined as string | undefined,
+  attachments: [] as Attachment[],
+  error: "",
+  initialized: false,
+};
