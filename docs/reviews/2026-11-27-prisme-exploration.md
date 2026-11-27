@@ -25,3 +25,8 @@ Qualification dédiée réussie : 28 vues sur quatre formats, parcours complets,
 zéro API et aucune erreur navigateur. Contrôles du dépôt réussis : check,
 format:check, build et 25 tests unitaires ; un wrapper PostgreSQL facultatif ignoré.
 Pas d’essai sur le téléphone physique. Validation esthétique encore à recueillir.
+
+Vérification HTTPS réussie : assets publiés conformes, parcours compte/fournisseur
+et reprise fonctionnels en simulation ; zéro API, aucune erreur navigateur.
+Produit, Orbite et Signal préservés byte pour byte. Preuves :
+qualification/ui/prisme/live.json et deployment.json. Aucun service modifié.

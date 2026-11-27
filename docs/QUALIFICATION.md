@@ -504,3 +504,8 @@ passe, clés et adresse saisie sont absents du stockage local. Zéro requête /u
 Check, format:check, build et 25 tests unitaires réussis (wrapper PG facultatif
 ignoré ; backend inchangé). Planches et rapport : qualification/ui/prisme.
 Auto-revue : docs/reviews/2026-11-27-prisme-exploration.md.
+
+Vérification HTTPS réussie : assets publiés conformes, parcours compte/fournisseur
+et reprise fonctionnels en simulation ; zéro API, aucune erreur navigateur.
+Produit, Orbite et Signal préservés byte pour byte. Preuves :
+qualification/ui/prisme/live.json et deployment.json. Aucun service modifié.
