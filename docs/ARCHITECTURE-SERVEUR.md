@@ -85,3 +85,10 @@ Les sauvegardes restent une étape séparée, déjà reportée par Jérôme.
 
 Sources : [Caddy reverse proxy](https://caddyserver.com/docs/quick-starts/reverse-proxy),
 [Docker et pare-feu](https://docs.docker.com/engine/network/packet-filtering-firewalls/).
+
+## Administration locale par MCP
+
+UFW et Caddy seront pilotables via un MCP local standard, indépendant du harness,
+avec deux modules et un exécuteur privilégié restreint. Les futurs skills
+coordonneront ses outils. Voir [le contrat du MCP local](MCP-ADMIN-LOCAL.md).
+Ce composant et son installation restent à implémenter.
