@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-27T22:24:18.505Z",
+  "passed": true,
+  "prototype": true,
+  "apiCalls": 0,
+  "errors": [],
+  "screens": [
+    "qualification/ui/orbite/conversation-320.png",
+    "qualification/ui/orbite/home-320.png",
+    "qualification/ui/orbite/threads-320.png",
+    "qualification/ui/orbite/projects-320.png",
+    "qualification/ui/orbite/prompts-320.png",
+    "qualification/ui/orbite/settings-320.png",
+    "qualification/ui/orbite/connections-320.png",
+    "qualification/ui/orbite/menu-320.png",
+    "qualification/ui/orbite/models-320.png",
+    "qualification/ui/orbite/conversation-360.png",
+    "qualification/ui/orbite/home-360.png",
+    "qualification/ui/orbite/threads-360.png",
+    "qualification/ui/orbite/projects-360.png",
+    "qualification/ui/orbite/prompts-360.png",
+    "qualification/ui/orbite/settings-360.png",
+    "qualification/ui/orbite/connections-360.png",
+    "qualification/ui/orbite/menu-360.png",
+    "qualification/ui/orbite/models-360.png",
+    "qualification/ui/orbite/desktop.png",
+    "qualification/ui/orbite/project-form-320.png",
+    "qualification/ui/orbite/ensemble.png"
+  ],
+  "checks": {
+    "responsiveScreensAndOverlays": true,
+    "renamePersists": true,
+    "defaultSeparateFromConversation": true,
+    "customProviderAndModelControls": true,
+    "customProjectFormAndFab": true,
+    "threadsRemainSeparate": true,
+    "promptForm": true,
+    "customSwitches": true
+  }
+}
