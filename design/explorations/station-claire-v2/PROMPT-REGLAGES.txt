@@ -1,0 +1,33 @@
+Use case: ui-mockup. Design a high-fidelity TWO-SCREEN MOBILE UI board for "Nora", in French, to complement a light sci-fi conversation concept. Large landscape canvas around 1700x1800, TWO equal upright phone views 360x760 proportions side by side, no phone hardware, no perspective, complete screens no clipping, tiny captions above "Réglages" and "Prompts personnalisés". Theme porcelain white, icy pale blue, tiny pale lilac accents, vivid warm orange for main action, charcoal text, restrained technical corner seams, tactile but subtle depth. Optimistic adult fun sci-fi, NOT dark, NOT childish, no giant illustrations. Compact information-rich small-phone UI, legible French type. No fake data charts.
+
+CONSISTENT ICON VOCABULARY, absolutely do not reuse sparkles:
+- model = processor chip;
+- skills = jigsaw puzzle piece;
+- custom prompt = document with horizontal text;
+- tools = wrench;
+- permissions = shield;
+- attachment = paperclip;
+- settings = sliders;
+- edit = pencil; create = plus.
+Same semantics across the two screens.
+
+LEFT PHONE: real conversation header on top with back arrow, main title "Refonte accueil", smaller subtitle "Projet · Site Natio" ONLY ONCE on this entire phone. Upper sliver of a chat behind an OPEN light bottom sheet, most of screen showing sheet. Sheet titled "Réglages de la conversation", small sublabel "Hérités du projet · modifiables ici" and X close top right.
+Rows with clear labels, secondary current values, distinct assigned icons, trailing chevrons:
+processor "Modèle" — "Automatique"
+optional secondary tiny text under value "Choix selon la tâche et le budget"
+puzzle "Skills" — "Design web"
+wrench "Outils" — "Fichiers · Navigateur"
+shield "Autorisations" — "Valider avant modification"
+document "Instructions personnalisées" — "Style concis"
+A small quiet note "Nora utilise ces réglages pour cette conversation."
+Bottom primary button "Terminé", secondary low emphasis text "Rétablir les réglages du projet".
+NO file/photo upload buttons in this settings sheet; those belong to the composer PLUS separately. No repeated project chip footer. No ambiguous Auto without Modèle label.
+
+RIGHT PHONE: full dedicated "Prompts personnalisés" library screen with back arrow and plus create icon in header. Short subtitle "Tes messages et consignes réutilisables". Two clear tabs "Messages" SELECTED and "Instructions". Search field "Rechercher un prompt". Small "+ Créer un prompt" button (do not duplicate plus in header; if button shown, header plus omitted).
+A vertical list of TWO clearly composed prompt previews, each document icon, title, excerpt, pencil edit icon:
+1 "Relire du code" with excerpt "Analyse ce code et propose des corrections ciblées." and a proper button "Insérer".
+2 "Préparer un plan" with excerpt "Décompose cet objectif en étapes concrètes." and proper button "Insérer".
+Below list a subtle bordered explanation "Insérer remplit le brouillon. Rien n’est envoyé automatiquement."
+A small tasteful info line below inactive Instructions tab explanation could read "Les instructions s’appliquent à la conversation." but avoid excessive repetitive copy.
+Bottom clean light safe area, no giant empty marketing area or fake assistant response.
+This is a design concept, not evidence of available functions. Focus on explicit scope, complete custom prompts, coherent icon meanings, distinction between content attachment and execution settings. Crisp precise typography, believable touch controls, practical beautiful light science-fiction UI.
