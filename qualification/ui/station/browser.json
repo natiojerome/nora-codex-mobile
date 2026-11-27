@@ -1,534 +1,161 @@
 {
-  "at": "2026-11-27T18:15:56.842Z",
+  "at": "2026-11-27T18:44:45.323Z",
   "fixtureOnly": true,
   "modelCalls": 0,
   "passed": true,
   "routes": [
     {
       "id": "S001",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S002",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S003",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S004",
-      "design": true
-    },
-    {
-      "id": "S005",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S006",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S007",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S008",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S009",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S010",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S011",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S012",
-      "design": true
-    },
-    {
-      "id": "S013",
-      "design": true
-    },
-    {
-      "id": "S014",
-      "design": true
-    },
-    {
-      "id": "S015",
-      "design": true
-    },
-    {
-      "id": "S016",
-      "design": true
-    },
-    {
-      "id": "S017",
-      "design": true
-    },
-    {
-      "id": "S018",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S019",
-      "design": true
-    },
-    {
-      "id": "S020",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S021",
-      "design": true
-    },
-    {
-      "id": "S022",
-      "design": true
-    },
-    {
-      "id": "S023",
-      "design": true
-    },
-    {
-      "id": "S024",
-      "design": true
-    },
-    {
-      "id": "S025",
-      "design": true
-    },
-    {
-      "id": "S026",
-      "design": true
-    },
-    {
-      "id": "S027",
-      "design": true
-    },
-    {
-      "id": "S028",
-      "design": true
-    },
-    {
-      "id": "S029",
-      "design": true
-    },
-    {
-      "id": "S030",
-      "design": true
-    },
-    {
-      "id": "S031",
-      "design": true
-    },
-    {
-      "id": "S032",
-      "design": true
-    },
-    {
-      "id": "S033",
-      "design": true
-    },
-    {
-      "id": "S034",
-      "design": true
-    },
-    {
-      "id": "S035",
-      "design": true
-    },
-    {
-      "id": "S036",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S037",
-      "design": true
-    },
-    {
-      "id": "S038",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S039",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S040",
-      "design": true
-    },
-    {
-      "id": "S041",
-      "design": true
-    },
-    {
-      "id": "S042",
-      "design": true
-    },
-    {
-      "id": "S043",
-      "design": true
-    },
-    {
-      "id": "S044",
-      "design": true
-    },
-    {
-      "id": "S045",
-      "design": true
-    },
-    {
-      "id": "S046",
-      "design": true
-    },
-    {
-      "id": "S047",
-      "design": true
-    },
-    {
-      "id": "S048",
-      "design": true
-    },
-    {
-      "id": "S049",
-      "design": true
-    },
-    {
-      "id": "S050",
-      "design": true
-    },
-    {
-      "id": "S051",
-      "design": true
-    },
-    {
-      "id": "S052",
-      "design": true
-    },
-    {
-      "id": "S053",
-      "design": true
-    },
-    {
-      "id": "S054",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S055",
-      "design": true
-    },
-    {
-      "id": "S056",
-      "design": true
-    },
-    {
-      "id": "S057",
-      "design": true
-    },
-    {
-      "id": "S058",
-      "design": true
-    },
-    {
-      "id": "S059",
-      "design": true
-    },
-    {
-      "id": "S060",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S061",
-      "design": true
-    },
-    {
-      "id": "S062",
-      "design": true
-    },
-    {
-      "id": "S063",
-      "design": true
-    },
-    {
-      "id": "S064",
-      "design": true
-    },
-    {
-      "id": "S065",
-      "design": true
-    },
-    {
-      "id": "S066",
-      "design": true
-    },
-    {
-      "id": "S067",
-      "design": true
-    },
-    {
-      "id": "S068",
-      "design": true
-    },
-    {
-      "id": "S069",
-      "design": true
-    },
-    {
-      "id": "S070",
-      "design": true
-    },
-    {
-      "id": "S071",
-      "design": true
-    },
-    {
-      "id": "S072",
-      "design": true
-    },
-    {
-      "id": "S073",
-      "design": true
-    },
-    {
-      "id": "S074",
-      "design": true
-    },
-    {
-      "id": "S075",
-      "design": true
-    },
-    {
-      "id": "S076",
-      "design": true
-    },
-    {
-      "id": "S077",
-      "design": true
-    },
-    {
-      "id": "S078",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S079",
-      "design": true
-    },
-    {
-      "id": "S080",
-      "design": true
-    },
-    {
-      "id": "S081",
-      "design": true
-    },
-    {
-      "id": "S082",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S083",
-      "design": true
-    },
-    {
-      "id": "S084",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S085",
-      "design": true
-    },
-    {
-      "id": "S086",
-      "design": true
-    },
-    {
-      "id": "S087",
-      "design": true
-    },
-    {
-      "id": "S088",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S089",
-      "design": true
-    },
-    {
-      "id": "S090",
-      "design": true
-    },
-    {
-      "id": "S091",
-      "design": true
-    },
-    {
-      "id": "S092",
-      "design": true
-    },
-    {
-      "id": "S093",
-      "design": true
-    },
-    {
-      "id": "S094",
-      "design": true
-    },
-    {
-      "id": "S095",
-      "design": true
-    },
-    {
-      "id": "S096",
-      "design": true
-    },
-    {
-      "id": "S097",
-      "design": true
-    },
-    {
-      "id": "S098",
-      "design": true
-    },
-    {
-      "id": "S099",
-      "design": true
-    },
-    {
-      "id": "S100",
-      "design": true
-    },
-    {
-      "id": "S101",
-      "design": true
-    },
-    {
-      "id": "S102",
-      "design": true
-    },
-    {
-      "id": "S103",
-      "design": true
-    },
-    {
-      "id": "S104",
-      "design": true
-    },
-    {
-      "id": "S105",
-      "design": true
-    },
-    {
-      "id": "S106",
-      "design": true
-    },
-    {
-      "id": "S107",
-      "design": true
-    },
-    {
-      "id": "S108",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S109",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S110",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S111",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S112",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S113",
-      "design": true
-    },
-    {
-      "id": "S114",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S115",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S116",
-      "design": true
-    },
-    {
-      "id": "S117",
-      "design": true
-    },
-    {
-      "id": "S118",
-      "design": true
-    },
-    {
-      "id": "S119",
-      "design": true
-    },
-    {
-      "id": "S120",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S121",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S122",
-      "design": true
-    },
-    {
-      "id": "S123",
-      "design": true
-    },
-    {
-      "id": "S124",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S125",
-      "design": true
-    },
-    {
-      "id": "S126",
-      "design": true
-    },
-    {
-      "id": "S127",
-      "design": true
+      "mode": "product"
     },
     {
       "id": "S128",
-      "design": true
+      "mode": "product"
     }
   ],
   "errors": [],
   "posts": 2,
-  "normalRoutes": 128,
+  "removedRoutesCannotOpenPreviews": true,
+  "assetsLoaded": true,
+  "normalRoutes": 33,
   "innerContentOverflowChecked": true,
   "normalViewport": {
     "width": 320,
     "height": 568
   },
   "archiveAndRestore": true,
+  "humanTitleAndConfiguredTimezone": true,
   "activePromptScoped": true,
   "copy": true,
   "promptInsertAndPersistence": true,
   "ambiguousSendIdempotentAfterReload": true,
-  "logoutHidesPrivateData": true
+  "textAttachmentWorks": true,
+  "missingMissionDoesNotShowAnother": true,
+  "missingPromptHasSelectionState": true,
+  "logoutHidesPrivateData": true,
+  "expiredLinkHasRealPublicState": true
 }

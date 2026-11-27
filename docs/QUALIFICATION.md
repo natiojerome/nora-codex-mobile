@@ -338,3 +338,21 @@ file avec ChatGPT/gpt-6.1-sol/medium et un prompt synthétique sans outil.
 Les nouveaux échanges ne sont pas encore synchronisés dans le MCP Conversations.
 La preuve actuelle ne qualifie pas un accès Conversations réel : le propriétaire
 doit encore l’autoriser. Voir PROJECTS-DATA.md.
+
+## Nettoyage UI spécifié, implémenté et relu — 27 novembre
+
+Cette tranche remplace le critère « 128 routes de maquettes visibles » par un
+manifeste de 33 routes produit, sans fallback ni mode design public.
+Specs : specs/UI-OPERATIONNELLE.md. Plan : plans/NETTOYAGE-UI.md.
+Revue : reviews/REVUE-NETTOYAGE-UI.md.
+
+npm run test:ui contrôle tous les liens visibles à 320×568, les anciennes routes
+retirées, les images chargées, les headers/footer avec réponse et long auteur,
+le fuseau, le titre, les pièces jointes texte, la copie et le reçu après coupure.
+Les scénarios compte, fournisseur et données restent qualifiés séparément.
+Aucun nouvel appel LLM ni mutation métier réelle pendant ce lot.
+La CI installe le navigateur headless et exécute ces quatre tests.
+
+Les anciens rapports/captures documentant 128 maquettes sont historiques.
+Les preuves courantes sont qualification/ui/station/browser.json, les captures
+operational dans design/station-claire et le contrôle HTTPS live.json.

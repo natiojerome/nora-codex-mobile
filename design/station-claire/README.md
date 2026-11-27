@@ -1,3 +1,7 @@
+> Référence de design historique. Le produit actuel expose 33 routes réelles.
+> Le catalogue public et le mode design ont été retirés. Voir
+> [l’interface opérationnelle](IMPLEMENTATION-WEB.md) pour le périmètre courant.
+
 # Nora — Station claire, toutes les interfaces en images
 
 128 écrans : 120 mobiles, 4 tablette, 4 ordinateur. 4 vues supplémentaires après défilement, 6 planches de composants et 6 parcours.

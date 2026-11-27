@@ -1,4 +1,4 @@
-import { screenById } from "./catalog.js";
+import { canonicalId, liveIds, aliases } from "./catalog.js";
 export interface Route {
   id: string;
   design: boolean;
@@ -16,8 +16,8 @@ export function route(): Route {
   const uuid = (value: string | null) =>
     value && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
   return {
-    id: screenById(id) || id === "catalogue" ? id : "S003",
-    design: query.get("design") === "1",
+    id: canonicalId(id),
+    design: false,
     mission: uuid(query.get("mission")),
     session: uuid(query.get("session")),
     prompt: query.get("prompt") ?? undefined,
@@ -29,8 +29,11 @@ export function href(
   id: string,
   params: Record<string, string | undefined> = {},
 ) {
+  if (!liveIds.has(id) && !aliases[id])
+    throw Error("Unavailable product destination: " + id);
+  id = canonicalId(id);
   const q = new URLSearchParams();
-  if (route().design) q.set("design", "1");
+
   for (const [key, value] of Object.entries(params))
     if (value) q.set(key, value);
   return `#/${id}${q.size ? "?" + q : ""}`;

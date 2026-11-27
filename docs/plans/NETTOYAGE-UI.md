@@ -25,3 +25,7 @@ Base : 9f60949. Ordre imposé : audit → specs → implémentation → tests �
 
 Aucun ajout métier en parallèle. La suite du plan de développement reprend
 après cette remise en état, selon des specs propres à chaque tranche.
+
+État : étapes1–6 réalisées. Publication statique et contrôle HTTPS réussis ;
+preuves dans qualification/ui/station. Revue documentée avec 11 constats corrigés.
+La CI rejoue désormais aussi les quatre suites navigateur.

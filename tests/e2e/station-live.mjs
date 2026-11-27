@@ -68,22 +68,35 @@ try {
   const all = await page.evaluate(() =>
     fetch("/assets/catalog.json").then((r) => r.json()),
   );
-  if (all.length !== 128) throw Error("Missing deployed screen routes");
+  const expected = JSON.parse(
+    await readFile("apps/web/dist/assets/catalog.json", "utf8"),
+  );
+  expect(all).toEqual(expected);
   for (const s of all) {
-    await page.evaluate((id) => (location.hash = "/" + id + "?design=1"), s.id);
-    await expect(page.locator(`[data-screen="${s.id}"]`)).toBeVisible();
-    if (
-      !(await page.evaluate(
+    await page.evaluate((id) => (location.hash = "/" + id), s.id);
+    if (s.id === "S125")
+      await expect(
+        page.getByRole("heading", { name: /Ce lien a expiré/ }),
+      ).toBeVisible();
+    else
+      await expect(
+        page.getByRole("button", { name: "J’ai déjà un compte", exact: true }),
+      ).toBeVisible();
+    expect(await page.locator(".preview-label,.preview-mode").count()).toBe(0);
+    expect(
+      await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
-      ))
-    )
-      throw Error("Overflow " + s.id);
+      ),
+    ).toBe(true);
   }
-  report.deployedDesignRoutes = 128;
+  report.productManifestRoutes = all.length;
+  report.privateRoutesRequireAccount = true;
   await page.evaluate(() => (location.hash = "/S003"));
   await page.screenshot({ path: "qualification/ui/station/live-public.png" });
-  await page.evaluate(() => (location.hash = "/S021?design=1"));
-  await page.screenshot({ path: "qualification/ui/station/live-design.png" });
+  await page.evaluate(() => (location.hash = "/S021"));
+  await page.screenshot({
+    path: "qualification/ui/station/live-protected-conversation.png",
+  });
   await page.evaluate(() => (location.hash = "/S003"));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.screenshot({ path: "qualification/ui/station/live-desktop.png" });

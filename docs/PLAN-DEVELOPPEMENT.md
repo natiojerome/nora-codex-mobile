@@ -4,6 +4,15 @@ Proposition du 27 novembre 2026, fondée sur l’état du dépôt 5370073.
 Jérôme confirme que la connexion fonctionne. Ce plan ne vaut pas réalisation
 des lots ni autorisation de dépenses supplémentaires.
 
+## Priorité de remise en état demandée ensuite par Jérôme
+
+Avant tout nouveau raccordement : audit, spécification, nettoyage, tests et revue.
+[Plan concret](plans/NETTOYAGE-UI.md) · [Spécification](specs/UI-OPERATIONNELLE.md).
+Le produit expose désormais 33 routes utilisables ; le catalogue des 128 concepts
+n’est plus un mode de l’application. La suite des lots ci-dessous constitue un
+backlog, pas des actions déjà disponibles. Chaque tranche exige sa propre
+spécification et ses critères de réception avant implémentation.
+
 ## Correction prioritaire : terminer l’onboarding
 
 La connexion MCP seule ne termine pas l’installation. Le lot moteur ajoute le
@@ -15,10 +24,10 @@ réglages ; le routage automatique reste un lot distinct.
 ## Point de départ
 
 Livré : compte MCP dans Nora, sessions privées, moteur Codex, file persistante,
-annulation/reprise, interface Station claire et catalogue de 128 vues.
+annulation/reprise, interface Station claire et manifeste produit de 33 routes.
 Projets, mémoire, conversations et coffre existent sur le serveur MCP, mais leur
 utilisation effective par les agents reste à raccorder. Des interactions comme
-Prompts et préférences sont encore locales ; 59 vues restent des aperçus identifiés après les raccordements actuels.
+Prompts et préférences sont encore locales ; les aperçus ont été retirés du produit.
 
 Une installation par propriétaire, plusieurs appareils ; serveur MCP partagé
 entre comptes. Pas d’import implicite des conversations Heart. Le core Codex CLI

@@ -1,100 +1,231 @@
+// Product routes only. Historical designs are not runtime fallbacks.
 export interface Screen {
   id: string;
   title: string;
   domain: string;
   format: "mobile" | "tablet" | "desktop";
-  html: string;
-  destinations: { to: string; title: string }[];
 }
+export const productScreens: Screen[] = [
+  {
+    id: "S001",
+    title: "Bienvenue",
+    domain: "Accueil et accès",
+    format: "mobile",
+  },
+  {
+    id: "S002",
+    title: "Premier démarrage",
+    domain: "Accueil et accès",
+    format: "mobile",
+  },
+  { id: "S003", title: "Le QG", domain: "Accueil et accès", format: "mobile" },
+  {
+    id: "S004",
+    title: "Recherche globale",
+    domain: "Accueil et accès",
+    format: "mobile",
+  },
+  {
+    id: "S006",
+    title: "Menu du QG",
+    domain: "Accueil et accès",
+    format: "mobile",
+  },
+  {
+    id: "S007",
+    title: "Tous les projets",
+    domain: "Projets",
+    format: "mobile",
+  },
+  { id: "S008", title: "Nouveau projet", domain: "Projets", format: "mobile" },
+  { id: "S009", title: "Vue du projet", domain: "Projets", format: "mobile" },
+  {
+    id: "S010",
+    title: "Objectifs et jalons",
+    domain: "Projets",
+    format: "mobile",
+  },
+  { id: "S011", title: "Blocages", domain: "Projets", format: "mobile" },
+  {
+    id: "S012",
+    title: "Réglages du projet",
+    domain: "Projets",
+    format: "mobile",
+  },
+  {
+    id: "S019",
+    title: "Conversations",
+    domain: "Conversations",
+    format: "mobile",
+  },
+  {
+    id: "S021",
+    title: "Refonte accueil",
+    domain: "Conversations",
+    format: "mobile",
+  },
+  {
+    id: "S037",
+    title: "En cours et en file",
+    domain: "File d’exécution et reprises",
+    format: "mobile",
+  },
+  {
+    id: "S039",
+    title: "Détail d’un run",
+    domain: "File d’exécution et reprises",
+    format: "mobile",
+  },
+  {
+    id: "S040",
+    title: "Outils et journal",
+    domain: "File d’exécution et reprises",
+    format: "mobile",
+  },
+  {
+    id: "S055",
+    title: "Catalogue des modèles",
+    domain: "Modèles, fournisseurs et coûts",
+    format: "mobile",
+  },
+  {
+    id: "S061",
+    title: "Mes connexions",
+    domain: "Connexions et outils",
+    format: "mobile",
+  },
+  {
+    id: "S079",
+    title: "Profil et horaires",
+    domain: "Réglages et préférences",
+    format: "mobile",
+  },
+  {
+    id: "S083",
+    title: "Appareils et sessions",
+    domain: "Réglages et préférences",
+    format: "mobile",
+  },
+  {
+    id: "S085",
+    title: "Capacités du moteur",
+    domain: "Codex, capacités et portabilité",
+    format: "mobile",
+  },
+  {
+    id: "S089",
+    title: "Export et changement",
+    domain: "Codex, capacités et portabilité",
+    format: "mobile",
+  },
+  { id: "S109", title: "Prompts", domain: "Prompts", format: "mobile" },
+  { id: "S110", title: "Créer un prompt", domain: "Prompts", format: "mobile" },
+  {
+    id: "S111",
+    title: "Modifier un prompt",
+    domain: "Prompts",
+    format: "mobile",
+  },
+  {
+    id: "S112",
+    title: "Insérer un prompt",
+    domain: "Prompts",
+    format: "mobile",
+  },
+  { id: "S113", title: "Prompts actifs", domain: "Prompts", format: "mobile" },
+  {
+    id: "S115",
+    title: "Ajouter du contenu",
+    domain: "Conversation et composeur",
+    format: "mobile",
+  },
+  {
+    id: "S116",
+    title: "Réglages de conversation",
+    domain: "Conversation et composeur",
+    format: "mobile",
+  },
+  {
+    id: "S121",
+    title: "Choisir le modèle",
+    domain: "Conversation et composeur",
+    format: "mobile",
+  },
+  {
+    id: "S122",
+    title: "Conversation vide",
+    domain: "Conversation et composeur",
+    format: "mobile",
+  },
+  {
+    id: "S125",
+    title: "Lien expiré",
+    domain: "Cas complémentaires",
+    format: "mobile",
+  },
+  {
+    id: "S128",
+    title: "Menu de conversation",
+    domain: "Cas complémentaires",
+    format: "mobile",
+  },
+];
+export const aliases: Record<string, string> = {
+  S005: "S037",
+  S013: "S037",
+  S016: "S039",
+  S020: "S122",
+  S022: "S021",
+  S023: "S021",
+  S024: "S019",
+  S041: "S039",
+  S042: "S039",
+  S060: "S055",
+  S067: "S115",
+  S068: "S115",
+  S080: "S079",
+  S081: "S079",
+  S084: "S116",
+  S088: "S085",
+  S094: "S039",
+  S095: "S039",
+  S096: "S039",
+  S097: "S003",
+  S100: "S079",
+  S114: "S109",
+  S120: "S039",
+  S126: "S001",
+  S127: "S128",
+};
 export let catalog: Screen[] = [];
+export const liveIds = new Set(productScreens.map((s) => s.id));
 export async function loadCatalog() {
   const res = await fetch("/assets/catalog.json");
   if (!res.ok) throw Error("Les écrans ne peuvent pas être chargés.");
   const data: unknown = await res.json();
   if (
     !Array.isArray(data) ||
-    data.length !== 128 ||
-    !data.every(
-      (s) =>
-        typeof s.id === "string" &&
-        /^S\d{3}$/.test(s.id) &&
-        typeof s.html === "string",
-    )
+    data.length !== productScreens.length ||
+    JSON.stringify(data) !== JSON.stringify(productScreens)
   )
-    throw Error("Catalogue incomplet.");
-  catalog = data as Screen[];
+    throw Error("Manifeste produit incompatible.");
+  catalog = data;
 }
 export function screenById(id: string) {
-  return catalog.find((s) => s.id === id);
+  return productScreens.find((s) => s.id === id);
 }
-export const liveIds = new Set([
-  "S008",
-  "S010",
-  "S011",
-  "S012",
-  "S061",
-  "S055",
-  "S060",
-  "S001",
-  "S002",
-  "S003",
-  "S004",
-  "S005",
-  "S006",
-  "S007",
-  "S009",
-  "S013",
-  "S016",
-  "S019",
-  "S020",
-  "S021",
-  "S022",
-  "S023",
-  "S024",
-  "S037",
-  "S038",
-  "S039",
-  "S040",
-  "S041",
-  "S042",
-  "S059",
-  "S067",
-  "S068",
-  "S069",
-  "S079",
-  "S080",
-  "S081",
-  "S082",
-  "S083",
-  "S084",
-  "S085",
-  "S088",
-  "S089",
-  "S091",
-  "S093",
-  "S094",
-  "S095",
-  "S096",
-  "S097",
-  "S098",
-  "S100",
-  "S109",
-  "S110",
-  "S111",
-  "S112",
-  "S113",
-  "S114",
-  "S115",
-  "S116",
-  "S117",
-  "S118",
-  "S119",
-  "S120",
-  "S121",
-  "S122",
-  "S123",
-  "S125",
-  "S126",
-  "S127",
-  "S128",
-]);
+export function canonicalId(id: string) {
+  const target = aliases[id] ?? id;
+  return liveIds.has(target) ? target : "S003";
+}
+
+export const navigation = [
+  ["S003", "QG", "home"],
+  ["S019", "Conversations", "book"],
+  ["S007", "Projets", "folder"],
+  ["S037", "Activité", "activity"],
+  ["S109", "Prompts", "file"],
+  ["S055", "Modèles et fournisseurs", "cpu"],
+  ["S061", "Connexions", "link"],
+  ["S079", "Réglages", "sliders"],
+] as const;

@@ -13,8 +13,8 @@
   observateurs ont été testés sous systemd puis arrêtés pour économiser la mémoire.
 - UFW : règles actives/configurées, accès temporaire au seul verrou UFW.
 - Caddy : domaines de la configuration disque, sans exposer sa configuration brute.
-- UI Station claire publiée : 128 routes HTML/CSS navigables, logo Nora, drone et composants communs. Conversations, missions, journal, annulation et sessions raccordés. Prompts, brouillons, préférences et archives/restauration sur l’appareil ; fichiers texte inclus dans les demandes.
-- Catalogue et mode maquette explicite pour tous les écrans. 38 vues liées aux API, 16 locales, 15 états/limites réels, 59 aperçus de services absents. Voir design/station-claire/IMPLEMENTATION-WEB.md.
+- UI Station claire publiée : 33 routes produit, logo/drone et navigation réelle. Les maquettes et les contrôles sans fonction ont été retirés du bundle.
+- Manifeste produit unique ; tests des destinations, images et bulles avec contenu sur petit écran. Voir ../specs/UI-OPERATIONNELLE.md et ../../design/station-claire/IMPLEMENTATION-WEB.md.
 - Sessions privées côté serveur ; aucun jeton API dans le navigateur.
 - Onboarding : création/connexion au compte MCP dans Nora, sans onglet externe, client Nora distinct,
   propriétaire unique, accès Mémoire/Projets/Coffre privés enregistrés. Leur
@@ -48,7 +48,7 @@
   routage de modèles/budgets avancés.
 - Installation complète depuis une seconde VM vierge : ce lot qualifie
   l’installation par étapes puis sa réexécution sur le serveur dédié.
-- Les 128 vues intégrées ne représentent pas 128 fonctions métier raccordées : les 59 aperçus restent identifiés et ne simulent pas de succès backend.
+- Les concepts futurs restent dans les sources de design ; aucune route produit ne les affiche en secours.
 - Synchronisation serveur des Prompts/préférences/archives et télémétrie réelle contexte, quotas et tokens. Le modèle par défaut est maintenant configurable.
 
 Le refus des MCP natifs dans l’adaptateur Codex reste en place tant que leurs

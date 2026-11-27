@@ -1,6 +1,7 @@
 # UI opérationnelle — spécification de livraison
 
-Statut : spécifiée avant implémentation. Demande de Jérôme du 27 novembre 2026 :
+Statut : implémentée et testée ; revue dans ../reviews/REVUE-NETTOYAGE-UI.md.
+Spécifiée avant implémentation (commit85a14e5). Demande de Jérôme du 27 novembre 2026 :
 retirer ce qui ne fonctionne pas ou n’est pas raccordé, réparer les visuels,
 planifier avant de coder et relire le code après implémentation.
 

@@ -9,19 +9,42 @@ import shutil
 import uuid
 
 
+
+def validate_product_build(source):
+    """Reject stale mockup bundles and mismatched product manifests."""
+    catalogue = json.loads((source / "assets/catalog.json").read_text())
+    coverage = json.loads((source / "assets/coverage.json").read_text())
+    if not isinstance(catalogue, list) or not catalogue:
+        raise ValueError("Empty product manifest")
+    identifiers = [entry.get("id") for entry in catalogue]
+    if (any(not isinstance(value, str) for value in identifiers)
+            or len(set(identifiers)) != len(identifiers)
+            or any(set(entry) != {"id", "title", "domain", "format"}
+                   for entry in catalogue)):
+        raise ValueError("Invalid product routes")
+    views = coverage.get("views", [])
+    if (coverage.get("screens") != len(catalogue)
+            or [view.get("id") for view in views] != identifiers
+            or any(view.get("mode") != "product" for view in views)
+            or (source / "assets/preview.js").exists()):
+        raise ValueError("Stale or inconsistent product build")
+    return catalogue
+
+
 def main():
     if os.geteuid() != 0:
         raise SystemExit("Run as root after building as the source owner")
     workspace = Path(__file__).resolve().parents[2]
     source = workspace / "apps/web/dist"
-    for name in ["index.html", "styles.css", "assets/main.js", "assets/catalog.json", "assets/design.css", "assets/design-kit.js", "assets/drone.png", "assets/logo.png"]:
+    for name in ["index.html", "styles.css", "assets/main.js", "assets/catalog.json", "assets/design.css", "assets/design-kit.js", "assets/drone.png", "assets/logo.png", "assets/icons.js", "assets/identity.js", "assets/coverage.json"]:
         if not (source / name).is_file():
             raise SystemExit("Build the web workspace first")
     if source.is_symlink() or any(p.is_symlink() for p in source.rglob("*")):
         raise SystemExit("Static build must not contain symlinks")
-    catalogue = json.loads((source / "assets/catalog.json").read_text())
-    if len(catalogue) != 128 or len({s["id"] for s in catalogue}) != 128:
-        raise SystemExit("Incomplete screen catalogue")
+    try:
+        catalogue = validate_product_build(source)
+    except (ValueError, KeyError, TypeError) as error:
+        raise SystemExit(str(error))
     link = Path("/var/www/neo-nora")  # Preserve the existing Caddy root.
     if not link.is_symlink():
         raise SystemExit("Existing static root is required; run the native installer first")
@@ -30,7 +53,7 @@ def main():
     release = Path("/var/www/nora-ui-releases") / stamp
     release.parent.mkdir(exist_ok=True, mode=0o755)
     shutil.copytree(source, release, ignore=shutil.ignore_patterns("*.map", "*.d.ts"))
-    metadata = {"at": stamp, "screens": 128, "styleSha256": hashlib.sha256((release / "styles.css").read_bytes()).hexdigest(), "catalogSha256": hashlib.sha256((release / "assets/catalog.json").read_bytes()).hexdigest(), "mainSha256": hashlib.sha256((release / "assets/main.js").read_bytes()).hexdigest()}
+    metadata = {"at": stamp, "screens": len(catalogue), "styleSha256": hashlib.sha256((release / "styles.css").read_bytes()).hexdigest(), "catalogSha256": hashlib.sha256((release / "assets/catalog.json").read_bytes()).hexdigest(), "mainSha256": hashlib.sha256((release / "assets/main.js").read_bytes()).hexdigest()}
     metadata["assetsSha256"] = {str(p.relative_to(release)): hashlib.sha256(p.read_bytes()).hexdigest() for p in release.rglob("*") if p.is_file() and p.suffix in (".js", ".css")}
     (release / "release.json").write_text(json.dumps(metadata) + "\n")
     for p in [release, *release.rglob("*")]:

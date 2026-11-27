@@ -12,7 +12,6 @@ export interface Preferences {
   name: string;
   scale: "normal" | "large";
   reduceMotion: boolean;
-  voiceReadback: boolean;
 }
 const prefix = "nora-station-v1:";
 function read<T>(name: string, fallback: T): T {
@@ -62,7 +61,6 @@ export function preferences(): Preferences {
     name: typeof p?.name === "string" ? p.name.slice(0, 70) : "Jérôme",
     scale: p?.scale === "large" ? "large" : "normal",
     reduceMotion: p?.reduceMotion === true,
-    voiceReadback: p?.voiceReadback === true,
   };
 }
 export function savePreferences(p: Preferences) {

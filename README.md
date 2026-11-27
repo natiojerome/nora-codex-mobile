@@ -1,9 +1,14 @@
 # Nora — socle du harness portable
 
 Assistante mobile autour de Codex CLI : données partagées par MCP, workspaces et
-skills locaux, moteur derrière un adaptateur. **Les 128 vues Station claire sont accessibles dans l’interface web.** Les conversations et missions utilisent l’API, les interactions locales fonctionnent sur l’appareil, les services non raccordés restent en aperçu signalé.
-[Interface](https://dev.natio.re) · [Catalogue des vues](https://dev.natio.re/#/catalogue) · [Raccordements et captures](design/station-claire/IMPLEMENTATION-WEB.md) · [Design de référence](design/station-claire/README.md).
-La [série QG studio antérieure](design/interfaces-detaillees/README.md) reste historique.
+skills locaux, moteur derrière un adaptateur. **L’interface expose 33 écrans
+utilisables, sans maquette ni contrôle non raccordé.** Les fonctions locales
+annoncent leur portée ; les services futurs sont absents de la navigation.
+
+[Interface](https://dev.natio.re) · [Spécification UI](docs/specs/UI-OPERATIONNELLE.md) ·
+[Plan d’action](docs/plans/NETTOYAGE-UI.md) · [Revue](docs/reviews/REVUE-NETTOYAGE-UI.md) ·
+[Parcours et captures](design/station-claire/IMPLEMENTATION-WEB.md).
+Les propositions de design antérieures restent dans design/, hors produit.
 
 ## Environnement de validation UI
 

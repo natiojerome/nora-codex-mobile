@@ -56,3 +56,17 @@ Ce projet construit une assistante mobile autour du moteur Codex CLI. Lire `CADR
 - Tester origine, cookie, usage unique et déconnexion après un changement d’authentification. Les liens d’accès sont des credentials temporaires : jamais en Git ou dans un rapport de test.
 - Les tests PostgreSQL peuvent utiliser --no-build pour contrôler des artefacts déjà compilés sans changer leurs propriétaires ; garder leur base temporaire dédiée.
 - Préserver les données /etc/nora et /var/lib/nora et les volumes lors des déploiements. Les limites mémoire/concurrence sont des réglages initiaux pour le serveur1Go.
+
+## Spécifications et revue avant livraison
+
+- Avant de modifier un parcours, établir son état réel puis écrire le périmètre,
+  les contrats, les états d’erreur et les critères de réception dans docs/specs.
+- Relier l’implémentation à un plan d’action concret. Ne pas ajouter de contrôle
+  visible sans effet local ou service réellement raccordé.
+- Le produit n’affiche aucune maquette en secours. Les routes et la navigation
+  viennent du manifeste produit ; les designs historiques restent hors bundle.
+- Après implémentation et tests, relire le diff et documenter les constats dans
+  docs/reviews. Corriger les défauts bloquants avant publication ; distinguer
+  une auto-revue d’une revue indépendante.
+- Vérifier les images et la géométrie sur petit écran avec des données remplies,
+  des noms longs et une réponse visible. Compter des routes ne suffit pas.

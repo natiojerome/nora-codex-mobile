@@ -251,3 +251,12 @@ ne désigne plus à tort une session existante. Conversations dispose d’une
 autorisation dédiée intégrée et d’une lecture paginée de l’historique partagé.
 Les nouveaux échanges restent locaux ; association aux workspaces, synchronisation
 avec baux et outils LLM sont encore à réaliser. Voir docs/PROJECTS-DATA.md.
+
+## UI réellement opérationnelle — demande du 27 novembre
+
+Jérôme exige de retirer les fonctions non raccordées de l’application, corriger
+les visuels, définir un plan et des specs avant le code, puis effectuer une revue.
+33 routes produit remplacent les 128 routes mêlant implémentation et maquettes.
+Aucun catalogue ou mode design public ; concepts historiques conservés hors bundle.
+Micro/photo, métriques vides, notifications sans livraison et menus futurs retirés.
+Spécification : docs/specs/UI-OPERATIONNELLE.md ; revue : docs/reviews/REVUE-NETTOYAGE-UI.md.

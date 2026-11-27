@@ -15,17 +15,15 @@ import {
   accountAction,
   submitAccount,
 } from "./account.js";
-import { loadCatalog, screenById, catalog, liveIds } from "./catalog.js";
+import { loadCatalog, screenById, catalog } from "./catalog.js";
 import { route, go } from "./router.js";
 import { state } from "./state.js";
-import { actual, catalogPage } from "./pages.js";
-import { preview, bindPreview, previewGo } from "./preview.js";
+import { actual } from "./pages.js";
 import { perform, submitForm, send, refresh, journal } from "./actions.js";
 import { request } from "./api.js";
 import { preferences } from "./store.js";
 import { notify, esc } from "./ui.js";
 const root = document.querySelector<HTMLDivElement>("#app")!;
-let renderingPreview = false;
 function applyHtml(markup: string) {
   const template = document.createElement("template");
   template.innerHTML = markup;
@@ -60,30 +58,21 @@ export function render() {
   document.documentElement.dataset.motion = pref.reduceMotion
     ? "reduced"
     : "system";
-  if (r.id === "catalogue") {
-    applyHtml(catalogPage());
-    document.title = "Toutes les interfaces · Nora";
-    renderingPreview = false;
-    return;
-  }
   if (!r.design && state.authenticated && state.account?.accountRequired) {
     if (
       (state.engine?.required ?? true) &&
       !["S037", "S016", "S040"].includes(r.id)
     ) {
-      renderingPreview = false;
       document.title = "Configurer Nora";
       applyHtml(enginePage());
       return;
     }
     if (r.id === "S002" && state.engine?.ready) {
-      renderingPreview = false;
       document.title = "Nora est configurée";
       applyHtml(enginePage(undefined, true));
       return;
     }
     if (["S055", "S060", "S121"].includes(r.id)) {
-      renderingPreview = false;
       document.title = "Fournisseurs et modèles · Nora";
       applyHtml(enginePage(screenById(r.id)!));
       return;
@@ -92,22 +81,22 @@ export function render() {
   if (
     !r.design &&
     state.account?.accountRequired &&
+    r.id !== "S125" &&
     (!state.authenticated || r.id === "S002" || r.id === "S001")
   ) {
-    renderingPreview = false;
     document.title = "Mon compte · Nora";
     applyHtml(onboarding());
     return;
   }
   const meta = screenById(r.id)!;
-  renderingPreview = r.design || !liveIds.has(r.id);
   document.title = meta.title + " · Nora";
   const oldContent = root.querySelector<HTMLElement>(".content");
   const oldScroll = oldContent?.scrollTop ?? 0;
   const same =
     oldContent?.closest<HTMLElement>("[data-screen]")?.dataset.screen === r.id;
-  applyHtml(renderingPreview ? preview(meta) : (actual(meta) ?? preview(meta)));
-  if (renderingPreview) bindPreview(root, meta);
+  const markup = actual(meta);
+  if (!markup) throw Error("Product route has no renderer: " + meta.id);
+  applyHtml(markup);
   if (same) {
     const content = root.querySelector(".content");
     if (content) content.scrollTop = oldScroll;
@@ -124,21 +113,10 @@ document.addEventListener("click", (event) => {
   if (!target) return;
   event.preventDefault();
   if (target.dataset.go) {
-    if (renderingPreview) previewGo(target.dataset.go);
-    else go(target.dataset.go);
+    go(target.dataset.go);
     return;
   }
   const name = target.dataset.action!;
-  if (name === "exit-preview") {
-    location.hash = "/" + (liveIds.has(route().id) ? route().id : "S003");
-    return;
-  }
-  if (renderingPreview && !target.closest("dialog") && name !== "back") {
-    notify(
-      "Aperçu de l’interface : ce service n’est pas encore raccordé. Aucune action réelle n’a été exécutée.",
-    );
-    return;
-  }
   if (name === "reload") {
     location.reload();
     return;
@@ -170,10 +148,6 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
-  if (renderingPreview) {
-    notify("Aperçu : aucune donnée n’a été enregistrée.");
-    return;
-  }
   if (form.id.startsWith("data-")) {
     void submitData(form, render).catch(error);
     return;
@@ -200,8 +174,7 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
-  if (renderingPreview || el.closest("#account-form,.engine-form,.data-form"))
-    return;
+  if (el.closest("#account-form,.engine-form,.data-form")) return;
   if (el.id === "prompt") {
     state.draft = el.value;
     sessionStorage.setItem("nora-draft", state.draft);
@@ -227,6 +200,17 @@ document.addEventListener("input", (event) => {
 async function navigate() {
   if (!catalog.length) return;
   const r = route();
+  const current = new URLSearchParams(location.hash.split("?")[1] ?? "");
+  const rawId = location.hash.slice(1).split("?")[0]?.replace(/^\//, "");
+  if (rawId !== r.id || current.has("design")) {
+    current.delete("design");
+    const query = current.toString();
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + "#/" + r.id + (query ? "?" + query : ""),
+    );
+  }
   if (
     state.authenticated &&
     !r.design &&
@@ -256,6 +240,7 @@ async function navigate() {
   )
     state.session = newSession();
   render();
+  root.querySelector(".content")?.scrollTo(0, 0);
   if (r.id === "S040" && !r.design) {
     try {
       await journal();

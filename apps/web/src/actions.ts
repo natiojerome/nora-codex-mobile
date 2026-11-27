@@ -7,6 +7,7 @@ import { state, type Capabilities, type Event } from "./state.js";
 import { go, route } from "./router.js";
 import {
   preferences,
+  title,
   savePreferences,
   prompts,
   savePrompt,
@@ -167,6 +168,8 @@ export async function send(render: () => void, verifiedRetry = false) {
       pending.key,
     );
     if (state.session) bindNewSession(state.session, mission.sessionId);
+    if (!pending.payload.sessionId && !title(mission.sessionId))
+      rename(mission.sessionId, pending.draft.slice(0, 80));
     state.session = mission.sessionId;
     state.selectedMission = mission.id;
     state.missions.push(mission);
@@ -242,14 +245,8 @@ export async function perform(
       }
       panel(
         "Connexion",
-        "<p>Ouvre ton lien personnel d’accès dans ce navigateur. La page dev.natio.re seule affiche l’aperçu public.</p><p>Le lien est temporaire et à usage unique. Une session ouverte reste privée.</p>",
+        "<p>Ouvre ton lien personnel d’accès dans ce navigateur. La page de connexion ne donne pas accès aux données privées.</p><p>Le lien est temporaire et à usage unique. Une session ouverte reste privée.</p>",
       );
-      return;
-    case "voice":
-      go("S098");
-      return;
-    case "photo":
-      notify("L’envoi d’images n’est pas encore raccordé au moteur.");
       return;
     case "new-chat":
       state.session = newSession();
@@ -277,10 +274,6 @@ export async function perform(
         await navigator.clipboard.writeText(text);
         notify("Copié.");
       }
-      return;
-    case "response-details":
-      if (id) state.selectedMission = id;
-      go("S119", { mission: id });
       return;
     case "retry":
       if (!m) return;
@@ -414,21 +407,6 @@ export async function perform(
         notify("Prompt supprimé sur cet appareil.");
       }
       return;
-    case "font": {
-      const p = preferences();
-      savePreferences({
-        ...p,
-        scale: p.scale === "normal" ? "large" : "normal",
-      });
-      render();
-      return;
-    }
-    case "motion": {
-      const p = preferences();
-      savePreferences({ ...p, reduceMotion: !p.reduceMotion });
-      render();
-      return;
-    }
     case "rename":
       if (state.session)
         panel(
@@ -460,17 +438,6 @@ export async function perform(
     case "export":
       download();
       return;
-    case "notifications":
-      if (!("Notification" in window)) {
-        notify("Notifications non prises en charge dans ce navigateur.");
-        return;
-      }
-      notify(
-        (await Notification.requestPermission()) === "granted"
-          ? "Notifications autorisées pour ce navigateur. Le push en arrière-plan reste à raccorder."
-          : "Notifications non autorisées.",
-      );
-      return;
     case "logout":
       await request("/logout", "POST");
       resetAccountFlow();
@@ -492,9 +459,7 @@ export async function perform(
       render();
       return;
     default:
-      notify(
-        "Ce service n’est pas encore raccordé. Cette vue reste un aperçu de l’interface.",
-      );
+      notify("Cette action n’est pas disponible.");
   }
 }
 export function submitForm(form: HTMLFormElement, render: () => void) {

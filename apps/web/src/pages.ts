@@ -1,5 +1,5 @@
 import { dataPage, dataRoute, sharedHistory } from "./remote-data.js";
-import { catalog, liveIds, type Screen } from "./catalog.js";
+import { navigation, type Screen } from "./catalog.js";
 import { state } from "./state.js";
 import { route, href } from "./router.js";
 import { prompts, preferences, archived } from "./store.js";
@@ -15,40 +15,17 @@ import {
   missionRows,
   sessionTitle,
   message,
-  counters,
   selected,
   input,
   stamp,
   busy,
 } from "./components.js";
 const localNote = () =>
-  note(
-    "Ces préférences et Prompts sont conservés sur cet appareil. Ils ne sont pas encore synchronisés avec le serveur.",
-  );
-const metrics = () =>
-  empty(
-    "Données non communiquées",
-    "Le moteur raccordé ne fournit actuellement ni le contexte utilisé, ni les quotas, ni les prochains resets à cette interface. Aucune estimation n’est affichée.",
-  ) + link("S085", "Voir les capacités du moteur", "server");
+  note("Les préférences et Prompts sont enregistrés sur cet appareil.");
 function menu() {
   return (
-    `<div class="menu-profile"><img src="/assets/drone.png" alt=""><div><h2>${esc(preferences().name)}</h2><p>${state.authenticated ? "Espace privé connecté" : "Aperçu public"}</p></div></div>` +
-    [
-      ["S019", "Conversations", "book"],
-      ["S007", "Projets", "folder"],
-      ["S013", "Mes demandes", "check"],
-      ["S031", "Agents", "team"],
-      ["S049", "Tâches et routines", "calendar"],
-      ["S052", "Workflows", "link"],
-      ["S043", "Skills", "puzzle"],
-      ["S109", "Prompts", "file"],
-      ["S061", "Connexions", "link"],
-      ["S055", "Modèles et fournisseurs", "cpu"],
-      ["S079", "Réglages", "sliders"],
-    ]
-      .map(([id, label, ico]) => link(id!, label!, ico!))
-      .join("") +
-    `<div class="divider"></div>${link("catalogue", "Toutes les interfaces · 128 écrans", "layers")}` +
+    `<div class="menu-profile"><img src="/assets/drone.png" alt=""><div><h2>${esc(preferences().name)}</h2><p>${state.authenticated ? "Espace privé connecté" : "Connexion requise"}</p></div></div>` +
+    navigation.map(([id, label, ico]) => link(id!, label!, ico!)).join("") +
     (state.authenticated
       ? action("logout", "Se déconnecter", "lock")
       : action("connection", "Comment me connecter ?", "lock"))
@@ -75,6 +52,13 @@ function promptList(currentOnly = false) {
 }
 function promptForm(edit: boolean) {
   const p = edit ? prompts().find((x) => x.id === route().prompt) : undefined;
+  if (edit && !p)
+    return (
+      empty(
+        "Choisis un prompt à modifier",
+        "Ouvre la bibliothèque de Prompts.",
+      ) + link("S109", "Prompts", "file")
+    );
   return (
     localNote() +
     `<form id="prompt-form" data-prompt="${esc(p?.id ?? "")}">${input("name", "Nom du prompt", p?.name ?? "", "text", true)}${input("body", "Contenu du prompt", p?.body ?? "", "textarea", true)}<label class="field"><span>Usage</span><select name="usage"><option value="insert" ${p?.usage !== "active" ? "selected" : ""}>À insérer dans le brouillon</option><option value="active" ${p?.usage === "active" ? "selected" : ""}>Pour la conversation</option></select></label><label class="field"><span>Portée</span><select name="scope"><option value="personal" ${p?.scope !== "conversation" ? "selected" : ""}>Mes conversations sur cet appareil</option><option value="conversation" ${p?.scope === "conversation" ? "selected" : ""}>Cette conversation uniquement</option></select></label><button type="submit" class="button primary">Enregistrer le prompt</button>${p ? `<button type="button" class="button text" data-action="delete-prompt" data-prompt="${p.id}">Supprimer</button>` : ""}</form>`
@@ -84,48 +68,18 @@ function conversation() {
   const history = state.missions
     .filter((m) => m.sessionId === state.session)
     .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
-  return (
-    counters() +
-    (history.length
-      ? history.map((m) => message(m, true) + message(m, false)).join("")
-      : `<div class="chat-empty"><img src="/assets/drone.png" alt=""><h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p><small>Espace de test · lecture seule</small></div>`)
-  );
+  return history.length
+    ? history.map((m) => message(m, true) + message(m, false)).join("")
+    : `<div class="chat-empty"><img src="/assets/drone.png" alt=""><h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p><small>Espace de test · lecture seule</small></div>`;
 }
 function detail() {
   const m = selected();
   return m
-    ? `<span class="badge">${esc(statuses[m.status] ?? m.status)}</span><h2>${esc(m.prompt)}</h2><p>${esc(stamp(m.createdAt))}</p>${m.result ? `<article class="doc"><p class="result-text">${esc(m.result)}</p></article>` : note(m.errorCode ? "La demande s’est interrompue : " + m.errorCode : "Le résultat n’est pas encore disponible.")}${link("S021", "Ouvrir la conversation", "book", { session: m.sessionId, mission: m.id })}${link("S040", "Ouvrir le journal", "terminal", { mission: m.id })}${link("S119", "Détail de la réponse", "cpu", { mission: m.id })}${busy(m) ? action("cancel", "Arrêter cette demande", "stop") : action("retry", "Relancer cette demande", "refresh")}`
+    ? `<span class="badge">${esc(statuses[m.status] ?? m.status)}</span><h2>${esc(m.prompt)}</h2><p>${esc(stamp(m.createdAt))}</p>${m.result ? `<article class="doc"><p class="result-text">${esc(m.result)}</p></article>` : note(m.errorCode ? "La demande s’est interrompue : " + m.errorCode : "Le résultat n’est pas encore disponible.")}${link("S021", "Ouvrir la conversation", "book", { session: m.sessionId, mission: m.id })}${link("S040", "Ouvrir le journal", "terminal", { mission: m.id })}${busy(m) ? action("cancel", "Arrêter cette demande", "stop") : action("retry", "Relancer cette demande", "refresh")}`
     : empty(
         "Aucune demande sélectionnée",
         "Retrouve une demande dans Activité.",
       ) + link("S037", "Voir l’activité", "activity");
-}
-export function catalogPage() {
-  const groups = [...new Set(catalog.map((s) => s.domain))];
-  const html = `<p class="lead">128 écrans Station claire. Les aperçus affichent les maquettes avec des données d’exemple ; les écrans actifs utilisent les données disponibles.</p><label class="field"><span>Trouver un écran</span><input id="catalog-search" type="search" placeholder="Conversation, voix, Prompts…"></label>${groups
-    .map(
-      (group) =>
-        `<section class="catalog-group"><h2>${esc(group)}</h2>${catalog
-          .filter((s) => s.domain === group)
-          .map(
-            (s) =>
-              `<a class="catalog-entry" data-name="${esc((s.title + " " + s.id + " " + s.domain).toLowerCase())}" href="${href(s.id)}"><span>${s.id} · ${esc(s.title)}</span><small>${liveIds.has(s.id) ? "Vue active" : "Aperçu"}</small></a>`,
-          )
-          .join("")}</section>`,
-    )
-    .join("")}`;
-  return frame(
-    {
-      id: "catalogue",
-      title: "Toutes les interfaces",
-      domain: "Réglages",
-      format: "mobile",
-      html: "",
-      destinations: [],
-    },
-    html,
-    { private: false },
-  );
 }
 export function actual(meta: Screen): string | null {
   if (dataRoute(meta.id)) return dataPage(meta);
@@ -145,7 +99,6 @@ export function actual(meta: Screen): string | null {
         ) + action("connection", "Comment me connecter ?", "lock");
       break;
     case "S001":
-    case "S126":
       publicPage = true;
       body =
         access() +
@@ -163,7 +116,6 @@ export function actual(meta: Screen): string | null {
         link("S079", "Mes préférences", "sliders");
       break;
     case "S003":
-    case "S097":
       publicPage = true;
       pageTitle = "Le QG";
       body =
@@ -171,8 +123,8 @@ export function actual(meta: Screen): string | null {
         (state.authenticated
           ? `<section class="card soft"><h3>Suivi des demandes</h3><p>${state.missions.filter(busy).length} en cours parmi les demandes chargées</p>${link("S037", "Voir l’activité", "activity")}</section>${state.missions.length ? `<h3>Dernièrement</h3>${missionRows(state.missions.slice(-3).reverse())}` : empty("On commence ?", "Ta première demande apparaîtra ici.")}`
           : access());
-      body = `<div class="home-dashboard"><div>${body}</div><aside class="desktop-home-panel"><img src="/assets/drone.png" alt=""><h2>Parler à Nora</h2><p>Confie une demande, fais le point ou reprends une conversation.</p>${action("voice", "Démarrer la voix", "mic", "primary")}${link("S021", "Écrire à Nora", "pen")}${link("S019", "Mes conversations", "book")}</aside></div>`;
-      footer = `<footer class="footer">${action("voice", "Parler à Nora", "mic", "primary")}${link("S021", "Écrire à Nora", "pen")}</footer>`;
+      body = `<div class="home-dashboard"><div>${body}</div><aside class="desktop-home-panel"><img src="/assets/drone.png" alt=""><h2>Écrire à Nora</h2><p>Confie une demande, fais le point ou reprends une conversation.</p>${link("S021", "Écrire à Nora", "pen")}${link("S019", "Mes conversations", "book")}</aside></div>`;
+      footer = `<footer class="footer"><a class="button primary" href="${href("S122")}">${icon("pen", 20)}Écrire à Nora</a></footer>`;
       break;
     case "S006":
       body = menu();
@@ -181,7 +133,6 @@ export function actual(meta: Screen): string | null {
     case "S004":
       body = `<label class="field"><span>Rechercher dans les demandes chargées</span><input id="mission-search" type="search"></label><div id="mission-list">${missionRows(state.missions)}</div>`;
       break;
-    case "S005":
       body = state.missions.length
         ? missionRows(state.missions.filter((m) => !busy(m)).reverse())
         : empty(
@@ -189,13 +140,8 @@ export function actual(meta: Screen): string | null {
             "Les résultats de tes demandes apparaîtront ici.",
           );
       break;
-    case "S007":
-    case "S009":
-      body = `<p class="lead">Un espace est raccordé au moteur.</p><section class="card"><h2>Espace de test</h2><span class="badge">Lecture seule</span><p>Interroge les fichiers de démonstration sans les modifier.</p>${link("S122", "Ouvrir une conversation", "book")}</section>${note("Les projets MCP ne sont pas encore raccordés à cette interface.")}${link("S008", "Voir la création de projet · aperçu", "folder")}`;
-      break;
-    case "S013":
     case "S037":
-      pageTitle = meta.id === "S013" ? "Mes demandes" : "Activité";
+      pageTitle = "Activité";
       body = state.missions.length
         ? missionRows([...state.missions].reverse())
         : empty(
@@ -206,8 +152,7 @@ export function actual(meta: Screen): string | null {
         ? action("load-more", "Charger d’autres demandes", "plus")
         : "";
       break;
-    case "S019":
-    case "S024": {
+    case "S019": {
       const ids = [...new Set(state.missions.map((m) => m.sessionId))].filter(
         (id) =>
           state.showArchived
@@ -239,11 +184,8 @@ export function actual(meta: Screen): string | null {
           : "");
       break;
     }
-    case "S020":
     case "S122":
     case "S021":
-    case "S022":
-    case "S023":
       chat = true;
       pageTitle =
         state.authenticated && state.session
@@ -251,21 +193,8 @@ export function actual(meta: Screen): string | null {
           : "Nouvelle conversation";
       body = conversation();
       break;
-    case "S016":
     case "S039":
-    case "S041":
-    case "S042":
-    case "S094":
-    case "S095":
-    case "S096":
       body = detail();
-      break;
-    case "S038":
-      body =
-        empty(
-          "Capacité gérée côté serveur",
-          "La file applique les limites de l’installation. Cette interface ne reçoit pas encore le détail des plafonds.",
-        ) + link("S037", "Voir les demandes", "activity");
       break;
     case "S040":
       body = state.events.length
@@ -280,17 +209,9 @@ export function actual(meta: Screen): string | null {
             "Ouvre une demande puis son journal.",
           );
       break;
-    case "S059":
-    case "S117":
-    case "S118":
-    case "S123":
-      body = metrics();
-      break;
-    case "S067":
-    case "S068":
     case "S115":
       body =
-        `<p class="lead">Les fichiers restent dans ce navigateur jusqu’à l’envoi de la demande.</p><div class="actions">${action("choose-file", "Fichier texte", "attach", "primary")}${action("photo", "Photo", "image")}</div>` +
+        `<p class="lead">Les fichiers restent dans ce navigateur jusqu’à l’envoi de la demande.</p><div class="actions">${action("choose-file", "Fichier texte", "attach", "primary")}</div>` +
         (state.attachments.length
           ? state.attachments
               .map(
@@ -302,50 +223,12 @@ export function actual(meta: Screen): string | null {
               "Aucun fichier joint",
               "Texte, Markdown, code, CSV ou JSON · 100 Ko maximum par fichier.",
             )) +
-        note(
-          "Les photos et l’envoi d’images nécessitent un moteur compatible ; ils ne sont pas encore disponibles.",
-        ) +
         link("S021", "Revenir au message", "book");
       break;
-    case "S069":
-      body = state.attachments.length
-        ? state.attachments
-            .map(
-              (f) =>
-                `<article class="doc"><h2>${esc(f.name)}</h2><pre class="code">${esc(f.text)}</pre></article>`,
-            )
-            .join("")
-        : selected()?.result
-          ? `<article class="doc"><pre class="result-text">${esc(selected()?.result)}</pre></article>`
-          : empty(
-              "Aucun document ouvert",
-              "Joins un fichier texte ou ouvre un résultat.",
-            );
-      break;
     case "S079":
-    case "S100":
       body =
         localNote() +
-        `<form id="preferences-form">${input("name", "Nom affiché", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer sur cet appareil</button></form>${link("S080", "Apparence", "image")}${link("S081", "Accessibilité", "eye")}${link("S082", "Notifications", "bell")}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}${link("catalogue", "Toutes les interfaces", "layers")}`;
-      break;
-    case "S080":
-    case "S081":
-      publicPage = true;
-      body =
-        empty(
-          "Station claire",
-          "Thème lumineux, texte ajustable et préférence de mouvement respectée.",
-        ) +
-        action("font", "Basculer la taille du texte", "eye") +
-        action("motion", "Basculer les animations", "sliders") +
-        localNote();
-      break;
-    case "S082":
-      body =
-        empty(
-          "Notifications de cet onglet",
-          "Les notifications sont limitées au navigateur ouvert. Les notifications push mobiles ne sont pas encore raccordées.",
-        ) + action("notifications", "Autoriser les notifications", "bell");
+        `<form id="preferences-form">${input("name", "Nom affiché", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer sur cet appareil</button></form>${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
       break;
     case "S083":
       body =
@@ -354,14 +237,12 @@ export function actual(meta: Screen): string | null {
           "Le cookie de session est privé et inaccessible au JavaScript. La liste des autres appareils n’est pas encore disponible.",
         ) + action("logout", "Se déconnecter de ce navigateur", "lock");
       break;
-    case "S084":
     case "S116":
     case "S121":
-      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${link("S121", "Modèle · configuration serveur", "cpu")}${link("S043", "Skills · aperçu", "puzzle")}${link("S066", "Outils · aperçu", "tool")}${note("Lecture seule. Le fournisseur et le modèle par défaut se règlent dans Modèles. Les outils et autorisations avancés restent à raccorder.")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}`;
+      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${link("S121", "Modèle · configuration serveur", "cpu")}${note("Les demandes sont exécutées en lecture seule. Le fournisseur et le modèle par défaut se règlent dans Modèles.")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}`;
       break;
     case "S085":
-    case "S088":
-      body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p><p>Voix : non raccordée</p><p>Outils MCP : non raccordés au moteur</p></section>${link("S055", "Fournisseurs et modèles", "cpu")}${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
+      body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p></section>${link("S055", "Fournisseurs et modèles", "cpu")}${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
       break;
     case "S089":
       body =
@@ -369,31 +250,6 @@ export function actual(meta: Screen): string | null {
           "Exporter tes données chargées",
           "Le fichier contient les demandes et réponses actuellement chargées. Charge les pages précédentes si tu veux un historique plus complet.",
         ) + action("export", "Télécharger l’export JSON", "download");
-      break;
-    case "S091":
-      body =
-        empty(
-          "Aucun projet MCP raccordé",
-          "L’espace de test reste disponible pour essayer le moteur.",
-        ) + link("S007", "Ouvrir les projets", "folder");
-      break;
-    case "S093":
-      body =
-        empty(
-          navigator.onLine ? "Connexion réseau présente" : "Tu es hors ligne",
-          navigator.onLine
-            ? "Si une demande échoue, réessaie après vérification. Le brouillon reste conservé."
-            : "Le brouillon est conservé dans ce navigateur. Aucun envoi n’est tenté tant que la connexion manque.",
-        ) + action("refresh", "Vérifier la connexion", "wifi");
-      break;
-    case "S098":
-      body =
-        empty(
-          "La voix n’est pas encore raccordée",
-          "Tu peux utiliser le clavier dès maintenant. Le micro sera activé uniquement après ton geste et l’autorisation de ton téléphone.",
-        ) +
-        link("S021", "Continuer par écrit", "pen") +
-        link("S026", "Voir l’interface vocale · aperçu", "mic");
       break;
     case "S109":
     case "S113":
@@ -413,36 +269,10 @@ export function actual(meta: Screen): string | null {
           ) + link("S109", "Prompts", "file");
       break;
     }
-    case "S114":
-      body =
-        note(
-          "La portée se choisit dans l’éditeur : tes conversations sur cet appareil, ou cette conversation uniquement.",
-        ) + link("S109", "Ouvrir les Prompts", "file");
-      break;
-    case "S119":
-      body =
-        metrics() +
-        note(
-          "La durée affichée dans une réponse terminée correspond au temps entre la création et la dernière mise à jour, attente comprise. Fournisseur, modèle et tokens ne sont pas encore communiqués.",
-        );
-      break;
-    case "S120":
-      body = detail();
-      break;
-    case "S127":
-      body =
-        link("S122", "Nouvelle conversation", "newchat") +
-        link("S109", "Prompts", "file") +
-        link("S115", "Ajouter du contenu", "attach") +
-        link("S117", "Contexte et quotas", "cpu") +
-        link("S116", "Réglages de conversation", "sliders");
-      break;
     case "S128":
       body =
         action("rename", "Renommer cette conversation", "pen") +
         link("S113", "Prompts", "file") +
-        link("S117", "Contexte", "file") +
-        link("S118", "Quotas et resets", "clock") +
         action("export", "Exporter les demandes chargées", "download") +
         action("archive", "Archiver sur cet appareil", "folder");
       break;
@@ -459,21 +289,6 @@ export function actual(meta: Screen): string | null {
     chat,
     private: !publicPage,
     footer,
-    noNav: [
-      "S110",
-      "S111",
-      "S112",
-      "S114",
-      "S115",
-      "S116",
-      "S117",
-      "S118",
-      "S119",
-      "S120",
-      "S121",
-      "S123",
-      "S125",
-      "S126",
-    ].includes(meta.id),
+    noNav: ["S039", "S040", "S085", "S125"].includes(meta.id),
   });
 }

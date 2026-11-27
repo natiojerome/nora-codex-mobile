@@ -55,7 +55,7 @@ const keys = new Map();
 try {
   await mkdir("qualification/ui/station", { recursive: true });
   const context = await browser.newContext({
-    viewport: { width: 360, height: 780 },
+    viewport: { width: 320, height: 568 },
     permissions: ["clipboard-read", "clipboard-write"],
   });
   await context.route("**/ui/**", async (r) => {
@@ -68,7 +68,58 @@ try {
         contentType: "application/json",
         body: JSON.stringify(body),
       });
-    if (name === "/session") return fulfill({ authenticated });
+    if (name === "/session")
+      return fulfill({
+        authenticated,
+        accountRequired: true,
+        configured: true,
+        account: {
+          id: "20000000-0000-4000-8000-000000000001",
+          email: "fixture@example.test",
+        },
+      });
+    if (name === "/engine")
+      return fulfill({
+        required: false,
+        ready: true,
+        available: true,
+        version: "0.167.0",
+        login: null,
+        profile: {
+          provider: "chatgpt",
+          model: "fixture-model",
+          effort: "medium",
+          name: "Jérôme",
+          timezone: "Europe/Paris",
+        },
+        providers: [
+          { id: "chatgpt", name: "ChatGPT", configured: true, connected: true },
+        ],
+      });
+    if (name === "/engine/models")
+      return fulfill([
+        {
+          id: "fixture-model",
+          name: "Modèle de qualification",
+          efforts: ["medium"],
+          defaultEffort: "medium",
+          isDefault: true,
+          source: "codex",
+        },
+      ]);
+    if (name === "/projects") return fulfill({ items: [], nextCursor: null });
+    if (name === "/data/status")
+      return fulfill({
+        services: [
+          { id: "projects", configured: true, connected: true, tools: 13 },
+          {
+            id: "conversations",
+            configured: false,
+            connected: false,
+            tools: 0,
+          },
+        ],
+      });
     if (name === "/logout") {
       authenticated = false;
       return fulfill({ ok: true });
@@ -143,46 +194,83 @@ try {
   });
   await page.goto(origin, { waitUntil: "networkidle" });
   await expect(page.locator('[data-screen="S003"]')).toBeVisible();
-  for (const meta of screens) {
-    await page.evaluate(
-      (id) => (location.hash = "/" + id + "?design=1"),
-      meta.id,
-    );
-    await expect(page.locator(`[data-screen="${meta.id}"]`)).toBeVisible();
-    await expect(page.locator(".preview-label")).toBeVisible();
-    await expect(page.locator(".masthead img[alt=Nora]")).toHaveCount(1);
-    if (
-      !(await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ))
-    )
-      throw Error("Overflow " + meta.id);
-    if (await page.locator("[style]").count())
-      throw Error("Inline styles under CSP " + meta.id);
-    report.routes.push({ id: meta.id, design: true });
-    if (report.routes.length % 24 === 0)
-      console.log(`${report.routes.length}/128 design routes checked`);
-  }
-  await page.setViewportSize({ width: 320, height: 568 });
+  const ids = new Set(screens.map((s) => s.id));
+  expect(screens.length).toBe(33);
+  expect(screens.every((s) => !("html" in s) && !("destinations" in s))).toBe(
+    true,
+  );
+  const assetFailures = [];
+  page.on("response", (r) => {
+    if (r.url().includes("/assets/") && r.status() >= 400)
+      assetFailures.push(r.url());
+  });
   for (const meta of screens) {
     await page.evaluate((id) => (location.hash = "/" + id), meta.id);
-    await expect(page.locator(`[data-screen="${meta.id}"]`)).toBeVisible();
-    if (
-      !(await page.evaluate(
+    await expect(page.locator(".actual")).toBeVisible();
+    expect(
+      await page
+        .locator(
+          ".preview-mode,.preview-label,.instrument-rail,[data-action=voice],[data-action=photo],[data-action=notifications]",
+        )
+        .count(),
+    ).toBe(0);
+    const links = await page
+      .locator('a[href^="#/"],[data-go]')
+      .evaluateAll((els) =>
+        els.map(
+          (el) =>
+            el.getAttribute("data-go") ??
+            el.getAttribute("href")?.slice(2).split("?")[0],
+        ),
+      );
+    for (const id of links)
+      expect(
+        ids.has(id),
+        "Unavailable destination " + id + " on " + meta.id,
+      ).toBe(true);
+    expect(
+      await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
-      ))
-    )
-      throw Error("Actual route overflow " + meta.id);
-    if (
-      !(await page
+      ),
+    ).toBe(true);
+    expect(
+      await page
         .locator(".content")
         .evaluateAll((els) =>
           els.every((el) => el.scrollWidth <= el.clientWidth + 1),
-        ))
-    )
-      throw Error("Inner content overflow " + meta.id);
+        ),
+    ).toBe(true);
+    expect(await page.locator("[style]").count()).toBe(0);
+    await page.locator(".masthead img[alt=Nora]").waitFor();
+    expect(
+      await page
+        .locator("img")
+        .evaluateAll((images) =>
+          images.every((i) => i.complete && i.naturalWidth > 0),
+        ),
+    ).toBe(true);
+    report.routes.push({ id: meta.id, mode: "product" });
   }
-  report.normalRoutes = 128;
+  for (const id of [
+    "catalogue",
+    "S026",
+    "S031",
+    "S043",
+    "S049",
+    "S052",
+    "S073",
+    "S082",
+    "S117",
+    "S118",
+  ]) {
+    await page.evaluate((id) => (location.hash = "/" + id + "?design=1"), id);
+    await expect(page.locator('[data-screen="S003"]')).toBeVisible();
+    expect(page.url()).not.toContain("design=");
+  }
+  report.removedRoutesCannotOpenPreviews = true;
+  report.assetsLoaded = true;
+  expect(assetFailures).toEqual([]);
+  report.normalRoutes = screens.length;
   report.innerContentOverflowChecked = true;
   report.normalViewport = { width: 320, height: 568 };
   await page.setViewportSize({ width: 360, height: 780 });
@@ -281,10 +369,30 @@ try {
     )
   )
     throw Error("Active prompt not applied");
+  await expect(page.locator(".topbar h1")).toContainText(
+    "Demande de qualification",
+  );
+  await expect(page.locator(".topbar h1")).not.toContainText("Prompts actifs");
+  await expect(page.locator(".message-head time").first()).toContainText(
+    "14:00",
+  );
+  report.humanTitleAndConfiguredTimezone = true;
   report.activePromptScoped = true;
   report.copy = true;
   report.promptInsertAndPersistence = true;
   report.ambiguousSendIdempotentAfterReload = true;
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "nora-station-v1:preferences",
+      JSON.stringify({
+        name: "Jérôme Natio au nom très long pour tester",
+        scale: "normal",
+        reduceMotion: true,
+      }),
+    ),
+  );
+  await page.evaluate(() => (location.hash = "/S128"));
+  await page.evaluate(() => (location.hash = "/S021"));
   for (const [width, height] of [
     [320, 568],
     [360, 648],
@@ -299,10 +407,75 @@ try {
       ))
     )
       throw Error("Conversation overflow " + width);
+    const geometry = await page
+      .locator(".message-head")
+      .evaluateAll((headers) =>
+        headers.every((h) => {
+          const bounds = h.getBoundingClientRect();
+          const parts = [...h.children].map((e) => e.getBoundingClientRect());
+          return (
+            parts.every(
+              (p) => p.left >= bounds.left - 1 && p.right <= bounds.right + 1,
+            ) && parts.slice(1).every((p, i) => p.left >= parts[i].right - 1)
+          );
+        }),
+      );
+    expect(geometry, "Message header overlap at " + width).toBe(true);
+    const topbarFits = await page.locator(".topbar").evaluate((bar) => {
+      const b = bar.getBoundingClientRect();
+      return [...bar.querySelectorAll("h1,.context")].every((el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.top >= b.top - 1 &&
+          r.bottom <= b.bottom + 1 &&
+          r.left >= b.left - 1 &&
+          r.right <= b.right + 1
+        );
+      });
+    });
+    expect(topbarFits, "Conversation title clipped at " + width).toBe(true);
+
+    expect(await page.locator(".message-meta").innerText()).toContain(
+      "Durée totale",
+    );
     const input = await page.locator("#prompt").boundingBox();
     if (input.y < 0 || input.y + input.height > height)
       throw Error("Composer out of viewport");
   }
+  await page.evaluate(() => (location.hash = "/S115"));
+  const chooser = page.waitForEvent("filechooser");
+  await page
+    .getByRole("button", { name: "Fichier texte", exact: true })
+    .click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "qualification.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from("Contenu synthétique"),
+  });
+  await expect(
+    page.getByRole("heading", { name: "qualification.md", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Revenir au message", exact: false })
+    .click();
+  await expect(page.locator(".attached-files")).toContainText(
+    "qualification.md",
+  );
+  await page.locator(".attached-files [data-action=remove-file]").click();
+  await expect(page.locator(".attached-files")).toHaveCount(0);
+  report.textAttachmentWorks = true;
+  await expect(page.locator("#notice")).not.toHaveClass(/visible/, {
+    timeout: 7000,
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.screenshot({
+    path: "qualification/ui/station/conversation-320.png",
+  });
+  await page.evaluate(() => (location.hash = "/S006"));
+  await page.screenshot({ path: "qualification/ui/station/menu-320.png" });
+  await page.evaluate(() => (location.hash = "/S021"));
   await page.setViewportSize({ width: 360, height: 780 });
   await page.screenshot({
     path: "qualification/ui/station/conversation-fixture.png",
@@ -311,10 +484,30 @@ try {
   await page.screenshot({ path: "qualification/ui/station/menu.png" });
   await page.evaluate(() => (location.hash = "/S003"));
   await page.screenshot({ path: "qualification/ui/station/home-fixture.png" });
-  await page.evaluate(() => (location.hash = "/S021?design=1"));
-  await page.screenshot({
-    path: "qualification/ui/station/conversation-design.png",
-  });
+  await page.evaluate(
+    () =>
+      (location.hash = "/S039?mission=10000000-0000-4000-8000-000000000099"),
+  );
+  await expect(
+    page.getByRole("heading", {
+      name: "Aucune demande sélectionnée",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Réponse de qualification, sans appel modèle.", {
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  report.missingMissionDoesNotShowAnother = true;
+  await page.evaluate(() => (location.hash = "/S111"));
+  await expect(
+    page.getByRole("heading", {
+      name: "Choisis un prompt à modifier",
+      exact: true,
+    }),
+  ).toBeVisible();
+  report.missingPromptHasSelectionState = true;
   await page.evaluate(() => (location.hash = "/S083"));
   await page
     .getByRole("button", {
@@ -325,9 +518,14 @@ try {
   await page.evaluate(() => (location.hash = "/S109"));
   await expect(page.locator(".prompt-item")).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { name: "Ton espace est privé" }),
+    page.getByRole("button", { name: "J’ai déjà un compte", exact: true }),
   ).toBeVisible();
   report.logoutHidesPrivateData = true;
+  await page.evaluate(() => (location.hash = "/S125"));
+  await expect(
+    page.getByRole("heading", { name: /Ce lien a expiré/ }),
+  ).toBeVisible();
+  report.expiredLinkHasRealPublicState = true;
   if (report.errors.length) throw Error("Browser/CSP errors");
   report.passed = true;
 } finally {

@@ -40,7 +40,8 @@ choix du propriétaire. Aucun compte ChatGPT n’est connecté implicitement.
 
 ## Accès à l’interface
 
-Le QG public permet la revue visuelle. Les missions exigent une session privée.
+L’application expose uniquement les parcours produit. La connexion au compte MCP
+et une session privée sont nécessaires ; aucun catalogue de maquettes public.
 L’opérateur émet un lien personnel, valable30 minutes et utilisable une seule fois :
 
 ```bash
