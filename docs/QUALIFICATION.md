@@ -535,3 +535,19 @@ locaux, sélection agent/skills/personnalité et connexion/reprise vérifiés à
 Zéro API, aucune erreur navigateur. Produit et trois autres pistes préservés byte
 pour byte ; aucun service modifié. Preuves : live.json et deployment.json dans
 qualification/ui/traverse. Démo : https://dev.natio.re/lab/traverse/.
+
+
+## Relais — fil comme accueil et panneaux de travail
+
+Traverse est jugé moyen ; Signal reste conservé. Nouvelle piste isolée /lab/relais/.
+Spécification avant code : docs/specs/RELAIS-EXPLORATION.md. Conversation comme
+accueil, retour nommé au même fil, panneaux, menu complet de douze entrées sans
+onglets, équipe/style dans le composeur, dossiers en index, agents en fiches.
+
+Qualification dédiée réussie : 28 vues sur 320×568, 360×780, tablette et desktop,
+parcours hérités conservés, nouveaux panneaux/retour/Échap et alignement des agents
+vérifiés. Zéro /ui, aucune erreur navigateur et aucun secret saisi persisté.
+Check, format:check, build et 25 tests unitaires réussis (un wrapper PG facultatif
+ignoré ; pas de changement backend). Sources : design/explorations/relais ; preuves :
+qualification/ui/relais ; auto-revue : docs/reviews/2026-11-27-relais-exploration.md.
+Données, voix, OAuth, MCP et exécutions restent simulés. Pas de validation finale.

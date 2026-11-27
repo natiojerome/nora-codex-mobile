@@ -13,3 +13,9 @@ Prisme est jugé trop proche : une variation de palette ne suffit pas. Signal re
 conservé. Traverse explore une autre composition et navigation en deux planches,
 sans remplacement du produit. La demande suivante ajoute une démo navigable
 isolée, décrite dans traverse/IMPLEMENTATION.md.
+
+
+## Relais
+Traverse est jugé « moyen ». Nouvelle piste Relais : conversation comme accueil,
+panneaux de travail avec retour au fil, menu complet sans onglets, outils du fil
+dans le composeur. Démo indépendante à /lab/relais/. Signal reste conservé.
