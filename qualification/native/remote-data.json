@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-27T18:12:58.880Z",
+  "passed": true,
+  "realMcp": true,
+  "modelCalls": 0,
+  "existingUserDataModified": false,
+  "services": [
+    {
+      "id": "projects",
+      "configured": true,
+      "connected": true,
+      "tools": 13
+    },
+    {
+      "id": "conversations",
+      "configured": false,
+      "connected": false,
+      "tools": 0
+    }
+  ],
+  "projectsFirstPageReadable": true,
+  "checks": {
+    "sameCreateReceipt": true,
+    "staleVersionRejected": true,
+    "itemsPersisted": true,
+    "projectUpdated": true
+  },
+  "syntheticProjectArchived": true
+}

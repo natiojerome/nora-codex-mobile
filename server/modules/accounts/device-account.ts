@@ -24,7 +24,12 @@ const saved = z.strictObject({
   server: z.string().url(),
   account: identity.optional(),
   services: z
-    .object({ memory: service, projects: service, vault: service })
+    .object({
+      memory: service,
+      projects: service,
+      vault: service,
+      conversations: service.optional(),
+    })
     .optional(),
 });
 type Saved = z.infer<typeof saved>;
@@ -131,6 +136,56 @@ export class DeviceAccount implements AccountAccess {
           }
         : {}),
     };
+  }
+  credential(name: "projects" | "conversations") {
+    const value = this.data.services?.[name];
+    return value ? { ...value } : null;
+  }
+  async connectHistory(
+    password: string,
+    replace = false,
+  ): Promise<{ status: string }> {
+    if (
+      !this.data.account ||
+      !this.data.services ||
+      this.connecting ||
+      this.binding
+    )
+      return { status: "unavailable" };
+    if (this.data.services.conversations && !replace)
+      return { status: "connected" };
+    this.connecting = true;
+    const portal = new PortalSession(this.server, this.transport);
+    try {
+      const rejected = await portal.authenticate({
+        intent: "login",
+        email: this.data.account.email,
+        password,
+      });
+      if (rejected) return rejected;
+      const owner = await portal.identity();
+      if (owner.id !== this.data.account.id) return { status: "wrong_account" };
+      const key = await portal.conversationsKey(this.data.installationId);
+      const next = {
+        ...this.data,
+        services: {
+          ...this.data.services,
+          conversations: {
+            url: this.server + "/conversations",
+            token: key.token,
+          },
+        },
+      };
+      this.validateServices(next.services);
+      await this.persist(next);
+      this.data = next;
+      return { status: "connected" };
+    } catch {
+      return { status: "unavailable" };
+    } finally {
+      await portal.close();
+      this.connecting = false;
+    }
   }
   private async call(
     endpoint: string,
@@ -252,6 +307,7 @@ export class DeviceAccount implements AccountAccess {
   }
   private validateServices(services: NonNullable<Saved["services"]>) {
     for (const [name, s] of Object.entries(services)) {
+      if (!s) continue;
       const u = new URL(s.url);
       if (
         u.origin !== this.server ||

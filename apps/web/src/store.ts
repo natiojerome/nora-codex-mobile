@@ -94,3 +94,37 @@ export function restore(session: string) {
     archived().filter((id) => id !== session),
   );
 }
+
+// UI placeholders are not existing server sessions. Bind local preferences once
+// the first idempotent submission receives the runtime's durable session ID.
+function newSessions(): string[] {
+  try {
+    return JSON.parse(
+      sessionStorage.getItem("nora-new-sessions") ?? "[]",
+    ) as string[];
+  } catch {
+    return [];
+  }
+}
+export function newSession(id: string = crypto.randomUUID()) {
+  sessionStorage.setItem(
+    "nora-new-sessions",
+    JSON.stringify([...newSessions(), id]),
+  );
+  return id;
+}
+export function isNewSession(id: string) {
+  return newSessions().includes(id);
+}
+export function bindNewSession(from: string, to: string) {
+  if (!isNewSession(from)) return;
+  for (const p of prompts())
+    if (p.scope === "conversation" && p.sessionId === from)
+      savePrompt({ ...p, sessionId: to });
+  const name = title(from);
+  if (name) rename(to, name);
+  sessionStorage.setItem(
+    "nora-new-sessions",
+    JSON.stringify(newSessions().filter((id) => id !== from)),
+  );
+}

@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-27T18:02:32.766Z",
+  "passed": true,
+  "realProvider": true,
+  "syntheticPrompt": true,
+  "provider": "chatgpt",
+  "model": "gpt-6.1-sol",
+  "effort": "medium",
+  "missionId": "be026130-6db6-48f4-a779-0a045deb688a",
+  "status": "succeeded",
+  "errorCode": null,
+  "configuration": {
+    "model": "gpt-6.1-sol",
+    "effort": "medium",
+    "provider": "openai"
+  },
+  "elapsedMs": 5120,
+  "maxAttempts": 1
+}

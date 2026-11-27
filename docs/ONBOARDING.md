@@ -125,3 +125,10 @@ la passerelle, avance web-current et redémarre uniquement nora-web, avec retour
 à la release précédente si sa santé échoue. Le déploiement statique conserve
 aussi la release précédente et les empreintes de tous les JS/CSS. État du compte,
 sessions, API, worker et données préservés.
+
+## Extension facultative Conversations
+
+Après l’onboarding, Connexions permet d’autoriser la consultation de l’historique
+MCP par une clé dédiée, avec réauthentification du même propriétaire dans Nora.
+Les trois clés initiales sont préservées. La configuration du fournisseur n’est
+pas répétée. [Contrat et limites](PROJECTS-DATA.md).

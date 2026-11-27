@@ -79,6 +79,40 @@ export class PortalSession {
     });
     if (!res.ok) throw Error("Account authorization failed");
   }
+  async conversationsKey(installationId: string) {
+    const listed = await this.call("/api/services", "GET");
+    const catalog = z
+      .object({
+        items: z.array(
+          z.object({
+            id: z.string().uuid(),
+            slug: z.string(),
+            route: z.string(),
+            status: z.string(),
+          }),
+        ),
+      })
+      .parse(listed.value);
+    if (!listed.res.ok) throw Error("Service catalog unavailable");
+    const service = catalog.items.find(
+      (v) =>
+        v.slug === "conversations" &&
+        v.route === "/conversations" &&
+        v.status === "active",
+    );
+    if (!service) throw Error("Conversations unavailable");
+    const issued = await this.call("/api/keys", "POST", {
+      serviceId: service.id,
+      label: "Nora conversations " + installationId,
+    });
+    if (!issued.res.ok) throw Error("Service authorization failed");
+    return z
+      .object({
+        id: z.string().uuid(),
+        token: z.string().regex(/^nmc_[A-Za-z0-9_-]{43}$/),
+      })
+      .parse(issued.value);
+  }
   async close() {
     if (!this.cookie) return;
     try {

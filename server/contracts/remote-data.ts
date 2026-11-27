@@ -1,0 +1,45 @@
+export type DataService = "projects" | "conversations";
+export interface ServiceCredential {
+  url: string;
+  token: string;
+}
+export type DataMethod =
+  | "projects_search"
+  | "projects_overview"
+  | "projects_create"
+  | "projects_update"
+  | "projects_items_list"
+  | "projects_item_get"
+  | "projects_item_create"
+  | "projects_item_update"
+  | "conversations_list"
+  | "conversations_messages";
+export interface RemoteData {
+  status(): Promise<{
+    services: {
+      id: DataService;
+      configured: boolean;
+      connected: boolean;
+      tools: number;
+      error?: string;
+    }[];
+  }>;
+  call(
+    method: DataMethod,
+    args: Record<string, unknown>,
+  ): Promise<Record<string, unknown>>;
+}
+export class DataFailure extends Error {
+  constructor(
+    public readonly code:
+      | "DATA_CONNECTION_REQUIRED"
+      | "DATA_AUTH_REQUIRED"
+      | "DATA_UNAVAILABLE"
+      | "DATA_CONFLICT"
+      | "DATA_NOT_FOUND"
+      | "DATA_INVALID"
+      | "DATA_OUTCOME_UNKNOWN",
+  ) {
+    super(code);
+  }
+}

@@ -45,6 +45,18 @@ export async function request<T>(
     };
     const code = body.error?.code ?? "";
     const message: Record<string, string> = {
+      DATA_CONNECTION_REQUIRED: "Autorise ce service dans Connexions.",
+      DATA_AUTH_REQUIRED:
+        "Cet accès MCP a expiré ou a été révoqué. Rétablis-le dans Connexions.",
+      DATA_UNAVAILABLE:
+        "Le serveur MCP est momentanément indisponible. Tes données restent conservées.",
+      DATA_CONFLICT:
+        "Cet élément a changé. Actualise puis relis la version actuelle avant de modifier.",
+      DATA_NOT_FOUND: "Élément introuvable ou inaccessible à ce compte.",
+      DATA_INVALID:
+        "Vérifie les champs. Pour terminer, indique les critères et une preuve.",
+      DATA_OUTCOME_UNKNOWN:
+        "L’issue de l’écriture est inconnue. Vérifie la création avec la même demande, ou actualise l’élément avant une nouvelle modification.",
       BUSY_RUNS:
         "Termine ou annule les demandes en cours avant de modifier la connexion ou le modèle.",
       LOGIN_REQUIRED: "Connecte ce fournisseur pour choisir un modèle.",

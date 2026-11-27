@@ -5,6 +5,8 @@ export interface Route {
   mission: string | undefined;
   session: string | undefined;
   prompt: string | undefined;
+  project: string | undefined;
+  shared: string | undefined;
 }
 export function route(): Route {
   const hash = location.hash.slice(1);
@@ -19,6 +21,8 @@ export function route(): Route {
     mission: uuid(query.get("mission")),
     session: uuid(query.get("session")),
     prompt: query.get("prompt") ?? undefined,
+    project: uuid(query.get("project")),
+    shared: uuid(query.get("shared")),
   };
 }
 export function href(

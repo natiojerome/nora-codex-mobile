@@ -1,0 +1,504 @@
+import { request, ApiError } from "./api.js";
+import { state } from "./state.js";
+import { route, go, href, type Route } from "./router.js";
+import { esc, notify } from "./ui.js";
+import { frame, link, input, note, empty, stamp } from "./components.js";
+import type { Screen } from "./catalog.js";
+import { icon } from "./design-kit.js";
+interface Project {
+  id: string;
+  name: string;
+  objective: string;
+  objectiveExcerpt?: string;
+  description: string;
+  nextAction: string;
+  status: string;
+  version: number;
+  successCriteria?: string;
+  evidence?: string;
+  updatedAt: string;
+}
+interface Item {
+  id: string;
+  projectId: string;
+  kind: string;
+  title: string;
+  details?: string;
+  status: string;
+  version: number;
+  successCriteria?: string;
+  evidence?: string;
+  parentId?: string | null;
+}
+interface Overview {
+  project: Project;
+  items: Item[];
+  nextCursor: string | null;
+  statistics: { kind: string; status: string; count: number }[];
+}
+interface Service {
+  id: string;
+  configured: boolean;
+  connected: boolean;
+  tools: number;
+  error?: string;
+}
+interface SharedThread {
+  id: string;
+  title: string;
+  updatedAt: string;
+  lastSequence: number;
+}
+interface SharedMessage {
+  id: string;
+  role: string;
+  content: string;
+  createdAt: string;
+  sequence: number;
+}
+const projectStates: Record<string, string> = {
+  planning: "À préparer",
+  active: "En cours",
+  blocked: "Bloqué",
+  paused: "En pause",
+  completed: "Terminé",
+  archived: "Archivé",
+};
+const kinds: Record<string, string> = {
+  goal: "Objectif",
+  task: "Tâche",
+  blocker: "Blocage",
+  decision: "Décision",
+};
+const itemStates: Record<string, Record<string, string>> = {
+  goal: {
+    proposed: "Proposé",
+    active: "En cours",
+    blocked: "Bloqué",
+    completed: "Terminé",
+    cancelled: "Annulé",
+  },
+  task: {
+    todo: "À faire",
+    in_progress: "En cours",
+    blocked: "Bloqué",
+    done: "Terminé",
+    cancelled: "Annulé",
+  },
+  blocker: { open: "Ouvert", resolved: "Résolu" },
+  decision: { current: "En vigueur", superseded: "Remplacée" },
+};
+let projects: Project[] = [],
+  next: string | null = null,
+  overview: Overview | null = null,
+  services: Service[] = [],
+  threads: SharedThread[] = [],
+  messages: SharedMessage[] = [];
+let sharedNext: string | null = null,
+  messageNext: number | null = null,
+  through: number | undefined,
+  query = "",
+  filter = "",
+  loading = false,
+  busy = false,
+  error = "",
+  editor: Item | { kind: string } | null = null,
+  connect = false;
+let generation = 0;
+const supported = new Set([
+  "S007",
+  "S008",
+  "S009",
+  "S010",
+  "S011",
+  "S012",
+  "S061",
+]);
+export const dataRoute = (id: string) =>
+  supported.has(id) && !!state.account?.accountRequired;
+const button = (action: string, label: string, primary = false, attrs = "") =>
+  `<button class="button ${primary ? "primary" : "soft"}" data-action="${action}" ${attrs} ${busy ? "disabled" : ""}>${label}</button>`;
+function select(
+  name: string,
+  label: string,
+  options: Record<string, string>,
+  current = "",
+) {
+  return `<label class="field"><span>${label}</span><select name="${name}">${Object.entries(
+    options,
+  )
+    .map(
+      ([k, v]) =>
+        `<option value="${k}" ${k === current ? "selected" : ""}>${esc(v)}</option>`,
+    )
+    .join("")}</select></label>`;
+}
+function pending() {
+  try {
+    return JSON.parse(
+      sessionStorage.getItem("nora-project-create") ?? "null",
+    ) as { path: string; body: Record<string, unknown> } | null;
+  } catch {
+    return null;
+  }
+}
+export function resetData() {
+  projects = [];
+  next = null;
+  overview = null;
+  services = [];
+  threads = [];
+  messages = [];
+  editor = null;
+  connect = false;
+  error = "";
+  generation++;
+}
+export async function prepareDataRoute(r: Route, render: () => void) {
+  if (
+    !state.authenticated ||
+    r.design ||
+    !state.account?.accountRequired ||
+    (!supported.has(r.id) && r.id !== "S019")
+  )
+    return;
+  const token = ++generation;
+  loading = true;
+  error = "";
+  editor = null;
+  if (overview?.project.id !== r.project) overview = null;
+  render();
+  try {
+    if (r.id === "S007") {
+      const p = await request<{ items: Project[]; nextCursor: string | null }>(
+        "/projects?limit=30" +
+          (query ? "&query=" + encodeURIComponent(query) : "") +
+          (filter ? "&status=" + filter : ""),
+      );
+      if (token === generation) {
+        projects = p.items;
+        next = p.nextCursor;
+      }
+    }
+    if (["S009", "S010", "S011", "S012"].includes(r.id) && r.project) {
+      const p = await request<Overview>("/projects/" + r.project + "?limit=30");
+      if (token === generation) overview = p;
+    }
+    if (r.id === "S061" || r.id === "S019") {
+      const p = await request<{ services: Service[] }>("/data/status");
+      if (token !== generation) return;
+      services = p.services;
+      if (
+        r.id === "S019" &&
+        services.some((s) => s.id === "conversations" && s.connected)
+      ) {
+        if (r.shared) {
+          const p = await request<{
+            items: SharedMessage[];
+            nextAfter: number | null;
+            throughSequence: number;
+          }>("/shared-conversations/" + r.shared + "/messages?limit=30");
+          if (token === generation) {
+            messages = p.items;
+            messageNext = p.nextAfter;
+            through = p.throughSequence;
+          }
+        } else {
+          const p = await request<{
+            items: SharedThread[];
+            nextAfterId?: string | null;
+            nextAfter?: string | null;
+          }>("/shared-conversations?limit=30");
+          if (token === generation) {
+            threads = p.items;
+            sharedNext = p.nextAfterId ?? p.nextAfter ?? null;
+          }
+        }
+      }
+    }
+  } catch (e) {
+    if (token === generation) error = (e as Error).message;
+  } finally {
+    if (token === generation) {
+      loading = false;
+      render();
+    }
+  }
+}
+function projectForm(create: boolean) {
+  const p = create ? null : overview?.project;
+  if (!create && !p)
+    return (
+      empty("Choisis un projet", "Ouvre un projet depuis la liste.") +
+      link("S007", "Mes projets", "folder")
+    );
+  return `<form id="data-project-form" class="data-form" data-id="${esc(p?.id ?? "")}" data-version="${p?.version ?? ""}">${input("name", "Nom du projet", p?.name ?? "", "text", true)}${input("objective", "Résultat attendu", p?.objective ?? "", "textarea", true)}${input("nextAction", "Prochaine action", p?.nextAction ?? "")}${select("status", "État", projectStates, p?.status ?? "planning")}${input("description", "Description", p?.description ?? "", "textarea")}${input("successCriteria", "Critères de réussite", p?.successCriteria ?? "", "textarea")}${input("evidence", "Résultat vérifié ou preuve", p?.evidence ?? "", "textarea")}<p class="account-hint">Un projet terminé doit avoir des critères et une preuve. Les fichiers du workspace seront raccordés dans une étape distincte.</p><button class="button primary" ${busy ? "disabled" : ""}>${busy ? "Enregistrement…" : create ? "Créer le projet" : "Enregistrer"}</button></form>${link(p ? "S009" : "S007", "Annuler", "back", p ? { project: p.id } : {})}`;
+}
+function itemForm() {
+  if (!editor) return "";
+  const existing = "id" in editor ? editor : null,
+    kind = editor.kind;
+  return `<section class="card"><h2>${existing ? "Modifier" : "Ajouter"} · ${kinds[kind]}</h2><form id="data-item-form" class="data-form" data-id="${existing?.id ?? ""}" data-version="${existing?.version ?? ""}" data-kind="${kind}">${input("title", "Titre", existing?.title ?? "", "text", true)}${input("details", "Détails", existing?.details ?? "", "textarea")}${select("status", "État", itemStates[kind] ?? {}, existing?.status ?? Object.keys(itemStates[kind] ?? {})[0])}${input("successCriteria", "Critères de réussite", existing?.successCriteria ?? "", "textarea")}${input("evidence", "Résultat vérifié ou preuve", existing?.evidence ?? "", "textarea")}<p class="account-hint">Terminer un objectif ou une tâche exige des critères et une preuve.</p><button class="button primary" ${busy ? "disabled" : ""}>Enregistrer</button>${button("data-close-editor", "Annuler")}</form></section>`;
+}
+function projectDetail(id: string) {
+  if (!overview)
+    return loading
+      ? ""
+      : empty("Aucun projet sélectionné", "Choisis un projet dans la liste.") +
+          link("S007", "Mes projets", "folder");
+  const p = overview.project,
+    items = overview.items.filter((i) =>
+      id === "S011"
+        ? i.kind === "blocker"
+        : id === "S010"
+          ? ["goal", "task"].includes(i.kind)
+          : true,
+    );
+  return `<span class="badge">${esc(projectStates[p.status] ?? p.status)}</span><p class="lead">${esc(p.objective)}</p><section class="card"><h2>Prochaine action</h2><p>${esc(p.nextAction || "À définir")}</p></section><div class="data-links">${link("S012", "Réglages du projet", "sliders", { project: p.id })}${link("S010", "Objectifs et tâches", "check", { project: p.id })}${link("S011", "Blocages", "activity", { project: p.id })}</div>${p.description ? `<p class="preserve-lines">${esc(p.description)}</p>` : ""}<div class="data-statistics">${overview.statistics.map((s) => `<span class="badge">${s.count} · ${esc(kinds[s.kind] ?? s.kind)} · ${esc(itemStates[s.kind]?.[s.status] ?? s.status)}</span>`).join("")}</div><div class="actions">${["goal", "task", "blocker", "decision"].map((kind) => button("data-add-item", `+ ${kinds[kind]}`, false, `data-kind="${kind}"`)).join("")}</div>${itemForm()}${items.length ? items.map((i) => `<section class="card data-item"><span class="badge">${esc(kinds[i.kind] ?? i.kind)} · ${esc(itemStates[i.kind]?.[i.status] ?? i.status)}</span><h2>${esc(i.title)}</h2>${i.details ? `<p class="preserve-lines">${esc(i.details)}</p>` : ""}${button("data-edit-item", "Modifier", false, `data-item="${i.id}"`)}</section>`).join("") : empty("Aucun élément dans cette vue", "Ajoute le prochain résultat à atteindre ou une action utile.")}${overview.nextCursor ? button("data-more-items", "Charger la suite") : ""}${link("S007", "Tous les projets", "folder")}`;
+}
+function connections() {
+  return `<p class="lead">Tes données restent sur ton serveur MCP.</p>${services.map((s) => `<section class="card"><h2>${s.id === "projects" ? "Projets" : "Conversations"}</h2><span class="badge ${s.connected ? "" : "warn"}">${s.connected ? "Connecté" : s.configured ? "Accès à rétablir" : "À autoriser"}</span><p>${s.connected ? (s.id === "projects" ? "Projets disponibles dans l’interface. L’accès par conversation sera raccordé ensuite." : "Historique disponible en lecture seule. Les nouveaux échanges restent locaux.") : s.id === "conversations" ? "Autorise un accès distinct pour consulter ton historique partagé." : "Vérifie la connexion à ton compte MCP."}</p>${s.id === "projects" && s.connected ? link("S007", "Ouvrir mes projets", "folder") : s.id === "conversations" && s.connected ? link("S019", "Voir les conversations", "book") : s.id === "conversations" && (!s.configured || s.error === "DATA_AUTH_REQUIRED") ? button("data-connect-history", s.configured ? "Rétablir l’historique" : "Connecter l’historique", true) : ""}</section>`).join("")}${connect ? `<section class="card"><h2>Autoriser Conversations</h2><p>Confirme le compte MCP ${esc(state.account?.account?.email ?? "")}. Une clé du service Conversations sera créée pour cette installation. Nora l’utilise actuellement pour consulter l’historique. Les accès existants sont conservés.</p><form id="data-history-form" class="data-form"><label class="field"><span>Mot de passe du compte MCP</span><input name="password" type="password" autocomplete="current-password" maxlength="1024" required></label><label class="check-row"><input type="checkbox" name="consent" required><span>Autoriser Conversations pour cette installation.</span></label><button class="button primary" ${busy ? "disabled" : ""}>Autoriser Conversations</button></form>${button("data-close-editor", "Annuler")}</section>` : ""}${note("Mémoire et Coffre sont enregistrés par le compte. Leur utilisation par les agents reste à raccorder.")}`;
+}
+export function dataPage(meta: Screen) {
+  let body = "",
+    title = meta.title;
+  if (meta.id === "S007")
+    body = `<form id="data-search-form" class="data-form"><label class="field"><span>Rechercher un projet</span><input name="query" type="search" value="${esc(query)}" maxlength="200"></label>${select("status", "Afficher", { "": "Tous les états", ...projectStates }, filter)}<button class="button soft">Rechercher</button></form>${link("S008", "Nouveau projet", "plus")}${projects.length ? projects.map((p) => `<a class="project-card card" href="${href("S009", { project: p.id })}"><span class="badge">${esc(projectStates[p.status] ?? p.status)}</span><h2>${esc(p.name)}</h2><p>${esc(p.objectiveExcerpt ?? p.objective ?? "")}</p><small>${esc(stamp(p.updatedAt))}</small></a>`).join("") : loading ? "" : empty("Aucun projet dans cette vue", "Crée un projet ou modifie les filtres.")}${next ? button("data-more-projects", "Charger d’autres projets") : ""}`;
+  else if (meta.id === "S008") body = projectForm(true);
+  else if (meta.id === "S012") {
+    body = projectForm(false);
+    title = "Réglages du projet";
+  } else if (meta.id === "S061") body = connections();
+  else {
+    body = projectDetail(meta.id);
+    title = overview?.project.name ?? meta.title;
+  }
+  const saved = pending();
+  return frame(
+    meta,
+    `${loading ? '<p role="status">Chargement des données MCP…</p>' : ""}${error ? `<p role="alert" class="account-error">${esc(error)}</p>` : ""}${saved ? note("Une création reste à vérifier. Réutiliser la même demande évite un doublon.") + button("data-retry-create", "Vérifier la création", true) : ""}${body}${button("data-refresh", "Actualiser")}`,
+    { title },
+  );
+}
+export function sharedHistory() {
+  if (!state.account?.accountRequired) return "";
+  if (!services.some((s) => s.id === "conversations" && s.connected))
+    return `<section class="card"><h2>Historique MCP</h2><p>Les demandes de cette installation sont conservées sur ce serveur. Connecte Conversations pour consulter aussi l’historique partagé.</p>${link("S061", "Gérer les connexions", "link")}</section>`;
+  const id = route().shared;
+  return `<section class="card"><h2>Historique MCP · lecture seule</h2><p>Ces fils partagés sont distincts des conversations exécutées sur cette installation. Leur reprise par le moteur sera raccordée ensuite.</p>${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement…</p>' : ""}${id ? `${link("S019", "Revenir à la liste", "back")}${messages.map((m) => `<article class="data-history-message"><header><strong>${m.role === "assistant" ? "Nora" : m.role === "user" ? "Toi" : esc(m.role)}</strong><small>${esc(stamp(m.createdAt))}</small><button class="iconbutton" data-action="data-copy-message" data-message="${esc(m.id)}" aria-label="Copier le message">${icon("copy", 14)}</button></header><p class="preserve-lines">${esc(m.content)}</p></article>`).join("")}${messageNext !== null ? button("data-more-messages", "Messages suivants") : ""}` : `${threads.length ? threads.map((t) => link("S019", t.title, "book", { shared: t.id })).join("") : empty("Aucune conversation partagée", "Les conversations de cette installation ne sont pas encore synchronisées vers le MCP.")}${sharedNext ? button("data-more-threads", "Charger la suite") : ""}`}</section>`;
+}
+async function create(path: string, body: Record<string, unknown>) {
+  let saved = pending();
+  if (saved) throw Error("Vérifie d’abord la création en attente.");
+  saved = { path, body: { ...body, operationId: crypto.randomUUID() } };
+  sessionStorage.setItem("nora-project-create", JSON.stringify(saved));
+  try {
+    const r = await request<{ id: string }>(path, "POST", saved.body);
+    sessionStorage.removeItem("nora-project-create");
+    return r;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 400)
+      sessionStorage.removeItem("nora-project-create");
+    throw e;
+  }
+}
+export async function dataAction(
+  action: string,
+  target: HTMLElement,
+  render: () => void,
+) {
+  if (busy) return;
+  error = "";
+  if (action === "data-add-item") {
+    editor = { kind: target.dataset.kind ?? "task" };
+    render();
+    return;
+  }
+  if (action === "data-close-editor") {
+    editor = null;
+    connect = false;
+    render();
+    return;
+  }
+  if (action === "data-connect-history") {
+    connect = true;
+    render();
+    return;
+  }
+  busy = true;
+  render();
+  try {
+    if (action === "data-refresh") await prepareDataRoute(route(), render);
+    if (action === "data-edit-item")
+      editor = await request<Item>("/project-items/" + target.dataset.item);
+    if (action === "data-more-projects" && next) {
+      const p = await request<{ items: Project[]; nextCursor: string | null }>(
+        "/projects?limit=30&cursor=" +
+          encodeURIComponent(next) +
+          (query ? "&query=" + encodeURIComponent(query) : "") +
+          (filter ? "&status=" + filter : ""),
+      );
+      projects = [
+        ...projects,
+        ...p.items.filter((v) => !projects.some((old) => old.id === v.id)),
+      ];
+      next = p.nextCursor;
+    }
+    if (action === "data-more-items" && overview?.nextCursor) {
+      const p = await request<Overview>(
+        "/projects/" +
+          overview.project.id +
+          "?limit=30&cursor=" +
+          encodeURIComponent(overview.nextCursor),
+      );
+      overview = {
+        ...p,
+        items: [
+          ...overview.items,
+          ...p.items.filter(
+            (v) => !overview!.items.some((old) => old.id === v.id),
+          ),
+        ],
+      };
+    }
+    if (action === "data-more-threads" && sharedNext) {
+      const p = await request<{
+        items: SharedThread[];
+        nextAfterId?: string | null;
+        nextAfter?: string | null;
+      }>("/shared-conversations?limit=30&afterId=" + sharedNext);
+      threads = [...threads, ...p.items];
+      sharedNext = p.nextAfterId ?? p.nextAfter ?? null;
+    }
+    if (action === "data-more-messages" && messageNext !== null) {
+      const p = await request<{
+        items: SharedMessage[];
+        nextAfter: number | null;
+      }>(
+        "/shared-conversations/" +
+          route().shared +
+          "/messages?limit=30&after=" +
+          messageNext +
+          "&through=" +
+          through,
+      );
+      messages = [...messages, ...p.items];
+      messageNext = p.nextAfter;
+    }
+    if (action === "data-copy-message") {
+      const m = messages.find((m) => m.id === target.dataset.message);
+      if (m) {
+        await navigator.clipboard.writeText(m.content);
+        notify("Message copié.");
+      }
+    }
+    if (action === "data-retry-create") {
+      const saved = pending();
+      if (saved) {
+        await request(saved.path, "POST", saved.body);
+        sessionStorage.removeItem("nora-project-create");
+        await prepareDataRoute(route(), render);
+        notify("Création vérifiée.");
+      }
+    }
+  } catch (e) {
+    error = (e as Error).message;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+export async function submitData(form: HTMLFormElement, render: () => void) {
+  if (busy) return;
+  const data = new FormData(form);
+  if (form.id === "data-search-form") {
+    query = String(data.get("query") ?? "");
+    filter = String(data.get("status") ?? "");
+    await prepareDataRoute(route(), render);
+    return;
+  }
+  let password: string | undefined;
+  if (form.id === "data-history-form") {
+    password = String(data.get("password") ?? "");
+    data.delete("password");
+    const field = form.querySelector<HTMLInputElement>('[name="password"]');
+    if (field) field.value = "";
+  }
+  // Preserve editable values after an error; never retain the password.
+  busy = true;
+  error = "";
+  const values = Object.fromEntries(data) as Record<string, string>;
+  try {
+    if (form.id === "data-history-form") {
+      render();
+      const r = await request<{ status: string }>(
+        "/data/conversations/connect",
+        "POST",
+        {
+          password,
+          consent: data.get("consent") === "on",
+          replace: services.some(
+            (s) =>
+              s.id === "conversations" &&
+              s.configured &&
+              s.error === "DATA_AUTH_REQUIRED",
+          ),
+        },
+      );
+      password = undefined;
+      if (r.status !== "connected")
+        throw Error(
+          r.status === "auth_failed"
+            ? "Mot de passe incorrect. Réessaie."
+            : r.status === "rate_limited"
+              ? "Trop de tentatives. Attends avant de réessayer."
+              : "Autorisation non confirmée. Aucune nouvelle tentative automatique ; vérifie les accès avant de réessayer.",
+        );
+      connect = false;
+      await prepareDataRoute(route(), render);
+      notify("Historique MCP connecté.");
+    } else if (form.id === "data-project-form") {
+      const id = form.dataset.id;
+      const p = id
+        ? await request<{ id: string }>("/projects/" + id, "PATCH", {
+            ...values,
+            expectedVersion: Number(form.dataset.version),
+          })
+        : await create("/projects", values);
+      go("S009", { project: p.id });
+      await prepareDataRoute({ ...route(), id: "S009", project: p.id }, render);
+      notify("Projet enregistré.");
+    } else if (form.id === "data-item-form" && overview) {
+      const id = form.dataset.id,
+        body = {
+          ...values,
+          ...(id
+            ? { expectedVersion: Number(form.dataset.version) }
+            : { kind: form.dataset.kind }),
+        };
+      if (id) await request("/project-items/" + id, "PATCH", body);
+      else await create("/projects/" + overview.project.id + "/items", body);
+      editor = null;
+      await prepareDataRoute(route(), render);
+      notify("Élément enregistré.");
+    }
+  } catch (e) {
+    error = (e as Error).message;
+  } finally {
+    password = undefined;
+    busy = false;
+    render();
+    // Restore non-secret fields only if the same form is still displayed.
+    const next = document.getElementById(form.id) as HTMLFormElement | null;
+    if (error && next)
+      for (const [name, value] of Object.entries(values)) {
+        const field = next.elements.namedItem(name);
+        if (
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLTextAreaElement ||
+          field instanceof HTMLSelectElement
+        )
+          field.value = value;
+      }
+  }
+}

@@ -111,6 +111,16 @@ try {
         await page.evaluate(() => fetch("/ui/engine").then((r) => r.status)),
       ).toBe(401);
       report.enginePrivateApiDeniedBeforeBinding = true;
+      for (const endpoint of [
+        "/ui/data/status",
+        "/ui/projects",
+        "/ui/shared-conversations",
+      ]) {
+        expect(
+          await page.evaluate((p) => fetch(p).then((r) => r.status), endpoint),
+        ).toBe(401);
+      }
+      report.dataPrivateApisDeniedBeforeBinding = true;
       for (const [width, height] of [
         [320, 568],
         [360, 648],

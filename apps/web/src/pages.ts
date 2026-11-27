@@ -1,3 +1,4 @@
+import { dataPage, dataRoute, sharedHistory } from "./remote-data.js";
 import { catalog, liveIds, type Screen } from "./catalog.js";
 import { state } from "./state.js";
 import { route, href } from "./router.js";
@@ -35,7 +36,7 @@ function menu() {
     [
       ["S019", "Conversations", "book"],
       ["S007", "Projets", "folder"],
-      ["S013", "Mes tâches", "check"],
+      ["S013", "Mes demandes", "check"],
       ["S031", "Agents", "team"],
       ["S049", "Tâches et routines", "calendar"],
       ["S052", "Workflows", "link"],
@@ -127,6 +128,8 @@ export function catalogPage() {
   );
 }
 export function actual(meta: Screen): string | null {
+  if (dataRoute(meta.id)) return dataPage(meta);
+
   let body = "",
     pageTitle = meta.title,
     chat = false,
@@ -212,6 +215,7 @@ export function actual(meta: Screen): string | null {
             : !archived().includes(id),
       );
       body =
+        sharedHistory() +
         action(
           "show-archives",
           state.showArchived ? "Voir mes conversations" : "Voir les archives",

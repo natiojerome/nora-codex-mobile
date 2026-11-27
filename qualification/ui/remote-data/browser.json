@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-27T18:17:39.424Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "errors": [],
+  "checks": {
+    "versionConflictPreservesDraft": true,
+    "projectAndGoalWrites": true,
+    "lostCreateReplaysSameReceiptAfterReload": true,
+    "reloadPersistence": true,
+    "secondBrowserReadsServerData": true,
+    "passwordClearedAndNotStored": true,
+    "sharedHistoryEscaped": true,
+    "firstMessageCreatesServerSessionAndKeepsPromptScope": true,
+    "mobileTabletDesktop": true
+  },
+  "screens": [
+    "qualification/ui/remote-data/projects-320.png",
+    "qualification/ui/remote-data/project-320.png",
+    "qualification/ui/remote-data/connections-320.png",
+    "qualification/ui/remote-data/shared-history-320.png",
+    "qualification/ui/remote-data/first-message-320.png"
+  ]
+}

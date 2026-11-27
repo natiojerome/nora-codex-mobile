@@ -81,8 +81,8 @@ substitut au déploiement contrôlé.
 Tests et limites : QUALIFICATION.md, qualification/native/engine-setup-sandbox.json,
 qualification/ui/engine-setup/browser.json. Les captures utilisent des comptes et
 modèles synthétiques ; le contrôle natif utilise de vrais protocoles et aucun
-appel de génération. Une connexion personnelle et une réponse réelle restent
-à valider après le choix du propriétaire.
+appel de génération. Le propriétaire a ensuite connecté ChatGPT et choisi gpt-6.1-sol/medium ; une
+réponse réelle via la file est qualifiée dans qualification/native/selected-engine.json.
 
 Sources officielles : [authentification](https://developers.openai.com/codex/auth),
 [app-server](https://developers.openai.com/codex/app-server),

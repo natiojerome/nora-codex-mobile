@@ -926,3 +926,68 @@ html[data-motion="reduced"] *:after {
 .compose-options > button:first-child svg {
   flex-shrink: 0;
 }
+
+.data-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+.data-form textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.data-form .field {
+  min-width: 0;
+}
+.project-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.project-card h2 {
+  margin: 8px 0;
+}
+.data-statistics,
+.data-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.data-links a {
+  flex: 1 1 160px;
+}
+.data-item h2 {
+  margin: 8px 0;
+}
+.preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.data-history-message {
+  padding: 12px 0;
+  border-top: 1px solid var(--line, #dce1ed);
+}
+.data-history-message header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.data-history-message header strong {
+  margin-right: auto;
+}
+.data-history-message small {
+  font-size: 10px;
+}
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+.check-row input {
+  width: auto;
+  flex: none;
+}

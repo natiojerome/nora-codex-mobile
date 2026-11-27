@@ -1,0 +1,160 @@
+import {
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
+import type {
+  DataMethod,
+  DataService,
+  RemoteData,
+  ServiceCredential,
+} from "../../contracts/remote-data.js";
+import { DataFailure } from "../../contracts/remote-data.js";
+const writes = new Set<DataMethod>([
+  "projects_create",
+  "projects_update",
+  "projects_item_create",
+  "projects_item_update",
+]);
+const known = new Set<DataMethod>([
+  "projects_search",
+  "projects_overview",
+  "projects_create",
+  "projects_update",
+  "projects_items_list",
+  "projects_item_get",
+  "projects_item_create",
+  "projects_item_update",
+  "conversations_list",
+  "conversations_messages",
+]);
+export class McpData implements RemoteData {
+  constructor(
+    private readonly credentials: (
+      service: DataService,
+    ) => ServiceCredential | null,
+    private readonly origin = "https://mcps.natio.re",
+    private readonly transport: typeof fetch = fetch,
+  ) {}
+  private async use<T>(
+    service: DataService,
+    work: (c: Client) => Promise<T>,
+    mutating = false,
+  ): Promise<T> {
+    const credential = this.credentials(service);
+    if (!credential) throw new DataFailure("DATA_CONNECTION_REQUIRED");
+    const url = new URL(credential.url);
+    if (
+      url.origin !== this.origin ||
+      url.pathname !== "/" + service ||
+      url.search ||
+      url.hash ||
+      url.username ||
+      url.password ||
+      !/^nmc_[A-Za-z0-9_-]{43}$/.test(credential.token)
+    )
+      throw new DataFailure("DATA_INVALID");
+    const client = new Client(
+      { name: "nora-data", version: "0.1.0" },
+      { capabilities: {} },
+    );
+    client.onerror = () => {};
+    let sent = false;
+    const http = new StreamableHTTPClientTransport(url, {
+      requestInit: {
+        headers: { Authorization: "Bearer " + credential.token },
+        redirect: "error",
+      },
+      fetch: async (input, init) => {
+        const target = new URL(String(input));
+        if (target.href !== url.href) throw new DataFailure("DATA_INVALID");
+        if (init?.method !== "POST") return new Response(null, { status: 405 });
+        // No automatic write retry: versioned updates and unknown outcomes stay explicit.
+        if (
+          typeof init.body === "string" &&
+          JSON.parse(init.body).method === "tools/call"
+        )
+          sent = true;
+        const res = await this.transport(input, {
+          ...init,
+          redirect: "error",
+          signal: AbortSignal.any([
+            ...(init.signal ? [init.signal] : []),
+            AbortSignal.timeout(15000),
+          ]),
+        });
+        if (res.status === 401 || res.status === 403)
+          throw new DataFailure("DATA_AUTH_REQUIRED");
+        return res;
+      },
+    });
+    try {
+      await client.connect(http);
+      return await work(client);
+    } catch (e) {
+      if (e instanceof DataFailure) throw e;
+      throw new DataFailure(
+        mutating && sent ? "DATA_OUTCOME_UNKNOWN" : "DATA_UNAVAILABLE",
+      );
+    } finally {
+      await client.close().catch(() => {});
+    }
+  }
+  async status() {
+    const services = await Promise.all(
+      (["projects", "conversations"] as const).map(async (id) => {
+        const configured = !!this.credentials(id);
+        if (!configured)
+          return { id, configured: false, connected: false, tools: 0 };
+        try {
+          return await this.use(id, async (c) => ({
+            id,
+            configured,
+            connected: true,
+            tools: (await c.listTools()).tools.length,
+          }));
+        } catch (e) {
+          return {
+            id,
+            configured,
+            connected: false,
+            tools: 0,
+            error: e instanceof DataFailure ? e.code : "DATA_UNAVAILABLE",
+          };
+        }
+      }),
+    );
+    return { services };
+  }
+  async call(method: DataMethod, args: Record<string, unknown>) {
+    if (!known.has(method)) throw new DataFailure("DATA_INVALID");
+    const service = method.startsWith("projects_")
+      ? "projects"
+      : "conversations";
+    return this.use(
+      service,
+      async (client) => {
+        const r = await client.callTool(
+          { name: method, arguments: args },
+          { timeout: 20000 },
+        );
+        const body = r.structuredContent as Record<string, unknown> | undefined;
+        if (r.isError) {
+          const code = (body?.error as { code?: string } | undefined)?.code;
+          throw new DataFailure(
+            code === "CONFLICT" || code === "TURN_BUSY"
+              ? "DATA_CONFLICT"
+              : code === "NOT_FOUND"
+                ? "DATA_NOT_FOUND"
+                : code === "INVALID"
+                  ? "DATA_INVALID"
+                  : "DATA_UNAVAILABLE",
+          );
+        }
+        if (!body || typeof body !== "object" || Array.isArray(body))
+          throw new DataFailure("DATA_UNAVAILABLE");
+        return body;
+      },
+      writes.has(method),
+    );
+  }
+}

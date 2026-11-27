@@ -1,3 +1,5 @@
+import { resetData } from "./remote-data.js";
+import { newSession, isNewSession, bindNewSession } from "./store.js";
 import { loadEngine, resetEngine } from "./engine-setup.js";
 import { resetAccountFlow, sessionState } from "./account.js";
 import { request, ApiError, type Mission, type Page } from "./api.js";
@@ -141,7 +143,9 @@ export async function send(render: () => void, verifiedRetry = false) {
       prompt: prefix + state.draft.trim() + attached,
       policy: "read-only",
       maxAttempts: 1,
-      ...(state.session ? { sessionId: state.session } : {}),
+      ...(state.session && !isNewSession(state.session)
+        ? { sessionId: state.session }
+        : {}),
     };
     if (new TextEncoder().encode(JSON.stringify(payload)).length > 700000) {
       notify(
@@ -162,6 +166,7 @@ export async function send(render: () => void, verifiedRetry = false) {
       pending.payload,
       pending.key,
     );
+    if (state.session) bindNewSession(state.session, mission.sessionId);
     state.session = mission.sessionId;
     state.selectedMission = mission.id;
     state.missions.push(mission);
@@ -247,7 +252,7 @@ export async function perform(
       notify("L’envoi d’images n’est pas encore raccordé au moteur.");
       return;
     case "new-chat":
-      state.session = crypto.randomUUID();
+      state.session = newSession();
       state.selectedMission = undefined;
       go("S122", { session: state.session });
       return;
@@ -470,6 +475,7 @@ export async function perform(
       await request("/logout", "POST");
       resetAccountFlow();
       resetEngine();
+      resetData();
       state.engine = null;
       await sessionState();
       state.authenticated = false;
@@ -502,7 +508,7 @@ export function submitForm(form: HTMLFormElement, render: () => void) {
     const scope =
       data.get("scope") === "conversation" ? "conversation" : "personal";
     if (scope === "conversation" && !state.session)
-      state.session = crypto.randomUUID();
+      state.session = newSession();
     savePrompt({
       id: form.dataset.prompt || crypto.randomUUID(),
       name: name.slice(0, 120),

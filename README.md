@@ -15,6 +15,14 @@ L’onboarding continue avec le [fournisseur, le modèle et les préférences](d
 ChatGPT, OpenAI API ou OpenRouter. La connexion au compte MCP ne suffit pas.
 [Configuration et preuves](infra/dev/README.md).
 
+## Données MCP raccordées
+
+[Projets et connexions](docs/PROJECTS-DATA.md) : vrais projets du compte, fiches,
+objectifs, tâches, blocages et décisions ; créations idempotentes et mises à jour
+versionnées. L’historique Conversations est consultable après autorisation dédiée
+dans Nora. Les nouveaux échanges restent locaux ; synchronisation et outils LLM
+sont la tranche suivante.
+
 ## Architecture et premier lot MCP locaux
 
 - [Structure complète retenue](docs/architecture/STRUCTURE.md).

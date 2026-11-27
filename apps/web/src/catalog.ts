@@ -28,6 +28,11 @@ export function screenById(id: string) {
   return catalog.find((s) => s.id === id);
 }
 export const liveIds = new Set([
+  "S008",
+  "S010",
+  "S011",
+  "S012",
+  "S061",
   "S055",
   "S060",
   "S001",

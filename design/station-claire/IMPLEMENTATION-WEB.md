@@ -18,6 +18,13 @@ Les captures publiques d’accueil précédentes ci-dessous sont historiques ; l
 site ouvre maintenant le parcours de compte. Les PDF globaux restent la série
 de validation antérieure à ce raccordement.
 
+## Projets et Connexions MCP
+
+S007–S012 utilisent les vrais projets et leurs éléments. S061 découvre les
+services et propose l’autorisation Conversations dans Nora ; S019 ajoute la
+lecture de l’historique partagé après consentement. Les conversations locales
+restent distinctes. [Captures](web/remote-data/README.md) · [Contrat](../../docs/PROJECTS-DATA.md).
+
 ## Ce qui fonctionne
 
 - Session privée, conversations, demandes, réponses, historique chargé, journal et annulation sur l’API existante.
@@ -28,9 +35,9 @@ de validation antérieure à ce raccordement.
 
 ## Limites explicites
 
-33 vues sont liées aux API existantes, 16 à des interactions locales et 15 affichent des états réels ou les limites disponibles. **64 vues restent des aperçus clairement marqués**, car leurs services ne sont pas encore raccordés. Toutes restent accessibles pour revoir les parcours sans annoncer de faux succès.
+38 vues sont liées aux API existantes, 16 à des interactions locales et 15 affichent des états réels ou les limites disponibles. **59 vues restent des aperçus clairement marqués**, car leurs services ne sont pas encore raccordés. Toutes restent accessibles pour revoir les parcours sans annoncer de faux succès.
 
-Voix et images, projets MCP, agents, routines, workflows, routage avancé et administration distante ne sont pas activés par cette intégration visuelle. Le fournisseur et le modèle par défaut sont configurés dans Nora et enregistrés sur le serveur. Le contexte, les quotas et les tokens non remontés restent non communiqués ; une sélection ne constitue pas une preuve d’exécution du modèle. La durée affichée est le temps création → dernière mise à jour, attente comprise ; le détail le précise.
+Voix et images, outils MCP pour le LLM, agents, routines, workflows, routage avancé et administration distante ne sont pas activés par cette intégration visuelle. Le fournisseur et le modèle par défaut sont configurés dans Nora et enregistrés sur le serveur. Le contexte, les quotas et les tokens non remontés restent non communiqués ; une sélection ne constitue pas une preuve d’exécution du modèle. La durée affichée est le temps création → dernière mise à jour, attente comprise ; le détail le précise.
 
 Le mode maquette `?design=1` est disponible pour chaque vue, y compris celles déjà raccordées ; les données d’exemple et les limites sont indiquées. Ce mode ne soumet aucune mission ni configuration à un service. Les Prompts et préférences locaux ne sont pas une synchronisation de mémoire ou de données MCP.
 
@@ -56,12 +63,12 @@ Les captures privées sont prises dans une session de qualification séparée et
 | S004 | Recherche globale | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S004) | [Voir](https://dev.natio.re/#/S004?design=1) |
 | S005 | Notifications | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S005) | [Voir](https://dev.natio.re/#/S005?design=1) |
 | S006 | Menu du QG | État réel / limites | [Ouvrir](https://dev.natio.re/#/S006) | [Voir](https://dev.natio.re/#/S006?design=1) |
-| S007 | Tous les projets | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S007) | [Voir](https://dev.natio.re/#/S007?design=1) |
-| S008 | Nouveau projet | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S008) | [Voir](https://dev.natio.re/#/S008?design=1) |
-| S009 | Vue du projet | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S009) | [Voir](https://dev.natio.re/#/S009?design=1) |
-| S010 | Objectifs et jalons | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S010) | [Voir](https://dev.natio.re/#/S010?design=1) |
-| S011 | Blocages | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S011) | [Voir](https://dev.natio.re/#/S011?design=1) |
-| S012 | Réglages du projet | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S012) | [Voir](https://dev.natio.re/#/S012?design=1) |
+| S007 | Tous les projets | API données MCP | [Ouvrir](https://dev.natio.re/#/S007) | [Voir](https://dev.natio.re/#/S007?design=1) |
+| S008 | Nouveau projet | API données MCP | [Ouvrir](https://dev.natio.re/#/S008) | [Voir](https://dev.natio.re/#/S008?design=1) |
+| S009 | Vue du projet | API données MCP | [Ouvrir](https://dev.natio.re/#/S009) | [Voir](https://dev.natio.re/#/S009?design=1) |
+| S010 | Objectifs et jalons | API données MCP | [Ouvrir](https://dev.natio.re/#/S010) | [Voir](https://dev.natio.re/#/S010?design=1) |
+| S011 | Blocages | API données MCP | [Ouvrir](https://dev.natio.re/#/S011) | [Voir](https://dev.natio.re/#/S011?design=1) |
+| S012 | Réglages du projet | API données MCP | [Ouvrir](https://dev.natio.re/#/S012) | [Voir](https://dev.natio.re/#/S012?design=1) |
 | S013 | Mes tâches | API missions / sessions | [Ouvrir](https://dev.natio.re/#/S013) | [Voir](https://dev.natio.re/#/S013?design=1) |
 | S014 | Agenda | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S014) | [Voir](https://dev.natio.re/#/S014?design=1) |
 | S015 | Créer une tâche | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S015) | [Voir](https://dev.natio.re/#/S015?design=1) |
@@ -110,7 +117,7 @@ Les captures privées sont prises dans une session de qualification séparée et
 | S058 | Budgets API | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S058) | [Voir](https://dev.natio.re/#/S058?design=1) |
 | S059 | Quotas abonnement | État réel / limites | [Ouvrir](https://dev.natio.re/#/S059) | [Voir](https://dev.natio.re/#/S059?design=1) |
 | S060 | Ajouter un fournisseur | API fournisseur / Codex | [Ouvrir](https://dev.natio.re/#/S060) | [Voir](https://dev.natio.re/#/S060?design=1) |
-| S061 | Mes connexions | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S061) | [Voir](https://dev.natio.re/#/S061?design=1) |
+| S061 | Mes connexions | API données MCP | [Ouvrir](https://dev.natio.re/#/S061) | [Voir](https://dev.natio.re/#/S061?design=1) |
 | S062 | Ajouter un MCP | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S062) | [Voir](https://dev.natio.re/#/S062?design=1) |
 | S063 | Autorisation externe | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S063) | [Voir](https://dev.natio.re/#/S063?design=1) |
 | S064 | Droits et portée | Aperçu — service absent | [Ouvrir](https://dev.natio.re/#/S064) | [Voir](https://dev.natio.re/#/S064?design=1) |

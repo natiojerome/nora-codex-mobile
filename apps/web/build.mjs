@@ -78,6 +78,11 @@ const local = new Set([
   "S128",
 ]);
 const connected = new Set([
+  "S008",
+  "S010",
+  "S011",
+  "S012",
+  "S061",
   "S121",
   "S055",
   "S060",

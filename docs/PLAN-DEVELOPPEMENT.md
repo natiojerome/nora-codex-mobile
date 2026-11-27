@@ -18,7 +18,7 @@ Livré : compte MCP dans Nora, sessions privées, moteur Codex, file persistante
 annulation/reprise, interface Station claire et catalogue de 128 vues.
 Projets, mémoire, conversations et coffre existent sur le serveur MCP, mais leur
 utilisation effective par les agents reste à raccorder. Des interactions comme
-Prompts et préférences sont encore locales ; 64 vues sont des aperçus identifiés après ce raccordement.
+Prompts et préférences sont encore locales ; 59 vues restent des aperçus identifiés après les raccordements actuels.
 
 Une installation par propriétaire, plusieurs appareils ; serveur MCP partagé
 entre comptes. Pas d’import implicite des conversations Heart. Le core Codex CLI
@@ -32,6 +32,18 @@ Chaque lot se clôt par une démonstration sur dev.natio.re, des tests adaptés,
 la documentation et un petit commit sur main poussé sur GitHub.
 Les développements et tests restent sur nora-dev ; capacité mesurée, pas
 d’augmentation de machine ou d’abonnement sans décision distincte.
+
+## Première tranche du lot 1 livrée — 27 novembre
+
+ChatGPT choisi par Jérôme est connecté et une réponse réelle via la file est
+qualifiée. Projets : liste/fiches/édition et objectifs/tâches/blocages/décisions
+raccordés au MCP ; versions, reçu de création et erreurs contrôlés. Connexions
+et lecture Conversations prêts après autorisation dédiée dans Nora.
+La première discussion locale est corrigée et conserve la portée des Prompts.
+
+Le lot 1 n’est pas terminé : restent association projet/workspace, nouveaux
+fils/messages synchronisés avec baux et reprise, récupération locale minimale,
+puis outils Mémoire/Coffre selon permissions. Voir PROJECTS-DATA.md.
 
 ## 1 — Retrouver ses données et préparer ses projets
 

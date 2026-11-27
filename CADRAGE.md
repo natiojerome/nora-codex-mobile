@@ -241,3 +241,13 @@ modèle/effort, nom et fuseau sont requis avant le QG. ChatGPT est un mode de
 connexion distinct d’OpenAI API, avec consentement officiel OpenAI. Le moteur
 recharge le profil serveur à chaque exécution ; le cache natif d’identifiants
 est masqué aux commandes des agents. Voir docs/ENGINE-SETUP.md.
+
+## Données Projets et accès Conversations — 27 novembre
+
+Fournisseur ChatGPT choisi et réponse réelle qualifiée. Les projets MCP sont
+maintenant lisibles et modifiables depuis Nora, avec objectifs/tâches/blocages,
+versions et reçus. Première discussion locale corrigée : son UUID provisoire
+ne désigne plus à tort une session existante. Conversations dispose d’une
+autorisation dédiée intégrée et d’une lecture paginée de l’historique partagé.
+Les nouveaux échanges restent locaux ; association aux workspaces, synchronisation
+avec baux et outils LLM sont encore à réaliser. Voir docs/PROJECTS-DATA.md.

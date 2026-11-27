@@ -1,3 +1,4 @@
+import { McpData } from "../modules/remote-data/client.js";
 import path from "node:path";
 import { LocalEngineSetup } from "../modules/engine-setup/client.js";
 import { DeviceAccount } from "../modules/accounts/device-account.js";
@@ -17,6 +18,9 @@ async function main() {
     origin,
     auth,
     accounts,
+    remoteData: new McpData((name) => accounts.credential(name)),
+    connectHistory: (password, replace) =>
+      accounts.connectHistory(password, replace),
     engineSetup: new LocalEngineSetup(),
     apiToken: await readPrivate(
       process.env.NORA_WEB_TOKEN_FILE ?? "/etc/nora/web-api-token",

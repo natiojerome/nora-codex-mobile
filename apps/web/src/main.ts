@@ -1,3 +1,5 @@
+import { dataAction, submitData, prepareDataRoute } from "./remote-data.js";
+import { newSession, isNewSession } from "./store.js";
 import {
   loadEngine,
   enginePage,
@@ -141,6 +143,10 @@ document.addEventListener("click", (event) => {
     location.reload();
     return;
   }
+  if (name.startsWith("data-")) {
+    void dataAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("engine-")) {
     void engineAction(name, target, render).catch(error);
     return;
@@ -168,6 +174,10 @@ document.addEventListener("submit", (event) => {
     notify("Aperçu : aucune donnée n’a été enregistrée.");
     return;
   }
+  if (form.id.startsWith("data-")) {
+    void submitData(form, render).catch(error);
+    return;
+  }
   if (form.id.startsWith("engine-")) {
     void submitEngine(form, render, refresh).catch(error);
     return;
@@ -190,7 +200,8 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
-  if (renderingPreview || el.closest("#account-form,.engine-form")) return;
+  if (renderingPreview || el.closest("#account-form,.engine-form,.data-form"))
+    return;
   if (el.id === "prompt") {
     state.draft = el.value;
     sessionStorage.setItem("nora-draft", state.draft);
@@ -222,9 +233,19 @@ async function navigate() {
     ["S055", "S060", "S121"].includes(r.id)
   )
     await prepareEngineRoute(r.id);
+  await prepareDataRoute(r, render);
   if (r.id === "S113") state.promptTab = "active";
   if (r.id === "S122" && !r.session && state.authenticated && !r.design)
-    state.session = crypto.randomUUID();
+    state.session = newSession();
+  if (
+    r.id === "S122" &&
+    r.session &&
+    state.authenticated &&
+    !r.design &&
+    !isNewSession(r.session) &&
+    !state.missions.some((m) => m.sessionId === r.session)
+  )
+    newSession(r.session);
   if (r.session) state.session = r.session;
   if (r.mission) state.selectedMission = r.mission;
   if (
@@ -233,7 +254,7 @@ async function navigate() {
     !r.design &&
     !state.session
   )
-    state.session = crypto.randomUUID();
+    state.session = newSession();
   render();
   if (r.id === "S040" && !r.design) {
     try {

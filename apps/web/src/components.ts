@@ -113,7 +113,7 @@ export function frame(
   const side = `<aside class="runtime-sidebar" aria-label="Menu latéral">${[
     ["S003", "QG", "home"],
     ["S007", "Projets", "folder"],
-    ["S013", "Tâches", "check"],
+    ["S013", "Demandes", "check"],
     ["S019", "Conversations", "book"],
     ["S031", "Agents", "team"],
     ["S043", "Skills", "puzzle"],

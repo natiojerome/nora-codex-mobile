@@ -1,3 +1,5 @@
+import { registerRemoteData } from "./remote-data.js";
+import type { RemoteData } from "../../contracts/remote-data.js";
 import Fastify from "fastify";
 import {
   SetupFailure,
@@ -15,6 +17,11 @@ export function buildBrowser(options: {
   bodyBytes?: number;
   accounts?: AccountAccess;
   engineSetup?: EngineSetup;
+  remoteData?: RemoteData;
+  connectHistory?: (
+    password: string,
+    replace?: boolean,
+  ) => Promise<{ status: string }>;
 }) {
   const app = Fastify({
     logger: false,
@@ -76,6 +83,8 @@ export function buildBrowser(options: {
         },
       }),
   );
+  if (options.remoteData)
+    void registerRemoteData(app, options.remoteData, options.connectHistory);
   const setup = options.engineSetup;
   if (setup) {
     app.get("/ui/engine", () => setup.status());

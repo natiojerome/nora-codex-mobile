@@ -308,3 +308,33 @@ pas être remplacée par un compte MCP ni par les credentials d’une autre inst
 Le contrôle déployé scripts/qualify-engine-setup.mjs lit le socket réel et le
 catalogue OpenRouter sans changer de compte/profil : services actifs, origine
 refusée, accès interdit à un autre UID. qualification/native/engine-setup.json.
+
+## Projets MCP, accès Conversations et première discussion — 27 novembre
+
+24 tests backend/MCP/auth/moteur passent ; 10 contrôles PostgreSQL séparés passent.
+tests/remote-data.test.ts utilise le vrai SDK client sur HTTP synthétique :
+deux comptes, clés révoquées, origine fixe, erreurs filtrées, aucun rejeu
+automatique de mutation et refus de proxy arbitraire. La réauthentification
+Conversations vérifie le même propriétaire, un accès dédié et les clés existantes
+conservées ; pas d’extension de scope du grant Heart.
+
+PLAYWRIGHT_BROWSERS_PATH=/var/cache/neo-playwright node tests/e2e/remote-data.mjs
+vérifie le parcours Projets/Connexions et le premier message à 320×568, avec
+projets visibles aussi dans un second navigateur indépendant, en 360×648,
+sur tablette et ordinateur. Écriture de création
+d’issue inconnue rejouée avec le même reçu après rechargement ; conflit de
+version conservant le formulaire ; historique non exécutable ; mot de passe
+non stocké ; véritable identifiant de session utilisé après le premier envoi
+et portée du Prompt conservée. Captures avec données synthétiques uniquement.
+
+qualification/native/remote-data.json qualifie le vrai service Projets avec le
+compte déjà autorisé : recherche, reçu identique, création d’objectif/tâche/blocage,
+mise à jour et refus de version périmée. Le projet synthétique est ensuite archivé ;
+aucune fiche existante n’est modifiée. Le script s’exécute sous nora-web avec ses
+droits normaux et sans sortir de credential dans le rapport.
+
+qualification/native/selected-engine.json atteste une réponse réelle via la
+file avec ChatGPT/gpt-6.1-sol/medium et un prompt synthétique sans outil.
+Les nouveaux échanges ne sont pas encore synchronisés dans le MCP Conversations.
+La preuve actuelle ne qualifie pas un accès Conversations réel : le propriétaire
+doit encore l’autoriser. Voir PROJECTS-DATA.md.
