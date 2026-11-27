@@ -369,3 +369,14 @@ Spécification `docs/specs/CONVERSATIONS-MODELES-REACTIVITE.md`, auto-revue `doc
 - Contrôles automatiques : types/frontières, formatage, construction, 25 tests backend, 11 PostgreSQL isolés, 3 gardes de déploiement, cinq suites navigateur sur fixtures. Auto-revue documentée ; aucune revue indépendante revendiquée.
 
 Publication native via migration additive avec sauvegarde privée avant déploiement, puis moteur, passerelle, service vocal isolé et fichiers web. Les données de compte et connexions existantes sont conservées. Le microphone physique et la perception de la voix sur le téléphone restent à valider par l’utilisateur ; les tests n’utilisent que de l’audio synthétique.
+
+## Continuité réelle et overlays — 27 novembre 2026, 20:36 UTC
+
+Les anciens tests ne couvraient pas la reprise complète depuis le QG ni le rechargement d’une conversation sans message. La migration 003 crée une véritable ressource Session avec titre et modèle durables ; les anciens fils sont conservés. Les retours des Prompts/réglages portent l’identifiant et le CTA QG reprend le fil. Les éditions et connexions s’effectuent dans un dialog avec actions visibles et erreurs locales.
+
+- `qualification/ui/continuity/browser.json` : création/rechargement, Prompts/retour et brouillon, deux messages dans le même fil depuis un second navigateur, choix propre au fil indépendant du défaut, fil vide dans l’index, erreur de clé visible et champ vidé en overlay sur 320×568.
+- `qualification/ui/continuity/live.json` : sur dev.natio.re, création durable du fil vide, deux vraies demandes synthétiques via le navigateur → API → file → Codex gpt-6.2-sol/low. Un code reçu au premier message est restitué au second après rechargement, ouverture/fermeture des réglages et reprise depuis le QG. Le second navigateur retrouve les deux échanges et le modèle. Deux POST missions, zéro changement du défaut, zéro appel API payant, aucune erreur navigateur.
+- Backend : 25 tests réussis hors PostgreSQL ; 12 tests PostgreSQL isolés dont reprise du titre/modèle après reconstruction du service et création idempotente. Six suites navigateur sur fixtures, plus garde de build et qualification native.
+- Déploiement : sauvegarde privée de la base avant migration additive, services API/worker/passerelle et statique mis à jour sans remplacer comptes ou identifiants existants.
+
+Auto-revue : reviews/2026-11-27-continuite-overlays.md. Les titres et modèles ne dépendent plus du stockage du navigateur. Les Prompts et archives restent propres à l’appareil.

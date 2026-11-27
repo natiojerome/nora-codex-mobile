@@ -87,7 +87,7 @@ Sources officielles : [authentification](https://developers.openai.com/codex/aut
 [permissions](https://learn.chatgpt.com/docs/permissions).
 
 ## Conversations et catalogue — mise à jour du 27 novembre
-Le bouton du composeur choisit le fournisseur, modèle et effort de la conversation. La sélection avant envoi reste un brouillon ; chaque mission envoyée conserve son snapshot en base. Le changement de modèle reprend le fil ; un changement de fournisseur bifurque l’historique natif dans la même conversation Nora. Les options du défaut d’installation restent dans les réglages fournisseurs.
+Le bouton du composeur choisit le fournisseur, modèle et effort de la conversation. La sélection est enregistrée immédiatement dans la conversation au serveur, même sans message ; chaque mission envoyée conserve son snapshot en base. Le changement de modèle reprend le fil ; un changement de fournisseur bifurque l’historique natif dans la même conversation Nora. Les options du défaut d’installation restent dans les réglages fournisseurs.
 
 Le catalogue transporte les prix par million de tokens entrée/sortie, la capacité outils et la fenêtre de contexte lorsqu’elles sont communiquées. Les filtres et tris n’inventent aucune valeur absente. L’API OpenAI utilise le provider `nora-openai-api` et une clé privée indépendante de l’authentification ChatGPT.
 

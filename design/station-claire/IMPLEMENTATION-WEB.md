@@ -80,3 +80,6 @@ disponibilité de ces fonctions.
 
 ## Réparation opérationnelle — 27 novembre 2026
 Le composeur ouvre un catalogue compact propre au fil, avec recherche, filtres et tris. Les métadonnées des bulles séparent fournisseur, modèle, durée totale et tokens réellement reçus, sur une ligne avec troncature du modèle. Micro distinct de l’icône haut-parleur de lecture ; états écoute/transcription visibles. Menu global accessible aussi depuis la conversation, options du fil dans ses réglages. Le rendu conserve les éléments existants et le focus. Captures réelles du site : `qualification/ui/conversations/live-*.png`. Aucun contrôle de voix ou MCP affiché n’est une maquette ; les limites du pont MCP sont indiquées dans Connexions.
+
+## Continuité et édition contextuelle
+Le QG distingue reprise et création. Les lignes de conversation affichent titre et date/modèle. Les réglages du fil, Prompts, projets/éléments et autorisations s’ouvrent dans un dialog commun, avec validation fixe dans le viewport. L’écran Fournisseurs distingue le modèle des nouvelles conversations et les connexions. Le sélecteur propose une ligne fournisseur, recherche et filtres dépliables ; sa hauteur s’adapte au contenu. Captures du site : qualification/ui/continuity/live-*.png.

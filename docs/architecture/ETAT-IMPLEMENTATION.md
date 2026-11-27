@@ -36,7 +36,7 @@
   qualifiée via la file. Correction du premier message avec UUID local temporaire.
   Voir ../PROJECTS-DATA.md pour preuves et limites.
 
-- Conversations réparées : historique filtré et index indépendant, snapshot fournisseur/modèle/effort dans chaque demande. Modèles différents dans deux fils, changement de modèle natif et de fournisseur avec historique conservé. Le défaut d’installation reste indépendant.
+- Conversations durables dès la création : index incluant les fils sans message, titre/modèle persistés, URL canonique et reprise depuis le QG/rechargement/second navigateur. Historique filtré et snapshot fournisseur/modèle/effort dans chaque demande. Modèles différents dans deux fils, changement de modèle natif et de fournisseur avec historique conservé. Le défaut d’installation reste indépendant.
 - Catalogue réel avec recherche, tarifs entrée/sortie, gratuit distinct de l’abonnement, filtres outils et tris prix/contexte. Clé API OpenAI indépendante de l’OAuth ChatGPT.
 - Rendu DOM progressif : focus, brouillon et scroll conservés ; réponse pendant la saisie, indicateurs réseau, erreurs/toasts et menu mobile regroupé.
 - Dictée locale via MediaRecorder → passerelle → Whisper.cpp, service Unix isolé sans identifiants, 30 s maximum, concurrence 1. Lecture vocale navigateur interrompable. Essai complet sur le site déployé avec microphone synthétique et transcription réelle, sans envoi automatique.
@@ -65,3 +65,5 @@ harness reste reporté ; Git conserve uniquement le code et les preuves non secr
 Preuves récentes : qualification/native et qualification/ui. Les rapports
 foundation/admin conservent l’historique des lots précédents, pas un état courant
 implicite de toutes les fonctionnalités.
+
+Mise à jour continuité : ../CONVERSATIONS.md et ../specs/CONTINUITE-ET-OVERLAYS.md. Les actions d’édition et de connexion s’ouvrent en overlays ; les fournisseurs, le défaut et le choix propre au fil sont séparés. L’essai réel `qualification/ui/continuity/live.json` utilise deux véritables demandes et un second navigateur, au-delà des captures et des tests isolés.

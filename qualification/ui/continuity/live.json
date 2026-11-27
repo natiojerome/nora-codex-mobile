@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-27T20:36:31.753Z",
+  "passed": true,
+  "deployed": true,
+  "synthetic": true,
+  "paidApiCalls": 0,
+  "missionPosts": 2,
+  "defaultWrites": 0,
+  "checks": {
+    "emptyConversationPersisted": true,
+    "twoRealTurnsSameConversation": true,
+    "reloadSettingsAndQgResume": true,
+    "secondBrowserRestoresHistoryAndModel": true,
+    "compactProviderAndOverlay": true
+  },
+  "errors": [],
+  "sessionId": "cef7ebb4-2bb1-4c1c-bb74-c5189b809943"
+}

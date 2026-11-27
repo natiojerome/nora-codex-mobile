@@ -30,3 +30,5 @@ Le propriétaire peut activer deux outils Projets en lecture : recherche et fich
 
 ## Dictée serveur
 Pour Brave et les navigateurs sans reconnaissance web, enregistrer jusqu’à 30 secondes avec MediaRecorder, puis transcrire localement via Whisper.cpp. Service Unix séparé sans credentials, utilisateur dédié, concurrence 1, mémoire/CPU bornées. Audio base64 limité à 500 Ko, décodage ffmpeg sans protocole réseau, fichiers temporaires privés supprimés après traitement. Aucun appel API vocal payant, aucune mission ni envoi automatique. La latence sur le serveur 1 vCPU doit être mesurée ; interface affiche « Transcription… » et garde le brouillon.
+
+Mise à jour : la sélection avant envoi et le fil vide sont désormais durables au serveur ; le contrat initial de brouillon local est remplacé par CONTINUITE-ET-OVERLAYS.md et ../CONVERSATIONS.md.
