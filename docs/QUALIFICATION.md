@@ -551,3 +551,9 @@ Check, format:check, build et 25 tests unitaires réussis (un wrapper PG faculta
 ignoré ; pas de changement backend). Sources : design/explorations/relais ; preuves :
 qualification/ui/relais ; auto-revue : docs/reviews/2026-11-27-relais-exploration.md.
 Données, voix, OAuth, MCP et exécutions restent simulés. Pas de validation finale.
+
+Publication et qualification HTTPS réussies : assets conformes, menu complet,
+renommage, agents/skills/personnalités, connexion/reprise, panneau et retour au fil
+vérifiés, zéro API et aucune erreur navigateur. Produit et quatre autres pistes
+préservés byte pour byte. Preuves : qualification/ui/relais/live.json et
+deployment.json. Aucun service ni donnée de production modifié.

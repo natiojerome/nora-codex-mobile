@@ -30,3 +30,9 @@ parcours métier conservés, panneau et retour au même fil, menu complet sans s
 configuration depuis le composeur, alignement d’avatar/nom testé. Aucun /ui ni erreur
 navigateur ; les données sensibles fictives ne sont pas persistées. Captures finales
 relues, dont la rangée des fiches d’agents après correction de spécificité CSS.
+
+Publication et qualification HTTPS réussies : assets conformes, menu complet,
+renommage, agents/skills/personnalités, connexion/reprise, panneau et retour au fil
+vérifiés, zéro API et aucune erreur navigateur. Produit et quatre autres pistes
+préservés byte pour byte. Preuves : qualification/ui/relais/live.json et
+deployment.json. Aucun service ni donnée de production modifié.
