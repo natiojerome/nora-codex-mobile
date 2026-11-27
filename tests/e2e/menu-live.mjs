@@ -1,15 +1,18 @@
-// Read-only deployed layout qualification. Ephemeral operator cookie via stdin, never logged.
+// Deployed layout qualification; optional scoped synthetic rename restored in finally. Cookie via stdin, never logged.
 import { chromium, expect } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-if (!process.argv.includes("--live-read-only"))
+const renameMode = process.argv.includes("--live-synthetic-rename");
+if (!renameMode && !process.argv.includes("--live-read-only"))
   throw Error("Explicit live read-only mode required");
 let raw = "";
 for await (const part of process.stdin) raw += part;
 const input = JSON.parse(raw);
 raw = "";
 const origin = "https://dev.natio.re",
-  folder = "qualification/ui/menu-layout";
+  folder = renameMode
+    ? "qualification/ui/fab-navigation"
+    : "qualification/ui/menu-layout";
 const browser = await chromium.launch({ headless: true });
 const report = {
   at: new Date().toISOString(),
@@ -40,6 +43,16 @@ try {
   await context.route("**/ui/**", (r) => {
     if (r.request().method() !== "GET") {
       report.writes++;
+      const body = r.request().postDataJSON();
+      if (
+        renameMode &&
+        report.writes <= 2 &&
+        r.request().method() === "PATCH" &&
+        new URL(r.request().url()).pathname ===
+          "/ui/sessions/" + proof.sessionId &&
+        Object.keys(body).join() === "title"
+      )
+        return r.continue();
       return r.abort();
     }
     return r.continue();
@@ -72,6 +85,56 @@ try {
   }
   expect(Object.keys(release.assetsSha256)).toContain("layout.css");
   report.checks.deployedAssetsMatchBuild = true;
+  if (renameMode) {
+    const before = await (
+      await context.request.get(origin + "/ui/sessions/" + proof.sessionId)
+    ).json();
+    const history = await (
+      await context.request.get(
+        origin + "/ui/missions?sessionId=" + proof.sessionId,
+      )
+    ).json();
+    expect(
+      history.items.some((m) =>
+        m.prompt.startsWith("Test technique de continuité Nora."),
+      ),
+    ).toBe(true);
+    const testTitle = "Titre modifiable · vérification Nora";
+    try {
+      await page
+        .getByRole("button", { name: "Renommer la conversation", exact: true })
+        .click();
+      await page.locator('#rename-form [name="title"]').fill(testTitle);
+      await page
+        .getByRole("button", { name: "Enregistrer", exact: true })
+        .click();
+      await expect(page.locator(".topbar h1")).toHaveText(testTitle);
+      await page.reload();
+      await expect(page.locator(".topbar h1")).toHaveText(testTitle);
+      const second = await browser.newContext({
+        viewport: { width: 320, height: 568 },
+      });
+      await second.addCookies(await context.cookies());
+      const other = await second.newPage();
+      await other.goto(url);
+      await expect(other.locator(".topbar h1")).toHaveText(testTitle);
+      await second.close();
+      await page.screenshot({ path: folder + "/live-renamed-320.png" });
+      report.checks.realRenameReloadAndSecondBrowser = true;
+    } finally {
+      // Restore only this synthetic session, even if the browser assertions fail.
+      const restored = await context.request.patch(
+        origin + "/ui/sessions/" + proof.sessionId,
+        { headers: { Origin: origin }, data: { title: before.title } },
+      );
+      expect(restored.ok()).toBe(true);
+      report.titleRestored = true;
+      report.restorationWrites = 1;
+      await page.reload();
+      await expect(page.locator(".topbar h1")).toHaveText(before.title);
+    }
+  }
+
   for (const [width, height] of [
     [320, 568],
     [360, 648],
@@ -92,6 +155,7 @@ try {
         .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
     ).toBe(true);
     await expect(menu.locator("a")).toHaveCount(8);
+    await expect(menu.locator(".navigation-new")).toHaveCount(0);
     if (width === 320)
       await page.screenshot({ path: folder + "/live-menu-320.png" });
     await page.keyboard.press("Escape");
@@ -120,7 +184,7 @@ try {
   await page.screenshot({ path: folder + "/live-providers-320.png" });
   report.checks.menuDestinationWorks = true;
   expect(report.errors).toEqual([]);
-  expect(report.writes).toBe(0);
+  expect(report.writes).toBe(renameMode ? 1 : 0);
   report.passed = true;
 } finally {
   await browser.close();

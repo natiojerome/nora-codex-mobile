@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-27T21:24:55.840Z",
+  "at": "2026-11-27T21:39:48.296Z",
   "passed": true,
   "fixtureOnly": true,
   "modelCalls": 0,
@@ -8,7 +8,8 @@
     "defaultIsSeparateFromConversation": true,
     "emptyConversationListed": true,
     "secondBrowserAndSecondMessage": true,
-    "providerOverlayAndVisibleError": true
+    "providerOverlayAndVisibleError": true,
+    "renamePersistsAndRecoversFromFailure": true
   },
   "errors": []
 }

@@ -53,3 +53,20 @@ Les tokens historiques et les logos approuvés sont conservés. Le menu tient
 sans scroll à 320×568 en taille normale ; écran très court/zoom : scroll de
 la zone centrale, fermeture et déconnexion toujours accessibles.
 Contrat : docs/specs/MENU-ET-RYTHME-VISUEL.md.
+
+
+## Révision FAB et formes — 27 novembre
+
+Ce lot remplace les tuiles et le grand CTA du menu précédent. Menu modal avec
+deux colonnes de liens sans cartes, lignes de 48 px alignées et état actif sobre.
+Barre basse horizontale QG / Conversations / Projets ; Activité reste secondaire
+dans le menu, sous forme de journal sur le QG. Rayons produit : contrôles 4 px,
+surfaces 8 px, dialogs et FAB 10 px ; exceptions fonctionnelles pour switches
+et indicateurs. Logo et gouttières alignés sur les marges du contenu.
+
+Un FAB par liste : créer un projet, une conversation ou un prompt. Aucun gros
+bouton de création dans le menu ni au milieu d’un fil ; le composeur reste libre.
+Le stylo à côté du titre ouvre Renommer avec le nom prérempli. La sauvegarde
+est serveur, conserve le brouillon et persiste après reload/second navigateur.
+Les erreurs conservent le titre saisi ; les réglages ne remplacent plus cet overlay.
+Spécification : docs/specs/NAVIGATION-FAB-ET-TITRES.md.

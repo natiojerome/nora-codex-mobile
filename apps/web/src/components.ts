@@ -129,29 +129,47 @@ export function frame(
   const active =
     meta.domain === "Projets"
       ? "Projets"
-      : ["S037", "S038", "S039", "S040", "S041", "S042"].includes(meta.id)
-        ? "Activité"
-        : "QG";
+      : ["S019", "S021", "S122", "S116", "S128", "S109", "S113"].includes(
+            meta.id,
+          )
+        ? "Conversations"
+        : ["S003", "S004"].includes(meta.id)
+          ? "QG"
+          : "";
+  const creation = !locked
+    ? ["S003", "S019"].includes(meta.id)
+      ? { action: "new-chat", label: "Nouvelle conversation" }
+      : meta.id === "S007"
+        ? { route: "S008", label: "Nouveau projet" }
+        : ["S109", "S113"].includes(meta.id)
+          ? { route: "S110", label: "Créer un prompt" }
+          : null
+    : null;
+  const fab = creation
+    ? "action" in creation
+      ? `<button class="creation-fab" data-action="${creation.action}" aria-label="${creation.label}" title="${creation.label}">${icon("plus", 24)}</button>`
+      : `<a class="creation-fab" href="${href(creation.route!)}" aria-label="${creation.label}" title="${creation.label}">${icon("plus", 24)}</a>`
+    : "";
   const side = `<aside class="runtime-sidebar" aria-label="Menu latéral">${navigation
     .map(
       ([id, label, ico]) =>
         `<a href="${href(id!)}" class="${id === meta.id ? "selected" : ""}">${icon(ico, 18)}${label}</a>`,
     )
     .join("")}</aside>`;
-  return `<div class="runtime-shell">${side}<main class="app actual ${chat ? "conversation" : ""}" data-screen="${meta.id}">${appHeader()}<header class="topbar">${["S003", "S097"].includes(meta.id) ? `<button class="iconbutton" data-go="S004" aria-label="Recherche">${icon("search", 20)}</button>` : `<button class="iconbutton" data-action="back" aria-label="Retour">${icon("back", 20)}</button>`}<div class="title"><h1 title="${esc(title)}">${esc(title)}</h1>${chat ? `<div class="context">${esc(selection()?.provider === "chatgpt" ? "ChatGPT" : selection()?.provider === "openrouter" ? "OpenRouter" : "OpenAI API")} · Lecture seule</div>` : ""}</div>${chat ? `<button class="iconbutton" data-action="new-chat" aria-label="Nouvelle conversation">${icon("newchat", 20)}</button>` : ""}</header><section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${
+  return `<div class="runtime-shell">${side}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader()}<header class="topbar">${["S003", "S097"].includes(meta.id) ? `<button class="iconbutton" data-go="S004" aria-label="Recherche">${icon("search", 20)}</button>` : `<button class="iconbutton" data-action="back" aria-label="Retour">${icon("back", 20)}</button>`}<div class="title"><h1 title="${esc(title)}">${esc(title)}</h1>${chat ? `<div class="context">${esc(selection()?.provider === "chatgpt" ? "ChatGPT" : selection()?.provider === "openrouter" ? "OpenRouter" : "OpenAI API")} · Lecture seule</div>` : ""}</div>${chat ? `<button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation" title="Renommer la conversation">${icon("pen", 20)}</button>` : ""}</header><section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${
     chat || options.noNav
       ? ""
       : `<nav class="navbar" aria-label="Navigation principale">${[
           ["QG", "home", "S003"],
+          ["Conversations", "book", "S019"],
           ["Projets", "folder", "S007"],
-          ["Activité", "activity", "S037"],
         ]
           .map(
             ([label, ico, id]) =>
               `<a class="${label === active ? "active" : ""}" href="${href(id!)}">${icon(ico, 22)}<span>${label}</span></a>`,
           )
           .join("")}</nav>`
-  }<div class="safearea"></div></main></div>`;
+  }${fab}<div class="safearea"></div></main></div>`;
 }
 export function input(
   name: string,

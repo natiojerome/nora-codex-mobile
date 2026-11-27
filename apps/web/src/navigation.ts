@@ -32,7 +32,7 @@ export function openNavigation() {
     { label: "Mon espace", ids: ["S003", "S019", "S007", "S037"] },
     { label: "Personnaliser", ids: ["S109", "S055", "S061", "S079"] },
   ];
-  dialog().innerHTML = `<header class="navigation-head"><img src="/assets/drone.png" alt=""><div><h2 id="navigation-title">Menu</h2><p title="${esc(preferences().name)}">${esc(preferences().name)}<span> · ${state.authenticated ? "Connecté" : "Non connecté"}</span></p></div><button class="iconbutton" data-action="menu-close" aria-label="Fermer le menu" autofocus>${icon("close", 20)}</button></header><div class="navigation-body"><button class="button primary navigation-new" data-action="new-chat">${icon("newchat", 18)}Nouvelle conversation</button><nav class="menu-groups" aria-label="Menu principal">${groups
+  dialog().innerHTML = `<header class="navigation-head"><img src="/assets/drone.png" alt=""><div><h2 id="navigation-title">Menu</h2><p title="${esc(preferences().name)}">${esc(preferences().name)}<span> · ${state.authenticated ? "Connecté" : "Non connecté"}</span></p></div><button class="iconbutton" data-action="menu-close" aria-label="Fermer le menu" autofocus>${icon("close", 20)}</button></header><div class="navigation-body"><nav class="menu-groups" aria-label="Menu principal">${groups
     .map(
       (group) =>
         `<section><h3>${group.label}</h3><div class="navigation-grid">${navigation

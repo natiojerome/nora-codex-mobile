@@ -1,4 +1,4 @@
-import { showOverlay, closeOverlay } from "./overlays.js";
+import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { stopVoice } from "./voice.js";
 import {
   selection,
@@ -500,9 +500,10 @@ export async function perform(
       return;
     case "rename":
       if (state.session)
-        panel(
+        showOverlay(
+          "rename",
           "Renommer la conversation",
-          `<form id="rename-form"><label class="field"><span>Titre</span><input name="title" maxlength="120" required value="${esc(details.get(state.session)?.title ?? title(state.session) ?? "")}"></label><button class="button primary">Enregistrer</button></form>`,
+          `<form id="rename-form" data-session="${esc(state.session)}"><label class="field"><span>Titre</span><input name="title" maxlength="120" required value="${esc(details.get(state.session)?.title ?? title(state.session) ?? "")}"></label><button class="button primary">Enregistrer</button></form>`,
         );
       else notify("Ouvre une conversation pour la renommer.");
       return;
@@ -594,10 +595,36 @@ export async function submitForm(form: HTMLFormElement, render: () => void) {
     notify("Préférences enregistrées sur cet appareil.");
     render();
   } else if (form.id === "rename-form" && state.session) {
-    const session = state.session;
-    await renameConversation(session, String(data.get("title") ?? ""));
-    rename(session, String(data.get("title") ?? ""));
-    closePanel();
-    render();
+    const session = form.dataset.session;
+    const name = String(data.get("title") ?? "").trim();
+    if (!session || !name) {
+      notify("Saisis un titre pour cette conversation.");
+      return;
+    }
+    const button = document.querySelector<HTMLButtonElement>(
+      '[form="rename-form"]',
+    );
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Enregistrement…";
+    }
+    try {
+      await renameConversation(session, name);
+      rename(session, name);
+      if (
+        overlayKind() === "rename" &&
+        document.querySelector("#rename-form") === form
+      )
+        closePanel();
+      if (state.session === session && ["S116", "S128"].includes(route().id))
+        go("S021", { session });
+      else render();
+      notify("Titre de la conversation enregistré.");
+    } finally {
+      if (button?.isConnected) {
+        button.disabled = false;
+        button.textContent = "Enregistrer";
+      }
+    }
   }
 }

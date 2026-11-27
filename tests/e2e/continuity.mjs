@@ -44,7 +44,8 @@ let profile = {
     name: "Jérôme",
     timezone: "UTC",
   },
-  defaultWrites = 0;
+  defaultWrites = 0,
+  failRename = false;
 const sessions = sessionFixture(missions, () => ({
   provider: profile.provider,
   model: profile.model,
@@ -90,6 +91,16 @@ async function backend(r) {
   if (p.startsWith("/ui/sessions/") && method === "PUT") puts.push(p);
   if (p.startsWith("/ui/sessions/") && method === "PATCH")
     updates.push(request.postDataJSON());
+  if (
+    p.startsWith("/ui/sessions/") &&
+    method === "PATCH" &&
+    request.postDataJSON()?.title &&
+    failRename
+  )
+    return r.fulfill({
+      status: 503,
+      json: { error: { code: "TEMPORARILY_UNAVAILABLE" } },
+    });
   if (await sessions(r)) return;
   const send = (body, status = 200) => r.fulfill({ status, json: body });
   if (p === "/ui/session")
@@ -160,7 +171,7 @@ try {
   page.on("pageerror", (e) => report.errors.push(e.message));
   await page.goto(origin + "/#/S003");
   await page
-    .getByRole("link", { name: "Écrire à Nora", exact: true })
+    .getByRole("button", { name: "Nouvelle conversation", exact: true })
     .last()
     .click();
   await expect(page).toHaveURL(/S021\?session=/);
@@ -234,6 +245,8 @@ try {
   await page.goto(origin + "/#/S021?session=" + first);
   await expect(page.locator(".engine-model-label")).toHaveText("large");
   report.checks.defaultIsSeparateFromConversation = true;
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.locator('#navigation-menu a[href^="#/S019"]').click();
   await page
     .getByRole("button", { name: "Nouvelle conversation", exact: true })
     .click();
@@ -288,6 +301,62 @@ try {
   await page.screenshot({
     path: "qualification/ui/continuity/providers-320.png",
   });
+  await page.goto(origin + "/#/S021?session=" + first);
+  await page.locator("#prompt").fill("Brouillon pendant renommage");
+  await page
+    .getByRole("button", { name: "Renommer la conversation", exact: true })
+    .click();
+  await expect(page.locator('#rename-form [name="title"]')).toHaveValue(
+    "Premier message durable",
+  );
+  await page
+    .locator('#rename-form [name="title"]')
+    .fill("Titre personnalisé et durable");
+  failRename = true;
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.locator("#settings .overlay-feedback")).toBeVisible();
+  await expect(page.locator('#rename-form [name="title"]')).toHaveValue(
+    "Titre personnalisé et durable",
+  );
+  failRename = false;
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.locator(".topbar h1")).toHaveText(
+    "Titre personnalisé et durable",
+  );
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon pendant renommage",
+  );
+  await page.reload();
+  await expect(page.locator(".topbar h1")).toHaveText(
+    "Titre personnalisé et durable",
+  );
+  await p2.goto(origin + "/#/S021?session=" + first);
+  await expect(p2.locator(".topbar h1")).toHaveText(
+    "Titre personnalisé et durable",
+  );
+  await page
+    .getByRole("button", { name: "Réglages de la conversation", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Renommer", exact: true }).click();
+  await page
+    .locator('#rename-form [name="title"]')
+    .fill("Titre depuis les réglages");
+  await page.evaluate(() => dispatchEvent(new Event("online")));
+  await expect(page.locator('#rename-form [name="title"]')).toHaveValue(
+    "Titre depuis les réglages",
+  );
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp("S021\\?session=" + first));
+  await expect(page.locator(".topbar h1")).toHaveText(
+    "Titre depuis les réglages",
+  );
+  expect(posts.length).toBe(2);
+  await mkdir("qualification/ui/fab-navigation", { recursive: true });
+  await page.locator("#notice.visible").waitFor({ state: "hidden" });
+  await page.screenshot({
+    path: "qualification/ui/fab-navigation/renamed-conversation-320.png",
+  });
+  report.checks.renamePersistsAndRecoversFromFailure = true;
   expect(report.errors).toEqual([]);
   report.passed = true;
 } finally {

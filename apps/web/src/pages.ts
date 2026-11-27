@@ -38,7 +38,7 @@ function promptList(currentOnly = false) {
   );
   return (
     localNote() +
-    `<div class="segment"><button data-action="prompt-tab" data-tab="insert" class="${state.promptTab === "insert" ? "selected" : ""}">À insérer</button><button data-action="prompt-tab" data-tab="active" class="${state.promptTab === "active" ? "selected" : ""}">Pour la conversation</button></div><label class="field"><span>Rechercher un prompt</span><input id="prompt-search" type="search"></label>${link("S110", "Créer un prompt", "plus")}` +
+    `<div class="segment"><button data-action="prompt-tab" data-tab="insert" class="${state.promptTab === "insert" ? "selected" : ""}">À insérer</button><button data-action="prompt-tab" data-tab="active" class="${state.promptTab === "active" ? "selected" : ""}">Pour la conversation</button></div><label class="field"><span>Rechercher un prompt</span><input id="prompt-search" type="search"></label>` +
     (items.length
       ? `<div id="prompt-list">${items.map((p) => `<section class="card prompt-item" data-name="${esc(p.name.toLowerCase())}"><div class="flex between"><h2>${esc(p.name)}</h2><a class="iconbutton" aria-label="Modifier le prompt" href="${href("S111", { prompt: p.id })}">${icon("pen", 18)}</a></div><p>${esc(p.body.slice(0, 180))}</p><span class="badge">${p.usage === "insert" ? "À insérer" : "Pour la conversation"}</span><div class="actions">${p.usage === "insert" ? `<button class="button primary" data-action="insert-prompt" data-prompt="${p.id}">Insérer</button>` : `<button class="button soft" data-action="toggle-prompt" data-prompt="${p.id}">${p.active ? "Désactiver" : "Activer"}</button>`}</div></section>`).join("")}</div>`
       : empty(
@@ -138,10 +138,10 @@ export function actual(meta: Screen): string | null {
       body =
         `<div class="home-welcome"><div><h2>Bonjour ${esc(preferences().name)}.</h2><p>Qu’est-ce qu’on fait avancer ?</p></div><img src="/assets/drone.png" alt="Le drone de Nora"></div>` +
         (state.authenticated
-          ? `<section class="card soft"><h3>Suivi des demandes</h3><p>${state.missions.filter(busy).length} en cours parmi les demandes chargées</p>${link("S037", "Voir l’activité", "activity")}</section>${state.missions.length ? `<h3>Dernièrement</h3>${missionRows(state.missions.slice(-3).reverse())}` : empty("On commence ?", "Ta première demande apparaîtra ici.")}`
+          ? `<div class="home-summary"><span>${state.missions.filter(busy).length} demande${state.missions.filter(busy).length > 1 ? "s" : ""} en cours</span><a href="${href("S037")}">${icon("activity", 16)}Journal des demandes</a></div>${state.missions.length ? `<h3>Dernièrement</h3>${missionRows(state.missions.slice(-3).reverse())}` : empty("On commence ?", "Ta première demande apparaîtra ici.")}`
           : access());
-      body = `<div class="home-dashboard"><div>${body}</div><aside class="desktop-home-panel"><img src="/assets/drone.png" alt=""><h2>Écrire à Nora</h2><p>Confie une demande, fais le point ou reprends une conversation.</p>${link("S021", "Écrire à Nora", "pen")}${link("S019", "Mes conversations", "book")}</aside></div>`;
-      footer = `<footer class="footer"><a class="button primary" href="${href(state.session || lastConversation() || state.missions.length ? "S021" : "S122")}">${icon("book", 20)}${state.session || lastConversation() || state.missions.length ? "Reprendre la conversation" : "Écrire à Nora"}</a></footer>`;
+      if (state.session || lastConversation() || state.missions.length)
+        body += `<div class="home-resume">${link("S021", "Reprendre la conversation", "book")}</div>`;
       break;
     case "S004":
       body = `<label class="field"><span>Rechercher dans les demandes chargées</span><input id="mission-search" type="search"></label><div id="mission-list">${missionRows(state.missions)}</div>`;
@@ -180,7 +180,6 @@ export function actual(meta: Screen): string | null {
           state.showArchived ? "Voir mes conversations" : "Voir les archives",
           "folder",
         ) +
-        link("S122", "Nouvelle conversation", "newchat") +
         (ids.length
           ? ids
               .map(
@@ -326,6 +325,7 @@ export function renderPageOverlay() {
       promptForm(r.id === "S111"),
     );
   } else if (["S116", "S128"].includes(r.id)) {
+    if (overlayKind() === "rename") return;
     showOverlay(
       "conversation-settings",
       "Cette conversation",

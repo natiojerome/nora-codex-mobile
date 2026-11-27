@@ -408,3 +408,26 @@ JS/CSS identiques au build, menu sans scroll sur quatre formats, fil/brouillon/
 scroll préservés, navigation vers les fournisseurs réussie ; aucune écriture
 ni erreur navigateur, aucun appel modèle. Rapport :
 `qualification/ui/menu-layout/live.json`.
+
+
+## Formes, FAB et titre de conversation — 27 novembre
+
+Lot spécifié dans NAVIGATION-FAB-ET-TITRES.md. Trois rayons produit (4/8/10),
+menu sans tuiles ni gros CTA, barre basse QG/Conversations/Projets. Créations
+via FAB contextuels pour projet/conversation/prompt. Les listes réservent leur
+bas pour que le FAB ne cache pas la dernière entrée. Stylo visible pour renommer
+un fil, overlay dédié conservant la saisie et l’identifiant du fil cible.
+
+Contrôles du dépôt, formatage, build, 25 tests unitaires réussis (wrapper PG
+optionnel ignoré, aucune modification du stockage). Six suites UI réussies.
+Station vérifie le menu, les cibles, le focus, les hauteurs de lignes communes
+et la nouvelle barre ; Données vérifie la création de projet via FAB ;
+Continuité vérifie renommage, échec réseau/reprise, sauvegarde après reload et
+second navigateur, retour depuis les réglages et brouillon conservé.
+Après le dernier ajustement des surfaces d’onboarding, les suites Compte et
+Configuration moteur ont été rejouées avec succès.
+
+Qualification déployée prévue par `tests/e2e/menu-live.mjs
+--live-synthetic-rename` : seul le fil synthétique de continuity-live peut être
+renommé, son titre initial est restauré dans finally. Aucun appel modèle.
+Preuves : `qualification/ui/fab-navigation`.

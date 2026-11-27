@@ -320,7 +320,9 @@ try {
     page.getByText("Action corrigée", { exact: true }),
   ).toBeVisible();
   report.checks.projectAndGoalWrites = true;
-  await page.goto(origin + "/#/S008", { waitUntil: "networkidle" });
+  await page.goto(origin + "/#/S007", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Nouveau projet", exact: true }).click();
+  await expect(page.locator("#settings #data-project-form")).toBeVisible();
   await page
     .getByLabel("Nom du projet", { exact: true })
     .fill("Projet après coupure");

@@ -260,3 +260,12 @@ les visuels, définir un plan et des specs avant le code, puis effectuer une rev
 Aucun catalogue ou mode design public ; concepts historiques conservés hors bundle.
 Micro/photo, métriques vides, notifications sans livraison et menus futurs retirés.
 Spécification : docs/specs/UI-OPERATIONNELLE.md ; revue : docs/reviews/REVUE-NETTOYAGE-UI.md.
+
+
+## Correction navigation et formes — 27 novembre
+
+La dernière demande remplace la barre QG/Projets/Activité : QG, Conversations,
+Projets avec libellés horizontaux. Activité est secondaire. Menu sans tuiles ni
+CTA géant, créations en FAB contextuels, contrôles peu arrondis (4/8/10 px).
+Renommage visible depuis l’en-tête de chaque conversation. Contrat dans
+docs/specs/NAVIGATION-FAB-ET-TITRES.md.
