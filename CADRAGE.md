@@ -1,6 +1,6 @@
 # Nora — cadrage fonctionnel
 
-État : architecture portable approuvée ; socle backend v0.1 construit le 26 novembre 2026, première interface web livrée ; refonte Station claire déclinée en images, intégration à réaliser.
+État : architecture portable approuvée ; socle backend v0.1 construit le 26 novembre 2026, première interface web livrée ; refonte Station claire intégrée au frontend sur 128 routes ; raccordement des services restant à compléter.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 
 Décision du 27 novembre : Nora/Node.js/Codex et Caddy natifs sur Ubuntu, gérés par systemd ; PostgreSQL dans Docker. Docker disponible mais facultatif pour chaque projet. L’installateur devra gérer Docker, Node.js, Codex, Caddy et UFW en préservant l’existant. Le script tout-Compose livré reste à adapter et requalifier.
@@ -15,7 +15,7 @@ Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de 
 
 Le 27 novembre 2026, Jérôme retient Station claire après la version v4 : science-fiction lumineuse, surfaces porcelaine, bleu glacier, touches lilas et orange. Logo Nora à orbite, drone comme avatar et dessin d’en-tête conservés. La direction QG studio du 26 novembre reste historique.
 
-Le dossier de référence est [design/station-claire/README.md](design/station-claire/README.md) : **128 écrans** (120 mobiles, 4 tablette, 4 ordinateur), 6 planches de composants et 6 parcours. Téléphone 360 × 780 CSS px, rendu à 2× ; contrôles supplémentaires des vues mobiles en 320 × 568 et 360 × 648. PNG individuels, vues supplémentaires après défilement, PDF indexé et archive des images. Les ressources logo/drone sont extraites avec imagegen ; les écrans sont rendus à partir de composants communs pour préserver les proportions et la cohérence. Ces images ne qualifient pas les services et ne constituent pas la refonte déployée.
+Le dossier de référence est [design/station-claire/README.md](design/station-claire/README.md) : **128 écrans** (120 mobiles, 4 tablette, 4 ordinateur), 6 planches de composants et 6 parcours. Téléphone 360 × 780 CSS px, rendu à 2× ; contrôles supplémentaires des vues mobiles en 320 × 568 et 360 × 648. PNG individuels, vues supplémentaires après défilement, PDF indexé et archive des images. Les ressources logo/drone sont extraites avec imagegen ; les écrans sont rendus à partir de composants communs pour préserver les proportions et la cohérence. Ces images ne qualifient pas les services. La refonte web est maintenant intégrée sur 128 routes : [état des raccordements et captures](design/station-claire/IMPLEMENTATION-WEB.md). Les services absents restent en aperçu identifié ; l’API missions et les interactions locales sont raccordées.
 
 Navigation Station claire : QG / Projets / Activité ; les conversations sont accessibles depuis le menu et les actions voix/écrit. Le composeur reste au centre de la conversation. Un vrai menu dessert agents, routines, workflows, skills, Prompts, connexions, modèles et réglages. Les en-têtes de bulles contiennent auteur/date/actions ; leurs footers alignent fournisseur/modèle/durée/tokens sur une ligne. Les métriques absentes sont explicitement signalées.
 

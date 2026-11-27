@@ -194,3 +194,33 @@ cliquable et signets, vérifie l’archive et les destinations des parcours.
 Les données, modèles, quotas et succès montrés sont fictifs. Cette vérification
 graphique ne qualifie pas le clavier réel, les interactions ni l’intégration
 aux services. Aucun appel LLM métier, migration, modification d’UFW ou de Caddy.
+
+## Frontend Station claire intégré — 27 novembre
+
+128 routes HTML/CSS issues du catalogue approuvé, mêmes ressources, styles et kit SVG.
+Deux modes distincts : données/services disponibles et maquettes marquées avec exemples.
+Le build externalise les styles inline : CSP conservée sans unsafe-inline.
+Le nettoyage de dist retire les anciens modules avant compilation.
+
+Tests : check, format:check, build, 14 tests unitaires/MCP/auth (SQL explicitement
+ignoré, backend et stockage inchangés). Le test Chromium `npm run test:ui` vérifie
+les 128 routes design en 360×780 et les 128 routes normales en 320×568, la CSP,
+les Prompts persistés et insérés sans envoi, l’échappement HTML, Copier,
+l’archivage/restauration et la déconnexion. Une réponse réseau perdue est simulée
+après soumission : après reload, le même payload et la même clé sont renvoyés ;
+une seule mission fixture existe. Aucun modèle réel n’est appelé.
+
+Une qualification HTTPS distincte teste les 128 vues sur dev.natio.re puis
+une session QA privée, le composeur aux formats 320×568, 360×648, 390×844,
+768×1024 et 1440×900, et la déconnexion de cette seule session. Aucun POST mission.
+Rapports : qualification/ui/station/browser.json et live.json ; captures réelles
+recopiées dans design/station-claire/web. Aucune session propriétaire révoquée.
+
+Déploiement statique atomique via deploy/ubuntu/deploy-web.py : ancienne release
+conservée, API/worker/passerelle non redémarrés, volumes et données inchangés.
+Les métriques absentes restent non communiquées et les options de modèle/droits
+restent imposées par le serveur. Les données locales sont explicitement locales.
+
+Dernière exécution de la suite UI : les 128 routes normales passent en 320×568 ; les 128 routes design passent en 360×780. Archivage/restauration locaux vérifiés. Les captures déployées incluent la navigation latérale à 1440×900.
+
+La revue visuelle a corrigé une taille native de drone dans l’état conversation vide. Un contrôle de débordement interne des régions de contenu et une borne explicite de l’avatar ont été ajoutés. La qualification HTTPS compare aussi les SHA-256 du JS principal, du CSS et du catalogue servis avec le build vérifié. Les Prompts actifs à portée conversation sont vérifiés dans le payload de la fixture, sans appel modèle.

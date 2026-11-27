@@ -1,6 +1,6 @@
 # Conventions de l’interface Nora
 
-Contraintes exprimées par Jérôme le 27 novembre 2026. Elles s’appliquent aux prochaines maquettes et à leur réalisation, indépendamment du choix de thème. La direction Station claire v4 est retenue ; sa déclinaison complète est dans design/station-claire. L’intégration de ces écrans reste à réaliser. Les images ne constituent pas une qualification de l’application.
+Contraintes exprimées par Jérôme le 27 novembre 2026. Elles s’appliquent aux prochaines maquettes et à leur réalisation, indépendamment du choix de thème. La direction Station claire v4 est retenue ; sa déclinaison complète est dans design/station-claire. Les 128 routes sont intégrées au frontend ; les raccordements et leurs limites sont dans design/station-claire/IMPLEMENTATION-WEB.md. Les images ne constituent pas une qualification de l’application.
 
 ## Vocabulaire et icônes
 

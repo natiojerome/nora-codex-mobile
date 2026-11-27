@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-27T15:53:25.986Z",
+  "passed": true,
+  "deployed": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "errors": [],
+  "viewports": [
+    {
+      "width": 320,
+      "height": 568,
+      "passed": true
+    },
+    {
+      "width": 360,
+      "height": 648,
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "passed": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "passed": true
+    }
+  ],
+  "cspPresent": true,
+  "release": {
+    "at": "20261127T155324278481",
+    "screens": 128,
+    "styleSha256": "2342db31099ea38dcc96876433a3e6451cf2ddab14b294593f58c8425e121115",
+    "catalogSha256": "a65506e893eb704f5f4ed87f7d0be1738ab88b508387c2f3bbded9c25c1469b6",
+    "mainSha256": "8eb88b4bd15763ab35650f87b616f36c0983d7ccfaccee6e489778d4e188ecb8"
+  },
+  "deployedDesignRoutes": 128,
+  "emptyAvatarBounded": true,
+  "privateSessionAndLogout": true
+}

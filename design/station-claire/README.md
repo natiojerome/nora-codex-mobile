@@ -4,7 +4,11 @@
 
 Direction Station claire : science-fiction lumineuse, porcelaine, bleu glacier, touches lilas et orange. Logo Nora à orbite et drone communs sur tous les écrans. Voix principale ; écriture et formulaires accessibles en secours. Tous les exemples de données, horaires, capacités et coûts sont fictifs.
 
-Ces images sont rendues à partir de composants HTML/CSS communs pour garder des proportions et libellés cohérents. Les commandes et services illustrés restent à implémenter : ce dossier ne constitue pas une application ni une qualification des fonctions Codex.
+Ces images sont rendues à partir de composants HTML/CSS communs pour garder des proportions et libellés cohérents. Les raccordements réels sont détaillés dans IMPLEMENTATION-WEB.md ; les services absents restent en aperçu. Ces images ne constituent pas, à elles seules, une qualification des fonctions Codex.
+
+## Interface web intégrée
+
+Les 128 vues sont accessibles dans [Nora](https://dev.natio.re/#/catalogue). [État des raccordements, captures réelles et liens par écran](IMPLEMENTATION-WEB.md). Les fonctions sans service restent des aperçus identifiés ; les images ci-dessous conservent le rôle de référence de design.
 
 ## Ouvrir le dossier
 
