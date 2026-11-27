@@ -163,3 +163,10 @@ imposée. Les services de données partagées restent sur nora-mcps. Voir
    routage de modèles et automatisations par lots vérifiables.
 
 Les sauvegardes du harness restent reportées conformément à la décision de Jérôme.
+
+## Environnement dédié de développement et de test
+
+Jérôme a décidé de poursuivre les travaux exécutables sur un nouveau serveur
+Hetzner propre à ce projet. Voir [le cadrage de cette machine](../../infra/dev/README.md).
+Le provisionnement et l’accès ne sont pas encore réalisés ; aucune migration
+de services existants n’est implicite.
