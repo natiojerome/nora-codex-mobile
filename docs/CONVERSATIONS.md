@@ -23,3 +23,8 @@ La migration 003 ajoute titre, sélection et date de mise à jour sur les sessio
 - Projets, éléments, autorisation historique et Prompts : édition en overlay, contenu défilant, validation fixe et erreur dans l’overlay. Une création à issue inconnue conserve son reçu et se vérifie dans cet overlay.
 
 Preuves : `qualification/ui/continuity/browser.json`, `qualification/ui/continuity/live.json` et tests PostgreSQL isolés. L’essai réel comporte exactement deux demandes synthétiques via le navigateur et le worker ChatGPT, rechargement, retour QG et second navigateur sans préférences locales. Aucun appel API payant ni modification du modèle par défaut.
+
+## Compatibilité des anciens fils
+Les checkpoints sans profil de permissions ne sont jamais repris avec leurs anciennes autorisations. Le worker ouvre un thread natif neuf sous le profil protégé actuel et réinjecte les échanges terminés de la base Nora. La conversation publique garde le même UUID et les mêmes messages. Le contexte restauré est borné à 32 échanges / 64 000 caractères ; une éventuelle limite est indiquée. Le checkpoint reste marqué `recoveryPending` jusqu’à l’accusé de réception du démarrage, afin qu’une interruption ne perde pas la restauration. Les profils nommés incompatibles restent refusés.
+
+L’essai `qualification/native/legacy-continuity.json` a supprimé uniquement la métadonnée de compatibilité du fil synthétique créé pour la qualification, puis vérifié un nouveau vrai tour ChatGPT : même conversation, nouveau thread natif protégé, deux échanges réinjectés et code retenu restitué. La configuration et le sandbox natifs n’ont pas été affaiblis. Les anciens fils de l’utilisateur ne sont migrés que lors de leur prochaine demande.

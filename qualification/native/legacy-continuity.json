@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-27T20:48:39.557Z",
+  "passed": true,
+  "synthetic": true,
+  "sessionId": "cef7ebb4-2bb1-4c1c-bb74-c5189b809943",
+  "missionId": "86380996-b2e1-4c9e-9bc4-76a671dace37",
+  "realChatgptTurns": 1,
+  "paidApiCalls": 0,
+  "sameConversation": true,
+  "newProtectedNativeThread": true,
+  "permissions": "nora_read_only",
+  "restoredExchanges": 2,
+  "truncated": false,
+  "codeRetained": true
+}

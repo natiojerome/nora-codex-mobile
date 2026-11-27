@@ -67,3 +67,5 @@ foundation/admin conservent l’historique des lots précédents, pas un état c
 implicite de toutes les fonctionnalités.
 
 Mise à jour continuité : ../CONVERSATIONS.md et ../specs/CONTINUITE-ET-OVERLAYS.md. Les actions d’édition et de connexion s’ouvrent en overlays ; les fournisseurs, le défaut et le choix propre au fil sont séparés. L’essai réel `qualification/ui/continuity/live.json` utilise deux véritables demandes et un second navigateur, au-delà des captures et des tests isolés.
+
+Compatibilité des anciens checkpoints : restauration bornée des échanges dans un thread natif neuf protégé, sans changer le fil Nora. Marqueur de reprise durable et qualification réelle dans qualification/native/legacy-continuity.json.

@@ -380,3 +380,6 @@ Les anciens tests ne couvraient pas la reprise complète depuis le QG ni le rech
 - Déploiement : sauvegarde privée de la base avant migration additive, services API/worker/passerelle et statique mis à jour sans remplacer comptes ou identifiants existants.
 
 Auto-revue : reviews/2026-11-27-continuite-overlays.md. Les titres et modèles ne dépendent plus du stockage du navigateur. Les Prompts et archives restent propres à l’appareil.
+
+### Compatibilité historique supplémentaire
+Le diagnostic a trouvé trois anciens checkpoints sans profil enregistré. `qualification/native/legacy-continuity.json` prouve la reprise sûre : un vrai tour ChatGPT supplémentaire dans le même fil synthétique, nouveau thread natif protégé, deux échanges restaurés sans troncature et code conservé. Le test modifie uniquement la métadonnée du fil de qualification et ne désactive jamais les protections. Les tests couvrent aussi une interruption avant l’accusé de réception de `turn/start`, puis la reprise du marqueur de restauration depuis PostgreSQL. Aucun ancien profil nommé divergent n’est accepté.
