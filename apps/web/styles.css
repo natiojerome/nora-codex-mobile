@@ -258,25 +258,6 @@ textarea:focus-visible {
   align-items: center;
   white-space: nowrap;
 }
-.menu-profile {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 16px;
-}
-.menu-profile img {
-  width: 60px;
-  height: 60px;
-  object-fit: contain;
-}
-.menu-profile h2 {
-  margin: 0;
-}
-.menu-profile p {
-  font-size: 12px;
-  margin: 5px 0 0;
-  color: var(--muted);
-}
 dialog {
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -988,20 +969,6 @@ html[data-motion="reduced"] *:after {
   }
 }
 
-.menu-profile > div {
-  min-width: 0;
-}
-.menu-profile img {
-  flex-shrink: 0;
-}
-.menu-profile h2,
-.message-body,
-.result-text,
-.project-card h2,
-.data-item h2 {
-  overflow-wrap: anywhere;
-}
-
 /* Keep chat title and context inside the fixed header on narrow phones. */
 .actual.conversation .topbar h1 {
   display: block;
@@ -1354,94 +1321,11 @@ html[data-motion="reduced"] *:after {
     opacity: 0.3;
   }
 }
-[data-screen="S006"] .content {
-  background:
-    radial-gradient(ellipse at 90% 0, #e8e1ff, transparent 65%), #fafaff;
-}
-.menu-profile {
-  border: 1px solid #e4def4;
-  border-radius: 22px;
-  background: linear-gradient(120deg, #fff, #f0eafa);
-  padding: 18px;
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-.menu-profile img {
-  width: 64px !important;
-  height: 64px !important;
-  object-fit: contain;
-}
-.menu-profile h2 {
-  font-size: 21px !important;
-  margin: 3px 0 !important;
-}
-.menu-profile small {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #77668d;
-}
-.menu-profile p {
-  font-size: 11px !important;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
 .connection-dot {
   width: 6px;
   height: 6px;
   background: #47a386;
   border-radius: 50%;
-}
-.menu-new {
-  width: 100%;
-  justify-content: center;
-  margin: 14px 0;
-  font-size: 13px !important;
-}
-.menu-groups {
-  display: grid;
-  gap: 14px;
-}
-.menu-groups section {
-  border: 1px solid #e8e4ef;
-  border-radius: 18px;
-  background: #ffffffb0;
-  overflow: hidden;
-}
-.menu-groups h3 {
-  font-size: 10px !important;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  color: #8d80a0;
-  padding: 12px 14px 3px;
-  margin: 0 !important;
-}
-.menu-groups .route-row {
-  min-height: 50px;
-  padding: 7px 12px;
-  margin: 0;
-  border-radius: 0;
-  border: 0;
-  background: transparent;
-  font-size: 13px;
-}
-.menu-groups .rowicon {
-  width: 32px;
-  height: 32px;
-  background: #f1edf9;
-  border-radius: 10px;
-  color: #7860b9;
-}
-.menu-account {
-  padding: 18px 0;
-  text-align: center;
-}
-.menu-account .button {
-  font-size: 12px !important;
-  background: transparent;
-  color: #81738f;
 }
 .initial-loading {
   display: flex;
@@ -1488,14 +1372,8 @@ html[data-motion="reduced"] *:after {
   animation: spin 0.9s linear infinite;
 }
 @media (min-width: 760px) {
-  .menu-groups {
-    grid-template-columns: 1fr 1fr;
-  }
   .model-results {
     max-height: 45dvh;
-  }
-  .menu-groups section:last-child {
-    grid-column: 1/-1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

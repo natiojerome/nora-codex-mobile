@@ -236,7 +236,7 @@ try {
     await page.evaluate((id) => (location.hash = "/" + id), meta.id);
     await expect(
       page.locator(
-        `[data-screen="${["S001", "S002"].includes(meta.id) ? "S002" : meta.id === "S122" ? "S021" : meta.id}"]`,
+        `[data-screen="${["S001", "S002"].includes(meta.id) ? "S002" : meta.id === "S122" ? "S021" : meta.id === "S006" ? "S003" : meta.id}"]`,
       ),
     ).toBeVisible();
     if (["S021", "S122"].includes(meta.id))
@@ -482,6 +482,112 @@ try {
     if (input.y < 0 || input.y + input.height > height)
       throw Error("Composer out of viewport");
   }
+  // Navigation must be a compact modal, preserving the actual conversation.
+  await page.locator("#prompt").fill("Brouillon conservé pendant le menu");
+  const conversationUrl = page.url();
+  const contentScroll = await page.locator(".content").evaluate((el) => {
+    el.scrollTop = 20;
+    return el.scrollTop;
+  });
+  for (const [width, height] of [
+    [320, 568],
+    [360, 648],
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    const menu = page.locator("#navigation-menu");
+    await expect(menu).toBeVisible();
+    expect(page.url()).toBe(conversationUrl);
+    await expect(menu.locator("a")).toHaveCount(8);
+    await expect(menu.locator('[aria-current="page"]')).toHaveText(
+      "Conversations",
+    );
+    expect(
+      await menu.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+    ).toBe(true);
+    expect(
+      await menu
+        .locator(".navigation-body")
+        .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+    ).toBe(true);
+    expect(
+      await menu
+        .locator(".navigation-grid a")
+        .evaluateAll((els) =>
+          els.every((el) => el.getBoundingClientRect().height >= 44),
+        ),
+    ).toBe(true);
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press("Tab");
+      expect(
+        await menu.evaluate((el) => el.contains(document.activeElement)),
+      ).toBe(true);
+    }
+    const logo = await page.locator(".app-header .masthead").boundingBox(),
+      trigger = await page.locator(".menu-trigger").boundingBox();
+    expect(logo.x + logo.width < trigger.x).toBe(true);
+    if (width === 320) {
+      await mkdir("qualification/ui/menu-layout", { recursive: true });
+      await page.screenshot({
+        path: "qualification/ui/menu-layout/menu-320.png",
+      });
+    }
+    await page.keyboard.press("Escape");
+    await expect(menu).not.toBeVisible();
+    await expect(page.locator(".menu-trigger")).toBeFocused();
+    await expect(page.locator("#prompt")).toHaveValue(
+      "Brouillon conservé pendant le menu",
+    );
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect
+    .poll(() => page.locator(".content").evaluate((el) => el.scrollTop))
+    .toBe(contentScroll);
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.mouse.click(2, 2);
+  await expect(page.locator("#navigation-menu")).not.toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.locator('#navigation-menu a[href^="#/S055"]').click();
+  await expect(page.locator("#navigation-menu")).not.toBeVisible();
+  await expect(page).toHaveURL(/S055/);
+  await page.goto(conversationUrl);
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon conservé pendant le menu",
+  );
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.locator('#navigation-menu [data-action="new-chat"]').click();
+  await expect(page.locator("#prompt")).toBeVisible();
+  await expect(page).toHaveURL(/S021\?session=/);
+  expect(page.url()).not.toBe(conversationUrl);
+  await page.goto(conversationUrl);
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon conservé pendant le menu",
+  );
+  // Very short viewports and enlarged text may scroll, but never hide destinations.
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page
+    .locator('#navigation-menu a[href^="#/S079"]')
+    .scrollIntoViewIfNeeded();
+  await expect(
+    page.locator('#navigation-menu a[href^="#/S079"]'),
+  ).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.locator("#notice.visible").waitFor({ state: "hidden" });
+  await page.screenshot({
+    path: "qualification/ui/menu-layout/conversation-320.png",
+  });
+  report.compactOverlayMenu = {
+    unchangedUrlAndDraft: true,
+    noScrollAtFiveViewports: true,
+    focusTrapAndRestore: true,
+    escapeAndBackdrop: true,
+    shortViewportAccessible: true,
+  };
   await page.evaluate(() => (location.hash = "/S115"));
   const chooser = page.waitForEvent("filechooser");
   await page
@@ -514,6 +620,7 @@ try {
     path: "qualification/ui/station/conversation-320.png",
   });
   await page.evaluate(() => (location.hash = "/S006"));
+  await expect(page.locator("#navigation-menu")).toBeVisible();
   await page.screenshot({ path: "qualification/ui/station/menu-320.png" });
   await page.evaluate(() => (location.hash = "/S021"));
   await page.setViewportSize({ width: 360, height: 780 });
@@ -521,8 +628,13 @@ try {
     path: "qualification/ui/station/conversation-fixture.png",
   });
   await page.evaluate(() => (location.hash = "/S006"));
+  await expect(page.locator("#navigation-menu")).toBeVisible();
   await page.screenshot({ path: "qualification/ui/station/menu.png" });
+  await page
+    .getByRole("button", { name: "Fermer le menu", exact: true })
+    .click();
   await page.evaluate(() => (location.hash = "/S003"));
+  await expect(page.locator("#navigation-menu")).not.toBeVisible();
   await page.screenshot({ path: "qualification/ui/station/home-fixture.png" });
   await page.evaluate(
     () =>

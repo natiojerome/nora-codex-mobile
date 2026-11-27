@@ -281,6 +281,9 @@ try {
   await expect(
     page.getByRole("heading", { name: "Projet de qualification", exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".project-card").first()).toBeInViewport({
+    ratio: 1,
+  });
   await capture("projects");
   await page
     .getByRole("link", { name: "Projet de qualification", exact: false })

@@ -1,3 +1,4 @@
+import { appHeader } from "./chrome.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import {
   catalogControls,
@@ -9,7 +10,7 @@ import {
 } from "./models.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
-import { brand, icon } from "./design-kit.js";
+import { icon } from "./design-kit.js";
 import { esc } from "./ui.js";
 import { go } from "./router.js";
 import { frame } from "./components.js";
@@ -180,7 +181,7 @@ export function enginePage(meta?: Screen, summary = false) {
         : stage === "auth"
           ? 3
           : 4;
-  return `<main class="app actual onboarding engine-setup" data-screen="S002">${brand()}<section class="content"><div class="onboarding-wrap"><div class="onboarding-progress" aria-label="Étape ${phase} sur 5">${[1, 2, 3, 4, 5].map((n) => `<span class="${n <= phase ? "done" : ""}"></span>`).join("")}</div><div class="onboarding-copy">${html}</div></div></section></main>`;
+  return `<main class="app actual onboarding engine-setup" data-screen="S002">${appHeader()}<section class="content"><div class="onboarding-wrap"><div class="onboarding-progress" aria-label="Étape ${phase} sur 5">${[1, 2, 3, 4, 5].map((n) => `<span class="${n <= phase ? "done" : ""}"></span>`).join("")}</div><div class="onboarding-copy">${html}</div></div></section></main>`;
 }
 async function getModels() {
   if (!selected) return;

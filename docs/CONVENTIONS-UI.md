@@ -35,3 +35,21 @@ Conserver la date complète et le fuseau dans l’aide détaillée. Relancer con
 ## Réalisation et vérification
 
 Les données visibles doivent provenir du moteur ou du fournisseur ; une image contenant des exemples n’autorise pas leur fabrication dans l’application. Vérifier sur petit téléphone la densité, les labels, les cibles tactiles, les longs titres, les footers et le clavier. Les arrière-plans partiellement masqués des maquettes de panneaux ne remplacent pas le composant de conversation défini ci-dessus.
+
+
+## Menu et structure commune — 27 novembre
+
+Le bandeau partagé place le logo Nora à gauche et Menu à droite. Le titre et
+les actions de la vue restent sur une seconde ligne distincte, sans répéter le
+menu. Le menu est un dialog dédié à deux colonnes ; il conserve l’URL, le fil,
+le brouillon et le scroll. Huit destinations raccordées, une action explicite
+Nouvelle conversation et une déconnexion, sans carte de profil encombrante.
+S006 reste un lien de compatibilité qui ouvre cet overlay sur le QG.
+
+`apps/web/layout.css` définit le rythme produit : grille 4/8/12/16/24 px,
+gouttières communes au bandeau, titres, contenu et composeur ; titres de carte
+plus petits que ceux de la vue ; bordures de sections et actions distinctes.
+Les tokens historiques et les logos approuvés sont conservés. Le menu tient
+sans scroll à 320×568 en taille normale ; écran très court/zoom : scroll de
+la zone centrale, fermeture et déconnexion toujours accessibles.
+Contrat : docs/specs/MENU-ET-RYTHME-VISUEL.md.

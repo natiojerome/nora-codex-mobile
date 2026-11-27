@@ -83,3 +83,21 @@ Le composeur ouvre un catalogue compact propre au fil, avec recherche, filtres e
 
 ## Continuité et édition contextuelle
 Le QG distingue reprise et création. Les lignes de conversation affichent titre et date/modèle. Les réglages du fil, Prompts, projets/éléments et autorisations s’ouvrent dans un dialog commun, avec validation fixe dans le viewport. L’écran Fournisseurs distingue le modèle des nouvelles conversations et les connexions. Le sélecteur propose une ligne fournisseur, recherche et filtres dépliables ; sa hauteur s’adapte au contenu. Captures du site : qualification/ui/continuity/live-*.png.
+
+
+## Menu et structure commune — 27 novembre
+
+Le bandeau partagé place le logo Nora à gauche et Menu à droite. Le titre et
+les actions de la vue restent sur une seconde ligne distincte, sans répéter le
+menu. Le menu est un dialog dédié à deux colonnes ; il conserve l’URL, le fil,
+le brouillon et le scroll. Huit destinations raccordées, une action explicite
+Nouvelle conversation et une déconnexion, sans carte de profil encombrante.
+S006 reste un lien de compatibilité qui ouvre cet overlay sur le QG.
+
+`apps/web/layout.css` définit le rythme produit : grille 4/8/12/16/24 px,
+gouttières communes au bandeau, titres, contenu et composeur ; titres de carte
+plus petits que ceux de la vue ; bordures de sections et actions distinctes.
+Les tokens historiques et les logos approuvés sont conservés. Le menu tient
+sans scroll à 320×568 en taille normale ; écran très court/zoom : scroll de
+la zone centrale, fermeture et déconnexion toujours accessibles.
+Contrat : docs/specs/MENU-ET-RYTHME-VISUEL.md.

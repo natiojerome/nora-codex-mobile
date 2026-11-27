@@ -1,4 +1,10 @@
 import {
+  openNavigation,
+  closeNavigation,
+  syncNavigation,
+  initNavigation,
+} from "./navigation.js";
+import {
   dataAction,
   submitData,
   prepareDataRoute,
@@ -25,7 +31,7 @@ import {
   submitAccount,
 } from "./account.js";
 import { loadCatalog, screenById, catalog } from "./catalog.js";
-import { route, go } from "./router.js";
+import { route, go, href } from "./router.js";
 import { state } from "./state.js";
 import { actual, renderPageOverlay, closePageOverlay } from "./pages.js";
 import {
@@ -122,6 +128,7 @@ export function render() {
   renderDataOverlay();
   renderPageOverlay();
   renderProviderOverlay();
+  syncNavigation();
 }
 function error(e: unknown) {
   if (!state.authenticated && state.initialized) render();
@@ -139,6 +146,14 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name === "menu-open") {
+    openNavigation();
+    return;
+  }
+  if (name === "menu-close") {
+    closeNavigation();
+    return;
+  }
   if (name === "conversation-retry") {
     void navigate().catch(error);
     return;
@@ -259,6 +274,9 @@ let navigationGeneration = 0;
 async function navigate() {
   const ticket = ++navigationGeneration;
   if (!catalog.length) return;
+  const legacyMenu = route().id === "S006";
+  if (legacyMenu)
+    history.replaceState(history.state, "", location.pathname + href("S003"));
   const r = route();
   if (!["S021", "S122"].includes(r.id)) stopVoice();
   const current = new URLSearchParams(location.hash.split("?")[1] ?? "");
@@ -393,6 +411,7 @@ async function navigate() {
   }
   if (history.state === null)
     history.replaceState({ nora: true }, "", location.href);
+  if (legacyMenu) openNavigation();
 }
 async function start() {
   try {
@@ -445,7 +464,9 @@ document.addEventListener("change", (event) => {
 setInterval(() => {
   void pollEngine(render);
 }, 2000);
+initNavigation();
 window.addEventListener("hashchange", () => {
+  closeNavigation();
   if (location.hash.startsWith("#access=")) void start();
   else void navigate();
 });

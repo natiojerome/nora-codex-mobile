@@ -383,3 +383,18 @@ Auto-revue : reviews/2026-11-27-continuite-overlays.md. Les titres et modèles n
 
 ### Compatibilité historique supplémentaire
 Le diagnostic a trouvé trois anciens checkpoints sans profil enregistré. `qualification/native/legacy-continuity.json` prouve la reprise sûre : un vrai tour ChatGPT supplémentaire dans le même fil synthétique, nouveau thread natif protégé, deux échanges restaurés sans troncature et code conservé. Le test modifie uniquement la métadonnée du fil de qualification et ne désactive jamais les protections. Les tests couvrent aussi une interruption avant l’accusé de réception de `turn/start`, puis la reprise du marqueur de restauration depuis PostgreSQL. Aucun ancien profil nommé divergent n’est accepté.
+
+
+## Menu overlay et rythme visuel — 27 novembre
+
+Bandeau commun et menu dédié à deux colonnes, sans changement d’URL du fil.
+Les six suites navigateur restent la base de non-régression ; Station vérifie
+également les cibles de 44 px, absence de scroll du menu à 320×568, 360×648,
+390×844, 768×1024 et 1440×900, focus, fermeture et conservation du brouillon.
+Vue courte 568×320 : centre défilable, entrées toujours accessibles.
+Recherche Projets compacte et suppression des doubles marges dans les formulaires.
+Qualification sur dev en lecture seule avec cookie opérateur éphémère :
+`tests/e2e/menu-live.mjs --live-read-only`, zéro mutation et zéro appel modèle ;
+preuves dans `qualification/ui/menu-layout/live.json` et captures associées.
+Spécification et auto-revue : MENU-ET-RYTHME-VISUEL.md et
+2026-11-27-menu-espacements.md.

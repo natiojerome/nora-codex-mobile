@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-27T20:29:55.215Z",
+  "at": "2026-11-27T21:27:04.727Z",
   "fixtureOnly": true,
   "modelCalls": 0,
   "passed": true,
@@ -153,6 +153,13 @@
   "copy": true,
   "promptInsertAndPersistence": true,
   "ambiguousSendIdempotentAfterReload": true,
+  "compactOverlayMenu": {
+    "unchangedUrlAndDraft": true,
+    "noScrollAtFiveViewports": true,
+    "focusTrapAndRestore": true,
+    "escapeAndBackdrop": true,
+    "shortViewportAccessible": true
+  },
   "textAttachmentWorks": true,
   "missingMissionDoesNotShowAnother": true,
   "missingPromptHasSelectionState": true,

@@ -36,7 +36,7 @@ def main():
         raise SystemExit("Run as root after building as the source owner")
     workspace = Path(__file__).resolve().parents[2]
     source = workspace / "apps/web/dist"
-    for name in ["index.html", "styles.css", "assets/main.js", "assets/catalog.json", "assets/design.css", "assets/design-kit.js", "assets/drone.png", "assets/logo.png", "assets/icons.js", "assets/identity.js", "assets/coverage.json"]:
+    for name in ["index.html", "styles.css", "layout.css", "assets/main.js", "assets/catalog.json", "assets/design.css", "assets/design-kit.js", "assets/drone.png", "assets/logo.png", "assets/icons.js", "assets/identity.js", "assets/coverage.json"]:
         if not (source / name).is_file():
             raise SystemExit("Build the web workspace first")
     if source.is_symlink() or any(p.is_symlink() for p in source.rglob("*")):

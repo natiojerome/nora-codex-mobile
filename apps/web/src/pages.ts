@@ -5,7 +5,7 @@ import {
   lastConversation,
 } from "./conversations.js";
 import { dataPage, dataRoute, sharedHistory } from "./remote-data.js";
-import { navigation, type Screen } from "./catalog.js";
+import { type Screen } from "./catalog.js";
 import { state } from "./state.js";
 import { route, href, go } from "./router.js";
 import { prompts, preferences, archived } from "./store.js";
@@ -28,24 +28,6 @@ import {
 } from "./components.js";
 const localNote = () =>
   note("Les préférences et Prompts sont enregistrés sur cet appareil.");
-function menu() {
-  const groups = [
-    { title: "Mon espace", ids: ["S003", "S019", "S007", "S037"] },
-    { title: "Mon équipage", ids: ["S109", "S055", "S061"] },
-    { title: "Personnel", ids: ["S079"] },
-  ];
-  return `<div class="menu-profile"><img src="/assets/drone.png" alt=""><div><small>À tes côtés</small><h2>${esc(preferences().name)}</h2><p><span class="connection-dot"></span>${state.authenticated ? "Espace privé connecté" : "Connexion requise"}</p></div></div><button class="button primary menu-new" data-action="new-chat">${icon("newchat", 20)} Nouvelle conversation</button><div class="menu-groups">${groups
-    .map(
-      (group) =>
-        `<section><h3>${group.title}</h3>${navigation
-          .filter(([id]) => group.ids.includes(id!))
-          .map(([id, label, ico]) => link(id!, label!, ico!))
-          .join("")}</section>`,
-    )
-    .join(
-      "",
-    )}</div><div class="menu-account">${state.authenticated ? action("logout", "Se déconnecter", "lock") : action("connection", "Comment me connecter ?", "lock")}</div>`;
-}
 function promptList(currentOnly = false) {
   const items = prompts().filter(
     (p) =>
@@ -149,6 +131,7 @@ export function actual(meta: Screen): string | null {
         link("S085", "Capacités du moteur", "server") +
         link("S079", "Mes préférences", "sliders");
       break;
+    case "S006": // Compatibility while startup resolves the legacy menu URL.
     case "S003":
       publicPage = true;
       pageTitle = "Le QG";
@@ -159,11 +142,6 @@ export function actual(meta: Screen): string | null {
           : access());
       body = `<div class="home-dashboard"><div>${body}</div><aside class="desktop-home-panel"><img src="/assets/drone.png" alt=""><h2>Écrire à Nora</h2><p>Confie une demande, fais le point ou reprends une conversation.</p>${link("S021", "Écrire à Nora", "pen")}${link("S019", "Mes conversations", "book")}</aside></div>`;
       footer = `<footer class="footer"><a class="button primary" href="${href(state.session || lastConversation() || state.missions.length ? "S021" : "S122")}">${icon("book", 20)}${state.session || lastConversation() || state.missions.length ? "Reprendre la conversation" : "Écrire à Nora"}</a></footer>`;
-      break;
-    case "S006":
-      pageTitle = "Menu";
-      body = menu();
-      publicPage = true;
       break;
     case "S004":
       body = `<label class="field"><span>Rechercher dans les demandes chargées</span><input id="mission-search" type="search"></label><div id="mission-list">${missionRows(state.missions)}</div>`;

@@ -1,3 +1,4 @@
+import { appHeader } from "./chrome.js";
 import {
   selection,
   conversations,
@@ -7,7 +8,7 @@ import {
 } from "./conversations.js";
 import { voice, voiceButton } from "./voice.js";
 import { navigation } from "./catalog.js";
-import { brand, icon } from "./design-kit.js";
+import { icon } from "./design-kit.js";
 import { esc, statuses } from "./ui.js";
 import type { Mission } from "./api.js";
 import { state } from "./state.js";
@@ -137,7 +138,7 @@ export function frame(
         `<a href="${href(id!)}" class="${id === meta.id ? "selected" : ""}">${icon(ico, 18)}${label}</a>`,
     )
     .join("")}</aside>`;
-  return `<div class="runtime-shell">${side}<main class="app actual ${chat ? "conversation" : ""}" data-screen="${meta.id}">${brand()}<header class="topbar">${["S003", "S097"].includes(meta.id) ? `<button class="iconbutton" data-go="S004" aria-label="Recherche">${icon("search", 20)}</button>` : `<button class="iconbutton" data-action="back" aria-label="Retour">${icon("back", 20)}</button>`}<div class="title"><h1 title="${esc(title)}">${esc(title)}</h1>${chat ? `<div class="context">${esc(selection()?.provider === "chatgpt" ? "ChatGPT" : selection()?.provider === "openrouter" ? "OpenRouter" : "OpenAI API")} · Lecture seule</div>` : ""}</div>${chat ? `<button class="iconbutton" data-action="new-chat" aria-label="Nouvelle conversation">${icon("newchat", 20)}</button>` : ""}<button class="iconbutton" ${meta.id === "S006" ? 'data-action="back"' : 'data-go="S006"'} aria-label="Menu">${icon(meta.id === "S006" ? "close" : "menu", 20)}</button></header><section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${
+  return `<div class="runtime-shell">${side}<main class="app actual ${chat ? "conversation" : ""}" data-screen="${meta.id}">${appHeader()}<header class="topbar">${["S003", "S097"].includes(meta.id) ? `<button class="iconbutton" data-go="S004" aria-label="Recherche">${icon("search", 20)}</button>` : `<button class="iconbutton" data-action="back" aria-label="Retour">${icon("back", 20)}</button>`}<div class="title"><h1 title="${esc(title)}">${esc(title)}</h1>${chat ? `<div class="context">${esc(selection()?.provider === "chatgpt" ? "ChatGPT" : selection()?.provider === "openrouter" ? "OpenRouter" : "OpenAI API")} · Lecture seule</div>` : ""}</div>${chat ? `<button class="iconbutton" data-action="new-chat" aria-label="Nouvelle conversation">${icon("newchat", 20)}</button>` : ""}</header><section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${
     chat || options.noNav
       ? ""
       : `<nav class="navbar" aria-label="Navigation principale">${[
