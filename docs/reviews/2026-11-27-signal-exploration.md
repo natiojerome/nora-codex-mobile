@@ -25,3 +25,8 @@ Contrôles du dépôt réussis : check, format:check, build et 25 tests unitaire
 (wrapper PG facultatif ignoré ; aucun stockage backend modifié).
 Qualification dédiée réussie sur quatre formats, 17 vues et parcours détaillés.
 Limite : validation esthétique à recueillir ; pas de test sur le téléphone physique.
+
+Vérification HTTPS réussie le 27 novembre à 22:52 UTC : assets publiés conformes,
+contrôles de la démo accessibles, zéro API, produit et Orbite préservés. Les
+planches ont été relues, dont l’action fixe du profil et les contrôles personnalisés.
+Aucune validation esthétique finale revendiquée.

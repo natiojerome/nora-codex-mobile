@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-27T22:52:26.576Z",
+  "passed": true,
+  "prototype": true,
+  "deployed": true,
+  "apiCalls": 0,
+  "errors": [],
+  "checks": {
+    "productUnchangedAndAssetsVerified": true,
+    "localPrototypeInteractions": true,
+    "agentsSkillsAndPersonalities": true
+  }
+}

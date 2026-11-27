@@ -460,3 +460,29 @@ byte pour byte et conservant la release précédente ; Caddy/services/données
 non modifiés. La voix et les connexions de cette exploration sont simulées.
 Preuves : browser.json, live.json et deployment.json dans qualification/ui/orbite.
 La validation esthétique de Jérôme reste à recueillir.
+
+
+## Signal — alternative élargie, 27 novembre à 22:52 UTC
+
+Orbite est appréciée par Jérôme, qui demande une autre direction comprenant aussi
+agents, skills, personnalités et fonctions du harness. Signal est publié séparément
+sur https://dev.natio.re/lab/signal/. Police Outfit, palette claire verte/cobalt,
+menu Espace/Nora/Système, conversation contextualisée et équipe identifiable.
+
+17 vues principales qualifiées sur 320×568, 360×780, tablette et desktop ; titres
+vérifiés pour détecter les mauvais fallbacks. Création et configuration d’agents,
+modèles/skills associés, source SKILL.md, personnalités/sliders/prompt avec portée
+par conversation, équipe du projet, routine sans LLM, événements, file/capacité,
+workspace et réglages distincts vérifiés. États persistés localement, textes
+échappés, action principale de profil dans un footer visible sur petit écran.
+Contrôles du dépôt, formatage, build et 25 tests unitaires réussis.
+
+Qualification HTTPS réussie : tous les assets publiés vérifiés ; parcours menu,
+renommage, agents, source skill et personnalité fonctionnels en local, aucun
+appel API/LLM ni erreur navigateur. Produit raccordé ET Orbite conservés byte
+pour byte, Caddy et services inchangés. Voix, connexions et exécutions restent
+simulées. Aucune activation ou création réelle d’agent, skill ou tâche annoncée.
+
+Preuves : qualification/ui/signal/browser.json, live.json et deployment.json.
+Planches : ensemble.png (conversation/agents/skills/personnalités), pilotage.png
+(projet/routines/événements/file), details.png (profil/source/personnalité/menu).
