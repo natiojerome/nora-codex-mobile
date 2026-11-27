@@ -5,7 +5,8 @@ ne constitue pas une nouvelle proposition. Signal reste très apprécié et cons
 
 Deux planches raster créées avec image_gen.imagegen, guidées par frontend-design.
 Références : logo et drone Nora existants. Prompts complets : prompts.json.
-Aucun code ni intégration du produit modifiés. Aucune publication web de cette piste.
+Les images initiales n’ont modifié aucun code produit. Une démo isolée est
+ensuite ajoutée : voir IMPLEMENTATION.md pour les interactions et limites.
 
 ## Architecture proposée
 - Journal : décisions prioritaires, suivis en cours et reprises ; composeur vocal commun.

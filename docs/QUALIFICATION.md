@@ -509,3 +509,23 @@ Vérification HTTPS réussie : assets publiés conformes, parcours compte/fourni
 et reprise fonctionnels en simulation ; zéro API, aucune erreur navigateur.
 Produit, Orbite et Signal préservés byte pour byte. Preuves :
 qualification/ui/prisme/live.json et deployment.json. Aucun service modifié.
+
+
+## Traverse — démo navigable après les images
+
+Spécification préalable : docs/specs/TRAVERSE-NAVIGABLE.md. Nouveau prototype
+isolé, aucune intégration produit modifiée. Journal priorisé, navigation haute,
+transcript ouvert, dossiers à onglets, roster/fiche contextuels, étapes verticales.
+Composeur commun avec fil destinataire explicite ; délégation dans footer fixe.
+
+Les contrôles du dépôt check, format:check, build et 25 tests unitaires réussissent
+(un wrapper PG facultatif ignoré ; backend inchangé). Les preuves du prototype
+sont dans qualification/ui/traverse, distinctes des images conceptuelles.
+Voix, connexions, validation de décision et exécutions restent simulées.
+Revue : docs/reviews/2026-11-27-traverse-navigable.md.
+
+Qualification navigateur dédiée réussie : 28 vues sur quatre formats, parcours
+conservés et nouveaux tests Journal/roster/composeur, zéro API et aucune erreur
+navigateur. Cartouche Prototype, erreurs/reprises et absence de secrets saisis
+dans localStorage vérifiées. Revue des planches de l’implémentation, avec correction
+de l’onglet actif pour Dossiers et Équipe.

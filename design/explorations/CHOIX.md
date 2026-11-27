@@ -11,4 +11,5 @@ Les trois prototypes restent indépendants ; ne pas écraser les propositions ap
 ## Retour sur Prisme et proposition Traverse
 Prisme est jugé trop proche : une variation de palette ne suffit pas. Signal reste
 conservé. Traverse explore une autre composition et navigation en deux planches,
-sans remplacement du produit et sans nouvelle démo exécutable.
+sans remplacement du produit. La demande suivante ajoute une démo navigable
+isolée, décrite dans traverse/IMPLEMENTATION.md.
