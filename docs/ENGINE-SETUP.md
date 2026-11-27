@@ -19,11 +19,9 @@ l’installation ; le routage par tâche/conversation reste à développer.
   dont les formulaires restent intégrés. Selon le compte/workspace, le
   device flow peut devoir être activé chez OpenAI.
 - OpenAI API : clé vérifiée sur le service officiel, facturation séparée de
-  ChatGPT. Codex utilise un seul mode d’authentification OpenAI à la fois ;
-  passer à une clé API remplace sa connexion ChatGPT.
-- OpenRouter : clé vérifiée et catalogue fournisseur filtré pour les outils.
-  Les modèles gratuits sont placés avant les autres après le modèle déjà
-  qualifié. La présence au catalogue ne prouve pas qu’un modèle fonctionne
+  ChatGPT ; la clé API est maintenant isolée dans un fournisseur natif distinct et préserve la connexion ChatGPT.
+- OpenRouter : clé vérifiée et catalogue fournisseur avec prix/capacités.
+  Les filtres gratuit/outils et tris prix/contexte sont disponibles. La présence au catalogue ne prouve pas qu’un modèle fonctionne
   avec tous les outils de Codex. Aucun fallback payant automatique.
 
 La liste ChatGPT/OpenAI et les efforts viennent de model/list du Codex installé,
@@ -87,3 +85,10 @@ réponse réelle via la file est qualifiée dans qualification/native/selected-e
 Sources officielles : [authentification](https://developers.openai.com/codex/auth),
 [app-server](https://developers.openai.com/codex/app-server),
 [permissions](https://learn.chatgpt.com/docs/permissions).
+
+## Conversations et catalogue — mise à jour du 27 novembre
+Le bouton du composeur choisit le fournisseur, modèle et effort de la conversation. La sélection avant envoi reste un brouillon ; chaque mission envoyée conserve son snapshot en base. Le changement de modèle reprend le fil ; un changement de fournisseur bifurque l’historique natif dans la même conversation Nora. Les options du défaut d’installation restent dans les réglages fournisseurs.
+
+Le catalogue transporte les prix par million de tokens entrée/sortie, la capacité outils et la fenêtre de contexte lorsqu’elles sont communiquées. Les filtres et tris n’inventent aucune valeur absente. L’API OpenAI utilise le provider `nora-openai-api` et une clé privée indépendante de l’authentification ChatGPT.
+
+Preuves réelles : `qualification/native/conversation-engine.json` (deux modèles ChatGPT, bascule OpenRouter gratuit avec mémoire conservée, outil Projets MCP réel) et `qualification/native/selected-engine.json` (snapshot différent du défaut réellement exécuté par le worker). Le protocole des outils dynamiques reste expérimental et épinglé à Codex 0.167.0.

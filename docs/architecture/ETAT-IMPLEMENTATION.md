@@ -18,7 +18,7 @@
 - Sessions privées côté serveur ; aucun jeton API dans le navigateur.
 - Onboarding : création/connexion au compte MCP dans Nora, sans onglet externe, client Nora distinct,
   propriétaire unique, accès Mémoire/Projets/Coffre privés enregistrés. Leur
-  utilisation dans le moteur reste à raccorder. Voir ../ONBOARDING.md.
+  utilisation Mémoire/Coffre dans le moteur reste à raccorder. Deux outils Projets en lecture sont activables pour les nouveaux fils. Voir ../ONBOARDING.md.
 
 - Configuration initiale du moteur : ChatGPT, OpenAI API et OpenRouter visibles,
   autorisation native ChatGPT par code, clés API privées, catalogue réel, modèle,
@@ -36,12 +36,18 @@
   qualifiée via la file. Correction du premier message avec UUID local temporaire.
   Voir ../PROJECTS-DATA.md pour preuves et limites.
 
+- Conversations réparées : historique filtré et index indépendant, snapshot fournisseur/modèle/effort dans chaque demande. Modèles différents dans deux fils, changement de modèle natif et de fournisseur avec historique conservé. Le défaut d’installation reste indépendant.
+- Catalogue réel avec recherche, tarifs entrée/sortie, gratuit distinct de l’abonnement, filtres outils et tris prix/contexte. Clé API OpenAI indépendante de l’OAuth ChatGPT.
+- Rendu DOM progressif : focus, brouillon et scroll conservés ; réponse pendant la saisie, indicateurs réseau, erreurs/toasts et menu mobile regroupé.
+- Dictée locale via MediaRecorder → passerelle → Whisper.cpp, service Unix isolé sans identifiants, 30 s maximum, concurrence 1. Lecture vocale navigateur interrompable. Essai complet sur le site déployé avec microphone synthétique et transcription réelle, sans envoi automatique.
+- Connexions MCP : découverte Projets/Mémoire/Coffre/Conversations et outils affichés ; activation persistée de deux outils Projets en lecture. Appel réellement effectué par Codex vers le serveur MCP, sans exposition des clés.
+
 ## À implémenter ou qualifier
 
 - Mutations et rollback des MCP UFW/Caddy, plans persistants, audit durable et
   inventaire complet d’exposition Docker. Les aperçus actuels ne sont ni des
   autorisations ni des opérations persistées : executable reste false.
-- Voix mobile, notifications, comptes multiples et récupération autonome d’accès.
+- Dialogue vocal continu/full duplex, validation humaine sur le téléphone réel, notifications, comptes multiples et récupération autonome d’accès.
 - Association projets MCP/workspaces et synchronisation des nouvelles conversations
   avec les baux distants ; outils Mémoire/Coffre et utilisation par le LLM.
 - Automatisations horaires/événements, exécuteurs déterministes, délégation et
@@ -49,7 +55,7 @@
 - Installation complète depuis une seconde VM vierge : ce lot qualifie
   l’installation par étapes puis sa réexécution sur le serveur dédié.
 - Les concepts futurs restent dans les sources de design ; aucune route produit ne les affiche en secours.
-- Synchronisation serveur des Prompts/préférences/archives et télémétrie réelle contexte, quotas et tokens. Le modèle par défaut est maintenant configurable.
+- Synchronisation serveur des Prompts/préférences/archives et télémétrie contexte et quotas. Les tokens et le modèle réellement utilisés sont maintenant remontés dans les conversations.
 
 Le refus des MCP natifs dans l’adaptateur Codex reste en place tant que leurs
 effets et quotas ne sont pas intégrés. Les deux MCP lecture sont utilisables

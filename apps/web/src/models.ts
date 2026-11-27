@@ -73,21 +73,26 @@ export function filterModels(
   });
 }
 export function catalogControls() {
-  return `<div class="model-controls"><label class="model-search">${icon("search", 18)}<input id="model-search" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"></label><div class="model-filters"><select id="model-cost" aria-label="Filtrer par tarif"><option value="all">Tous les tarifs</option><option value="free">Gratuits</option><option value="priced">Payants au token</option></select><select id="model-sort" aria-label="Trier les modèles"><option value="name">Nom A → Z</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option><option value="context">Plus de contexte</option></select><label class="tools-filter"><input id="model-tools" type="checkbox"> Outils</label></div></div><p class="model-price-note">Prix entrée / sortie pour 1 million de tokens. Tri par leur somme, hors frais annexes. Les prix inconnus restent en dernier.</p>`;
+  return `<div class="model-controls"><label class="model-search">${icon("search", 18)}<input id="model-search" type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle"></label><div class="model-filters"><select id="model-cost" aria-label="Filtrer par tarif"><option value="all">Tous les tarifs</option><option value="free">Gratuits</option><option value="priced">Payants au token</option></select><select id="model-sort" aria-label="Trier les modèles"><option value="name">Nom A → Z</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option><option value="context">Plus de contexte</option></select><label class="tools-filter"><input id="model-tools" type="checkbox"> Outils</label></div></div><p class="model-price-note">$/M tokens · entrée / sortie. Tri par somme, hors frais annexes. Prix inconnus en dernier.</p>`;
 }
 export function modelRows(
   items: Model[],
   p: string,
   current: string,
   action = "model-pick",
+  limit = 60,
 ) {
   return items.length
     ? items
+        .slice(0, limit)
         .map(
           (m) =>
             `<button type="button" class="model-card ${current === m.id ? "chosen" : ""}" data-action="${action}" data-model="${esc(m.id)}"><span class="model-card-heading"><strong>${esc(m.name)}</strong>${current === m.id ? `<span class="badge">Choisi</span>` : ""}</span><small>${esc(m.id)}</small><span class="model-facts">${modelFacts(m, p)}</span></button>`,
         )
-        .join("")
+        .join("") +
+        (items.length > limit
+          ? `<button type="button" class="button soft model-more" data-action="${action === "engine-pick" ? "engine-more" : "model-more"}">Afficher ${Math.min(60, items.length - limit)} modèles de plus</button>`
+          : "")
     : `<p class="empty-state">Aucun modèle ne correspond à ces filtres.</p>`;
 }
 export function updateModelList(
@@ -96,6 +101,7 @@ export function updateModelList(
   current: string,
   action: string,
   scope: ParentNode = document,
+  expand = false,
 ) {
   const host = scope.querySelector<HTMLElement>("#model-results");
   if (!host) return;
@@ -109,14 +115,17 @@ export function updateModelList(
     !!scope.querySelector<HTMLInputElement>("#model-tools")?.checked,
     val("model-sort"),
   );
-  applyHtml(host, modelRows(list, p, current, action));
+  const limit =
+    Math.max(60, Number(host.dataset.limit) || 60) + (expand ? 60 : 0);
+  host.dataset.limit = String(limit);
+  applyHtml(host, modelRows(list, p, current, action, limit));
   const count = scope.querySelector("#model-count");
   if (count)
-    count.textContent = `${list.length} modèle${list.length > 1 ? "s" : ""}`;
+    count.textContent = `${list.length > limit ? limit + " / " : ""}${list.length} modèle${list.length > 1 ? "s" : ""}`;
 }
 function shell() {
   const chosen = selection();
-  return `<div class="panel-head"><div><small>Cette conversation uniquement</small><h2>Choisir le modèle</h2></div><button class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></div><div class="model-provider-tabs">${state.engine?.providers.map((p) => `<button class="${p.id === provider ? "selected" : ""}" data-action="model-provider" data-provider="${p.id}">${esc(p.name)}<small>${p.connected ? "Connecté" : p.configured ? "Configuré" : "À connecter"}</small></button>`).join("") ?? ""}</div><div id="model-catalog">${loading ? '<div class="catalog-loading" role="status"><span class="spinner"></span> Chargement du catalogue…</div>' : catalogControls() + `<p id="model-count">${models.length} modèles</p><div id="model-results" class="model-results">${modelRows(models, provider, selected?.id ?? chosen?.model ?? "")}</div>`}</div><form id="conversation-model-form"><div id="model-selection">${selectionBody()}</div><button class="button primary" ${loading || !selected ? "disabled" : ""}>Utiliser pour cette conversation</button></form>`;
+  return `<div class="panel-head"><div><small>Cette conversation uniquement</small><h2>Choisir le modèle</h2></div><button class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></div><div class="model-provider-tabs">${state.engine?.providers.map((p) => `<button class="${p.id === provider ? "selected" : ""}" data-action="model-provider" data-provider="${p.id}">${esc(p.name)}<small>${p.connected ? "Connecté" : p.configured ? "Configuré" : "À connecter"}</small></button>`).join("") ?? ""}</div><div id="model-catalog">${loading ? '<div class="catalog-loading" role="status"><span class="spinner"></span> Chargement du catalogue…</div>' : catalogControls() + `<p id="model-count">${models.length} modèles</p><div id="model-results" class="model-results">${modelRows(filterModels(models, "", "all", false, "name"), provider, selected?.id ?? chosen?.model ?? "")}</div>`}</div><form id="conversation-model-form"><div id="model-selection">${selectionBody()}</div><button class="button primary" ${loading || !selected ? "disabled" : ""}>Utiliser pour cette conversation</button></form>`;
 }
 function selectionBody() {
   return selected
@@ -177,6 +186,18 @@ export async function modelAction(
     }
     return;
   }
+  if (action === "model-more") {
+    const d = document.querySelector<HTMLDialogElement>("#settings")!;
+    updateModelList(
+      models,
+      provider,
+      selected?.id ?? "",
+      "model-pick",
+      d,
+      true,
+    );
+    return;
+  }
   if (action === "model-pick") {
     selected = models.find((m) => m.id === target.dataset.model);
     const d = document.querySelector<HTMLDialogElement>("#settings")!;
@@ -191,8 +212,11 @@ export async function modelAction(
 }
 export function filterPicker() {
   const d = document.querySelector<HTMLDialogElement>("#settings");
-  if (d?.open && d.classList.contains("model-picker"))
+  if (d?.open && d.classList.contains("model-picker")) {
+    const host = d.querySelector<HTMLElement>("#model-results");
+    if (host) host.dataset.limit = "60";
     updateModelList(models, provider, selected?.id ?? "", "model-pick", d);
+  }
 }
 export function saveConversationModel(
   form: HTMLFormElement,

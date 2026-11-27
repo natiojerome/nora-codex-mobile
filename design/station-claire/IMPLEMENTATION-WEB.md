@@ -77,3 +77,6 @@ Les anciennes adresses équivalentes redirigent vers le parcours actuel. Les
 adresses de fonctionnalités retirées reviennent au QG. Les sources historiques,
 PDF et images antérieurs demeurent des références de design, pas une preuve de
 disponibilité de ces fonctions.
+
+## Réparation opérationnelle — 27 novembre 2026
+Le composeur ouvre un catalogue compact propre au fil, avec recherche, filtres et tris. Les métadonnées des bulles séparent fournisseur, modèle, durée totale et tokens réellement reçus, sur une ligne avec troncature du modèle. Micro distinct de l’icône haut-parleur de lecture ; états écoute/transcription visibles. Menu global accessible aussi depuis la conversation, options du fil dans ses réglages. Le rendu conserve les éléments existants et le focus. Captures réelles du site : `qualification/ui/conversations/live-*.png`. Aucun contrôle de voix ou MCP affiché n’est une maquette ; les limites du pont MCP sont indiquées dans Connexions.

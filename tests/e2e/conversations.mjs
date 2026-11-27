@@ -69,7 +69,8 @@ let engineReads = 0,
   posts = [],
   projectTools = false,
   voicePosts = 0,
-  delayMission = false;
+  delayMission = false,
+  largeCatalog = false;
 const report = {
   at: new Date().toISOString(),
   passed: false,
@@ -129,6 +130,21 @@ try {
       defaultWrites++;
       return send({});
     }
+    if (
+      p === "/ui/engine/models" &&
+      url.searchParams.get("provider") === "openrouter" &&
+      largeCatalog
+    )
+      return send(
+        Array.from({ length: 300 }, (_, i) => ({
+          id: "bulk-" + String(i).padStart(3, "0"),
+          name: "Modèle " + String(i).padStart(3, "0"),
+          efforts: [],
+          defaultEffort: null,
+          tools: true,
+          pricing: { input: 0, output: 0 },
+        })),
+      );
     if (p === "/ui/engine/models")
       return send(
         url.searchParams.get("provider") === "chatgpt"
@@ -396,6 +412,22 @@ try {
   await page.locator(".mcp-tools summary").click();
   await expect(page.locator(".mcp-tools")).toContainText("projects_search");
   report.checks.mcpToolsAndActivation = true;
+  largeCatalog = true;
+  await page.goto(origin + "/#/S021?session=" + second);
+  await page.reload();
+  await page.locator('[data-action="model-open"]').click();
+  await expect(page.locator("#model-results .model-card")).toHaveCount(60);
+  await page.locator('[data-action="model-more"]').click();
+  await expect(page.locator("#model-results .model-card")).toHaveCount(120);
+  await page.locator("#model-search").fill("bulk-299");
+  await expect(page.locator("#model-results .model-card")).toHaveCount(1);
+  await expect(page.locator("#model-results .model-card")).toHaveAttribute(
+    "data-model",
+    "bulk-299",
+  );
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  report.checks.largeCatalogBoundedAndSearchable = true;
+
   await page.goto(origin + "/#/S006");
   await expect(page.locator(".menu-groups")).toBeVisible();
   await page.locator("#notice.visible").waitFor({ state: "hidden" });

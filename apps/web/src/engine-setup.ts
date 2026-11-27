@@ -1,6 +1,7 @@
 import {
   catalogControls,
   modelRows,
+  filterModels,
   updateModelList,
   type Model,
 } from "./models.js";
@@ -107,7 +108,7 @@ function body(summary = false) {
   }
   if (stage === "model" && selected) {
     const current = models.find((m) => m.id === model);
-    return `<span class="badge">${providerName(selected)}</span><h1>Choisis ton modèle.</h1><p class="account-hint">Défaut de l’installation. Le choix propre à une conversation reste indépendant.</p><form id="engine-model-form" class="engine-form"><input type="hidden" name="model" value="${esc(model)}">${catalogControls()}<p id="model-count">${models.length} modèles</p><div id="model-results" class="model-results">${modelRows(models, selected, model, "engine-pick")}</div><label class="field"><span>Effort de raisonnement</span><select name="effort" ${busy ? "disabled" : ""}>${current?.efforts.length ? current.efforts.map((v) => `<option value="${esc(v)}" ${v === effort ? "selected" : ""}>${esc(v)}</option>`).join("") : '<option value="">Géré par le fournisseur</option>'}</select></label><p class="account-hint">${selected === "openrouter" ? "Catalogue OpenRouter. Les capacités et prix sont communiqués par le fournisseur ; l’exécution de chaque modèle n’a pas été testée." : "Liste et efforts renvoyés par le Codex installé pour cette connexion."}</p><button class="button primary" type="submit" ${busy || !models.length ? "disabled" : ""}>Continuer</button></form>${button("engine-providers", "Changer de fournisseur")}`;
+    return `<span class="badge">${providerName(selected)}</span><h1>Choisis ton modèle.</h1><p class="account-hint">Défaut de l’installation. Le choix propre à une conversation reste indépendant.</p><form id="engine-model-form" class="engine-form"><input type="hidden" name="model" value="${esc(model)}">${catalogControls()}<p id="model-count">${models.length} modèles</p><div id="model-results" class="model-results">${modelRows(filterModels(models, "", "all", false, "name"), selected, model, "engine-pick")}</div><label class="field"><span>Effort de raisonnement</span><select name="effort" ${busy ? "disabled" : ""}>${current?.efforts.length ? current.efforts.map((v) => `<option value="${esc(v)}" ${v === effort ? "selected" : ""}>${esc(v)}</option>`).join("") : '<option value="">Géré par le fournisseur</option>'}</select></label><p class="account-hint">${selected === "openrouter" ? "Catalogue OpenRouter. Les capacités et prix sont communiqués par le fournisseur ; l’exécution de chaque modèle n’a pas été testée." : "Liste et efforts renvoyés par le Codex installé pour cette connexion."}</p><button class="button primary" type="submit" ${busy || !models.length ? "disabled" : ""}>Continuer</button></form>${button("engine-providers", "Changer de fournisseur")}`;
   }
   const name = e.profile?.name ?? preferences().name;
   const timezone =
@@ -161,6 +162,10 @@ export async function engineAction(
   render: () => void,
 ) {
   if (busy) return;
+  if (action === "engine-more") {
+    filterEngineCatalog(true);
+    return;
+  }
   if (action === "engine-pick") {
     changeEngineModel(target.dataset.model ?? "", render);
     return;
@@ -305,7 +310,17 @@ export async function prepareEngineRoute(id: string) {
   }
 }
 
-export function filterEngineCatalog() {
-  if (document.querySelector("#engine-model-form"))
-    updateModelList(models, selected ?? "", model, "engine-pick");
+export function filterEngineCatalog(expand = false) {
+  if (document.querySelector("#engine-model-form")) {
+    const host = document.querySelector<HTMLElement>("#model-results");
+    if (host && !expand) host.dataset.limit = "60";
+    updateModelList(
+      models,
+      selected ?? "",
+      model,
+      "engine-pick",
+      document,
+      expand,
+    );
+  }
 }

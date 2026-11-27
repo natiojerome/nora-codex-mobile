@@ -1,0 +1,80 @@
+{
+  "at": "2026-11-27T19:48:05.361Z",
+  "passed": true,
+  "provider": "chatgpt",
+  "paidApiCalls": 0,
+  "turns": 4,
+  "realMcpProjectRead": true,
+  "crossProviderFreeOnly": true,
+  "models": [
+    "gpt-6.1-sol",
+    "gpt-6.2-sol"
+  ],
+  "dynamicToolCalls": 1,
+  "rememberedAcrossModelChange": true,
+  "permissionProfile": "nora_read_only",
+  "observed": [
+    {
+      "kind": "engine.configuration",
+      "data": {
+        "provider": "openai",
+        "model": "gpt-6.1-sol",
+        "effort": "low"
+      }
+    },
+    {
+      "kind": "engine.toolCompleted",
+      "data": {
+        "name": "nora_qualification_read"
+      }
+    },
+    {
+      "kind": "engine.usage",
+      "data": {
+        "totalTokens": 11079,
+        "inputTokens": 11054,
+        "outputTokens": 25
+      }
+    },
+    {
+      "kind": "engine.usage",
+      "data": {
+        "totalTokens": 22193,
+        "inputTokens": 11108,
+        "outputTokens": 6
+      }
+    },
+    {
+      "kind": "engine.configuration",
+      "data": {
+        "provider": "openai",
+        "model": "gpt-6.2-sol",
+        "effort": "low"
+      }
+    },
+    {
+      "kind": "engine.usage",
+      "data": {
+        "totalTokens": 17760,
+        "inputTokens": 17754,
+        "outputTokens": 6
+      }
+    },
+    {
+      "kind": "engine.configuration",
+      "data": {
+        "provider": "openrouter",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "effort": "low"
+      }
+    },
+    {
+      "kind": "engine.usage",
+      "data": {
+        "totalTokens": 31745,
+        "inputTokens": 31622,
+        "outputTokens": 123
+      }
+    }
+  ]
+}

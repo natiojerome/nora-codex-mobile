@@ -1,19 +1,21 @@
 {
-  "at": "2026-11-27T18:02:32.766Z",
+  "at": "2026-11-27T19:48:09.644Z",
   "passed": true,
   "realProvider": true,
   "syntheticPrompt": true,
   "provider": "chatgpt",
-  "model": "gpt-6.1-sol",
-  "effort": "medium",
-  "missionId": "be026130-6db6-48f4-a779-0a045deb688a",
+  "model": "gpt-6.2-sol",
+  "installationModel": "gpt-6.1-sol",
+  "defaultPreserved": true,
+  "effort": "low",
+  "missionId": "55c6955a-e60d-4b1f-a5f5-986ebca215bc",
   "status": "succeeded",
   "errorCode": null,
   "configuration": {
-    "model": "gpt-6.1-sol",
-    "effort": "medium",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
     "provider": "openai"
   },
-  "elapsedMs": 5120,
+  "elapsedMs": 4136,
   "maxAttempts": 1
 }

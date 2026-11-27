@@ -1620,3 +1620,121 @@ html[data-motion="reduced"] *:after {
   box-shadow: 0 -8px 12px #fafaff;
   margin-bottom: -8px;
 }
+
+/* Keep selection visible without covering the model cards on short phones. */
+#settings.model-picker {
+  display: flex;
+  flex-direction: column;
+  height: min(740px, calc(100dvh - 16px));
+  max-height: calc(100dvh - 16px);
+  padding: 14px;
+  overflow: hidden;
+}
+#settings.model-picker:not([open]) {
+  display: none;
+}
+#settings.model-picker .panel-head {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+#settings.model-picker .panel-head h2 {
+  font-size: 20px;
+  margin: 2px 0;
+}
+#settings.model-picker .panel-head small {
+  font-size: 11px;
+}
+#settings.model-picker .model-provider-tabs {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+#settings.model-picker .model-provider-tabs button {
+  padding: 7px 3px;
+  font-size: 12px;
+}
+#settings.model-picker .model-provider-tabs small {
+  font-size: 9px;
+  margin-top: 3px;
+}
+#settings.model-picker #model-catalog {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+#settings.model-picker .model-controls {
+  flex-shrink: 0;
+}
+#settings.model-picker .model-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 5px;
+  margin-top: 6px;
+}
+#settings.model-picker .model-filters select {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 11px;
+  padding: 8px 3px;
+}
+#settings.model-picker .tools-filter {
+  font-size: 10px;
+  gap: 3px;
+  min-height: 36px;
+  padding: 0 2px;
+}
+#settings.model-picker .model-price-note {
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+  margin: 6px 0 !important;
+  flex-shrink: 0;
+}
+#settings.model-picker #model-count {
+  font-size: 10px;
+  margin: 4px 0 6px;
+  flex-shrink: 0;
+}
+#settings.model-picker .model-results {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  display: block;
+}
+#settings.model-picker .model-card {
+  margin-bottom: 7px;
+}
+#settings.model-picker #conversation-model-form {
+  position: static;
+  flex-shrink: 0;
+  margin: 8px 0 0;
+  padding: 6px 0 0;
+  box-shadow: none;
+}
+#settings.model-picker .model-current {
+  font-size: 11px !important;
+  margin: 3px 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#settings.model-picker #conversation-model-form .field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin: 6px 0;
+  font-size: 11px;
+}
+#settings.model-picker #conversation-model-form .field > span {
+  font-size: 11px;
+}
+#settings.model-picker #conversation-model-form select {
+  padding: 7px;
+  font-size: 12px;
+  min-width: 0;
+  min-height: 34px;
+}
+#settings.model-picker #conversation-model-form > .button {
+  margin-top: 5px;
+  min-height: 44px;
+}

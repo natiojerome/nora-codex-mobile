@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-27T19:44:25.137Z",
+  "passed": true,
+  "voice": {
+    "engine": "Whisper local",
+    "syntheticInput": true,
+    "transcript": "Bonjour Nora, lit le fichier mission, donne le statut et le code.",
+    "seconds": 5.226,
+    "maxSeconds": 30,
+    "secondsIncludeMcpDiscovery": true
+  },
+  "mcp": [
+    {
+      "id": "projects",
+      "connected": true,
+      "tools": 13,
+      "details": 13
+    },
+    {
+      "id": "conversations",
+      "connected": false,
+      "tools": 0,
+      "details": 0
+    },
+    {
+      "id": "memory",
+      "connected": true,
+      "tools": 8,
+      "details": 8
+    },
+    {
+      "id": "vault",
+      "connected": true,
+      "tools": 9,
+      "details": 9
+    }
+  ],
+  "projectPolicyRoundtrip": true,
+  "sessionIndexWorks": true,
+  "voiceCapability": true,
+  "webm": {
+    "passed": true,
+    "mime": "audio/webm",
+    "bytes": 15682,
+    "syntheticInput": true,
+    "transcript": "Bonjour Nora, lit le fichier mission, donne le statut et le code.",
+    "seconds": 4.148
+  },
+  "voiceMemoryPeakBytes": 456089600
+}

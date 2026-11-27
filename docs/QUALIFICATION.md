@@ -360,3 +360,12 @@ operational dans design/station-claire et le contrôle HTTPS live.json.
 ## Réparation conversations, catalogue et voix — 27 novembre 2026
 
 Spécification `docs/specs/CONVERSATIONS-MODELES-REACTIVITE.md`, auto-revue `docs/reviews/2026-11-27-conversations-modeles.md`. Sélection par demande/conversation, historique filtré et index distinct, journal corrigé, mises à jour DOM, catalogue réel filtrable, menu compact, dictée avec service local séparé et lecture vocale navigateur. Pont MCP Projets en lecture activable. Les suites automatiques utilisent des données synthétiques ; elles ne prouvent pas le micro réel du téléphone ni tous les modèles fournisseurs. Les résultats natifs seront ajoutés après l’essai sur nora-dev.
+
+### Résultats natifs et site déployé
+- `qualification/native/conversation-engine.json` : 4 tours bornés, gpt-6.1-sol → gpt-6.2-sol dans le même fil, bifurcation vers nvidia/nemotron-3-ultra-550b-a55b:free après vérification du tarif nul, code synthétique conservé ; vrai appel de recherche Projets MCP par Codex. Aucun appel API payant. Profils de permissions conservés.
+- `qualification/native/selected-engine.json` : mission envoyée dans la file avec gpt-6.2-sol/low, exécutée avec ce snapshot alors que le défaut reste gpt-6.1-sol/medium ; réponse exacte en environ 4,1 s.
+- `qualification/native/voice-gateway.json` : WAV français synthétique transcrit, WebM/Opus de 15 682 octets transcrit réellement en 4,148 s ; pic mémoire du service environ 435 Mio, plafond 512 Mio. La première durée WAV inclut les contrôles MCP suivants et n’est pas une latence ASR pure.
+- `qualification/ui/conversations/live.json` : Playwright sur https://dev.natio.re avec session temporaire du propriétaire, catalogue réel, capture d’un microphone synthétique → MediaRecorder → vraie passerelle → vrai Whisper → brouillon, Connexions et menu sur petits écrans. Zéro mission et zéro modification de défaut. La session de test est révoquée après l’essai.
+- Contrôles automatiques : types/frontières, formatage, construction, 25 tests backend, 11 PostgreSQL isolés, 3 gardes de déploiement, cinq suites navigateur sur fixtures. Auto-revue documentée ; aucune revue indépendante revendiquée.
+
+Publication native via migration additive avec sauvegarde privée avant déploiement, puis moteur, passerelle, service vocal isolé et fichiers web. Les données de compte et connexions existantes sont conservées. Le microphone physique et la perception de la voix sur le téléphone restent à valider par l’utilisateur ; les tests n’utilisent que de l’audio synthétique.

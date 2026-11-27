@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-27T19:42:51.986Z",
+  "at": "2026-11-27T19:53:55.925Z",
   "passed": true,
   "fixtureOnly": true,
   "modelCalls": 0,
@@ -9,6 +9,7 @@
     "perConversationModelsAndFilters": true,
     "microphoneCaptureAndDraft": true,
     "inFlightNavigationKeepsConversation": true,
-    "mcpToolsAndActivation": true
+    "mcpToolsAndActivation": true,
+    "largeCatalogBoundedAndSearchable": true
   }
 }

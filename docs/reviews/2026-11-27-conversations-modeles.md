@@ -24,3 +24,7 @@ Revue effectuée par l’agent d’implémentation ; aucune revue indépendante 
 
 ## Essai natif avant publication finale
 La transcription réelle synthétique et trois tours Codex ont réussi, dont changement de modèle et bifurcation vers OpenRouter gratuit. L’essai a révélé une notification de tokens héritée lors de la reprise : elle était comptée comme usage du nouveau tour. Correction : établir la base avant `turn/start`, ignorer ces notifications préalables et prendre en compte une remise à zéro au changement de fournisseur. L’icône de lecture vocale appartient au même catalogue SVG que les autres icônes.
+
+La capture du catalogue réel a montré que le footer collant recouvrait la carte sur écran court. Le dialogue utilise désormais une colonne avec en-tête et validation fixes, zone catalogue défilante indépendante et contrôles de filtre sur une seule ligne.
+
+Le catalogue est rendu par tranches de 60 cartes, avec recherche et tri sur l’ensemble des modèles reçus. Un essai avec 300 modèles vérifie l’affichage borné, l’extension à 120 et la recherche du 300e modèle.
