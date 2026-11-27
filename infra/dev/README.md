@@ -4,7 +4,11 @@ Décision de Jérôme le 27 novembre 2026 : poursuivre le développement et les 
 sur un nouveau serveur Hetzner dédié à ce projet. Ne plus utiliser l’hôte Nora
 ou le serveur nora-tests plein pour les essais système de ce projet.
 
-Statut : serveur non provisionné et aucun accès nouveau vérifié dans ce lot.
+Statut : création du CX33 `nora-dev` autorisée par Jérôme à 8,99 € HT/mois
+IPv4 comprise, mais le catalogue fournisseur indique CX33 indisponible dans
+les trois localisations européennes (fsn1, nbg1, hel1). Serveur non provisionné.
+L’alternative x86 4 vCPU/8 Go disponible, CPX32 à Helsinki, coûte 30,49 € HT/mois
+IPv4 comprise et exige une nouvelle décision. Voir `preflight.json`.
 Aucune commande de création ni dépense engagée. Le projet peut encore recevoir
 des modifications de documentation locales ; les travaux exécutables suivants
 seront déplacés sur la nouvelle machine une fois son accès validé.

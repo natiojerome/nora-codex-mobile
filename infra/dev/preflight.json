@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-27T07:36:21.147005+00:00",
+  "source": "Hetzner live catalog through connected Infrastructure MCP",
+  "serverName": "nora-dev",
+  "authorized": {
+    "type": "cx33",
+    "providerTypeId": 115,
+    "architecture": "x86",
+    "cores": 4,
+    "memoryGiB": 8,
+    "diskGiB": 80,
+    "image": "ubuntu-24.04",
+    "imageId": 161547269,
+    "serverMonthlyNetEur": "8.49",
+    "ipv4MonthlyNetEur": "0.50",
+    "totalMonthlyCeilingNetEur": "8.99"
+  },
+  "availability": {
+    "fsn1": false,
+    "nbg1": false,
+    "hel1": false
+  },
+  "alternativeRequiresNewApproval": {
+    "type": "cpx32",
+    "providerTypeId": 110,
+    "location": "hel1",
+    "architecture": "x86",
+    "cores": 4,
+    "memoryGiB": 8,
+    "diskGiB": 160,
+    "available": true,
+    "serverMonthlyNetEur": "29.99",
+    "ipv4MonthlyNetEur": "0.50",
+    "totalMonthlyNetEur": "30.49"
+  },
+  "creationRequested": false,
+  "spendCommitted": false
+}
