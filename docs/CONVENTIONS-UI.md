@@ -10,24 +10,27 @@ Les icônes conservent une seule signification : processeur = modèle, puzzle = 
 
 ## En-tête commun
 
-Le logo Nora reste présent dans le même en-tête sur tous les écrans, y compris la conversation et les écrans de réglages. La navigation et le titre suivent une structure commune. Dans la conversation, son titre est prioritaire ; le projet n’apparaît qu’une fois, en sous-titre. Nouvelle discussion est une action d’en-tête.
+Le logo Nora reste présent dans le même en-tête sur tous les écrans, y compris la conversation et les écrans de réglages. Jérôme apprécie le logo à orbite, le drone comme avatar Nora et le dessin de cet en-tête : conserver ces éléments de la piste Station claire. La navigation et le titre suivent une structure commune. Dans la conversation, son titre est prioritaire ; le projet n’apparaît qu’une fois, en sous-titre. Nouvelle discussion est une action d’en-tête.
 
 ## Indicateurs compacts
 
-Contexte, quota et prochain reset tiennent dans une seule ligne secondaire ouvrant les détails au toucher. Éviter un tableau de bord permanent à plusieurs rangées. Le quota résumé doit avoir une source et une fenêtre identifiables dans le détail, ainsi que les autres limites réelles communiquées (générales et propres au modèle). Ne pas additionner des pourcentages de fenêtres différentes.
+Contexte, quota et prochain reset tiennent dans une seule rangée secondaire de trois petits compteurs intégrés (label et valeur), avec séparateurs fins et détails au toucher. Le nouveau dessin remplace la simple capsule de texte initiale. Éviter un tableau de bord permanent à plusieurs rangées. Le quota résumé doit avoir une source et une fenêtre identifiables dans le détail, ainsi que les autres limites réelles communiquées (générales et propres au modèle). Ne pas additionner des pourcentages de fenêtres différentes.
 
 Le détail conserve contexte en tokens/limite, toutes les fenêtres réellement disponibles, échéances complètes dans le fuseau utilisateur et fraîcheur des données. Les fenêtres 5 h et 7 j ne sont jamais supposées disponibles. Une donnée absente est marquée non communiquée, sans métrique inventée.
 
-## Footers des messages
+## Bulles : en-tête, corps et footer
 
-Toutes les métadonnées et actions tiennent dans un footer compact à l’intérieur de chaque bulle, distinct du corps :
+La demande suivante de Jérôme remplace la disposition initiale des métadonnées dans le footer :
 
-- Utilisateur : date et heure, Copier et Relancer.
-- Nora : date et heure, durée de réponse, tokens utilisés et Copier. Les détails des métriques s’ouvrent au toucher.
+- En-tête de la bulle : nom à gauche (Nora ou nom utilisateur), date et heure vers la droite, Relancer uniquement sur les messages utilisateur, puis Copier sur les deux auteurs. Interprétation retenue du placement : identité à gauche, informations et actions à droite.
+- Corps : message et éventuelles pièces jointes.
+- Footer : fournisseur | modèle effectif | durée de réponse | tokens utilisés. Une seule ligne compacte, champs séparés finement, sans date ni boutons d’action répétés.
 
-Aucun grand bouton Copier/Relancer occupant une ligne entière, aucun bloc statistique séparé gonflant la bulle. Le détail peut préciser entrée/sortie/cache, attente/exécution, modèle effectif et sous-agents selon les données disponibles. Conserver les dates complètes et leur fuseau dans l’aide détaillée.
+Les glyphes d’action restent petits mais leurs cibles tactiles et noms accessibles sont conservés. Prévoir les longs noms/modèles et les écrans étroits : valeurs raccourcies sans ambiguïté avec libellé complet au toucher, sans agrandir inutilement les bulles.
 
-Relancer conserve l’historique et la traçabilité ; une action externe d’issue inconnue doit être réconciliée avant répétition. Les règles de validation restent applicables.
+Afficher le fournisseur qui a réellement servi la requête et le modèle effectif, pas uniquement la sélection Automatique ni un modèle de secours supposé. Le détail peut préciser entrée/sortie/cache, attente/exécution, modèle routé et sous-agents selon les données disponibles. La durée du message utilisateur est non applicable (tiret). Ses tokens ne sont affichés que s’ils sont connus et correctement définis ; le nombre de tokens du message n’est pas le nombre total du contexte envoyé. Une métrique inconnue reste non communiquée.
+
+Conserver la date complète et le fuseau dans l’aide détaillée. Relancer conserve l’historique et la traçabilité ; une action externe d’issue inconnue doit être réconciliée avant répétition. Les règles de validation restent applicables.
 
 ## Réalisation et vérification
 
