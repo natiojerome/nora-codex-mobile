@@ -36,7 +36,7 @@ try {
   const response = await page.goto(url);
   expect(response.ok()).toBe(true);
   await page.locator("body.ready").waitFor();
-  await expect(page.getByText("Prototype", { exact: true })).toBeVisible();
+  await expect(page.locator(".brand-bar .demo-mark")).toBeVisible();
   const meta = await (await context.request.get(url + "release.json")).json();
   expect(meta.productFilesUnchanged).toBeGreaterThan(20);
   for (const [asset, hash] of Object.entries(meta.assets)) {

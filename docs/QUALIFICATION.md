@@ -438,3 +438,25 @@ Un PATCH de test et un PATCH de restauration, zéro appel modèle. Tous les asse
 JS/CSS servis correspondent au build. Menu sans scroll, fil/brouillon/position
 préservés et navigation vers les fournisseurs vérifiés ; aucune erreur navigateur.
 Rapport : `qualification/ui/fab-navigation/live.json` ; captures relues.
+
+
+## Exploration Orbite — 27 novembre, 22:25 UTC
+
+Prototype séparé publié sur https://dev.natio.re/lab/orbite/ à la suite du rejet
+de la direction précédente. Guide frontend-design trouvé, installé et lu ;
+contrôles custom, menu à une colonne, typographie Space Grotesk, textes réduits
+et aides à la demande. Aucun nouveau style ajouté au produit raccordé.
+
+Qualification dédiée : sept vues, menu/modèle/formulaires et huit parcours
+d’interaction sur 320×568, 360×780, tablette et desktop ; zéro appel /ui ou LLM.
+Titre et projets persistés localement, conversations distinctes, choix du fil
+séparé du défaut, filtres, switches et clavier. Captures du vrai prototype dans
+qualification/ui/orbite et ensemble.png. Contrôles du dépôt et unitaires réussis.
+
+Qualification HTTPS réussie : tous les assets publiés vérifiés, menu et modèle
+utilisables à 320 px, renommage local retrouvé après reload ; aucun appel API
+ni erreur navigateur. Publication atomique vérifiant les fichiers du produit
+byte pour byte et conservant la release précédente ; Caddy/services/données
+non modifiés. La voix et les connexions de cette exploration sont simulées.
+Preuves : browser.json, live.json et deployment.json dans qualification/ui/orbite.
+La validation esthétique de Jérôme reste à recueillir.

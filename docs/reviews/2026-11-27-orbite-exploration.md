@@ -21,3 +21,7 @@ Prototype construit par l’agent qui effectue cette auto-revue ; pas de revue i
 Contrôles : check, format:check, build, 25 tests unitaires du dépôt réussis ;
 qualification dédiée passée à 320×568 / 360×780 / 768×1024 / 1440×900.
 Preuves : qualification/ui/orbite/browser.json et ensemble.png.
+
+Qualification HTTPS finale réussie : contenu publié vérifié, prototype identifié,
+zéro API, interactions locales et produit inchangé. Le board image est public ;
+les iframes du board source restent un outil local, conformément à la CSP en place.
