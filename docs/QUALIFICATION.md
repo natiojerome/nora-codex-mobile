@@ -398,3 +398,13 @@ Qualification sur dev en lecture seule avec cookie opérateur éphémère :
 preuves dans `qualification/ui/menu-layout/live.json` et captures associées.
 Spécification et auto-revue : MENU-ET-RYTHME-VISUEL.md et
 2026-11-27-menu-espacements.md.
+
+Résultat du lot : contrôles TypeScript/frontières, formatage, build, 25 tests
+unitaires (wrapper PostgreSQL optionnel ignoré ici), trois gardes de build et
+six suites UI réussis. Après la dernière réduction des filtres, les contrôles,
+les tests unitaires, Station et Données MCP ont été rejoués avec succès.
+Qualification déployée du 27 novembre à 21:27 UTC : hashes de tous les assets
+JS/CSS identiques au build, menu sans scroll sur quatre formats, fil/brouillon/
+scroll préservés, navigation vers les fournisseurs réussie ; aucune écriture
+ni erreur navigateur, aucun appel modèle. Rapport :
+`qualification/ui/menu-layout/live.json`.

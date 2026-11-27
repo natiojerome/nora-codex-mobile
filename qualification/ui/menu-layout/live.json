@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-27T21:27:42.491Z",
+  "passed": true,
+  "deployed": true,
+  "modelCalls": 0,
+  "writes": 0,
+  "checks": {
+    "deployedAssetsMatchBuild": true,
+    "compactMenuRetainsUrlDraftAndScroll": true,
+    "menuDestinationWorks": true
+  },
+  "errors": []
+}

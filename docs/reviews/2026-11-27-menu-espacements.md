@@ -26,3 +26,8 @@ brouillon, nouvelle conversation explicite, focus, Échap et fond extérieur),
 remote-data.mjs (première carte entière visible), six suites UI existantes.
 Qualification déployée en lecture seule : tests/e2e/menu-live.mjs ; rapport
 et captures dans qualification/ui/menu-layout.
+
+Résultat final : contrôles de code, build, tests unitaires et six suites UI
+réussis ; qualification sur le site déployé réussie sans mutation. Captures du
+menu, des fournisseurs et d’un fil synthétique relues ; aucun défaut bloquant
+identifié dans ce périmètre.

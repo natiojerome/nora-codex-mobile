@@ -69,3 +69,14 @@ implicite de toutes les fonctionnalités.
 Mise à jour continuité : ../CONVERSATIONS.md et ../specs/CONTINUITE-ET-OVERLAYS.md. Les actions d’édition et de connexion s’ouvrent en overlays ; les fournisseurs, le défaut et le choix propre au fil sont séparés. L’essai réel `qualification/ui/continuity/live.json` utilise deux véritables demandes et un second navigateur, au-delà des captures et des tests isolés.
 
 Compatibilité des anciens checkpoints : restauration bornée des échanges dans un thread natif neuf protégé, sans changer le fil Nora. Marqueur de reprise durable et qualification réelle dans qualification/native/legacy-continuity.json.
+
+
+## Menu et structure visuelle — 27 novembre, 21:27 UTC
+
+Menu modal compact sur toutes les vues, logo à gauche/menu à droite, titre
+séparé. Grille d’espacement commune et distinction titres/cartes/actions ;
+filtres Projets compacts pour conserver une première carte visible à 320×568.
+Ancien S006 conservé comme accès compatible à l’overlay, sans nouvelle session.
+Spécification, auto-revue, six suites UI et vérification déployée sans écriture :
+`qualification/ui/menu-layout/live.json`. Les conversations et permissions du
+moteur n’ont pas été modifiées dans ce lot.
