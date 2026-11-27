@@ -17,3 +17,5 @@ qualification/voice/audio/
 qualification/foundation/private/
 coverage/
 .tools/
+
+*.tsbuildinfo

@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-27T06:48:13.824Z",
+  "passed": true,
+  "realUfwRead": true,
+  "realCaddyDiskAdapt": true,
+  "generatedCaddyPreviewAdapted": true,
+  "hostConfigurationModified": false,
+  "rawHostConfigurationIncluded": false,
+  "systemdRuntimeQualified": false,
+  "runtimeOrCertificateQualified": false,
+  "privilegedMutationsImplemented": false
+}

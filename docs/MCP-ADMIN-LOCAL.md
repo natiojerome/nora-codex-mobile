@@ -1,6 +1,8 @@
 # MCP d’administration locaux — cible retenue
 
-Statut : contrat d’architecture, pas encore implémenté ni raccordé.
+Statut : deux MCP stdio implémentés pour observation et aperçus non exécutables.
+Mutation, audit durable et raccordement au moteur restent à réaliser. Voir
+[l’état précis](architecture/ETAT-IMPLEMENTATION.md).
 
 Deux serveurs MCP indépendants sont installables sur le serveur administré :
 
@@ -28,7 +30,7 @@ n’établit pas une connexion MCP.
 - Un éventuel accès distant sera un transport authentifié distinct ; ne pas
   exposer le service privilégié derrière le reverse proxy par défaut.
 
-## Surface proposée
+## Surface cible (outils de mutation non encore livrés)
 
 | Serveur MCP | Outils |
 | --- | --- |

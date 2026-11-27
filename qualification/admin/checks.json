@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-27T06:50:36.915870+00:00",
+  "passed": true,
+  "strictTypes": true,
+  "formatCheck": true,
+  "workspaceBoundaries": true,
+  "unitAndMcpTests": {
+    "passed": 12,
+    "failed": 0,
+    "postgresSuiteExcludedFromOrdinaryTests": true
+  },
+  "mcpProtocols": [
+    "legacy-2025",
+    "2026-07-28"
+  ],
+  "nativeReadOnlyChecks": "native-read.json",
+  "dockerImageBuilt": true,
+  "systemdSyntaxVerified": true,
+  "systemdRuntimeQualified": false,
+  "nativeInstallerComplete": false,
+  "hostServicesModified": false,
+  "llmCalls": 0
+}

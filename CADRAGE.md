@@ -199,3 +199,7 @@ agents natifs, routage des modèles, budgets financiers et routines restent à r
 Ce socle n'établit pas la parité complète avec Codex ni la portabilité testée sur
 un second harness réel. Les données et conversations des clients existants restent
 dans leurs services respectifs ; aucun nouveau raccordement implicite.
+
+## Lot monorepo et MCP locaux du 27 novembre
+
+Structure cible et automatisations documentées dans docs/architecture/. Deux MCP indépendants implémentés en stdio pour observation et aperçus uniquement : UFW et Caddy. Primitives communes sans logique métier système ; dépendances npm explicites. Diagnostic Ubuntu et modèles d’unités des observateurs ajoutés. Aucun changement du pare-feu, reverse proxy ou service de l’hôte effectué. Mutations, installation native complète, automatisations, frontend et intégrations restent à réaliser.

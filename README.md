@@ -5,6 +5,15 @@ skills locaux, moteur derrière un adaptateur. **Version 0.1 : backend fonctionn
 interfaces web/mobile encore à réaliser.** Les 108 écrans validés sont conservés
 dans [le dossier design](design/interfaces-detaillees/README.md).
 
+## Architecture et premier lot MCP locaux
+
+- [Structure complète retenue](docs/architecture/STRUCTURE.md).
+- [Automatisations horaires et événementielles, avec ou sans LLM](docs/architecture/AUTOMATISATIONS.md).
+- [État livré et fonctionnalités restantes](docs/architecture/ETAT-IMPLEMENTATION.md).
+- Deux MCP stdio indépendants : [UFW](mcps/firewall/README.md) et [Caddy](mcps/reverse-proxy/README.md).
+  Observation et aperçus uniquement ; aucune modification du serveur exposée.
+- Premier diagnostic natif : `bash deploy/ubuntu/doctor.sh` (lecture seule).
+
 ## Disponible
 
 - API HTTP authentifiée pour soumettre, consulter, annuler, reprendre et réconcilier une mission.

@@ -43,3 +43,32 @@ dispense pas de vérifier son état passed, sa date et le résultat de la comman
 Ces scénarios ne qualifient ni micro mobile, ni notifications push, ni un second
 harness réel, ni toutes les fonctions de Codex. Les événements/résultats de tests
 sont synthétiques et ne représentent pas un travail utilisateur achevé.
+
+## Lot MCP locaux et monorepo — 27 novembre
+
+Les nouveaux tests dans `tests/admin-mcp.test.ts` utilisent de vrais clients SDK
+et processus MCP stdio, avec observateurs synthétiques isolés : protocoles
+2025 (legacy) et 2026-07-28, isolation des catalogues, validation d’entrées,
+aperçus non exécutables, indisponibilité du socket, refus des méthodes HTTP
+mutantes et protection des sockets. Sous root, le test vérifie aussi le refus
+d’accès à un processus UID65534. Aucun appel LLM ni changement système.
+
+Les dépendances des workspaces sont vérifiées par `npm run check`. Le Dockerfile
+historique est adapté au monorepo et sa construction est vérifiée ; cela ne
+qualifie pas le futur déploiement natif.
+
+`bash -n deploy/ubuntu/doctor.sh` et `systemd-analyze verify` contrôlent la syntaxe
+du diagnostic et des unités d’observation. Ces unités n’ont pas été démarrées sur
+l’hôte ; leurs permissions et durcissements doivent être qualifiés à l’exécution
+sur Ubuntu isolé avant installation automatique.
+
+Contrôle natif facultatif et strictement en lecture : après construction,
+`node scripts/qualify-admin.mjs --read-host-state`. Il lit UFW et adapte le
+Caddyfile disque avec les vrais exécutables, sans exposer la configuration dans
+le rapport. Il adapte aussi un aperçu synthétique dans un fichier temporaire
+ensuite retiré. Il ne recharge pas Caddy, n’active pas UFW et ne certifie pas HTTPS.
+Voir `qualification/admin/native-read.json`.
+
+nora-tests a été contrôlé et reste plein. Les contrôles de ce lot sont légers,
+locaux et sans modification des services ; la CI utilise son propre runner.
+Les tests de mutation pare-feu/proxy et d’installation native restent à faire.

@@ -1,0 +1,25 @@
+[Unit]
+Description=Nora Caddy read-only disk configuration observer
+
+[Service]
+Type=simple
+User=root
+Group=nora-proxy-readers
+WorkingDirectory=/opt/nora
+ExecStart=/usr/bin/node /opt/nora/mcps/reverse-proxy/dist/main.js --observer
+Environment=NORA_PROXY_SOCKET=/run/nora-reverse-proxy/observer.sock
+RuntimeDirectory=nora-reverse-proxy
+RuntimeDirectoryMode=0750
+UMask=0117
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+MemoryMax=192M
+TasksMax=32
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

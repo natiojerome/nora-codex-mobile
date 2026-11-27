@@ -9,3 +9,5 @@ artifacts
 qualification
 *.zip
 *.pdf
+
+*.tsbuildinfo

@@ -1,0 +1,27 @@
+[Unit]
+Description=Nora UFW read-only observer
+After=ufw.service
+
+[Service]
+Type=simple
+User=root
+Group=nora-firewall-readers
+WorkingDirectory=/opt/nora
+ExecStart=/usr/bin/node /opt/nora/mcps/firewall/dist/main.js --observer
+Environment=NORA_FIREWALL_SOCKET=/run/nora-firewall/observer.sock
+RuntimeDirectory=nora-firewall
+RuntimeDirectoryMode=0750
+UMask=0117
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+# Keep the host network namespace: otherwise this would observe another firewall.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_DAC_READ_SEARCH
+MemoryMax=192M
+TasksMax=32
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target
