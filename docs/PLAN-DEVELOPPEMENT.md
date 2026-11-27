@@ -41,6 +41,9 @@ les Prompts et préférences actuellement locaux ; aucune perte silencieuse.
 
 Validation : un projet créé apparaît après rechargement et sur un second appareil ;
 un autre compte ne lit pas ses données. Une panne MCP est expliquée et n’efface rien.
+Avant les premières données réelles et les écritures autonomes, qualifier un
+minimum de sauvegarde locale chiffrée et de récupération ; les sauvegardes MCP
+existantes restent actives. Le lot 9 industrialise la restauration complète.
 
 ## 2 — Une conversation réellement opérationnelle
 
@@ -61,6 +64,8 @@ sans doubler une action après coupure. Les données Heart restent inchangées.
 
 ## 3 — Modèles, fournisseurs, budgets et reprises
 
+Distinguer le compte MCP des accès au moteur et aux fournisseurs LLM ; connecter
+ces derniers via un parcours sécurisé dans Nora.
 Configurer les fournisseurs hors du modèle, tester la connexion et exposer les
 modèles/capacités réellement qualifiés avec l’adaptateur Codex. Choix manuel au
 départ, puis profils économique/équilibré/exigeant et routage par besoins.
