@@ -33,5 +33,19 @@
   "applicationInstalled": false,
   "dockerInstalled": false,
   "caddyInstalled": false,
-  "codexInstalled": false
+  "codexInstalled": false,
+  "verifiedAt": "2026-11-27T08:36:08.769396+00:00",
+  "repositoryCopied": true,
+  "qualifiedSourceCommit": "c55b9b9e5515c53cd165599be120efd14027db10",
+  "remoteTypecheckPassed": true,
+  "remoteFormatCheckPassed": true,
+  "remoteBuildPassed": true,
+  "remoteTests": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 1,
+    "skipReason": "PostgreSQL suite requires Docker and is explicitly excluded from ordinary unit tests"
+  },
+  "freeDiskAfterBuildGiBApprox": 14,
+  "swapUsedAfterBuildBytes": 0
 }

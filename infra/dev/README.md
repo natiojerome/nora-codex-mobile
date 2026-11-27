@@ -64,3 +64,16 @@ reste une étape distincte déjà reportée.
 
 Un test des restrictions réseau/système doit viser ce serveur dédié. Un essai
 Docker reste un complément ; il ne remplace pas la qualification native Ubuntu.
+
+## Premier contrôle sur la petite machine
+
+Le dépôt a été transféré avec son historique Git, sans credentials GitHub ni
+secrets du serveur Nora. Origin référence le dépôt GitHub privé ; son accès
+réseau authentifié depuis cette machine reste à configurer si nécessaire.
+Le commit `c55b9b9` a passé nativement : npm ci, typage/frontières, formatage,
+compilation et 12 tests unitaires/MCP. La suite PostgreSQL est explicitement
+ignorée sans base de test : elle ne fait pas partie de ce résultat.
+
+Après ces contrôles : environ 14 Go libres, swap utilisé nul. Cela qualifie le
+build et ces tests légers sur 1 Go ; pas la pile complète avec PostgreSQL,
+Codex et plusieurs agents. Ne pas déduire une capacité de charge de ce résultat.
