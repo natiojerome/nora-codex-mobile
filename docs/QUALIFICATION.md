@@ -427,7 +427,14 @@ second navigateur, retour depuis les réglages et brouillon conservé.
 Après le dernier ajustement des surfaces d’onboarding, les suites Compte et
 Configuration moteur ont été rejouées avec succès.
 
-Qualification déployée prévue par `tests/e2e/menu-live.mjs
+Qualification déployée réussie par `tests/e2e/menu-live.mjs
 --live-synthetic-rename` : seul le fil synthétique de continuity-live peut être
 renommé, son titre initial est restauré dans finally. Aucun appel modèle.
 Preuves : `qualification/ui/fab-navigation`.
+
+Résultat du 27 novembre à 21:43 UTC : titre modifié sur le fil synthétique,
+retrouvé après reload et depuis un second navigateur ; titre initial restauré.
+Un PATCH de test et un PATCH de restauration, zéro appel modèle. Tous les assets
+JS/CSS servis correspondent au build. Menu sans scroll, fil/brouillon/position
+préservés et navigation vers les fournisseurs vérifiés ; aucune erreur navigateur.
+Rapport : `qualification/ui/fab-navigation/live.json` ; captures relues.

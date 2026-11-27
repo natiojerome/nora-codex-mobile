@@ -21,3 +21,8 @@ Agent implémenteur, aucune revue indépendante revendiquée.
 
 Contrôles : TypeScript/frontières, formatage, build, unitaires et six suites UI.
 Preuves visuelles et qualification déployée : qualification/ui/fab-navigation.
+
+Bilan déployé : renommage réel vérifié sur la conversation synthétique existante,
+titre restauré ensuite ; aucune conversation utilisateur modifiée, aucun appel
+LLM. Captures du menu sans tuiles, du titre modifiable et des FAB relues sur
+320 px. Aucun défaut bloquant identifié dans le périmètre de ce lot.

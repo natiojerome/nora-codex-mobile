@@ -80,3 +80,13 @@ Ancien S006 conservé comme accès compatible à l’overlay, sans nouvelle sess
 Spécification, auto-revue, six suites UI et vérification déployée sans écriture :
 `qualification/ui/menu-layout/live.json`. Les conversations et permissions du
 moteur n’ont pas été modifiées dans ce lot.
+
+
+## Navigation, FAB et renommage — 27 novembre, 21:43 UTC
+
+Dernière révision publiée : surfaces plus droites, menu sans tuiles ni CTA géant,
+barre QG/Conversations/Projets et créations en FAB contextuels. Renommage depuis
+le stylo du titre, overlay prérempli, sauvegarde serveur et retour correct au fil.
+Tests d’échec/reprise, reload et second navigateur qualifiés ; vérification réelle
+sur le fil synthétique avec restauration du titre, aucun appel modèle. Specs,
+auto-revue et preuves dans docs et qualification/ui/fab-navigation.

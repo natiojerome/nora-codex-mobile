@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-27T21:43:19.542Z",
+  "passed": true,
+  "deployed": true,
+  "modelCalls": 0,
+  "writes": 1,
+  "checks": {
+    "deployedAssetsMatchBuild": true,
+    "realRenameReloadAndSecondBrowser": true,
+    "compactMenuRetainsUrlDraftAndScroll": true,
+    "menuDestinationWorks": true
+  },
+  "errors": [],
+  "titleRestored": true,
+  "restorationWrites": 1
+}
