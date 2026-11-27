@@ -27,6 +27,12 @@ export function missionRow(row: Record<string, unknown>): Mission {
     sessionId: String(row.session_id),
     workspace: String(row.workspace),
     prompt: String(row.prompt),
+    ...(row.engine
+      ? { engine: row.engine as NonNullable<Mission["engine"]> }
+      : {}),
+    ...(row.display_prompt
+      ? { displayPrompt: String(row.display_prompt) }
+      : {}),
     policy: row.policy as Mission["policy"],
     maxAttempts: Number(row.max_attempts),
     attempt: Number(row.attempt),

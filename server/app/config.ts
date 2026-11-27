@@ -80,12 +80,18 @@ export function redactor(secrets: readonly string[]) {
       );
   };
 }
-export async function engineOptions(config: Config) {
-  const profile = await readProfile(config.NORA_ENGINE_PROFILE_FILE);
+export async function engineOptions(
+  config: Config,
+  selection?: import("../contracts/mission.js").EngineSelection,
+) {
+  const saved = await readProfile(config.NORA_ENGINE_PROFILE_FILE);
+  const profile = selection ? { ...saved, ...selection } : saved;
   const provider = profile
     ? profile.provider === "openrouter"
       ? "openrouter"
-      : "openai"
+      : profile.provider === "openai-api"
+        ? "nora-openai-api"
+        : "openai"
     : config.NORA_CODEX_PROVIDER;
   const model = profile?.model ?? config.NORA_CODEX_MODEL;
   const effort = profile ? profile.effort : config.NORA_CODEX_EFFORT;
@@ -125,7 +131,9 @@ export async function engineOptions(config: Config) {
     const key = await privateText(
       path.join(path.dirname(config.NORA_ENGINE_PROFILE_FILE), "openai.key"),
     );
-    if (key) secrets.push(key.trim());
+    if (!key) throw Error("OpenAI API credential missing");
+    secrets.push(key.trim());
+    env.NORA_OPENAI_KEY = key.trim();
   }
   return {
     command: config.NORA_CODEX_BIN,
@@ -150,7 +158,12 @@ export async function engineOptions(config: Config) {
                   "-c",
                   'model_providers.openrouter={name="OpenRouter",base_url="https://openrouter.ai/api/v1",wire_api="responses",env_key="NORA_PROVIDER_KEY",request_max_retries=0,stream_max_retries=0}',
                 ]
-              : []),
+              : profile.provider === "openai-api"
+                ? [
+                    "-c",
+                    'model_providers.nora-openai-api={name="OpenAI API",base_url="https://api.openai.com/v1",wire_api="responses",env_key="NORA_OPENAI_KEY",request_max_retries=0,stream_max_retries=0}',
+                  ]
+                : []),
           ],
         }
       : {}),

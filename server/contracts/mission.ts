@@ -6,7 +6,20 @@ export type MissionStatus =
   | "cancelled"
   | "needs_reconciliation";
 export type ExecutionPolicy = "read-only" | "workspace-write";
+export interface EngineSelection {
+  provider: "chatgpt" | "openai-api" | "openrouter";
+  model: string;
+  effort: string | null;
+}
+export interface ConversationSummary {
+  id: string;
+  prompt: string;
+  updatedAt: string;
+  engine: EngineSelection | null;
+}
 export interface MissionInput {
+  engine?: EngineSelection;
+  displayPrompt?: string;
   workspace: string;
   prompt: string;
   sessionId?: string;

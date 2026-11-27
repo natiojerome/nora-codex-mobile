@@ -100,6 +100,36 @@ export class DeviceAccount implements AccountAccess {
       await this.persist(this.data);
     }
   }
+  static async service(folder: string, name: "projects" | "conversations") {
+    const dir = await lstat(folder),
+      file = path.join(folder, "installation.json"),
+      info = await lstat(file);
+    if (
+      !dir.isDirectory() ||
+      dir.isSymbolicLink() ||
+      dir.mode & 0o077 ||
+      !info.isFile() ||
+      info.isSymbolicLink() ||
+      info.mode & 0o077 ||
+      info.uid !== dir.uid
+    )
+      throw Error("Private account state required");
+    const value = saved.parse(JSON.parse(await readFile(file, "utf8")));
+    const credential = value.services?.[name];
+    if (!credential) return null;
+    const url = new URL(credential.url);
+    if (
+      value.server !== "https://mcps.natio.re" ||
+      url.origin !== value.server ||
+      url.pathname !== "/" + name ||
+      url.search ||
+      url.hash ||
+      url.username ||
+      url.password
+    )
+      throw Error("Invalid MCP service URL");
+    return credential;
+  }
   private file() {
     return path.join(this.folder, "installation.json");
   }
@@ -137,7 +167,7 @@ export class DeviceAccount implements AccountAccess {
         : {}),
     };
   }
-  credential(name: "projects" | "conversations") {
+  credential(name: "projects" | "conversations" | "memory" | "vault") {
     const value = this.data.services?.[name];
     return value ? { ...value } : null;
   }

@@ -1,3 +1,5 @@
+import { LocalVoiceClient } from "../modules/voice/client.js";
+import { LocalMcpPolicy } from "../modules/remote-data/policy.js";
 import { McpData } from "../modules/remote-data/client.js";
 import path from "node:path";
 import { LocalEngineSetup } from "../modules/engine-setup/client.js";
@@ -18,6 +20,8 @@ async function main() {
     origin,
     auth,
     accounts,
+    voice: new LocalVoiceClient(),
+    mcpPolicy: new LocalMcpPolicy(path.join(folder, "mcp-policy.json")),
     remoteData: new McpData((name) => accounts.credential(name)),
     connectHistory: (password, replace) =>
       accounts.connectHistory(password, replace),

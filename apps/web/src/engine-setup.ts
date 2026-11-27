@@ -1,3 +1,9 @@
+import {
+  catalogControls,
+  modelRows,
+  updateModelList,
+  type Model,
+} from "./models.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
 import { brand, icon } from "./design-kit.js";
@@ -28,14 +34,6 @@ export interface EngineState {
     plan?: string;
   }[];
   login: { status: string; url?: string; code?: string } | null;
-}
-interface Model {
-  id: string;
-  name: string;
-  efforts: string[];
-  defaultEffort: string | null;
-  isDefault: boolean;
-  source: string;
 }
 let selected: Provider | undefined;
 let stage: "providers" | "auth" | "model" | "prefs" = "providers";
@@ -105,11 +103,11 @@ function body(summary = false) {
       const login = e.login;
       return `<span class="badge">ChatGPT · connexion officielle</span><h1>Connecter ChatGPT.</h1><p>Autorise Codex auprès d’OpenAI. Ton mot de passe ChatGPT n’est jamais demandé par Nora.</p>${login?.status === "pending" ? `<div class="account-code"><small>Code à saisir chez OpenAI</small><strong>${esc(login.code ?? "")}</strong></div><a class="button primary" href="${esc(login.url ?? "")}" target="_blank" rel="noopener noreferrer">Autoriser sur OpenAI ${icon("chevron", 18)}</a><p class="account-hint" role="status">En attente de l’autorisation… Reviens ici après validation, Nora reprend automatiquement.</p>${button("engine-cancel", "Annuler la connexion")}` : `${provider?.connected ? `<p>${esc(provider.email ?? "Compte connecté")} · ${esc(provider.plan ?? "Abonnement reconnu")}</p>${button("engine-models", "Choisir le modèle", true)}` : button("engine-login", "Connecter mon compte ChatGPT", true)}${login?.status === "failed" ? '<p class="account-error">La connexion a échoué ou a expiré. Réessaie.</p>' : ""}`}${button("engine-providers", "Changer de fournisseur")}`;
     }
-    return `<span class="badge">${providerName(selected)}</span><h1>Connecter ton fournisseur.</h1><p>${selected === "openai-api" ? "L’accès API OpenAI est facturé séparément de ton abonnement ChatGPT." : "La clé permet à Codex d’utiliser les modèles de ton compte OpenRouter."}</p><form id="engine-key-form" class="engine-form"><label class="field"><span>Clé API</span><input name="key" type="password" autocomplete="off" maxlength="8192" ${provider?.configured ? "" : "required"} placeholder="${provider?.configured ? "Laisser vide pour utiliser la clé enregistrée" : "Coller ta clé API"}" ${busy ? "disabled" : ""}></label><p class="account-hint">Stockage privé côté serveur. La clé ne sera pas réaffichée.</p><button class="button primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Vérification…" : "Vérifier la connexion"}</button></form>${selected === "openai-api" ? '<p class="account-hint">Codex utilise un mode de connexion OpenAI à la fois. Passer à la clé API remplace sa connexion ChatGPT.</p>' : ""}${button("engine-providers", "Changer de fournisseur")}`;
+    return `<span class="badge">${providerName(selected)}</span><h1>Connecter ton fournisseur.</h1><p>${selected === "openai-api" ? "L’accès API OpenAI est facturé séparément de ton abonnement ChatGPT." : "La clé permet à Codex d’utiliser les modèles de ton compte OpenRouter."}</p><form id="engine-key-form" class="engine-form"><label class="field"><span>Clé API</span><input name="key" type="password" autocomplete="off" maxlength="8192" ${provider?.configured ? "" : "required"} placeholder="${provider?.configured ? "Laisser vide pour utiliser la clé enregistrée" : "Coller ta clé API"}" ${busy ? "disabled" : ""}></label><p class="account-hint">Stockage privé côté serveur. La clé ne sera pas réaffichée.</p><button class="button primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Vérification…" : "Vérifier la connexion"}</button></form>${selected === "openai-api" ? '<p class="account-hint">Cette clé API est indépendante de ta connexion ChatGPT.</p>' : ""}${button("engine-providers", "Changer de fournisseur")}`;
   }
   if (stage === "model" && selected) {
     const current = models.find((m) => m.id === model);
-    return `<span class="badge">${providerName(selected)}</span><h1>Choisis ton modèle.</h1><form id="engine-model-form" class="engine-form"><label class="field"><span>Modèle par défaut</span><select id="engine-model" name="model" required ${busy ? "disabled" : ""}>${models.map((m) => `<option value="${esc(m.id)}" ${m.id === model ? "selected" : ""}>${esc(m.name)} · ${esc(m.id)}</option>`).join("")}</select></label><label class="field"><span>Effort de raisonnement</span><select name="effort" ${busy ? "disabled" : ""}>${current?.efforts.length ? current.efforts.map((v) => `<option value="${esc(v)}" ${v === effort ? "selected" : ""}>${esc(v)}</option>`).join("") : '<option value="">Géré par le fournisseur</option>'}</select></label><p class="account-hint">${selected === "openrouter" ? "Catalogue OpenRouter avec outils. L’exécution de chaque modèle n’a pas été testée." : "Liste et efforts renvoyés par le Codex installé pour cette connexion."}</p><button class="button primary" type="submit" ${busy || !models.length ? "disabled" : ""}>Continuer</button></form>${button("engine-providers", "Changer de fournisseur")}`;
+    return `<span class="badge">${providerName(selected)}</span><h1>Choisis ton modèle.</h1><p class="account-hint">Défaut de l’installation. Le choix propre à une conversation reste indépendant.</p><form id="engine-model-form" class="engine-form"><input type="hidden" name="model" value="${esc(model)}">${catalogControls()}<p id="model-count">${models.length} modèles</p><div id="model-results" class="model-results">${modelRows(models, selected, model, "engine-pick")}</div><label class="field"><span>Effort de raisonnement</span><select name="effort" ${busy ? "disabled" : ""}>${current?.efforts.length ? current.efforts.map((v) => `<option value="${esc(v)}" ${v === effort ? "selected" : ""}>${esc(v)}</option>`).join("") : '<option value="">Géré par le fournisseur</option>'}</select></label><p class="account-hint">${selected === "openrouter" ? "Catalogue OpenRouter. Les capacités et prix sont communiqués par le fournisseur ; l’exécution de chaque modèle n’a pas été testée." : "Liste et efforts renvoyés par le Codex installé pour cette connexion."}</p><button class="button primary" type="submit" ${busy || !models.length ? "disabled" : ""}>Continuer</button></form>${button("engine-providers", "Changer de fournisseur")}`;
   }
   const name = e.profile?.name ?? preferences().name;
   const timezone =
@@ -155,6 +153,7 @@ export function changeEngineModel(id: string, render: () => void) {
   model = m.id;
   effort = m.defaultEffort ?? m.efforts[0] ?? "";
   render();
+  filterEngineCatalog();
 }
 export async function engineAction(
   action: string,
@@ -162,6 +161,10 @@ export async function engineAction(
   render: () => void,
 ) {
   if (busy) return;
+  if (action === "engine-pick") {
+    changeEngineModel(target.dataset.model ?? "", render);
+    return;
+  }
   error = "";
   if (action === "engine-providers") {
     stage = "providers";
@@ -300,4 +303,9 @@ export async function prepareEngineRoute(id: string) {
       error = e instanceof Error ? e.message : "Connexion requise.";
     }
   }
+}
+
+export function filterEngineCatalog() {
+  if (document.querySelector("#engine-model-form"))
+    updateModelList(models, selected ?? "", model, "engine-pick");
 }

@@ -58,7 +58,10 @@ test(
       await mkdir(path.join(folder, "one"));
       await mkdir(path.join(folder, "two"));
       await mkdir(path.join(folder, "three"));
-      assert.deepEqual(await migrate(admin), ["001_runtime.sql"]);
+      assert.deepEqual(await migrate(admin), [
+        "001_runtime.sql",
+        "002_conversation_engine.sql",
+      ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
       await t.test(
@@ -115,6 +118,64 @@ test(
           const page = await service.list(undefined, 1);
           assert(page.nextAfter);
           assert.equal((await service.list(page.nextAfter, 1)).items.length, 1);
+          await reset();
+        },
+      );
+      await t.test(
+        "Conversation history is isolated, indexed independently and preserves immutable model snapshots",
+        async () => {
+          const engine = {
+            provider: "chatgpt" as const,
+            model: "fixture-small",
+            effort: "low",
+          };
+          const first = await service.submit(randomUUID(), {
+            ...defaults,
+            engine,
+            displayPrompt: "Human question",
+          });
+          const second = await service.submit(randomUUID(), {
+            ...defaults,
+            engine: { ...engine, model: "fixture-large" },
+          });
+          const key = randomUUID();
+          const next = await service.submit(key, {
+            ...defaults,
+            sessionId: first.sessionId,
+            engine: { ...engine, model: "fixture-other" },
+          });
+          assert.equal(
+            (await service.get(first.id)).engine?.model,
+            "fixture-small",
+          );
+          assert.equal(
+            (await service.get(first.id)).displayPrompt,
+            "Human question",
+          );
+          assert.equal(
+            (await service.get(second.id)).engine?.model,
+            "fixture-large",
+          );
+          const history = await service.list(undefined, 1, first.sessionId);
+          assert.equal(history.items.length, 1);
+          assert.equal(history.items[0]?.id, next.id);
+          assert(history.nextAfter);
+          const old = await service.list(history.nextAfter, 1, first.sessionId);
+          assert.equal(old.items[0]?.id, first.id);
+          const index = await service.sessions(undefined, 1);
+          assert(index.nextAfter);
+          const more = await service.sessions(index.nextAfter, 1);
+          assert.notEqual(index.items[0]?.id, more.items[0]?.id);
+          assert.equal((await service.sessions(undefined, 10)).items.length, 2);
+          await assert.rejects(
+            () =>
+              service.submit(key, {
+                ...defaults,
+                sessionId: first.sessionId,
+                engine,
+              }),
+            /autre demande/,
+          );
           await reset();
         },
       );

@@ -162,11 +162,11 @@ export class CodexSetup implements EngineSetup {
     }
     const routerKey = await this.credential("openrouter"),
       apiKey = await this.credential("openai-api");
-    if (profile?.provider === "openrouter" && routerKey)
+    if (routerKey)
       await this.verify("openrouter", routerKey).catch(() =>
         this.verified.delete("openrouter"),
       );
-    if (profile?.provider === "openai-api" && apiKey)
+    if (apiKey)
       await this.verify("openai-api", apiKey).catch(() =>
         this.verified.delete("openai-api"),
       );
@@ -187,8 +187,7 @@ export class CodexSetup implements EngineSetup {
         id: "openai-api",
         name: "OpenAI API",
         configured: !!apiKey,
-        connected:
-          account?.type === "apiKey" && this.verified.has("openai-api"),
+        connected: this.verified.has("openai-api"),
       },
       {
         id: "openrouter",
@@ -264,19 +263,13 @@ export class CodexSetup implements EngineSetup {
     return this.mutation(async () => {
       this.verified.delete(provider);
       await this.verify(provider, key);
-      if (provider === "openai-api") {
-        if (this.loginId) await this.cancel();
-        await (
-          await this.native()
-        ).call("account/login/start", { type: "apiKey", apiKey: key });
-      }
       await writePrivate(this.keyFile(provider), key);
       this.modelCache.delete(provider);
       return { ok: true };
     });
   }
   async models(provider: ProviderId): Promise<ModelChoice[]> {
-    if (provider !== "openrouter") {
+    if (provider === "chatgpt") {
       const a = await this.account();
       if (provider === "chatgpt" ? a?.type !== "chatgpt" : a?.type !== "apiKey")
         throw new SetupFailure("LOGIN_REQUIRED");
@@ -284,7 +277,7 @@ export class CodexSetup implements EngineSetup {
     const cache = this.modelCache.get(provider);
     if (cache && cache.at > Date.now() - 60000) return cache.models;
     let result: ModelChoice[] = [];
-    if (provider !== "openrouter") {
+    if (provider === "chatgpt") {
       const account = await this.account();
       if (
         provider === "chatgpt"
@@ -292,11 +285,6 @@ export class CodexSetup implements EngineSetup {
           : account?.type !== "apiKey"
       )
         throw new SetupFailure("LOGIN_REQUIRED");
-      if (provider === "openai-api") {
-        const key = await this.credential(provider);
-        if (!key) throw new SetupFailure("LOGIN_REQUIRED");
-        await this.verify(provider, key);
-      }
       const rpc = await this.native();
       let cursor: string | undefined;
       for (let page = 0; page < 5; page++) {
@@ -330,6 +318,52 @@ export class CodexSetup implements EngineSetup {
         if (!v.nextCursor) break;
         cursor = v.nextCursor;
       }
+    } else if (provider === "openai-api") {
+      const key = await this.credential(provider);
+      if (!key) throw new SetupFailure("LOGIN_REQUIRED");
+      await this.verify(provider, key);
+      const value = await this.json("https://api.openai.com/v1/models", key);
+      if (!Array.isArray(value.data)) throw new SetupFailure("UNAVAILABLE");
+      const rpc = await this.native();
+      const native = await rpc.call<{
+        data: {
+          model: string;
+          displayName: string;
+          supportedReasoningEfforts?: { reasoningEffort: string }[];
+          defaultReasoningEffort?: string;
+          isDefault?: boolean;
+        }[];
+      }>("model/list", {
+        modelProvider: "openai",
+        limit: 100,
+        includeHidden: false,
+      });
+      const available = new Set(
+        value.data
+          .filter(
+            (v): v is { id: string } =>
+              !!v &&
+              typeof v === "object" &&
+              "id" in v &&
+              typeof v.id === "string",
+          )
+          .map((v) => v.id),
+      );
+      result = native.data
+        .filter((m) => available.has(m.model))
+        .map((m) => ({
+          id: m.model,
+          name: m.displayName || m.model,
+          efforts:
+            m.supportedReasoningEfforts?.map((e) => e.reasoningEffort) ?? [],
+          defaultEffort: m.defaultReasoningEffort ?? null,
+          isDefault: !!m.isDefault,
+          source: "provider" as const,
+          isFree: false,
+          pricing: null,
+          tools: null,
+          contextWindow: null,
+        }));
     } else {
       const key = await this.credential(provider);
       if (!key) throw new SetupFailure("LOGIN_REQUIRED");
@@ -344,16 +378,17 @@ export class CodexSetup implements EngineSetup {
             id: string;
             name?: string;
             supported_parameters?: string[];
+            pricing?: {
+              prompt?: string;
+              completion?: string;
+              [key: string]: string | undefined;
+            };
+            context_length?: number;
           } =>
             !!m &&
             typeof m === "object" &&
             "id" in m &&
             typeof m.id === "string",
-        )
-        .filter(
-          (m) =>
-            m.id === this.options.legacyModel ||
-            m.supported_parameters?.includes("tools"),
         )
         .map((m) => ({
           id: m.id,
@@ -362,6 +397,35 @@ export class CodexSetup implements EngineSetup {
           defaultEffort: m.id === this.options.legacyModel ? "low" : null,
           isDefault: m.id === this.options.legacyModel,
           source: "provider" as const,
+          isFree:
+            m.pricing?.prompt === "0" &&
+            m.pricing?.completion === "0" &&
+            Object.values(m.pricing).every(
+              (v) =>
+                v !== undefined &&
+                v !== "" &&
+                Number.isFinite(Number(v)) &&
+                Number(v) === 0,
+            ),
+          pricing:
+            m.pricing?.prompt != null &&
+            m.pricing?.completion != null &&
+            Number.isFinite(Number(m.pricing.prompt)) &&
+            Number.isFinite(Number(m.pricing.completion)) &&
+            Number(m.pricing.prompt) >= 0 &&
+            Number(m.pricing.completion) >= 0
+              ? {
+                  input: Number(m.pricing.prompt) * 1000000,
+                  output: Number(m.pricing.completion) * 1000000,
+                }
+              : null,
+          tools: m.supported_parameters
+            ? m.supported_parameters.includes("tools")
+            : null,
+          contextWindow:
+            typeof m.context_length === "number" && m.context_length > 0
+              ? m.context_length
+              : null,
         }));
       result.sort(
         (a, b) =>
@@ -395,13 +459,6 @@ export class CodexSetup implements EngineSetup {
         (selected.effort !== null && !model.efforts.includes(selected.effort))
       )
         throw new SetupFailure("MODEL_NOT_AVAILABLE");
-      if (selected.provider === "openai-api") {
-        const key = await this.credential("openai-api");
-        if (!key) throw new SetupFailure("LOGIN_REQUIRED");
-        await (
-          await this.native()
-        ).call("account/login/start", { type: "apiKey", apiKey: key });
-      }
       if (this.loginId) await this.cancel();
       await writePrivate(
         this.options.profileFile,

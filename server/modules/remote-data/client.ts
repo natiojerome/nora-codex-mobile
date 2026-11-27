@@ -101,27 +101,40 @@ export class McpData implements RemoteData {
   }
   async status() {
     const services = await Promise.all(
-      (["projects", "conversations"] as const).map(async (id) => {
-        const configured = !!this.credentials(id);
-        if (!configured)
-          return { id, configured: false, connected: false, tools: 0 };
-        try {
-          return await this.use(id, async (c) => ({
-            id,
-            configured,
-            connected: true,
-            tools: (await c.listTools()).tools.length,
-          }));
-        } catch (e) {
-          return {
-            id,
-            configured,
-            connected: false,
-            tools: 0,
-            error: e instanceof DataFailure ? e.code : "DATA_UNAVAILABLE",
-          };
-        }
-      }),
+      (["projects", "conversations", "memory", "vault"] as const).map(
+        async (id) => {
+          const configured = !!this.credentials(id);
+          if (!configured)
+            return { id, configured: false, connected: false, tools: 0 };
+          try {
+            return await this.use(id, async (c) => {
+              const listed = await c.listTools();
+              return {
+                id,
+                configured,
+                connected: true,
+                tools: listed.tools.length,
+                toolDetails: listed.tools.map((t) => ({
+                  name: t.name,
+                  description: (t.description ?? "").slice(0, 1000),
+                  readOnly:
+                    typeof t.annotations?.readOnlyHint === "boolean"
+                      ? t.annotations.readOnlyHint
+                      : null,
+                })),
+              };
+            });
+          } catch (e) {
+            return {
+              id,
+              configured,
+              connected: false,
+              tools: 0,
+              error: e instanceof DataFailure ? e.code : "DATA_UNAVAILABLE",
+            };
+          }
+        },
+      ),
     );
     return { services };
   }

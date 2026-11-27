@@ -1,3 +1,4 @@
+import { VoiceFailure } from "../../contracts/voice.js";
 import { registerRemoteData } from "./remote-data.js";
 import type { RemoteData } from "../../contracts/remote-data.js";
 import Fastify from "fastify";
@@ -16,6 +17,8 @@ export function buildBrowser(options: {
   apiOrigin: string;
   bodyBytes?: number;
   accounts?: AccountAccess;
+  voice?: import("../../contracts/voice.js").VoiceTranscriber;
+  mcpPolicy?: import("../../contracts/mcp-policy.js").McpPolicy;
   engineSetup?: EngineSetup;
   remoteData?: RemoteData;
   connectHistory?: (
@@ -300,16 +303,97 @@ export function buildBrowser(options: {
     res.code(response.status);
     return response.json() as Promise<unknown>;
   }
-  app.get("/ui/capabilities", (_req, res) =>
-    upstream("GET", "/v1/capabilities", undefined, undefined, res),
-  );
+  if (options.mcpPolicy) {
+    app.get("/ui/mcp/policy", () => options.mcpPolicy!.status());
+    app.post("/ui/mcp/policy", (req) =>
+      options.mcpPolicy!.save(
+        z.strictObject({ projectTools: z.boolean() }).parse(req.body)
+          .projectTools,
+      ),
+    );
+  }
+  if (options.voice) {
+    app.get("/ui/voice/status", () => options.voice!.status());
+    app.post(
+      "/ui/voice/transcribe",
+      { bodyLimit: 750000 },
+      async (req, res) => {
+        try {
+          const body = z
+            .strictObject({
+              audio: z.string().max(700000),
+              mime: z.enum([
+                "audio/webm",
+                "audio/ogg",
+                "audio/mp4",
+                "audio/wav",
+              ]),
+            })
+            .parse(req.body);
+          return await options.voice!.transcribe(body.audio, body.mime);
+        } catch (e) {
+          if (e instanceof VoiceFailure)
+            return res
+              .code(
+                e.code === "VOICE_BUSY"
+                  ? 429
+                  : e.code === "VOICE_INVALID"
+                    ? 400
+                    : 503,
+              )
+              .send({ error: { code: e.code } });
+          throw e;
+        }
+      },
+    );
+  }
+  app.get("/ui/capabilities", async (_req, res) => {
+    const capabilities = await upstream(
+      "GET",
+      "/v1/capabilities",
+      undefined,
+      undefined,
+      res,
+    );
+    if (!capabilities || typeof capabilities !== "object") return capabilities;
+    return {
+      ...capabilities,
+      voice: options.voice ? (await options.voice.status()).available : false,
+      remoteDataConnections: !!options.remoteData,
+    };
+  });
   app.get("/ui/missions", (req, res) => {
+    const q = z
+      .strictObject({
+        after: z.string().uuid().optional(),
+        sessionId: z.string().uuid().optional(),
+      })
+      .parse(req.query);
+    return upstream(
+      "GET",
+      "/v1/missions?" +
+        new URLSearchParams(
+          Object.entries(q).filter(
+            (entry): entry is [string, string] => entry[1] !== undefined,
+          ),
+        ).toString(),
+      undefined,
+      undefined,
+      res,
+    );
+  });
+  app.get("/ui/sessions", (req, res) => {
     const q = z
       .strictObject({ after: z.string().uuid().optional() })
       .parse(req.query);
     return upstream(
       "GET",
-      "/v1/missions" + (q.after ? "?after=" + q.after : ""),
+      "/v1/sessions?" +
+        new URLSearchParams(
+          Object.entries(q).filter(
+            (entry): entry is [string, string] => entry[1] !== undefined,
+          ),
+        ).toString(),
       undefined,
       undefined,
       res,
@@ -317,9 +401,15 @@ export function buildBrowser(options: {
   });
   app.get("/ui/missions/:id/events", (req, res) => {
     const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
+    const query = z
+      .strictObject({ after: z.coerce.number().int().nonnegative().optional() })
+      .parse(req.query);
     return upstream(
       "GET",
-      "/v1/missions/" + id + "/events",
+      "/v1/missions/" +
+        id +
+        "/events" +
+        (query.after !== undefined ? "?after=" + query.after : ""),
       undefined,
       undefined,
       res,
@@ -334,6 +424,27 @@ export function buildBrowser(options: {
         return res
           .code(409)
           .send({ error: { code: "ENGINE_SETUP_IN_PROGRESS" } });
+    }
+    if (
+      setup &&
+      req.body &&
+      typeof req.body === "object" &&
+      "engine" in req.body
+    ) {
+      const selection = z
+        .strictObject({
+          provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+          model: z.string().max(200),
+          effort: z.string().max(30).nullable(),
+        })
+        .parse(req.body.engine);
+      const choices = await setup.models(selection.provider);
+      const model = choices.find((m) => m.id === selection.model);
+      if (
+        !model ||
+        (selection.effort !== null && !model.efforts.includes(selection.effort))
+      )
+        return res.code(400).send({ error: { code: "MODEL_NOT_AVAILABLE" } });
     }
     return upstream(
       "POST",

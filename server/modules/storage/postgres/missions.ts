@@ -41,7 +41,7 @@ export class PostgresMissions {
         );
       const id = randomUUID();
       await db.query(
-        "INSERT INTO nora_runtime.missions(id,session_id,workspace,prompt,policy,max_attempts) VALUES($1,$2,$3,$4,$5,$6)",
+        "INSERT INTO nora_runtime.missions(id,session_id,workspace,prompt,policy,max_attempts,engine,display_prompt) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
         [
           id,
           sessionId,
@@ -49,6 +49,8 @@ export class PostgresMissions {
           input.prompt,
           input.policy,
           input.maxAttempts,
+          input.engine ? JSON.stringify(input.engine) : null,
+          input.displayPrompt ?? null,
         ],
       );
       await db.query(
@@ -66,18 +68,49 @@ export class PostgresMissions {
   get(id: string) {
     return transaction(this.pool, (db) => load(db, id));
   }
-  async list(after: string | undefined, limit: number) {
+  async list(after: string | undefined, limit: number, sessionId?: string) {
     return transaction(this.pool, async (db) => {
-      if (after) await load(db, after);
+      if (after) {
+        const cursor = await load(db, after);
+        if (sessionId && cursor.sessionId !== sessionId)
+          throw new DomainError(
+            "INVALID",
+            "Ce curseur appartient à une autre conversation.",
+          );
+      }
+      if (sessionId) {
+        const session = await db.query(
+          "SELECT id FROM nora_runtime.sessions WHERE id=$1",
+          [sessionId],
+        );
+        if (!session.rows[0])
+          throw new DomainError("NOT_FOUND", "Conversation introuvable.");
+      }
       const { rows } = await db.query(
-        "SELECT * FROM nora_runtime.missions WHERE ($1::uuid IS NULL OR (created_at,id)<(SELECT created_at,id FROM nora_runtime.missions WHERE id=$1)) ORDER BY created_at DESC,id DESC LIMIT $2",
-        [after ?? null, limit + 1],
+        "SELECT * FROM nora_runtime.missions WHERE ($3::uuid IS NULL OR session_id=$3) AND ($1::uuid IS NULL OR (created_at,id)<(SELECT created_at,id FROM nora_runtime.missions WHERE id=$1)) ORDER BY created_at DESC,id DESC LIMIT $2",
+        [after ?? null, limit + 1, sessionId ?? null],
       );
       return {
         items: rows.slice(0, limit).map(missionRow),
         nextAfter: rows.length > limit ? String(rows[limit - 1].id) : null,
       };
     });
+  }
+  async sessions(after: string | undefined, limit: number) {
+    const { rows } = await this.pool.query(
+      `WITH latest AS (SELECT DISTINCT ON(session_id) session_id,id,COALESCE(display_prompt,prompt) AS prompt,engine,created_at FROM nora_runtime.missions ORDER BY session_id,created_at DESC,id DESC) SELECT * FROM latest WHERE ($1::uuid IS NULL OR (created_at,session_id)<(SELECT created_at,session_id FROM latest WHERE session_id=$1)) ORDER BY created_at DESC,session_id DESC LIMIT $2`,
+      [after ?? null, limit + 1],
+    );
+    return {
+      items: rows.slice(0, limit).map((r) => ({
+        id: String(r.session_id),
+        prompt: String(r.prompt),
+        engine: r.engine ?? null,
+        updatedAt: new Date(r.created_at).toISOString(),
+      })),
+      nextAfter:
+        rows.length > limit ? String(rows[limit - 1].session_id) : null,
+    };
   }
   async events(id: string, after: number, limit: number) {
     return transaction(this.pool, async (db) => {

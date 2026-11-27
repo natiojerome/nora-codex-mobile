@@ -1,3 +1,4 @@
+import { conversations, historyErrors } from "./conversations.js";
 import { dataPage, dataRoute, sharedHistory } from "./remote-data.js";
 import { navigation, type Screen } from "./catalog.js";
 import { state } from "./state.js";
@@ -23,13 +24,22 @@ import {
 const localNote = () =>
   note("Les préférences et Prompts sont enregistrés sur cet appareil.");
 function menu() {
-  return (
-    `<div class="menu-profile"><img src="/assets/drone.png" alt=""><div><h2>${esc(preferences().name)}</h2><p>${state.authenticated ? "Espace privé connecté" : "Connexion requise"}</p></div></div>` +
-    navigation.map(([id, label, ico]) => link(id!, label!, ico!)).join("") +
-    (state.authenticated
-      ? action("logout", "Se déconnecter", "lock")
-      : action("connection", "Comment me connecter ?", "lock"))
-  );
+  const groups = [
+    { title: "Mon espace", ids: ["S003", "S019", "S007", "S037"] },
+    { title: "Mon équipage", ids: ["S109", "S055", "S061"] },
+    { title: "Personnel", ids: ["S079"] },
+  ];
+  return `<div class="menu-profile"><img src="/assets/drone.png" alt=""><div><small>À tes côtés</small><h2>${esc(preferences().name)}</h2><p><span class="connection-dot"></span>${state.authenticated ? "Espace privé connecté" : "Connexion requise"}</p></div></div><button class="button primary menu-new" data-action="new-chat">${icon("newchat", 20)} Nouvelle conversation</button><div class="menu-groups">${groups
+    .map(
+      (group) =>
+        `<section><h3>${group.title}</h3>${navigation
+          .filter(([id]) => group.ids.includes(id!))
+          .map(([id, label, ico]) => link(id!, label!, ico!))
+          .join("")}</section>`,
+    )
+    .join(
+      "",
+    )}</div><div class="menu-account">${state.authenticated ? action("logout", "Se déconnecter", "lock") : action("connection", "Comment me connecter ?", "lock")}</div>`;
 }
 function promptList(currentOnly = false) {
   const items = prompts().filter(
@@ -65,11 +75,22 @@ function promptForm(edit: boolean) {
   );
 }
 function conversation() {
+  const problem = historyErrors.get(state.session ?? "");
+  if (problem?.missing)
+    return (
+      empty(
+        "Conversation introuvable",
+        "Ce fil n’existe pas sur cette installation.",
+      ) + action("new-chat", "Nouvelle conversation", "newchat")
+    );
   const history = state.missions
     .filter((m) => m.sessionId === state.session)
     .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   return history.length
-    ? history.map((m) => message(m, true) + message(m, false)).join("")
+    ? (conversations.historyNext.get(state.session ?? "")
+        ? action("conversation-more", "Messages précédents", "plus")
+        : "") +
+        history.map((m) => message(m, true) + message(m, false)).join("")
     : `<div class="chat-empty"><img src="/assets/drone.png" alt=""><h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p><small>Espace de test · lecture seule</small></div>`;
 }
 function detail() {
@@ -127,6 +148,7 @@ export function actual(meta: Screen): string | null {
       footer = `<footer class="footer"><a class="button primary" href="${href("S122")}">${icon("pen", 20)}Écrire à Nora</a></footer>`;
       break;
     case "S006":
+      pageTitle = "Menu";
       body = menu();
       publicPage = true;
       break;
@@ -153,11 +175,12 @@ export function actual(meta: Screen): string | null {
         : "";
       break;
     case "S019": {
-      const ids = [...new Set(state.missions.map((m) => m.sessionId))].filter(
-        (id) =>
-          state.showArchived
-            ? archived().includes(id)
-            : !archived().includes(id),
+      const ids = (
+        conversations.items.length
+          ? conversations.items.map((s) => s.id)
+          : [...new Set(state.missions.map((m) => m.sessionId))].reverse()
+      ).filter((id) =>
+        state.showArchived ? archived().includes(id) : !archived().includes(id),
       );
       body =
         sharedHistory() +
@@ -169,7 +192,6 @@ export function actual(meta: Screen): string | null {
         link("S122", "Nouvelle conversation", "newchat") +
         (ids.length
           ? ids
-              .reverse()
               .map(
                 (id) =>
                   link("S021", sessionTitle(id), "book", { session: id }) +
@@ -179,8 +201,8 @@ export function actual(meta: Screen): string | null {
               )
               .join("")
           : empty("Aucune conversation", "Commence un échange avec Nora.")) +
-        (state.nextAfter
-          ? action("load-more", "Charger l’historique", "plus")
+        (conversations.next
+          ? action("sessions-more", "Charger l’historique", "plus")
           : "");
       break;
     }
@@ -239,7 +261,7 @@ export function actual(meta: Screen): string | null {
       break;
     case "S116":
     case "S121":
-      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${link("S121", "Modèle · configuration serveur", "cpu")}${note("Les demandes sont exécutées en lecture seule. Le fournisseur et le modèle par défaut se règlent dans Modèles.")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}`;
+      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Les demandes sont exécutées en lecture seule. Le choix du fournisseur et du modèle de cette conversation ne change pas le défaut de l’installation.")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}${link("S128", "Options de cette conversation", "sliders")}`;
       break;
     case "S085":
       body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p></section>${link("S055", "Fournisseurs et modèles", "cpu")}${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
@@ -289,6 +311,6 @@ export function actual(meta: Screen): string | null {
     chat,
     private: !publicPage,
     footer,
-    noNav: ["S039", "S040", "S085", "S125"].includes(meta.id),
+    noNav: ["S006", "S039", "S040", "S085", "S125"].includes(meta.id),
   });
 }

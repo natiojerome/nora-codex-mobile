@@ -9,6 +9,14 @@ const submitSchema = z
   .object({
     workspace: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/),
     prompt: z.string().trim().min(1),
+    displayPrompt: z.string().trim().min(1).max(40000).optional(),
+    engine: z
+      .strictObject({
+        provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+        model: z.string().regex(/^[A-Za-z0-9._:/-]{1,200}$/),
+        effort: z.string().max(30).nullable(),
+      })
+      .optional(),
     sessionId: id.optional(),
     policy: z.enum(["read-only", "workspace-write"]).default("read-only"),
     maxAttempts: z.number().int().positive().default(1),
@@ -120,6 +128,8 @@ export function buildApi(
     const value = await missions.submit(key, {
       workspace: body.workspace,
       prompt: body.prompt,
+      ...(body.engine ? { engine: body.engine } : {}),
+      ...(body.displayPrompt ? { displayPrompt: body.displayPrompt } : {}),
       policy: body.policy,
       maxAttempts: body.maxAttempts,
       ...(body.sessionId ? { sessionId: body.sessionId } : {}),
@@ -129,10 +139,24 @@ export function buildApi(
   });
   app.get("/v1/missions", async (req) => {
     const q = z
-      .object({ after: id.optional(), limit: positive.optional() })
+      .object({
+        after: id.optional(),
+        limit: positive.optional(),
+        sessionId: id.optional(),
+      })
       .strict()
       .parse(req.query);
     return missions.list(
+      q.after,
+      Math.min(q.limit ?? options.pageSize, options.pageSize),
+      q.sessionId,
+    );
+  });
+  app.get("/v1/sessions", async (req) => {
+    const q = z
+      .strictObject({ after: id.optional(), limit: positive.optional() })
+      .parse(req.query);
+    return missions.sessions(
       q.after,
       Math.min(q.limit ?? options.pageSize, options.pageSize),
     );

@@ -6,6 +6,10 @@ export interface ModelChoice {
   defaultEffort: string | null;
   isDefault: boolean;
   source: "codex" | "provider";
+  isFree?: boolean;
+  pricing?: { input: number; output: number } | null;
+  tools?: boolean | null;
+  contextWindow?: number | null;
 }
 export interface EngineProfile {
   version: 1;

@@ -1,3 +1,8 @@
+import { DeviceAccount } from "../modules/accounts/device-account.js";
+import { McpData } from "../modules/remote-data/client.js";
+import { LocalMcpPolicy } from "../modules/remote-data/policy.js";
+import { projectReadTools } from "../modules/remote-data/tools.js";
+import path from "node:path";
 import { Pool } from "pg";
 import { Missions } from "../application/missions.js";
 import { Worker } from "../application/worker.js";
@@ -41,7 +46,24 @@ export async function composeWorker(config: Config) {
   )
     throw new Error("Configure both engine UID and GID");
   const data = composeData(config),
-    engine = new CodexEngine(() => engineOptions(config));
+    engine = new CodexEngine(async (mission) => {
+      const options = await engineOptions(config, mission.engine);
+      const folder = process.env.NORA_WEB_STATE ?? "/var/lib/nora/web";
+      const policy = await new LocalMcpPolicy(
+        path.join(folder, "mcp-policy.json"),
+      ).status();
+      if (!policy.projectTools) return options;
+      const credential = await DeviceAccount.service(
+        path.join(folder, "account"),
+        "projects",
+      );
+      if (!credential) return options;
+      const data = new McpData((service) =>
+        service === "projects" ? credential : null,
+      );
+      const tools = projectReadTools(data);
+      return { ...options, tools };
+    });
   const worker = new Worker(data.store, engine, data.workspaces, {
     capacity: config.NORA_CAPACITY,
     leaseSeconds: config.NORA_LEASE_SECONDS,

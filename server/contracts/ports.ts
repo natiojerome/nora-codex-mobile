@@ -7,6 +7,7 @@ import type {
   MissionEvent,
   MissionInput,
   MissionPage,
+  ConversationSummary,
 } from "./mission.js";
 export interface MissionStore {
   submit(
@@ -15,7 +16,15 @@ export interface MissionStore {
     input: MissionInput,
   ): Promise<Mission>;
   get(id: string): Promise<Mission>;
-  list(after: string | undefined, limit: number): Promise<MissionPage>;
+  list(
+    after: string | undefined,
+    limit: number,
+    sessionId?: string,
+  ): Promise<MissionPage>;
+  sessions(
+    after: string | undefined,
+    limit: number,
+  ): Promise<{ items: ConversationSummary[]; nextAfter: string | null }>;
   events(
     id: string,
     after: number,

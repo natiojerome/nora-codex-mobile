@@ -138,8 +138,30 @@ try {
         remoteDataConnections: false,
         interactiveApprovals: false,
       });
+    if (name === "/sessions")
+      return fulfill({
+        items: [...new Set(missions.map((m) => m.sessionId))].map((id) => {
+          const m = missions.filter((m) => m.sessionId === id).at(-1);
+          return {
+            id,
+            prompt: m.displayPrompt ?? m.prompt,
+            engine: m.engine ?? null,
+            updatedAt: m.createdAt,
+          };
+        }),
+        nextAfter: null,
+      });
+    if (name === "/mcp/policy") return fulfill({ projectTools: false });
+    if (name === "/voice/status") return fulfill({ available: false });
     if (name === "/missions" && req.method() === "GET")
-      return fulfill({ items: missions, nextAfter: null });
+      return fulfill({
+        items: u.searchParams.has("sessionId")
+          ? missions.filter(
+              (m) => m.sessionId === u.searchParams.get("sessionId"),
+            )
+          : missions,
+        nextAfter: null,
+      });
     if (name === "/missions" && req.method() === "POST") {
       const key = req.headers()["idempotency-key"],
         input = req.postDataJSON();
@@ -169,14 +191,17 @@ try {
       return fulfill(keys.get(key));
     }
     if (name.endsWith("/events"))
-      return fulfill([
-        {
-          sequence: 1,
-          kind: "succeeded",
-          data: { fixture: true },
-          createdAt: "2026-11-27T13:00:01Z",
-        },
-      ]);
+      return fulfill({
+        items: [
+          {
+            sequence: 1,
+            kind: "succeeded",
+            data: { fixture: true },
+            createdAt: "2026-11-27T13:00:01Z",
+          },
+        ],
+        nextAfter: null,
+      });
     return r.fulfill({
       status: 404,
       contentType: "application/json",
@@ -337,7 +362,7 @@ try {
   await page.locator('.bubble.user [aria-label="Copier le message"]').click();
   if (
     (await page.evaluate(() => navigator.clipboard.readText())) !==
-    missions[0].prompt
+    (missions[0].displayPrompt ?? missions[0].prompt)
   )
     throw Error("Copy mismatch");
   await page.locator("#notice.visible").waitFor({ state: "hidden" });
@@ -435,9 +460,7 @@ try {
     });
     expect(topbarFits, "Conversation title clipped at " + width).toBe(true);
 
-    expect(await page.locator(".message-meta").innerText()).toContain(
-      "Durée totale",
-    );
+    expect(await page.locator(".message-meta").innerText()).toContain("1 s");
     const input = await page.locator("#prompt").boundingBox();
     if (input.y < 0 || input.y + input.height > height)
       throw Error("Composer out of viewport");

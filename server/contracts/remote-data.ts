@@ -1,4 +1,4 @@
-export type DataService = "projects" | "conversations";
+export type DataService = "projects" | "conversations" | "memory" | "vault";
 export interface ServiceCredential {
   url: string;
   token: string;
@@ -21,6 +21,11 @@ export interface RemoteData {
       configured: boolean;
       connected: boolean;
       tools: number;
+      toolDetails?: {
+        name: string;
+        description: string;
+        readOnly: boolean | null;
+      }[];
       error?: string;
     }[];
   }>;

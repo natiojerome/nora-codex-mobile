@@ -74,6 +74,8 @@ if(m.id!==undefined)send({id:m.id,result});
                 id: "fixture/free:free",
                 name: "Fixture Free",
                 supported_parameters: ["tools"],
+                pricing: { prompt: "0", completion: "0" },
+                context_length: 32000,
               },
               { id: "no-tools", name: "No tools", supported_parameters: [] },
             ],
@@ -113,7 +115,10 @@ if(m.id!==undefined)send({id:m.id,result});
     assert.equal((await engine.status()).login?.status, "cancelled");
     await engine.key("openrouter");
     const models = await engine.models("openrouter");
-    assert.equal(models.length, 1);
+    assert.equal(models.length, 2);
+    assert.equal(models[0]?.tools, true);
+    assert.equal(models[1]?.tools, false);
+    assert.equal(models[1]?.pricing, null);
     await assert.rejects(() =>
       engine.save({
         provider: "openrouter",
@@ -223,6 +228,25 @@ if(m.id!==undefined)send({id:m.id,result});
     assert.equal(options.env.NORA_PROVIDER_KEY, undefined);
     assert(options.extraArgs?.includes('model_provider="openai"'));
     assert(!JSON.stringify(options).includes(secret));
+    await engine.key("openai-api", secret);
+    assert.equal(
+      (await engine.status()).providers.find((p) => p.id === "chatgpt")
+        ?.connected,
+      true,
+      "API key must preserve native ChatGPT OAuth",
+    );
+    const perMission = await engineOptions(config, {
+      provider: "openai-api",
+      model: "fixture-small",
+      effort: "low",
+    });
+    assert.equal(perMission.provider, "nora-openai-api");
+    assert.equal(perMission.env.NORA_OPENAI_KEY, secret);
+    assert.equal(
+      (await engineOptions(config)).provider,
+      "openai",
+      "conversation override must preserve installation default",
+    );
     invalid = true;
     await assert.rejects(
       () => engine.key("openai-api", secret),

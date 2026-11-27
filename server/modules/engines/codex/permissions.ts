@@ -41,7 +41,7 @@ export function executionPermissions(home: string, policy: ExecutionPolicy) {
       "-c",
       'shell_environment_policy.inherit="core"',
       "-c",
-      'shell_environment_policy.exclude=["NORA_PROVIDER_KEY","OPENAI_API_KEY","OPENROUTER_API_KEY"]',
+      'shell_environment_policy.exclude=["NORA_PROVIDER_KEY","NORA_OPENAI_KEY","OPENAI_API_KEY","OPENROUTER_API_KEY"]',
     ],
   };
 }

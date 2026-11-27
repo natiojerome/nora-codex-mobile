@@ -356,3 +356,7 @@ La CI installe le navigateur headless et exécute ces quatre tests.
 Les anciens rapports/captures documentant 128 maquettes sont historiques.
 Les preuves courantes sont qualification/ui/station/browser.json, les captures
 operational dans design/station-claire et le contrôle HTTPS live.json.
+
+## Réparation conversations, catalogue et voix — 27 novembre 2026
+
+Spécification `docs/specs/CONVERSATIONS-MODELES-REACTIVITE.md`, auto-revue `docs/reviews/2026-11-27-conversations-modeles.md`. Sélection par demande/conversation, historique filtré et index distinct, journal corrigé, mises à jour DOM, catalogue réel filtrable, menu compact, dictée avec service local séparé et lecture vocale navigateur. Pont MCP Projets en lecture activable. Les suites automatiques utilisent des données synthétiques ; elles ne prouvent pas le micro réel du téléphone ni tous les modèles fournisseurs. Les résultats natifs seront ajoutés après l’essai sur nora-dev.

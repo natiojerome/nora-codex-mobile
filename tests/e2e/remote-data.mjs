@@ -137,6 +137,9 @@ try {
         interactiveApprovals: false,
         remoteDataConnections: false,
       });
+    if (p === "/ui/mcp/policy") return ok({ projectTools: false });
+    if (p === "/ui/sessions") return ok({ items: [], nextAfter: null });
+    if (p.endsWith("/events")) return ok({ items: [], nextAfter: null });
     if (p === "/ui/data/status")
       return ok({
         services: [

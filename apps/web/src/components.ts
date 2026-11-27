@@ -1,3 +1,10 @@
+import {
+  selection,
+  conversations,
+  progress,
+  historyErrors,
+} from "./conversations.js";
+import { voice, voiceButton } from "./voice.js";
 import { navigation } from "./catalog.js";
 import { brand, icon } from "./design-kit.js";
 import { esc, statuses } from "./ui.js";
@@ -42,6 +49,7 @@ export function stamp(date: string) {
 export function sessionTitle(id: string) {
   return (
     title(id) ??
+    conversations.items.find((s) => s.id === id)?.prompt.slice(0, 80) ??
     (state.missions.find((m) => m.sessionId === id)
       ? "Conversation du " +
         stamp(state.missions.find((m) => m.sessionId === id)!.createdAt)
@@ -74,8 +82,9 @@ export function message(m: Mission, user: boolean) {
         )
       : null;
   const text = user
-    ? m.prompt
+    ? (m.displayPrompt ?? m.prompt)
     : (m.result ??
+      (busy(m) ? progress.get(m.id)?.text || null : null) ??
       (m.status === "cancelled"
         ? "Demande annulée."
         : m.status === "failed"
@@ -85,14 +94,11 @@ export function message(m: Mission, user: boolean) {
             : m.status === "queued"
               ? "Ta demande est en file d’attente."
               : "Je m’en occupe…"));
-  const duration =
-    !user && elapsed !== null && Number.isFinite(elapsed)
-      ? `<footer class="message-meta"><span title="Temps total depuis la création, attente comprise">Durée totale · ${elapsed} s</span></footer>`
-      : "";
-  return `<article data-mission="${id}" class="bubble ${user ? "user" : "nora"}">${user ? "" : '<img class="message-avatar" src="/assets/drone.png" alt="">'}<header class="message-head"><strong title="${esc(user ? preferences().name : "Nora")}">${esc(user ? preferences().name : "Nora")}</strong><time datetime="${esc(user ? m.createdAt : (m.updatedAt ?? m.createdAt))}" title="${esc(state.engine?.profile?.timezone ?? "Heure locale")}">${esc(stamp(user ? m.createdAt : (m.updatedAt ?? m.createdAt)))}</time>${user ? `<button aria-label="Relancer la demande" data-action="retry" data-mission="${id}">${icon("refresh", 15)}</button>` : ""}<button aria-label="Copier le message" data-action="copy" data-mission="${id}" data-who="${user ? "user" : "nora"}">${icon("copy", 15)}</button></header><div class="message-body">${esc(text)}${!user && busy(m) ? `<div class="message-status">${esc(status)} ${action("cancel", "Arrêter", "stop")}</div>` : ""}</div>${duration}</article>`;
+  return `<article data-mission="${id}" class="bubble ${user ? "user" : "nora"}">${user ? "" : '<img class="message-avatar" src="/assets/drone.png" alt="">'}<header class="message-head"><strong title="${esc(user ? preferences().name : "Nora")}">${esc(user ? preferences().name : "Nora")}</strong><time datetime="${esc(user ? m.createdAt : (m.updatedAt ?? m.createdAt))}" title="${esc(state.engine?.profile?.timezone ?? "Heure locale")}">${esc(stamp(user ? m.createdAt : (m.updatedAt ?? m.createdAt)))}</time>${user ? `<button aria-label="Relancer la demande" data-action="retry" data-mission="${id}">${icon("refresh", 15)}</button>` : ""}<button aria-label="Copier le message" data-action="copy" data-mission="${id}" data-who="${user ? "user" : "nora"}">${icon("copy", 15)}</button></header><div class="message-body">${esc(text)}${!user && busy(m) ? `<div class="message-status">${esc(status)} ${action("cancel", "Arrêter", "stop")}</div>` : ""}</div>${!user ? `<footer class="message-meta">${m.engine ? `<span>${esc(m.engine.provider === "chatgpt" ? "ChatGPT" : m.engine.provider === "openai-api" ? "OpenAI API" : "OpenRouter")}</span><span title="${esc(m.engine.model)}">${esc(m.engine.model)}</span>` : ""}${elapsed !== null ? `<span title="Durée totale, attente comprise">${elapsed} s</span>` : ""}${progress.get(m.id)?.tokens != null ? `<span>${new Intl.NumberFormat("fr-FR").format(progress.get(m.id)!.tokens!)} tok</span>` : ""}${m.result ? `<button data-action="voice-read" data-mission="${id}" aria-label="${voice.speaking ? "Arrêter la lecture" : "Lire la réponse"}">${icon(voice.speaking ? "stop" : "speaker", 14)}</button>` : ""}</footer>` : ""}</article>`;
 }
 export function composer() {
-  return `<footer class="footer"><form id="composer" class="compose-stack"><div class="compose-options"><button type="button" data-go="S121">${icon("cpu", 16)} <span class="engine-model-label">${esc(state.engine?.profile?.model ?? "Modèle")}</span> ${icon("down", 12)}</button><button type="button" data-go="S109">${icon("file", 16)} Prompts</button><button type="button" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 18)}</button></div>${state.attachments.length ? `<div class="attached-files">${state.attachments.map((f) => `<button type="button" data-action="remove-file" data-file="${f.id}">${icon("attach", 14)}${esc(f.name)} ${icon("close", 12)}</button>`).join("")}</div>` : ""}<div class="composer"><button type="button" class="iconbutton" data-go="S115" aria-label="Joindre un fichier texte">${icon("attach", 20)}</button><textarea id="prompt" rows="1" aria-label="Ta demande à Nora" placeholder="Écrire à Nora…" maxlength="40000" ${state.pending ? "disabled" : ""}>${esc(state.draft)}</textarea><button type="submit" class="iconbutton send" aria-label="Envoyer" ${state.pending ? "disabled" : ""}>${icon(state.pending ? "clock" : "send", 20)}</button></div></form></footer>`;
+  if (historyErrors.get(state.session ?? "")?.missing) return "";
+  return `<footer class="footer"><form id="composer" class="compose-stack"><div class="compose-options"><button type="button" data-action="model-open">${icon("cpu", 16)} <span class="engine-model-label">${esc(selection()?.model ?? "Modèle")}</span> ${icon("down", 12)}</button><button type="button" data-go="S109">${icon("file", 16)} Prompts</button><button type="button" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 18)}</button></div>${state.attachments.length ? `<div class="attached-files">${state.attachments.map((f) => `<button type="button" data-action="remove-file" data-file="${f.id}">${icon("attach", 14)}${esc(f.name)} ${icon("close", 12)}</button>`).join("")}</div>` : ""}${voice.processing ? `<div class="voice-status" role="status"><span class="spinner"></span> Transcription locale…</div>` : ""}${voice.listening ? `<div class="voice-status" role="status"><span class="recording-dot"></span> Écoute… ${esc(voice.interim)}<button type="button" data-action="voice-toggle">Terminer</button></div>` : ""}<div class="composer">${voiceButton()}<button type="button" class="iconbutton" data-go="S115" aria-label="Joindre un fichier texte">${icon("attach", 20)}</button><textarea id="prompt" rows="1" aria-label="Ta demande à Nora" placeholder="Écrire à Nora…" maxlength="40000" ${state.pending ? "disabled" : ""}>${esc(state.draft)}</textarea><button type="submit" class="iconbutton send" aria-label="Envoyer" ${state.pending || voice.listening || voice.processing || voice.opening ? "disabled" : ""}>${icon(state.pending ? "clock" : "send", 20)}</button></div></form></footer>`;
 }
 export function frame(
   meta: Screen,
@@ -120,7 +126,7 @@ export function frame(
         `<a href="${href(id!)}" class="${id === meta.id ? "selected" : ""}">${icon(ico, 18)}${label}</a>`,
     )
     .join("")}</aside>`;
-  return `<div class="runtime-shell">${side}<main class="app actual ${chat ? "conversation" : ""}" data-screen="${meta.id}">${brand()}<header class="topbar">${["S003", "S097"].includes(meta.id) ? `<button class="iconbutton" data-go="S004" aria-label="Recherche">${icon("search", 20)}</button>` : `<button class="iconbutton" data-action="back" aria-label="Retour">${icon("back", 20)}</button>`}<div class="title"><h1 title="${esc(title)}">${esc(title)}</h1>${chat ? '<div class="context">Conversation locale · Lecture seule</div>' : ""}</div>${chat ? `<button class="iconbutton" data-action="new-chat" aria-label="Nouvelle conversation">${icon("newchat", 20)}</button>` : ""}<button class="iconbutton" data-go="${chat ? "S128" : "S006"}" aria-label="Menu">${icon("menu", 20)}</button></header><section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${
+  return `<div class="runtime-shell">${side}<main class="app actual ${chat ? "conversation" : ""}" data-screen="${meta.id}">${brand()}<header class="topbar">${["S003", "S097"].includes(meta.id) ? `<button class="iconbutton" data-go="S004" aria-label="Recherche">${icon("search", 20)}</button>` : `<button class="iconbutton" data-action="back" aria-label="Retour">${icon("back", 20)}</button>`}<div class="title"><h1 title="${esc(title)}">${esc(title)}</h1>${chat ? `<div class="context">${esc(selection()?.provider === "chatgpt" ? "ChatGPT" : selection()?.provider === "openrouter" ? "OpenRouter" : "OpenAI API")} · Lecture seule</div>` : ""}</div>${chat ? `<button class="iconbutton" data-action="new-chat" aria-label="Nouvelle conversation">${icon("newchat", 20)}</button>` : ""}<button class="iconbutton" ${meta.id === "S006" ? 'data-action="back"' : 'data-go="S006"'} aria-label="Menu">${icon(meta.id === "S006" ? "close" : "menu", 20)}</button></header><section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${
     chat || options.noNav
       ? ""
       : `<nav class="navbar" aria-label="Navigation principale">${[

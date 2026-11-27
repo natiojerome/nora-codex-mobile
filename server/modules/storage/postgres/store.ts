@@ -9,6 +9,7 @@ export function createStore(pool: Pool, retryDelayMs: number): MissionStore {
     submit: missions.submit.bind(missions),
     get: missions.get.bind(missions),
     list: missions.list.bind(missions),
+    sessions: missions.sessions.bind(missions),
     events: missions.events.bind(missions),
     requestCancellation: missions.requestCancellation.bind(missions),
     retry: missions.retry.bind(missions),

@@ -13,9 +13,11 @@ export const statuses: Record<string, string> = {
   cancelled: "Annulée",
   needs_reconciliation: "À vérifier",
 };
+let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 export function notify(message: string) {
+  clearTimeout(noticeTimer);
   const box = document.querySelector<HTMLElement>("#notice")!;
   box.textContent = message;
   box.classList.add("visible");
-  setTimeout(() => box.classList.remove("visible"), 5000);
+  noticeTimer = setTimeout(() => box.classList.remove("visible"), 5000);
 }

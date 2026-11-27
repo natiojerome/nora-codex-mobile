@@ -85,3 +85,10 @@ root. Release et lien web-current distincts ; redémarre seulement nora-web et
 revient à la release précédente si sa santé échoue. L’état privé du compte et
 les sessions ne sont pas copiés dans les releases. Une réinstallation native
 met également à jour web-current. Voir [onboarding](../../docs/ONBOARDING.md).
+
+## Mise à jour du runtime et dictée locale
+Après construction et qualification, `sudo python3 deploy/ubuntu/deploy-runtime.py` applique les migrations additives et met à jour l’API. La passerelle est brièvement arrêtée, le worker doit être inactif, une sauvegarde PostgreSQL privée est produite. Un échec restaure le code API précédent sans supprimer les nouvelles colonnes. Déployer ensuite moteur et passerelle avec leurs scripts dédiés, puis le web. Ne pas lancer une migration destructive avec ce script.
+
+La dictée indépendante du fournisseur utilise un service Unix `nora-voice`, sans accès aux identifiants, 1 transcription, 30 secondes audio, CPU 80 %, RAM 512 Mo. Installation facultative : `sudo bash deploy/ubuntu/install-voice-assets.sh`, puis après déploiement de la passerelle, `sudo python3 deploy/ubuntu/deploy-voice.py`. Le modèle Whisper base multilingue (142 Mio) est vérifié par SHA-256. La compilation ne nécessite pas de conteneur ni de GPU. Le déploiement dev réutilise les binaires de la qualification précédente et consigne leur empreinte ; la compilation complète sur une installation vierge reste à qualifier.
+
+Les nouveaux fils peuvent disposer de deux outils Projets MCP en lecture, activés dans Connexions. Le paramètre est privé dans `NORA_WEB_STATE/mcp-policy.json`. Les secrets MCP ne sont jamais exposés au processus Codex. Les outils dynamiques constituent une extension expérimentale du protocole Codex 0.167.0, explicitement vérifiée lors de la qualification native.

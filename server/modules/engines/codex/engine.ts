@@ -15,6 +15,7 @@ export const codexCapabilities = {
   interactiveApprovals: false,
 } as const;
 export interface CodexOptions extends Omit<RpcOptions, "cwd" | "args"> {
+  tools?: import("../../../contracts/agent-tool.js").AgentTool[];
   model?: string;
   provider?: string;
   instructions: string;
@@ -39,21 +40,23 @@ const paramsSchema = z
 export class CodexEngine implements Engine {
   readonly capabilities = codexCapabilities;
   constructor(
-    private readonly source: CodexOptions | (() => Promise<CodexOptions>),
+    private readonly source:
+      | CodexOptions
+      | ((
+          mission: import("../../../contracts/mission.js").Mission,
+        ) => Promise<CodexOptions>),
   ) {}
   async execute(input: Parameters<Engine["execute"]>[0]): Promise<string> {
     const { mission, directory, signal } = input;
     const options =
-      typeof this.source === "function" ? await this.source() : this.source;
-    if (
-      input.checkpoint &&
-      (input.checkpoint.provider ?? options.legacyProvider) &&
-      (input.checkpoint.provider ?? options.legacyProvider) !== options.provider
-    )
-      throw new DomainError(
-        "UNSUPPORTED",
-        "Cette conversation utilise un autre fournisseur. Ouvre une nouvelle conversation.",
-      );
+      typeof this.source === "function"
+        ? await this.source(mission)
+        : this.source;
+    const fork =
+      !!input.checkpoint &&
+      !!(input.checkpoint.provider ?? options.legacyProvider) &&
+      (input.checkpoint.provider ?? options.legacyProvider) !==
+        options.provider;
     const permissions = options.protectedHome
       ? executionPermissions(options.protectedHome, mission.policy)
       : null;
@@ -98,7 +101,11 @@ export class CodexEngine implements Engine {
     let threadId: string | null = null,
       turnId: string | null = null,
       lastText = "",
+      partialText = "",
+      lastDeltaAt = 0,
       eventWork = Promise.resolve();
+    let tokenBaseline: number | null = null;
+    let toolCalls = 0;
     let unsupported: DomainError | undefined;
     let resolveDone!: (text: string) => void,
       rejectDone!: (error: Error) => void;
@@ -116,6 +123,48 @@ export class CodexEngine implements Engine {
     };
     const handle = async (message: RpcMessage) => {
       if (message.id !== undefined) {
+        if (message.method === "item/tool/call") {
+          const p = message.params as {
+            tool?: string;
+            arguments?: unknown;
+            threadId?: string;
+          };
+          const tool = options.tools?.find((t) => t.name === p.tool);
+          try {
+            if (
+              !tool ||
+              !threadId ||
+              p.threadId !== threadId ||
+              ++toolCalls > 12 ||
+              !p.arguments ||
+              typeof p.arguments !== "object" ||
+              Array.isArray(p.arguments)
+            )
+              throw Error("Tool denied");
+            await input.onEvent("engine.toolStarted", { name: tool.name });
+            const body = JSON.stringify(
+              await tool.call(p.arguments as Record<string, unknown>),
+            );
+            if (body.length > 100000) throw Error("Tool output too large");
+            rpc.reply(message.id, {
+              success: true,
+              contentItems: [{ type: "inputText", text: options.redact(body) }],
+            });
+            await input.onEvent("engine.toolCompleted", { name: tool.name });
+          } catch {
+            rpc.reply(message.id, {
+              success: false,
+              contentItems: [
+                {
+                  type: "inputText",
+                  text: "Outil indisponible ou appel refusé. Réessaie avec des paramètres valides.",
+                },
+              ],
+            });
+          }
+          return;
+        }
+
         if (message.method === "item/permissions/requestApproval")
           rpc.reply(message.id, { permissions: {}, scope: "turn" });
         else if (message.method?.includes("requestApproval"))
@@ -140,6 +189,47 @@ export class CodexEngine implements Engine {
       if (!parsed.success) return;
       const p = parsed.data;
       if (p.threadId && threadId && p.threadId !== threadId) return;
+      if (message.method === "item/started" && p.item?.type === "agentMessage")
+        partialText = "";
+      if (
+        message.method === "item/agentMessage/delta" &&
+        typeof p.delta === "string"
+      ) {
+        partialText = (partialText + p.delta).slice(-200000);
+        if (Date.now() - lastDeltaAt > 500) {
+          lastDeltaAt = Date.now();
+          await input.onEvent("engine.text", {
+            text: options.redact(partialText),
+          });
+        }
+      }
+      if (
+        message.method === "thread/tokenUsage/updated" &&
+        p.tokenUsage &&
+        typeof p.tokenUsage === "object"
+      ) {
+        const usage = p.tokenUsage as {
+          total?: { totalTokens?: number };
+          last?: {
+            totalTokens?: number;
+            inputTokens?: number;
+            outputTokens?: number;
+          };
+        };
+        if (typeof usage.last?.totalTokens === "number") {
+          const cumulative = usage.total?.totalTokens;
+          if (typeof cumulative === "number" && tokenBaseline === null)
+            tokenBaseline = Math.max(0, cumulative - usage.last.totalTokens);
+          await input.onEvent("engine.usage", {
+            totalTokens:
+              typeof cumulative === "number" && tokenBaseline !== null
+                ? Math.max(0, cumulative - tokenBaseline)
+                : usage.last.totalTokens,
+            inputTokens: usage.last.inputTokens ?? null,
+            outputTokens: usage.last.outputTokens ?? null,
+          });
+        }
+      }
       if (message.method === "item/completed" && p.item) {
         if (p.item.type === "agentMessage" && typeof p.item.text === "string")
           lastText = p.item.text;
@@ -166,7 +256,7 @@ export class CodexEngine implements Engine {
       if (signal.aborted) throw new Error("Execution interrupted");
       await rpc.call("initialize", {
         clientInfo: { name: "nora_harness", version: "0.1.0" },
-        capabilities: { experimentalApi: false },
+        capabilities: { experimentalApi: !!options.tools?.length },
       });
       rpc.notify("initialized");
       if (permissions)
@@ -187,11 +277,24 @@ export class CodexEngine implements Engine {
         excludeTurns: true,
       };
       const response = input.checkpoint
-        ? await rpc.call("thread/resume", {
+        ? await rpc.call(fork ? "thread/fork" : "thread/resume", {
             ...common,
             threadId: input.checkpoint.threadId,
           })
-        : await rpc.call("thread/start", common);
+        : await rpc.call("thread/start", {
+            ...common,
+            ...(options.tools?.length
+              ? {
+                  dynamicTools: options.tools.map(
+                    ({ name, description, inputSchema }) => ({
+                      name,
+                      description,
+                      inputSchema,
+                    }),
+                  ),
+                }
+              : {}),
+          });
       threadId = threadResponse.parse(response).thread.id;
       await input.onCheckpoint({
         threadId,
@@ -229,6 +332,7 @@ export class CodexEngine implements Engine {
         cwd: directory,
         approvalPolicy: "never",
         ...(permissions ? {} : { sandboxPolicy }),
+        ...(options.model ? { model: options.model } : {}),
         ...(options.effort ? { effort: options.effort } : {}),
       });
       turnId = turnResponse.parse(started).turn.id;

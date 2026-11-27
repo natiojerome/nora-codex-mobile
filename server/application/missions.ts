@@ -24,6 +24,10 @@ export class Missions {
           sessionId: input.sessionId ?? null,
           policy: input.policy,
           maxAttempts: input.maxAttempts,
+          ...(input.engine ? { engine: input.engine } : {}),
+          ...(input.displayPrompt
+            ? { displayPrompt: input.displayPrompt }
+            : {}),
         }),
       )
       .digest("hex");
@@ -32,8 +36,11 @@ export class Missions {
   get(id: string) {
     return this.store.get(id);
   }
-  list(after: string | undefined, limit: number) {
-    return this.store.list(after, limit);
+  list(after: string | undefined, limit: number, sessionId?: string) {
+    return this.store.list(after, limit, sessionId);
+  }
+  sessions(after: string | undefined, limit: number) {
+    return this.store.sessions(after, limit);
   }
   events(id: string, after: number, limit: number) {
     return this.store.events(id, after, limit);

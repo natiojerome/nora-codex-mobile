@@ -1,13 +1,13 @@
 import { dataAction, submitData, prepareDataRoute } from "./remote-data.js";
 import { newSession, isNewSession } from "./store.js";
 import {
-  loadEngine,
   enginePage,
   engineAction,
   submitEngine,
   pollEngine,
   changeEngineModel,
   prepareEngineRoute,
+  filterEngineCatalog,
 } from "./engine-setup.js";
 import {
   onboarding,
@@ -19,35 +19,30 @@ import { loadCatalog, screenById, catalog } from "./catalog.js";
 import { route, go } from "./router.js";
 import { state } from "./state.js";
 import { actual } from "./pages.js";
-import { perform, submitForm, send, refresh, journal } from "./actions.js";
+import {
+  perform,
+  submitForm,
+  send,
+  refresh,
+  journal,
+  pendingSession,
+} from "./actions.js";
 import { request } from "./api.js";
 import { preferences } from "./store.js";
 import { notify, esc } from "./ui.js";
+import { applyHtml as patchHtml } from "./dom.js";
+import { modelAction, filterPicker, saveConversationModel } from "./models.js";
+import { toggleVoice, readMessage, stopVoice } from "./voice.js";
+import {
+  switchDraft,
+  loadHistory,
+  loadSessions,
+  loadProgress,
+  progress,
+} from "./conversations.js";
 const root = document.querySelector<HTMLDivElement>("#app")!;
 function applyHtml(markup: string) {
-  const template = document.createElement("template");
-  template.innerHTML = markup;
-  // Keep decoded public illustrations alive instead of reloading them on each update.
-  const images = Array.from(
-    root.querySelectorAll<HTMLImageElement>("img"),
-  ).filter((img) => img.complete && img.naturalWidth > 0);
-  for (const next of template.content.querySelectorAll<HTMLImageElement>(
-    "img",
-  )) {
-    const i = images.findIndex(
-      (img) => img.getAttribute("src") === next.getAttribute("src"),
-    );
-    if (i < 0) continue;
-    const previous = images.splice(i, 1)[0]!;
-    for (const attribute of Array.from(previous.attributes))
-      if (!next.hasAttribute(attribute.name))
-        previous.removeAttribute(attribute.name);
-    for (const attribute of Array.from(next.attributes))
-      if (previous.getAttribute(attribute.name) !== attribute.value)
-        previous.setAttribute(attribute.name, attribute.value);
-    next.replaceWith(previous);
-  }
-  root.replaceChildren(template.content);
+  patchHtml(root, markup);
 }
 
 export function render() {
@@ -113,10 +108,23 @@ document.addEventListener("click", (event) => {
   if (!target) return;
   event.preventDefault();
   if (target.dataset.go) {
+    document.querySelector<HTMLDialogElement>("#settings")?.close();
     go(target.dataset.go);
     return;
   }
   const name = target.dataset.action!;
+  if (name.startsWith("model-")) {
+    void modelAction(name, target, render).catch(error);
+    return;
+  }
+  if (name === "voice-toggle") {
+    void toggleVoice(render).catch(error);
+    return;
+  }
+  if (name === "voice-read") {
+    readMessage(target.dataset.mission ?? "", render);
+    return;
+  }
   if (name === "reload") {
     location.reload();
     return;
@@ -148,6 +156,10 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
+  if (form.id === "conversation-model-form") {
+    saveConversationModel(form, render);
+    return;
+  }
   if (form.id.startsWith("data-")) {
     void submitData(form, render).catch(error);
     return;
@@ -174,10 +186,17 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
+  if (el.id.startsWith("model-")) {
+    filterPicker();
+    filterEngineCatalog();
+    return;
+  }
   if (el.closest("#account-form,.engine-form,.data-form")) return;
   if (el.id === "prompt") {
     state.draft = el.value;
     sessionStorage.setItem("nora-draft", state.draft);
+    if (state.session)
+      sessionStorage.setItem("nora-draft:" + state.session, state.draft);
     return;
   }
   const query = el.value.toLocaleLowerCase("fr-FR");
@@ -197,9 +216,12 @@ document.addEventListener("input", (event) => {
     });
   }
 });
+let navigationGeneration = 0;
 async function navigate() {
+  const ticket = ++navigationGeneration;
   if (!catalog.length) return;
   const r = route();
+  if (!["S021", "S122"].includes(r.id)) stopVoice();
   const current = new URLSearchParams(location.hash.split("?")[1] ?? "");
   const rawId = location.hash.slice(1).split("?")[0]?.replace(/^\//, "");
   if (rawId !== r.id || current.has("design")) {
@@ -218,19 +240,14 @@ async function navigate() {
   )
     await prepareEngineRoute(r.id);
   await prepareDataRoute(r, render);
+  if (ticket !== navigationGeneration) return;
   if (r.id === "S113") state.promptTab = "active";
   if (r.id === "S122" && !r.session && state.authenticated && !r.design)
-    state.session = newSession();
-  if (
-    r.id === "S122" &&
-    r.session &&
-    state.authenticated &&
-    !r.design &&
-    !isNewSession(r.session) &&
-    !state.missions.some((m) => m.sessionId === r.session)
-  )
-    newSession(r.session);
-  if (r.session) state.session = r.session;
+    switchDraft(newSession());
+  if (r.session) {
+    if (state.session !== r.session) stopVoice();
+    switchDraft(r.session);
+  }
   if (r.mission) state.selectedMission = r.mission;
   if (
     ["S021", "S022", "S023", "S122"].includes(r.id) &&
@@ -238,9 +255,37 @@ async function navigate() {
     !r.design &&
     !state.session
   )
-    state.session = newSession();
+    switchDraft(pendingSession() ?? newSession());
   render();
-  root.querySelector(".content")?.scrollTo(0, 0);
+  if (
+    state.authenticated &&
+    ["S021", "S122"].includes(r.id) &&
+    state.session &&
+    !isNewSession(state.session)
+  ) {
+    const session = state.session;
+    try {
+      await loadHistory(session);
+      await loadProgress();
+      if (state.session === session) {
+        render();
+        root
+          .querySelector(".content")
+          ?.scrollTo(0, root.querySelector(".content")!.scrollHeight);
+      }
+    } catch (e) {
+      error(e);
+      render();
+    }
+  } else if (state.authenticated && r.id === "S019") {
+    try {
+      await loadSessions();
+      if (route().id === "S019") render();
+    } catch (e) {
+      error(e);
+    }
+  }
+
   if (r.id === "S040" && !r.design) {
     try {
       await journal();
@@ -269,7 +314,6 @@ async function start() {
       history.replaceState({ nora: false }, "", location.href);
     await sessionState();
     if (state.authenticated) {
-      await loadEngine();
       await refresh();
     }
     state.initialized = true;
@@ -285,6 +329,11 @@ async function start() {
 }
 document.addEventListener("change", (event) => {
   const input = event.target;
+  if (input instanceof HTMLElement && input.id.startsWith("model-")) {
+    filterPicker();
+    filterEngineCatalog();
+    return;
+  }
   if (input instanceof HTMLSelectElement && input.id === "engine-model")
     changeEngineModel(input.value, render);
 });
@@ -309,21 +358,18 @@ setInterval(() => {
   ticks++;
   if (
     !state.missions.some((m) => ["queued", "running"].includes(m.status)) &&
-    ticks % 3 !== 0
+    ticks % 15 !== 0
   )
     return;
   polling = true;
-  const previous = JSON.stringify(state.missions);
+  const previous =
+    JSON.stringify(state.missions) + JSON.stringify([...progress]);
   void refresh()
-    .then(() => {
-      const focused = document.activeElement;
+    .then(async () => {
+      if (["S021", "S122"].includes(route().id)) await loadProgress();
       if (
-        JSON.stringify(state.missions) !== previous &&
-        !(
-          focused instanceof HTMLInputElement ||
-          focused instanceof HTMLTextAreaElement ||
-          focused instanceof HTMLSelectElement
-        ) &&
+        JSON.stringify(state.missions) + JSON.stringify([...progress]) !==
+          previous &&
         !document.querySelector("dialog[open]") &&
         ["S003", "S021", "S022", "S037", "S039", "S041", "S097"].includes(
           route().id,
@@ -337,7 +383,23 @@ setInterval(() => {
     .finally(() => {
       polling = false;
     });
-}, 5000);
+}, 2000);
+let network = 0;
+let networkTimer: ReturnType<typeof setTimeout> | undefined;
+document.addEventListener("nora-network", (event) => {
+  network = Math.max(0, network + (event as CustomEvent<number>).detail);
+  if (!network) {
+    clearTimeout(networkTimer);
+    networkTimer = undefined;
+    document.body.classList.remove("network-busy");
+  } else if (!networkTimer)
+    networkTimer = setTimeout(() => {
+      if (network) document.body.classList.add("network-busy");
+    }, 180);
+  document
+    .querySelector("#network-progress")
+    ?.setAttribute("aria-hidden", String(network === 0));
+});
 // Show the empty native shell before any authenticated data arrives.
 root.innerHTML =
   '<div class="initial-loading" role="status">Nora · Chargement de ton espace…</div>';

@@ -1,3 +1,12 @@
+import { stopVoice } from "./voice.js";
+import {
+  selection,
+  bindSelection,
+  merge,
+  loadHistory,
+  loadSessions,
+  switchDraft,
+} from "./conversations.js";
 import { resetData } from "./remote-data.js";
 import { newSession, isNewSession, bindNewSession } from "./store.js";
 import { loadEngine, resetEngine } from "./engine-setup.js";
@@ -20,24 +29,37 @@ import { esc, notify } from "./ui.js";
 import { icon } from "./design-kit.js";
 export function panel(title: string, html: string) {
   const d = document.querySelector<HTMLDialogElement>("#settings")!;
+  d.classList.remove("model-picker");
   d.innerHTML = `<div class="panel-head"><h2>${esc(title)}</h2><button class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></div>${html}`;
   if (!d.open) d.showModal();
 }
 export function closePanel() {
   document.querySelector<HTMLDialogElement>("#settings")?.close();
 }
+let metadataAt = 0;
 export async function refresh() {
   if (!state.authenticated) return;
-  await loadEngine();
+  const metadata = !state.capabilities || Date.now() - metadataAt > 60000;
+  if (metadata) {
+    await loadEngine();
+    metadataAt = Date.now();
+  }
   const result = await Promise.allSettled([
     request<Page>("/missions"),
-    request<Capabilities>("/capabilities"),
+    metadata
+      ? request<Capabilities>("/capabilities")
+      : Promise.resolve(state.capabilities!),
+    state.session && !isNewSession(state.session)
+      ? request<Page>("/missions?sessionId=" + state.session)
+      : Promise.resolve(null),
   ]);
   const missions = result[0],
     caps = result[1];
   if (missions.status === "fulfilled") {
     const map = new Map(state.missions.map((m) => [m.id, m]));
     for (const m of missions.value.items) map.set(m.id, m);
+    if (result[2].status === "fulfilled" && result[2].value)
+      for (const m of result[2].value.items) map.set(m.id, m);
     state.missions = [...map.values()].sort(
       (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
     );
@@ -62,10 +84,12 @@ export async function refresh() {
 export async function journal() {
   const id = route().mission ?? state.selectedMission;
   if (!id || !state.authenticated) return;
-  const events = await request<Event[]>("/missions/" + id + "/events");
-  if (id === (route().mission ?? state.selectedMission)) state.events = events;
+  const page = await request<{ items: Event[] }>("/missions/" + id + "/events");
+  if (id === (route().mission ?? state.selectedMission))
+    state.events = page.items;
 }
 interface PendingSend {
+  localSession?: string;
   key: string;
   draft: string;
   payload: {
@@ -74,6 +98,8 @@ interface PendingSend {
     policy: "read-only";
     maxAttempts: number;
     sessionId?: string;
+    engine?: NonNullable<ReturnType<typeof selection>>;
+    displayPrompt?: string;
   };
 }
 function outstanding(): PendingSend | undefined {
@@ -99,6 +125,10 @@ function outstanding(): PendingSend | undefined {
   }
   return undefined;
 }
+export function pendingSession() {
+  const pending = outstanding();
+  return pending?.localSession ?? pending?.payload.sessionId;
+}
 export async function send(render: () => void, verifiedRetry = false) {
   if (state.pending || route().design) return;
   if (!state.authenticated) {
@@ -113,7 +143,14 @@ export async function send(render: () => void, verifiedRetry = false) {
     return;
   }
   let previous = outstanding();
-  if (previous && previous.draft !== state.draft && !verifiedRetry) {
+  if (
+    previous &&
+    (previous.draft !== state.draft ||
+      ((previous.localSession ?? previous.payload.sessionId) &&
+        (previous.localSession ?? previous.payload.sessionId) !==
+          state.session)) &&
+    !verifiedRetry
+  ) {
     panel(
       "Vérifier l’envoi précédent",
       `<p>Le résultat de l’envoi précédent n’est pas confirmé. Le vérifier avec la même clé évite un doublon.</p><p>${esc(previous.draft.slice(0, 200))}</p><button class="button primary" data-action="verify-send">Vérifier cet envoi</button>`,
@@ -142,6 +179,8 @@ export async function send(render: () => void, verifiedRetry = false) {
     const payload: PendingSend["payload"] = {
       workspace: "demo",
       prompt: prefix + state.draft.trim() + attached,
+      displayPrompt: state.draft.trim(),
+      ...(selection() ? { engine: selection()! } : {}),
       policy: "read-only",
       maxAttempts: 1,
       ...(state.session && !isNewSession(state.session)
@@ -154,10 +193,17 @@ export async function send(render: () => void, verifiedRetry = false) {
       );
       return;
     }
-    previous = { key: crypto.randomUUID(), draft: state.draft, payload };
+    previous = {
+      key: crypto.randomUUID(),
+      draft: state.draft,
+      payload,
+      ...(state.session ? { localSession: state.session } : {}),
+    };
     sessionStorage.setItem("nora-pending-send", JSON.stringify(previous));
   }
   const pending = previous;
+  const origin =
+    pending.localSession ?? pending.payload.sessionId ?? state.session;
   state.pending = true;
   render();
   try {
@@ -167,25 +213,38 @@ export async function send(render: () => void, verifiedRetry = false) {
       pending.payload,
       pending.key,
     );
-    if (state.session) bindNewSession(state.session, mission.sessionId);
+    if (origin) {
+      bindSelection(origin, mission.sessionId);
+      bindNewSession(origin, mission.sessionId);
+    }
     if (!pending.payload.sessionId && !title(mission.sessionId))
       rename(mission.sessionId, pending.draft.slice(0, 80));
-    state.session = mission.sessionId;
-    state.selectedMission = mission.id;
-    state.missions.push(mission);
-    if (state.draft === pending.draft) {
+    const stillHere = state.session === origin;
+    if (stillHere) {
+      state.session = mission.sessionId;
+      state.selectedMission = mission.id;
+    }
+    merge([mission]);
+    if (stillHere && state.draft === pending.draft) {
       state.draft = "";
       sessionStorage.removeItem("nora-draft");
+      sessionStorage.removeItem("nora-draft:" + mission.sessionId);
       state.attachments = [];
     }
     sessionStorage.removeItem("nora-pending-send");
-    await refresh();
+    void loadSessions().catch(() => {});
     closePanel();
-    go("S021", { session: mission.sessionId, mission: mission.id });
+    if (stillHere)
+      go("S021", { session: mission.sessionId, mission: mission.id });
+    else notify("Envoi confirmé dans sa conversation d’origine.");
   } catch (e) {
     if (e instanceof ApiError && [400, 413, 415, 422].includes(e.status))
       sessionStorage.removeItem("nora-pending-send");
-    if (e instanceof ApiError && e.status === 401) {
+    if (
+      e instanceof ApiError &&
+      e.status === 401 &&
+      e.code === "UNAUTHENTICATED"
+    ) {
       state.authenticated = false;
       state.missions = [];
       state.events = [];
@@ -249,13 +308,24 @@ export async function perform(
       );
       return;
     case "new-chat":
-      state.session = newSession();
+      stopVoice();
+      switchDraft(newSession());
       state.selectedMission = undefined;
       go("S122", { session: state.session });
       return;
     case "refresh":
       await refresh();
       notify("État actualisé.");
+      render();
+      return;
+    case "conversation-more":
+      if (state.session) {
+        await loadHistory(state.session, true);
+        render();
+      }
+      return;
+    case "sessions-more":
+      await loadSessions(true);
       render();
       return;
     case "load-more":
@@ -270,7 +340,10 @@ export async function perform(
       return;
     case "copy":
       if (m) {
-        const text = el.dataset.who === "user" ? m.prompt : (m.result ?? "");
+        const text =
+          el.dataset.who === "user"
+            ? (m.displayPrompt ?? m.prompt)
+            : (m.result ?? "");
         await navigator.clipboard.writeText(text);
         notify("Copié.");
       }
@@ -301,16 +374,18 @@ export async function perform(
       }
       if (m) {
         closePanel();
-        state.draft = m.prompt;
+        state.draft = m.displayPrompt ?? m.prompt;
         state.session = m.sessionId;
         sessionStorage.setItem(
           "nora-pending-send",
           JSON.stringify({
             key: crypto.randomUUID(),
-            draft: m.prompt,
+            draft: m.displayPrompt ?? m.prompt,
             payload: {
               workspace: m.workspace,
               prompt: m.prompt,
+              displayPrompt: m.displayPrompt ?? m.prompt,
+              ...(selection() ? { engine: selection()! } : {}),
               policy: "read-only",
               maxAttempts: 1,
               sessionId: m.sessionId,
@@ -439,6 +514,7 @@ export async function perform(
       download();
       return;
     case "logout":
+      stopVoice();
       await request("/logout", "POST");
       resetAccountFlow();
       resetEngine();
@@ -472,8 +548,7 @@ export function submitForm(form: HTMLFormElement, render: () => void) {
     if (!name || !body) throw Error("Un nom et un contenu sont nécessaires.");
     const scope =
       data.get("scope") === "conversation" ? "conversation" : "personal";
-    if (scope === "conversation" && !state.session)
-      state.session = newSession();
+    if (scope === "conversation" && !state.session) switchDraft(newSession());
     savePrompt({
       id: form.dataset.prompt || crypto.randomUUID(),
       name: name.slice(0, 120),

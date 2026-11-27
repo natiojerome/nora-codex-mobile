@@ -24,3 +24,9 @@ Le rendu remplace toute la page. Le polling relit le moteur et les capacités m�
 - Sur 320px, sélection et menu utilisables sans défilement horizontal.
 - Dictée sans envoi automatique, lecture interrompable, erreurs et incompatibilité expliquées.
 - MCP : outils réellement découverts ; droits et disponibilité moteur décrits exactement.
+
+## Pont MCP livré dans ce lot
+Le propriétaire peut activer deux outils Projets en lecture : recherche et fiche. Activation persistée dans le dossier privé de la passerelle, lue par le superviseur du worker. Les identifiants ne passent ni dans le JS public ni dans l’environnement du modèle. Outils dynamiques Codex enregistrés au démarrage des nouveaux fils ; validation Zod des arguments, limite de 12 appels, sortie bornée. Les outils mémoire/coffre sont découverts mais non exposés au moteur. Aucun proxy libre ni écriture distante par le modèle.
+
+## Dictée serveur
+Pour Brave et les navigateurs sans reconnaissance web, enregistrer jusqu’à 30 secondes avec MediaRecorder, puis transcrire localement via Whisper.cpp. Service Unix séparé sans credentials, utilisateur dédié, concurrence 1, mémoire/CPU bornées. Audio base64 limité à 500 Ko, décodage ffmpeg sans protocole réseau, fichiers temporaires privés supprimés après traitement. Aucun appel API vocal payant, aucune mission ni envoi automatique. La latence sur le serveur 1 vCPU doit être mesurée ; interface affiche « Transcription… » et garde le brouillon.

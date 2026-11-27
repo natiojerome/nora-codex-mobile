@@ -202,7 +202,9 @@ try {
   await expect(
     page.getByRole("heading", { name: "Choisis ton modèle." }),
   ).toBeVisible();
-  await page.locator('select[name="model"]').selectOption("fixture-large");
+  await page
+    .locator('[data-action="engine-pick"][data-model="fixture-large"]')
+    .click();
   await page.locator('select[name="effort"]').selectOption("high");
   await shots("models");
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
@@ -227,7 +229,7 @@ try {
   await page.getByRole("button", { name: "Commencer avec Nora" }).click();
   await expect(page.locator('[data-screen="S003"]')).toBeVisible();
   await page.evaluate(() => (location.hash = "/S121"));
-  await expect(page.locator('select[name="model"]')).toHaveValue(
+  await expect(page.locator('input[name="model"]')).toHaveValue(
     "fixture-large",
   );
   await expect(page.locator('select[name="effort"]')).toHaveValue("high");
