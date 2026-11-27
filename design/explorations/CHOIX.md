@@ -6,3 +6,9 @@
 - Prisme : troisième proposition demandée, avec parcours de connexion détaillés.
 
 Les trois prototypes restent indépendants ; ne pas écraser les propositions appréciées.
+
+
+## Retour sur Prisme et proposition Traverse
+Prisme est jugé trop proche : une variation de palette ne suffit pas. Signal reste
+conservé. Traverse explore une autre composition et navigation en deux planches,
+sans remplacement du produit et sans nouvelle démo exécutable.
