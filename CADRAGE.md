@@ -269,3 +269,12 @@ Projets avec libellés horizontaux. Activité est secondaire. Menu sans tuiles n
 CTA géant, créations en FAB contextuels, contrôles peu arrondis (4/8/10 px).
 Renommage visible depuis l’en-tête de chaque conversation. Contrat dans
 docs/specs/NAVIGATION-FAB-ET-TITRES.md.
+
+
+## Explorations visuelles — Signal conservé, Prisme
+
+Jérôme apprécie beaucoup Signal et souhaite le garder pour comparaison, sans
+remplacement du produit. Une troisième piste Prisme inclut les connexions compte,
+fournisseur et MCP. Prototypes isolés, données et authentification simulées.
+Décisions : design/explorations/CHOIX.md ; contrat Prisme :
+docs/specs/PRISME-EXPLORATION.md et design/explorations/prisme/BRIEF.md.

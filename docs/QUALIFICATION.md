@@ -486,3 +486,21 @@ simulées. Aucune activation ou création réelle d’agent, skill ou tâche ann
 Preuves : qualification/ui/signal/browser.json, live.json et deployment.json.
 Planches : ensemble.png (conversation/agents/skills/personnalités), pilotage.png
 (projet/routines/événements/file), details.png (profil/source/personnalité/menu).
+
+
+## Prisme — troisième piste avec connexions, 27 novembre
+
+Signal est très apprécié et conservé. Prisme reste isolé sous /lab/prisme/ ;
+aucune migration du produit ni de ses comptes. DM Sans, papier clair, prune,
+framboise, agents en rangées, skills en fiches et personnalités empilées.
+
+28 vues principales à 320×568, 360×780, tablette et desktop. Parcours métier de
+Signal conservés ; compte, inscription, fournisseur, autorisation ChatGPT simulée,
+expiration/reprise, clé fictive, modèle, personnalité et centre MCP testés.
+Consentement OAuth et ajout par nom de variable d’environnement simulés ;
+validation HTTPS et erreur accessible dans le dialog. Les marqueurs de mots de
+passe, clés et adresse saisie sont absents du stockage local. Zéro requête /ui.
+
+Check, format:check, build et 25 tests unitaires réussis (wrapper PG facultatif
+ignoré ; backend inchangé). Planches et rapport : qualification/ui/prisme.
+Auto-revue : docs/reviews/2026-11-27-prisme-exploration.md.
