@@ -23,6 +23,12 @@ indiquent ces écarts ; ce socle ne prétend pas couvrir toutes les fonctions Co
 
 ## Installation Ubuntu
 
+**Cible révisée le 27 novembre :** Nora/Node.js/Codex natifs avec systemd, Caddy
+et UFW ; PostgreSQL Docker et conteneurs de projets facultatifs. Voir
+[l’architecture serveur](docs/ARCHITECTURE-SERVEUR.md). Le script ci-dessous
+correspond encore au socle tout-Compose précédemment qualifié ; son adaptation
+native n’est pas encore livrée.
+
 Prérequis : Git, Python3, AppArmor (apparmor_parser), Docker Engine et le plugin Docker Compose. Le dépôt est
 privé : autoriser son accès GitHub sur le serveur, sans placer de token dans l'URL.
 

@@ -1,7 +1,9 @@
 # Nora — cadrage fonctionnel
 
 État : architecture portable approuvée ; socle backend v0.1 construit le 26 novembre 2026, interface Nora à réaliser.
-Référence : [architecture retenue](docs/ARCHITECTURE-PROPOSEE.md).
+Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
+
+Décision du 27 novembre : Nora/Node.js/Codex et Caddy natifs sur Ubuntu, gérés par systemd ; PostgreSQL dans Docker. Docker disponible mais facultatif pour chaque projet. L’installateur devra gérer Docker, Node.js, Codex, Caddy et UFW en préservant l’existant. Le script tout-Compose livré reste à adapter et requalifier.
 
 ## Direction visuelle retenue
 
