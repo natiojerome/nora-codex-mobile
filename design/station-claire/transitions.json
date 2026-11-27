@@ -1,0 +1,2390 @@
+{
+  "status": "Design statique, navigation à implémenter",
+  "global": "Retour = écran précédent ; QG = S003 ; Projets = S007 ; Activité = S037. Une demande voix ou texte conserve le même contexte. Les cibles responsive sont des équivalences, pas des changements de taille déclenchés par un bouton.",
+  "screens": [
+    {
+      "from": "S001",
+      "title": "Bienvenue",
+      "destinations": [
+        {
+          "to": "S002",
+          "title": "Premier démarrage"
+        }
+      ]
+    },
+    {
+      "from": "S002",
+      "title": "Premier démarrage",
+      "destinations": [
+        {
+          "to": "S003",
+          "title": "Le QG"
+        },
+        {
+          "to": "S088",
+          "title": "Diagnostics du moteur"
+        }
+      ]
+    },
+    {
+      "from": "S003",
+      "title": "Le QG",
+      "destinations": [
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S006",
+          "title": "Menu du QG"
+        },
+        {
+          "to": "S004",
+          "title": "Recherche globale"
+        },
+        {
+          "to": "S005",
+          "title": "Notifications"
+        },
+        {
+          "to": "S007",
+          "title": "Tous les projets"
+        },
+        {
+          "to": "S037",
+          "title": "En cours et en file"
+        }
+      ]
+    },
+    {
+      "from": "S004",
+      "title": "Recherche globale",
+      "destinations": [
+        {
+          "to": "S009",
+          "title": "Vue du projet"
+        },
+        {
+          "to": "S024",
+          "title": "Historique et reprise"
+        },
+        {
+          "to": "S069",
+          "title": "Aperçu d’un document"
+        }
+      ]
+    },
+    {
+      "from": "S005",
+      "title": "Notifications",
+      "destinations": [
+        {
+          "to": "S017",
+          "title": "Décisions attendues"
+        },
+        {
+          "to": "S041",
+          "title": "Résultat disponible"
+        },
+        {
+          "to": "S042",
+          "title": "Reprise après coupure"
+        },
+        {
+          "to": "S082",
+          "title": "Notifications et canaux"
+        }
+      ]
+    },
+    {
+      "from": "S006",
+      "title": "Menu du QG",
+      "destinations": [
+        {
+          "to": "S013",
+          "title": "Mes tâches"
+        },
+        {
+          "to": "S019",
+          "title": "Conversations"
+        },
+        {
+          "to": "S031",
+          "title": "L’équipe"
+        },
+        {
+          "to": "S043",
+          "title": "Bibliothèque de skills"
+        },
+        {
+          "to": "S049",
+          "title": "Les routines"
+        },
+        {
+          "to": "S067",
+          "title": "Mes fichiers"
+        },
+        {
+          "to": "S073",
+          "title": "Les repères"
+        },
+        {
+          "to": "S055",
+          "title": "Catalogue des modèles"
+        },
+        {
+          "to": "S061",
+          "title": "Mes connexions"
+        },
+        {
+          "to": "S079",
+          "title": "Profil et horaires"
+        },
+        {
+          "to": "S085",
+          "title": "Capacités du moteur"
+        },
+        {
+          "to": "S109",
+          "title": "Prompts"
+        }
+      ]
+    },
+    {
+      "from": "S007",
+      "title": "Tous les projets",
+      "destinations": [
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        },
+        {
+          "to": "S008",
+          "title": "Nouveau projet"
+        },
+        {
+          "to": "S009",
+          "title": "Vue du projet"
+        },
+        {
+          "to": "S091",
+          "title": "Aucun projet"
+        }
+      ]
+    },
+    {
+      "from": "S008",
+      "title": "Nouveau projet",
+      "destinations": [
+        {
+          "to": "S009",
+          "title": "Vue du projet"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S009",
+      "title": "Vue du projet",
+      "destinations": [
+        {
+          "to": "S010",
+          "title": "Objectifs et jalons"
+        },
+        {
+          "to": "S011",
+          "title": "Blocages"
+        },
+        {
+          "to": "S034",
+          "title": "Confier une mission"
+        },
+        {
+          "to": "S067",
+          "title": "Mes fichiers"
+        },
+        {
+          "to": "S012",
+          "title": "Réglages du projet"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S010",
+      "title": "Objectifs et jalons",
+      "destinations": [
+        {
+          "to": "S009",
+          "title": "Vue du projet"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S011",
+      "title": "Blocages",
+      "destinations": [
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S012",
+      "title": "Réglages du projet",
+      "destinations": [
+        {
+          "to": "S007",
+          "title": "Tous les projets"
+        },
+        {
+          "to": "S048",
+          "title": "Activation et portée"
+        },
+        {
+          "to": "S057",
+          "title": "Choix automatique"
+        }
+      ]
+    },
+    {
+      "from": "S013",
+      "title": "Mes tâches",
+      "destinations": [
+        {
+          "to": "S016",
+          "title": "Détail d’une tâche"
+        },
+        {
+          "to": "S015",
+          "title": "Créer une tâche"
+        },
+        {
+          "to": "S014",
+          "title": "Agenda"
+        },
+        {
+          "to": "S017",
+          "title": "Décisions attendues"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S014",
+      "title": "Agenda",
+      "destinations": [
+        {
+          "to": "S016",
+          "title": "Détail d’une tâche"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S015",
+      "title": "Créer une tâche",
+      "destinations": [
+        {
+          "to": "S016",
+          "title": "Détail d’une tâche"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S016",
+      "title": "Détail d’une tâche",
+      "destinations": [
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        },
+        {
+          "to": "S034",
+          "title": "Confier une mission"
+        },
+        {
+          "to": "S069",
+          "title": "Aperçu d’un document"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S017",
+      "title": "Décisions attendues",
+      "destinations": [
+        {
+          "to": "S018",
+          "title": "Donner mon accord"
+        },
+        {
+          "to": "S069",
+          "title": "Aperçu d’un document"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S018",
+      "title": "Donner mon accord",
+      "destinations": [
+        {
+          "to": "S022",
+          "title": "Nora travaille"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        }
+      ]
+    },
+    {
+      "from": "S019",
+      "title": "Conversations",
+      "destinations": [
+        {
+          "to": "S020",
+          "title": "Nouvel échange"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S024",
+          "title": "Historique et reprise"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S020",
+      "title": "Nouvel échange",
+      "destinations": [
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S021",
+      "title": "Refonte accueil",
+      "destinations": [
+        {
+          "to": "S023",
+          "title": "Options de saisie"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        },
+        {
+          "to": "S068",
+          "title": "Importer des fichiers"
+        },
+        {
+          "to": "S022",
+          "title": "Nora travaille"
+        },
+        {
+          "to": "S109",
+          "title": "Prompts"
+        },
+        {
+          "to": "S115",
+          "title": "Ajouter du contenu"
+        },
+        {
+          "to": "S116",
+          "title": "Réglages de conversation"
+        },
+        {
+          "to": "S117",
+          "title": "Détail du contexte"
+        },
+        {
+          "to": "S118",
+          "title": "Détail des quotas"
+        },
+        {
+          "to": "S119",
+          "title": "Détail de la réponse"
+        },
+        {
+          "to": "S120",
+          "title": "Relancer une demande"
+        },
+        {
+          "to": "S128",
+          "title": "Menu de conversation"
+        }
+      ]
+    },
+    {
+      "from": "S022",
+      "title": "Nora travaille",
+      "destinations": [
+        {
+          "to": "S035",
+          "title": "Travail délégué"
+        },
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        }
+      ]
+    },
+    {
+      "from": "S023",
+      "title": "Options de saisie",
+      "destinations": [
+        {
+          "to": "S022",
+          "title": "Nora travaille"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        },
+        {
+          "to": "S068",
+          "title": "Importer des fichiers"
+        }
+      ]
+    },
+    {
+      "from": "S024",
+      "title": "Historique et reprise",
+      "destinations": [
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S078",
+          "title": "Contexte de reprise"
+        },
+        {
+          "to": "S086",
+          "title": "Commandes et modes"
+        }
+      ]
+    },
+    {
+      "from": "S025",
+      "title": "Démarrer la voix",
+      "destinations": [
+        {
+          "to": "S026",
+          "title": "À l’écoute"
+        },
+        {
+          "to": "S029",
+          "title": "Réglages voix"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S030",
+          "title": "Voix indisponible"
+        }
+      ]
+    },
+    {
+      "from": "S026",
+      "title": "À l’écoute",
+      "destinations": [
+        {
+          "to": "S027",
+          "title": "Nora répond"
+        },
+        {
+          "to": "S028",
+          "title": "Micro coupé"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S093",
+          "title": "Hors ligne"
+        }
+      ]
+    },
+    {
+      "from": "S027",
+      "title": "Nora répond",
+      "destinations": [
+        {
+          "to": "S026",
+          "title": "À l’écoute"
+        },
+        {
+          "to": "S028",
+          "title": "Micro coupé"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        }
+      ]
+    },
+    {
+      "from": "S028",
+      "title": "Micro coupé",
+      "destinations": [
+        {
+          "to": "S026",
+          "title": "À l’écoute"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        }
+      ]
+    },
+    {
+      "from": "S029",
+      "title": "Réglages voix",
+      "destinations": [
+        {
+          "to": "S026",
+          "title": "À l’écoute"
+        },
+        {
+          "to": "S060",
+          "title": "Ajouter un fournisseur"
+        },
+        {
+          "to": "S081",
+          "title": "Accessibilité"
+        }
+      ]
+    },
+    {
+      "from": "S030",
+      "title": "Voix indisponible",
+      "destinations": [
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S023",
+          "title": "Options de saisie"
+        },
+        {
+          "to": "S029",
+          "title": "Réglages voix"
+        }
+      ]
+    },
+    {
+      "from": "S031",
+      "title": "L’équipe",
+      "destinations": [
+        {
+          "to": "S032",
+          "title": "Fiche d’un agent"
+        },
+        {
+          "to": "S033",
+          "title": "Créer un rôle"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S032",
+      "title": "Fiche d’un agent",
+      "destinations": [
+        {
+          "to": "S034",
+          "title": "Confier une mission"
+        },
+        {
+          "to": "S033",
+          "title": "Créer un rôle"
+        },
+        {
+          "to": "S048",
+          "title": "Activation et portée"
+        },
+        {
+          "to": "S057",
+          "title": "Choix automatique"
+        }
+      ]
+    },
+    {
+      "from": "S033",
+      "title": "Créer un rôle",
+      "destinations": [
+        {
+          "to": "S032",
+          "title": "Fiche d’un agent"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S034",
+      "title": "Confier une mission",
+      "destinations": [
+        {
+          "to": "S035",
+          "title": "Travail délégué"
+        },
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S035",
+      "title": "Travail délégué",
+      "destinations": [
+        {
+          "to": "S036",
+          "title": "Vérifier le résultat"
+        },
+        {
+          "to": "S037",
+          "title": "En cours et en file"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S036",
+      "title": "Vérifier le résultat",
+      "destinations": [
+        {
+          "to": "S034",
+          "title": "Confier une mission"
+        },
+        {
+          "to": "S041",
+          "title": "Résultat disponible"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S037",
+      "title": "En cours et en file",
+      "destinations": [
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        },
+        {
+          "to": "S038",
+          "title": "Capacité et priorités"
+        },
+        {
+          "to": "S042",
+          "title": "Reprise après coupure"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S038",
+      "title": "Capacité et priorités",
+      "destinations": [
+        {
+          "to": "S037",
+          "title": "En cours et en file"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S039",
+      "title": "Détail d’un run",
+      "destinations": [
+        {
+          "to": "S040",
+          "title": "Outils et journal"
+        },
+        {
+          "to": "S041",
+          "title": "Résultat disponible"
+        },
+        {
+          "to": "S096",
+          "title": "Annuler ou reprendre"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S040",
+      "title": "Outils et journal",
+      "destinations": [
+        {
+          "to": "S069",
+          "title": "Aperçu d’un document"
+        },
+        {
+          "to": "S066",
+          "title": "Détail d’un outil"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S041",
+      "title": "Résultat disponible",
+      "destinations": [
+        {
+          "to": "S069",
+          "title": "Aperçu d’un document"
+        },
+        {
+          "to": "S072",
+          "title": "Livrables et partage"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S042",
+      "title": "Reprise après coupure",
+      "destinations": [
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        },
+        {
+          "to": "S096",
+          "title": "Annuler ou reprendre"
+        },
+        {
+          "to": "S057",
+          "title": "Choix automatique"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S043",
+      "title": "Bibliothèque de skills",
+      "destinations": [
+        {
+          "to": "S044",
+          "title": "Lire un skill"
+        },
+        {
+          "to": "S045",
+          "title": "Importer un skill"
+        },
+        {
+          "to": "S046",
+          "title": "Créer ou modifier"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S044",
+      "title": "Lire un skill",
+      "destinations": [
+        {
+          "to": "S046",
+          "title": "Créer ou modifier"
+        },
+        {
+          "to": "S047",
+          "title": "Versions et validation"
+        },
+        {
+          "to": "S048",
+          "title": "Activation et portée"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S045",
+      "title": "Importer un skill",
+      "destinations": [
+        {
+          "to": "S044",
+          "title": "Lire un skill"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S046",
+      "title": "Créer ou modifier",
+      "destinations": [
+        {
+          "to": "S044",
+          "title": "Lire un skill"
+        },
+        {
+          "to": "S047",
+          "title": "Versions et validation"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S047",
+      "title": "Versions et validation",
+      "destinations": [
+        {
+          "to": "S044",
+          "title": "Lire un skill"
+        },
+        {
+          "to": "S046",
+          "title": "Créer ou modifier"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S048",
+      "title": "Activation et portée",
+      "destinations": [
+        {
+          "to": "S044",
+          "title": "Lire un skill"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S049",
+      "title": "Les routines",
+      "destinations": [
+        {
+          "to": "S053",
+          "title": "Historique et essai"
+        },
+        {
+          "to": "S052",
+          "title": "Éditer un workflow"
+        },
+        {
+          "to": "S050",
+          "title": "Créer une récurrence"
+        },
+        {
+          "to": "S051",
+          "title": "Créer un déclencheur"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S050",
+      "title": "Créer une récurrence",
+      "destinations": [
+        {
+          "to": "S099",
+          "title": "Routine créée par la voix"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S051",
+      "title": "Créer un déclencheur",
+      "destinations": [
+        {
+          "to": "S052",
+          "title": "Éditer un workflow"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S052",
+      "title": "Éditer un workflow",
+      "destinations": [
+        {
+          "to": "S054",
+          "title": "Régler une étape"
+        },
+        {
+          "to": "S053",
+          "title": "Historique et essai"
+        },
+        {
+          "to": "S037",
+          "title": "En cours et en file"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S053",
+      "title": "Historique et essai",
+      "destinations": [
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        },
+        {
+          "to": "S069",
+          "title": "Aperçu d’un document"
+        },
+        {
+          "to": "S049",
+          "title": "Les routines"
+        }
+      ]
+    },
+    {
+      "from": "S054",
+      "title": "Régler une étape",
+      "destinations": [
+        {
+          "to": "S052",
+          "title": "Éditer un workflow"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S055",
+      "title": "Catalogue des modèles",
+      "destinations": [
+        {
+          "to": "S056",
+          "title": "Fiche modèle"
+        },
+        {
+          "to": "S057",
+          "title": "Choix automatique"
+        },
+        {
+          "to": "S060",
+          "title": "Ajouter un fournisseur"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S056",
+      "title": "Fiche modèle",
+      "destinations": [
+        {
+          "to": "S065",
+          "title": "Tester la connexion"
+        },
+        {
+          "to": "S087",
+          "title": "Réglages avancés"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S057",
+      "title": "Choix automatique",
+      "destinations": [
+        {
+          "to": "S058",
+          "title": "Budgets API"
+        },
+        {
+          "to": "S059",
+          "title": "Quotas abonnement"
+        },
+        {
+          "to": "S087",
+          "title": "Réglages avancés"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S058",
+      "title": "Budgets API",
+      "destinations": [
+        {
+          "to": "S057",
+          "title": "Choix automatique"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S059",
+      "title": "Quotas abonnement",
+      "destinations": [
+        {
+          "to": "S042",
+          "title": "Reprise après coupure"
+        },
+        {
+          "to": "S055",
+          "title": "Catalogue des modèles"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S060",
+      "title": "Ajouter un fournisseur",
+      "destinations": [
+        {
+          "to": "S063",
+          "title": "Autorisation externe"
+        },
+        {
+          "to": "S065",
+          "title": "Tester la connexion"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S061",
+      "title": "Mes connexions",
+      "destinations": [
+        {
+          "to": "S062",
+          "title": "Ajouter un MCP"
+        },
+        {
+          "to": "S063",
+          "title": "Autorisation externe"
+        },
+        {
+          "to": "S064",
+          "title": "Droits et portée"
+        },
+        {
+          "to": "S065",
+          "title": "Tester la connexion"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S062",
+      "title": "Ajouter un MCP",
+      "destinations": [
+        {
+          "to": "S063",
+          "title": "Autorisation externe"
+        },
+        {
+          "to": "S065",
+          "title": "Tester la connexion"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S063",
+      "title": "Autorisation externe",
+      "destinations": [
+        {
+          "to": "S065",
+          "title": "Tester la connexion"
+        },
+        {
+          "to": "S061",
+          "title": "Mes connexions"
+        }
+      ]
+    },
+    {
+      "from": "S064",
+      "title": "Droits et portée",
+      "destinations": [
+        {
+          "to": "S061",
+          "title": "Mes connexions"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S065",
+      "title": "Tester la connexion",
+      "destinations": [
+        {
+          "to": "S066",
+          "title": "Détail d’un outil"
+        },
+        {
+          "to": "S061",
+          "title": "Mes connexions"
+        },
+        {
+          "to": "S088",
+          "title": "Diagnostics du moteur"
+        }
+      ]
+    },
+    {
+      "from": "S066",
+      "title": "Détail d’un outil",
+      "destinations": [
+        {
+          "to": "S040",
+          "title": "Outils et journal"
+        },
+        {
+          "to": "S064",
+          "title": "Droits et portée"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S067",
+      "title": "Mes fichiers",
+      "destinations": [
+        {
+          "to": "S068",
+          "title": "Importer des fichiers"
+        },
+        {
+          "to": "S069",
+          "title": "Aperçu d’un document"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S068",
+      "title": "Importer des fichiers",
+      "destinations": [
+        {
+          "to": "S067",
+          "title": "Mes fichiers"
+        },
+        {
+          "to": "S071",
+          "title": "Rattacher ou déplacer"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S069",
+      "title": "Aperçu d’un document",
+      "destinations": [
+        {
+          "to": "S070",
+          "title": "Versions et différences"
+        },
+        {
+          "to": "S071",
+          "title": "Rattacher ou déplacer"
+        },
+        {
+          "to": "S072",
+          "title": "Livrables et partage"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S070",
+      "title": "Versions et différences",
+      "destinations": [
+        {
+          "to": "S069",
+          "title": "Aperçu d’un document"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S071",
+      "title": "Rattacher ou déplacer",
+      "destinations": [
+        {
+          "to": "S067",
+          "title": "Mes fichiers"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S072",
+      "title": "Livrables et partage",
+      "destinations": [
+        {
+          "to": "S018",
+          "title": "Donner mon accord"
+        },
+        {
+          "to": "S069",
+          "title": "Aperçu d’un document"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S073",
+      "title": "Les repères",
+      "destinations": [
+        {
+          "to": "S074",
+          "title": "Source d’un souvenir"
+        },
+        {
+          "to": "S075",
+          "title": "Ajouter ou corriger"
+        },
+        {
+          "to": "S076",
+          "title": "Informations contradictoires"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S074",
+      "title": "Source d’un souvenir",
+      "destinations": [
+        {
+          "to": "S024",
+          "title": "Historique et reprise"
+        },
+        {
+          "to": "S075",
+          "title": "Ajouter ou corriger"
+        },
+        {
+          "to": "S077",
+          "title": "Oublier un souvenir"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S075",
+      "title": "Ajouter ou corriger",
+      "destinations": [
+        {
+          "to": "S074",
+          "title": "Source d’un souvenir"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S076",
+      "title": "Informations contradictoires",
+      "destinations": [
+        {
+          "to": "S075",
+          "title": "Ajouter ou corriger"
+        },
+        {
+          "to": "S074",
+          "title": "Source d’un souvenir"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S077",
+      "title": "Oublier un souvenir",
+      "destinations": [
+        {
+          "to": "S073",
+          "title": "Les repères"
+        }
+      ]
+    },
+    {
+      "from": "S078",
+      "title": "Contexte de reprise",
+      "destinations": [
+        {
+          "to": "S024",
+          "title": "Historique et reprise"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S079",
+      "title": "Profil et horaires",
+      "destinations": [
+        {
+          "to": "S080",
+          "title": "Apparence"
+        },
+        {
+          "to": "S081",
+          "title": "Accessibilité"
+        },
+        {
+          "to": "S082",
+          "title": "Notifications et canaux"
+        },
+        {
+          "to": "S083",
+          "title": "Appareils et sessions"
+        },
+        {
+          "to": "S084",
+          "title": "Autonomie et limites"
+        },
+        {
+          "to": "S100",
+          "title": "Réglages rapides"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S080",
+      "title": "Apparence",
+      "destinations": [
+        {
+          "to": "S003",
+          "title": "Le QG"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S081",
+      "title": "Accessibilité",
+      "destinations": [
+        {
+          "to": "S029",
+          "title": "Réglages voix"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S082",
+      "title": "Notifications et canaux",
+      "destinations": [
+        {
+          "to": "S005",
+          "title": "Notifications"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S083",
+      "title": "Appareils et sessions",
+      "destinations": [
+        {
+          "to": "S001",
+          "title": "Bienvenue"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S084",
+      "title": "Autonomie et limites",
+      "destinations": [
+        {
+          "to": "S018",
+          "title": "Donner mon accord"
+        },
+        {
+          "to": "S064",
+          "title": "Droits et portée"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S085",
+      "title": "Capacités du moteur",
+      "destinations": [
+        {
+          "to": "S086",
+          "title": "Commandes et modes"
+        },
+        {
+          "to": "S087",
+          "title": "Réglages avancés"
+        },
+        {
+          "to": "S088",
+          "title": "Diagnostics du moteur"
+        },
+        {
+          "to": "S089",
+          "title": "Export et changement"
+        },
+        {
+          "to": "S090",
+          "title": "Sauvegarde et restauration"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S086",
+      "title": "Commandes et modes",
+      "destinations": [
+        {
+          "to": "S024",
+          "title": "Historique et reprise"
+        },
+        {
+          "to": "S087",
+          "title": "Réglages avancés"
+        },
+        {
+          "to": "S025",
+          "title": "Démarrer la voix"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S087",
+      "title": "Réglages avancés",
+      "destinations": [
+        {
+          "to": "S085",
+          "title": "Capacités du moteur"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S088",
+      "title": "Diagnostics du moteur",
+      "destinations": [
+        {
+          "to": "S085",
+          "title": "Capacités du moteur"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S089",
+      "title": "Export et changement",
+      "destinations": [
+        {
+          "to": "S090",
+          "title": "Sauvegarde et restauration"
+        },
+        {
+          "to": "S085",
+          "title": "Capacités du moteur"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S090",
+      "title": "Sauvegarde et restauration",
+      "destinations": [
+        {
+          "to": "S089",
+          "title": "Export et changement"
+        },
+        {
+          "to": "S085",
+          "title": "Capacités du moteur"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S091",
+      "title": "Aucun projet",
+      "destinations": [
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        },
+        {
+          "to": "S008",
+          "title": "Nouveau projet"
+        },
+        {
+          "to": "S068",
+          "title": "Importer des fichiers"
+        }
+      ]
+    },
+    {
+      "from": "S092",
+      "title": "Chargement",
+      "destinations": [
+        {
+          "to": "S009",
+          "title": "Vue du projet"
+        },
+        {
+          "to": "S003",
+          "title": "Le QG"
+        }
+      ]
+    },
+    {
+      "from": "S093",
+      "title": "Hors ligne",
+      "destinations": [
+        {
+          "to": "S023",
+          "title": "Options de saisie"
+        },
+        {
+          "to": "S026",
+          "title": "À l’écoute"
+        }
+      ]
+    },
+    {
+      "from": "S094",
+      "title": "Échec à reprendre",
+      "destinations": [
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        },
+        {
+          "to": "S096",
+          "title": "Annuler ou reprendre"
+        }
+      ]
+    },
+    {
+      "from": "S095",
+      "title": "Issue à vérifier",
+      "destinations": [
+        {
+          "to": "S040",
+          "title": "Outils et journal"
+        },
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S096",
+      "title": "Annuler ou reprendre",
+      "destinations": [
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        },
+        {
+          "to": "S037",
+          "title": "En cours et en file"
+        }
+      ]
+    },
+    {
+      "from": "S097",
+      "title": "Accueil vocal corrigé",
+      "destinations": [
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S100",
+          "title": "Réglages rapides"
+        },
+        {
+          "to": "S007",
+          "title": "Tous les projets"
+        },
+        {
+          "to": "S037",
+          "title": "En cours et en file"
+        }
+      ]
+    },
+    {
+      "from": "S098",
+      "title": "Parler à Nora",
+      "destinations": [
+        {
+          "to": "S099",
+          "title": "Routine créée par la voix"
+        },
+        {
+          "to": "S027",
+          "title": "Nora répond"
+        },
+        {
+          "to": "S028",
+          "title": "Micro coupé"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S030",
+          "title": "Voix indisponible"
+        },
+        {
+          "to": "S093",
+          "title": "Hors ligne"
+        }
+      ]
+    },
+    {
+      "from": "S099",
+      "title": "Routine créée par la voix",
+      "destinations": [
+        {
+          "to": "S049",
+          "title": "Les routines"
+        },
+        {
+          "to": "S053",
+          "title": "Historique et essai"
+        },
+        {
+          "to": "S100",
+          "title": "Réglages rapides"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S100",
+      "title": "Réglages rapides",
+      "destinations": [
+        {
+          "to": "S029",
+          "title": "Réglages voix"
+        },
+        {
+          "to": "S055",
+          "title": "Catalogue des modèles"
+        },
+        {
+          "to": "S058",
+          "title": "Budgets API"
+        },
+        {
+          "to": "S061",
+          "title": "Mes connexions"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        }
+      ]
+    },
+    {
+      "from": "S101",
+      "title": "Tablette · QG paysage",
+      "destinations": [
+        {
+          "to": "S102",
+          "title": "Tablette · projet"
+        },
+        {
+          "to": "S103",
+          "title": "Tablette · portrait"
+        },
+        {
+          "to": "S104",
+          "title": "Tablette · clavier de secours"
+        }
+      ]
+    },
+    {
+      "from": "S102",
+      "title": "Tablette · projet",
+      "destinations": [
+        {
+          "to": "S101",
+          "title": "Tablette · QG paysage"
+        },
+        {
+          "to": "S104",
+          "title": "Tablette · clavier de secours"
+        }
+      ]
+    },
+    {
+      "from": "S103",
+      "title": "Tablette · portrait",
+      "destinations": [
+        {
+          "to": "S104",
+          "title": "Tablette · clavier de secours"
+        },
+        {
+          "to": "S101",
+          "title": "Tablette · QG paysage"
+        }
+      ]
+    },
+    {
+      "from": "S104",
+      "title": "Tablette · clavier de secours",
+      "destinations": [
+        {
+          "to": "S103",
+          "title": "Tablette · portrait"
+        }
+      ]
+    },
+    {
+      "from": "S105",
+      "title": "Web · accueil",
+      "destinations": [
+        {
+          "to": "S106",
+          "title": "Web · projet et voix"
+        },
+        {
+          "to": "S107",
+          "title": "Web · workflow"
+        },
+        {
+          "to": "S108",
+          "title": "Web · file et modèles"
+        }
+      ]
+    },
+    {
+      "from": "S106",
+      "title": "Web · projet et voix",
+      "destinations": [
+        {
+          "to": "S105",
+          "title": "Web · accueil"
+        },
+        {
+          "to": "S107",
+          "title": "Web · workflow"
+        },
+        {
+          "to": "S108",
+          "title": "Web · file et modèles"
+        }
+      ]
+    },
+    {
+      "from": "S107",
+      "title": "Web · workflow",
+      "destinations": [
+        {
+          "to": "S105",
+          "title": "Web · accueil"
+        },
+        {
+          "to": "S108",
+          "title": "Web · file et modèles"
+        }
+      ]
+    },
+    {
+      "from": "S108",
+      "title": "Web · file et modèles",
+      "destinations": [
+        {
+          "to": "S105",
+          "title": "Web · accueil"
+        },
+        {
+          "to": "S106",
+          "title": "Web · projet et voix"
+        }
+      ]
+    },
+    {
+      "from": "S109",
+      "title": "Prompts",
+      "destinations": [
+        {
+          "to": "S110",
+          "title": "Créer un prompt"
+        },
+        {
+          "to": "S111",
+          "title": "Modifier un prompt"
+        },
+        {
+          "to": "S112",
+          "title": "Insérer un prompt"
+        },
+        {
+          "to": "S113",
+          "title": "Prompts actifs"
+        }
+      ]
+    },
+    {
+      "from": "S110",
+      "title": "Créer un prompt",
+      "destinations": [
+        {
+          "to": "S109",
+          "title": "Prompts"
+        },
+        {
+          "to": "S114",
+          "title": "Portée d’un prompt"
+        }
+      ]
+    },
+    {
+      "from": "S111",
+      "title": "Modifier un prompt",
+      "destinations": [
+        {
+          "to": "S109",
+          "title": "Prompts"
+        },
+        {
+          "to": "S113",
+          "title": "Prompts actifs"
+        }
+      ]
+    },
+    {
+      "from": "S112",
+      "title": "Insérer un prompt",
+      "destinations": [
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S109",
+          "title": "Prompts"
+        }
+      ]
+    },
+    {
+      "from": "S113",
+      "title": "Prompts actifs",
+      "destinations": [
+        {
+          "to": "S114",
+          "title": "Portée d’un prompt"
+        },
+        {
+          "to": "S116",
+          "title": "Réglages de conversation"
+        },
+        {
+          "to": "S109",
+          "title": "Prompts"
+        }
+      ]
+    },
+    {
+      "from": "S114",
+      "title": "Portée d’un prompt",
+      "destinations": [
+        {
+          "to": "S113",
+          "title": "Prompts actifs"
+        }
+      ]
+    },
+    {
+      "from": "S115",
+      "title": "Ajouter du contenu",
+      "destinations": [
+        {
+          "to": "S068",
+          "title": "Importer des fichiers"
+        },
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S117",
+          "title": "Détail du contexte"
+        }
+      ]
+    },
+    {
+      "from": "S116",
+      "title": "Réglages de conversation",
+      "destinations": [
+        {
+          "to": "S121",
+          "title": "Choisir le modèle"
+        },
+        {
+          "to": "S048",
+          "title": "Activation et portée"
+        },
+        {
+          "to": "S064",
+          "title": "Droits et portée"
+        },
+        {
+          "to": "S113",
+          "title": "Prompts actifs"
+        }
+      ]
+    },
+    {
+      "from": "S117",
+      "title": "Détail du contexte",
+      "destinations": [
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S078",
+          "title": "Contexte de reprise"
+        }
+      ]
+    },
+    {
+      "from": "S118",
+      "title": "Détail des quotas",
+      "destinations": [
+        {
+          "to": "S059",
+          "title": "Quotas abonnement"
+        },
+        {
+          "to": "S042",
+          "title": "Reprise après coupure"
+        },
+        {
+          "to": "S123",
+          "title": "Données non communiquées"
+        }
+      ]
+    },
+    {
+      "from": "S119",
+      "title": "Détail de la réponse",
+      "destinations": [
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S039",
+          "title": "Détail d’un run"
+        }
+      ]
+    },
+    {
+      "from": "S120",
+      "title": "Relancer une demande",
+      "destinations": [
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S095",
+          "title": "Issue à vérifier"
+        }
+      ]
+    },
+    {
+      "from": "S121",
+      "title": "Choisir le modèle",
+      "destinations": [
+        {
+          "to": "S055",
+          "title": "Catalogue des modèles"
+        },
+        {
+          "to": "S057",
+          "title": "Choix automatique"
+        },
+        {
+          "to": "S116",
+          "title": "Réglages de conversation"
+        }
+      ]
+    },
+    {
+      "from": "S122",
+      "title": "Conversation vide",
+      "destinations": [
+        {
+          "to": "S021",
+          "title": "Refonte accueil"
+        },
+        {
+          "to": "S098",
+          "title": "Parler à Nora"
+        },
+        {
+          "to": "S115",
+          "title": "Ajouter du contenu"
+        },
+        {
+          "to": "S109",
+          "title": "Prompts"
+        }
+      ]
+    },
+    {
+      "from": "S123",
+      "title": "Données non communiquées",
+      "destinations": [
+        {
+          "to": "S118",
+          "title": "Détail des quotas"
+        },
+        {
+          "to": "S117",
+          "title": "Détail du contexte"
+        },
+        {
+          "to": "S119",
+          "title": "Détail de la réponse"
+        }
+      ]
+    },
+    {
+      "from": "S124",
+      "title": "Fournisseurs de voix",
+      "destinations": [
+        {
+          "to": "S029",
+          "title": "Réglages voix"
+        },
+        {
+          "to": "S025",
+          "title": "Démarrer la voix"
+        },
+        {
+          "to": "S060",
+          "title": "Ajouter un fournisseur"
+        }
+      ]
+    },
+    {
+      "from": "S125",
+      "title": "Lien expiré",
+      "destinations": [
+        {
+          "to": "S001",
+          "title": "Bienvenue"
+        },
+        {
+          "to": "S126",
+          "title": "Aperçu public"
+        }
+      ]
+    },
+    {
+      "from": "S126",
+      "title": "Aperçu public",
+      "destinations": [
+        {
+          "to": "S001",
+          "title": "Bienvenue"
+        },
+        {
+          "to": "S125",
+          "title": "Lien expiré"
+        }
+      ]
+    },
+    {
+      "from": "S127",
+      "title": "Commandes de conversation",
+      "destinations": [
+        {
+          "to": "S122",
+          "title": "Conversation vide"
+        },
+        {
+          "to": "S109",
+          "title": "Prompts"
+        },
+        {
+          "to": "S115",
+          "title": "Ajouter du contenu"
+        },
+        {
+          "to": "S117",
+          "title": "Détail du contexte"
+        },
+        {
+          "to": "S116",
+          "title": "Réglages de conversation"
+        }
+      ]
+    },
+    {
+      "from": "S128",
+      "title": "Menu de conversation",
+      "destinations": [
+        {
+          "to": "S024",
+          "title": "Historique et reprise"
+        },
+        {
+          "to": "S113",
+          "title": "Prompts actifs"
+        },
+        {
+          "to": "S117",
+          "title": "Détail du contexte"
+        },
+        {
+          "to": "S118",
+          "title": "Détail des quotas"
+        },
+        {
+          "to": "S089",
+          "title": "Export et changement"
+        }
+      ]
+    }
+  ]
+}

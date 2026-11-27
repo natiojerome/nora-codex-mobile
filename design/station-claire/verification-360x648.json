@@ -1,0 +1,3790 @@
+{
+  "at": "2026-11-27T15:11:20.027Z",
+  "renderer": "Chromium / HTML-CSS components, static image production only",
+  "browserErrors": [],
+  "externalRequestsBlocked": true,
+  "screenCount": 120,
+  "screens": [
+    {
+      "id": "S001",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Se connecter",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S002",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Préparer avec Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S003",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S004",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S005",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Me faire le point",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S006",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S007",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire un nouveau projet",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S008",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S009",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler de ce projet",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S010",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster le cap avec Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S011",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Répondre à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S012",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S013",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Confier une tâche à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S014",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Organiser ma journée",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S015",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S016",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Préciser la demande",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S017",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Me présenter les décisions",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S018",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Refuser",
+          "width": 164,
+          "height": 46,
+          "withinViewport": true
+        },
+        {
+          "label": "Confirmer",
+          "width": 164,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S019",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Commencer à parler",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S020",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler dans ce contexte",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S021",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S022",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S023",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S024",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Reprendre",
+          "width": 164,
+          "height": 55,
+          "withinViewport": true
+        },
+        {
+          "label": "Créer une branche",
+          "width": 164,
+          "height": 55,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S025",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S026",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Micro",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S027",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Micro",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S028",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Réactiver",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S029",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un réglage",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S030",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Réessayer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S031",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire la mission à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S032",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster ce rôle avec Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S033",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S034",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Préciser la mission",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S035",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un point à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S036",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander la reprise",
+          "width": 164,
+          "height": 55,
+          "withinViewport": true
+        },
+        {
+          "label": "Accepter",
+          "width": 164,
+          "height": 55,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S037",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Me faire le point",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S038",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S039",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Interrompre",
+          "width": 164,
+          "height": 44,
+          "withinViewport": true
+        },
+        {
+          "label": "Annuler",
+          "width": 164,
+          "height": 44,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S040",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Expliquer ce journal",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S041",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ouvrir le document",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S042",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "M’expliquer l’attente",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S043",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire une procédure à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S044",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Adapter ce skill avec Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S045",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Importer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S046",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S047",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Faire vérifier ce skill",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S048",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster l’usage du skill",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S049",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire une automatisation",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S050",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S051",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S052",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander une modification",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S053",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Faire un essai",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S054",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S055",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Expliquer le choix automatique",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S056",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Tester la compatibilité",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S057",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Définir mes préférences",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S058",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un budget",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S059",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "M’expliquer la disponibilité",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S060",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Connecter",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S061",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander une connexion",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S062",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Tester et connecter",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S063",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ouvrir la connexion",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S064",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster les autorisations",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S065",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Reconnecter",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S066",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Tester",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S067",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Retrouver ou classer un fichier",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S068",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Expliquer quoi en faire",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S069",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "En parler à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S070",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Restaurer v2",
+          "width": 336,
+          "height": 44,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S071",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Rattacher",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S072",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Télécharger le dossier",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S073",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander à Nora de retenir",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S074",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Corriger ce souvenir",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S075",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S076",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Garder B",
+          "width": 164,
+          "height": 46,
+          "withinViewport": true
+        },
+        {
+          "label": "À vérifier",
+          "width": 164,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S077",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Annuler",
+          "width": 164,
+          "height": 44,
+          "withinViewport": true
+        },
+        {
+          "label": "Oublier",
+          "width": 164,
+          "height": 44,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S078",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander où on en est",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S079",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S080",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un réglage",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S081",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Ajuster mon confort",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S082",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Dire comment me prévenir",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S083",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Vérifier mes accès",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S084",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Définir les règles à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S085",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "M’expliquer les capacités",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S086",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Dire la commande à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S087",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S088",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Reconnecter",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S089",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Préparer l’export",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S090",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Voir l’aperçu",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S091",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Décrire mon projet",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S092",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Annuler l’ouverture",
+          "width": 336,
+          "height": 44,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S093",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Réessayer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S094",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Réessayer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S095",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Vérifier l’état",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S096",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Continuer",
+          "width": 164,
+          "height": 44,
+          "withinViewport": true
+        },
+        {
+          "label": "Annuler",
+          "width": 164,
+          "height": 44,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S097",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler à Nora",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S098",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Micro",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S099",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Continuer à parler",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S100",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Demander un réglage",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S109",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S110",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S111",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S112",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Insérer dans le brouillon",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S113",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Terminé",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S114",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Appliquer à cette portée",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S115",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S116",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Terminé",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S117",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S118",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S119",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S120",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Annuler",
+          "width": 164,
+          "height": 46,
+          "withinViewport": true
+        },
+        {
+          "label": "Relancer",
+          "width": 164,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S121",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Appliquer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S122",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S123",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S124",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": true,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Enregistrer",
+          "width": 336,
+          "height": 46,
+          "withinViewport": true
+        }
+      ],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S125",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S126",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S127",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    },
+    {
+      "id": "S128",
+      "viewport": {
+        "width": 360,
+        "height": 648
+      },
+      "scrollWidth": 360,
+      "scrollHeight": 648,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [],
+      "masthead": 1,
+      "legacyPromptLabel": false,
+      "footers": true,
+      "messageHeaders": true,
+      "noRetryOnNora": true,
+      "composeOptions": true
+    }
+  ]
+}

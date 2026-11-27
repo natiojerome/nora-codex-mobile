@@ -1,0 +1,267 @@
+{
+  "at": "2026-11-27T15:08:26.083Z",
+  "renderer": "Chromium / HTML-CSS components, static image production only",
+  "browserErrors": [],
+  "externalRequestsBlocked": true,
+  "screenCount": 7,
+  "screens": [
+    {
+      "id": "S102",
+      "title": "Tablette · projet",
+      "format": "tablet",
+      "file": "ecrans/S102.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "pixels": [
+        2048,
+        1536
+      ],
+      "sha256": "a3db71a7d71e2fe82744877719165a0e2fbbbc216fb78910d7bde0bbcf5f2e10",
+      "scrollWidth": 1024,
+      "scrollHeight": 768,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler de ce projet",
+          "width": 177.171875,
+          "height": 46,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S103",
+      "title": "Tablette · portrait",
+      "format": "tablet",
+      "file": "ecrans/S103.png",
+      "continuation": null,
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "pixels": [
+        1536,
+        2048
+      ],
+      "sha256": "752c1bad499b90a6bbc92c95843491554c0bf1a56746c6a1393df1242a5ffd3d",
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Micro",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Terminer",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        },
+        {
+          "label": "Écrire",
+          "width": 72,
+          "height": 66.296875,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S104",
+      "title": "Tablette · clavier de secours",
+      "format": "tablet",
+      "file": "ecrans/S104.png",
+      "continuation": null,
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "pixels": [
+        1536,
+        2048
+      ],
+      "sha256": "d0740811d62e0a6629f242afb80228ba0b90e3c983f89870cb09b734ca287a64",
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S105",
+      "title": "Web · accueil",
+      "format": "desktop",
+      "file": "ecrans/S105.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "pixels": [
+        2880,
+        1800
+      ],
+      "sha256": "4e3ae2dc40f0c4e4d150c0358e2989030bf042daf8223a155c435e3e7e55f604",
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S106",
+      "title": "Web · projet et voix",
+      "format": "desktop",
+      "file": "ecrans/S106.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "pixels": [
+        2880,
+        1800
+      ],
+      "sha256": "922f78d2ddca0e8f1a18e48b2699401da6dd9ae7ec6cb9602e71c5c65ad14573",
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        },
+        {
+          "loaded": true,
+          "src": "/assets/drone.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": [
+        {
+          "label": "Parler de ce projet",
+          "width": 177.171875,
+          "height": 46,
+          "withinViewport": true
+        }
+      ]
+    },
+    {
+      "id": "S107",
+      "title": "Web · workflow",
+      "format": "desktop",
+      "file": "ecrans/S107.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "pixels": [
+        2880,
+        1800
+      ],
+      "sha256": "1dcf6d2fea08db014715f557a6d4caa01d27ad9a0ce2dfd50b1981341f35f224",
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    },
+    {
+      "id": "S108",
+      "title": "Web · file et modèles",
+      "format": "desktop",
+      "file": "ecrans/S108.png",
+      "continuation": null,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "pixels": [
+        2880,
+        1800
+      ],
+      "sha256": "80dc40599e41ecca9fe3511289891c5519e3b9181e13d9c06e1a770316c5a938",
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "images": [
+        {
+          "loaded": true,
+          "src": "/assets/logo.png"
+        }
+      ],
+      "contentClipped": false,
+      "horizontalElements": [],
+      "primary": []
+    }
+  ]
+}

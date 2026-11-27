@@ -2,8 +2,9 @@
 
 Assistante mobile autour de Codex CLI : données partagées par MCP, workspaces et
 skills locaux, moteur derrière un adaptateur. **Première tranche web fonctionnelle : QG, conversation et activité ;
-le reste des interfaces reste à réaliser.** Les 108 écrans validés sont conservés
-dans [le dossier design](design/interfaces-detaillees/README.md).
+le reste des fonctions reste à intégrer.** La direction Station claire est désormais déclinée
+en [128 écrans, composants et parcours](design/station-claire/README.md).
+La [série QG studio antérieure](design/interfaces-detaillees/README.md) reste historique.
 
 ## Environnement de validation UI
 

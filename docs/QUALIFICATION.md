@@ -170,3 +170,27 @@ six formats de 320×568 à 1440×900 sans débordement ni erreur JavaScript.
 Captures publiques accueil/projets et conversation connectée vide dans
 `qualification/ui/*-clarity.png`. Aucune demande envoyée ni mission modifiée.
 Les sessions utilisateur existantes restent préservées.
+
+## Série complète Station claire — 27 novembre
+
+128 écrans statiques rendus (120 mobiles, 4 tablette, 4 ordinateur),
+6 planches de composants et 6 parcours. Logo Nora et drone extraits avec
+imagegen puis réutilisés ; bulles, composeur et en-têtes communs en HTML/CSS.
+Les fichiers sont dans design/station-claire, dans un nouveau dossier conservant
+les anciennes séries. Aucune modification du frontend déployé ni des sessions.
+
+Le rendu Chromium vérifie géométrie, images chargées, commandes principales
+dans le viewport et absence d’erreur JavaScript sur toute la série.
+Les 120 vues mobiles passent en plus en 320×568 et 360×648 : aucun
+débordement horizontal, même logo/en-tête, libellé Prompts constant,
+date/actions dans les en-têtes des bulles et footer à quatre champs,
+Relancer seulement côté utilisateur, composeur avec voix, envoi et Prompts.
+Les contenus longs utilisent une région défilable ; des vues suite sont fournies.
+Les rapports verification-rendu.json, verification-320x568.json et
+verification-360x648.json conservent les mesures.
+
+L’assemblage contrôle les PNG et leurs CRC, crée les PDF avec sommaire
+cliquable et signets, vérifie l’archive et les destinations des parcours.
+Les données, modèles, quotas et succès montrés sont fictifs. Cette vérification
+graphique ne qualifie pas le clavier réel, les interactions ni l’intégration
+aux services. Aucun appel LLM métier, migration, modification d’UFW ou de Caddy.

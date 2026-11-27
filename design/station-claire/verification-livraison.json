@@ -1,0 +1,16 @@
+{
+  "screens": 128,
+  "mobile": 120,
+  "tablet": 4,
+  "desktop": 4,
+  "scrollContinuations": 4,
+  "componentBoards": 6,
+  "flowBoards": 6,
+  "pngCount": 144,
+  "smallScreenCaptures": 10,
+  "zipPngCount": 155,
+  "pdfPages": 145,
+  "zipVerified": true,
+  "browserErrors": [],
+  "pdfBytes": 48671451
+}

@@ -1,11 +1,11 @@
 # Nora — cadrage fonctionnel
 
-État : architecture portable approuvée ; socle backend v0.1 construit le 26 novembre 2026, interface Nora à réaliser.
+État : architecture portable approuvée ; socle backend v0.1 construit le 26 novembre 2026, première interface web livrée ; refonte Station claire déclinée en images, intégration à réaliser.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 
 Décision du 27 novembre : Nora/Node.js/Codex et Caddy natifs sur Ubuntu, gérés par systemd ; PostgreSQL dans Docker. Docker disponible mais facultatif pour chaque projet. L’installateur devra gérer Docker, Node.js, Codex, Caddy et UFW en préservant l’existant. Le script tout-Compose livré reste à adapter et requalifier.
 
-Le nom du produit est **Nora**. « Neo » désignait la nouvelle version, sans faire partie de son nom. L’en-tête associe Nora à un fil d’Ariane compact : chevron discret et titre de la vue dans une capsule. Le titre n’est pas répété dans le contenu.
+Le nom du produit est **Nora**. « Neo » désignait la nouvelle version, sans faire partie de son nom. La refonte Station claire conserve le logo Nora à orbite et un en-tête commun ; le titre de conversation est prioritaire et le projet n’apparaît qu’une fois en sous-titre.
 
 ## Conventions communes
 
@@ -13,11 +13,11 @@ Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de 
 
 ## Direction visuelle retenue
 
-Jérôme retient le 26 novembre 2026 la direction « QG studio » de la planche `design/storyboard/13-qg-studio.png` : équipe de personnages illustrés plus adultes, univers vivant et fun, tons pétrole/terracotta et surfaces claires. Une vue principale à la fois sur téléphone, commandes accessibles en bas ; éviter le partage conversation/document imposé sur petit écran.
+Le 27 novembre 2026, Jérôme retient Station claire après la version v4 : science-fiction lumineuse, surfaces porcelaine, bleu glacier, touches lilas et orange. Logo Nora à orbite, drone comme avatar et dessin d’en-tête conservés. La direction QG studio du 26 novembre reste historique.
 
-Le dossier de référence est maintenant `design/interfaces-detaillees/README.md` : 108 écrans individuels (100 mobiles, 4 tablette, 4 ordinateur), bibliothèque de composants, parcours illustrés, PDF et archive des images. Les composants communs sont rendus dans des cadres exacts : téléphone 390 × 844 CSS px, rendu à 2×. Les anciens storyboards restent des explorations historiques. Les images illustrent le comportement attendu ; elles ne qualifient pas l’intégration au moteur et ne constituent pas une application publiée.
+Le dossier de référence est [design/station-claire/README.md](design/station-claire/README.md) : **128 écrans** (120 mobiles, 4 tablette, 4 ordinateur), 6 planches de composants et 6 parcours. Téléphone 360 × 780 CSS px, rendu à 2× ; contrôles supplémentaires des vues mobiles en 320 × 568 et 360 × 648. PNG individuels, vues supplémentaires après défilement, PDF indexé et archive des images. Les ressources logo/drone sont extraites avec imagegen ; les écrans sont rendus à partir de composants communs pour préserver les proportions et la cohérence. Ces images ne qualifient pas les services et ne constituent pas la refonte déployée.
 
-Les actions doivent annoncer leur effet : navigation directe QG / Conversation / Projets / Activité, une seule action principale pour écrire, état de connexion explicite. L’aperçu public n’affiche pas de formulaire d’envoi inutilisable. Les fonctions à venir sont décrites dans le menu, sans bandeau fixe occupant la place du contenu.
+Navigation Station claire : QG / Projets / Activité ; les conversations sont accessibles depuis le menu et les actions voix/écrit. Le composeur reste au centre de la conversation. Un vrai menu dessert agents, routines, workflows, skills, Prompts, connexions, modèles et réglages. Les en-têtes de bulles contiennent auteur/date/actions ; leurs footers alignent fournisseur/modèle/durée/tokens sur une ligne. Les métriques absentes sont explicitement signalées.
 
 Sur petit téléphone, la densité doit permettre de voir les actions utiles malgré les barres du navigateur : en-tête et navigation compacts, illustration secondaire, espacements réduits, texte lisible et cibles tactiles conservées.
 
