@@ -26,3 +26,11 @@ Relais est jugé « bof ». Index explore une nouvelle composition en images : c
 à marque-pages latéraux, plan de travail, fiche d’équipe et parcours de connexion.
 Deux planches dans index-carnet/. Pas de nouvelle démo exécutée ou de remplacement
 produit pour cette exploration. Signal reste conservé.
+
+
+## Index écarté de Nora ; piste Fréquence
+Index est jugé « pas mal » mais pas adapté à ce projet. Conserver les images comme
+référence pour un autre usage, sans créer de nouveau projet ou démo sur cette base.
+Fréquence propose un interphone de travail : vues voix/texte d’un même fil, commande
+fixe, agents dépliables, plan opérationnel et configuration. Deux planches dans
+frequence/, sans démo exécutable ni modification du produit. Signal reste conservé.
