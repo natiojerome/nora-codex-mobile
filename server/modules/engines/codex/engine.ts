@@ -105,6 +105,7 @@ export class CodexEngine implements Engine {
       lastDeltaAt = 0,
       eventWork = Promise.resolve();
     let tokenBaseline: number | null = null;
+    let turnRequested = false;
     let toolCalls = 0;
     let unsupported: DomainError | undefined;
     let resolveDone!: (text: string) => void,
@@ -218,6 +219,16 @@ export class CodexEngine implements Engine {
         };
         if (typeof usage.last?.totalTokens === "number") {
           const cumulative = usage.total?.totalTokens;
+          if (!turnRequested) {
+            if (typeof cumulative === "number") tokenBaseline = cumulative;
+            return;
+          }
+          if (
+            typeof cumulative === "number" &&
+            tokenBaseline !== null &&
+            cumulative < tokenBaseline
+          )
+            tokenBaseline = 0;
           if (typeof cumulative === "number" && tokenBaseline === null)
             tokenBaseline = Math.max(0, cumulative - usage.last.totalTokens);
           await input.onEvent("engine.usage", {
@@ -326,6 +337,8 @@ export class CodexEngine implements Engine {
               excludeSlashTmp: true,
               excludeTmpdirEnvVar: true,
             };
+      await eventWork;
+      turnRequested = true;
       const started = await rpc.call("turn/start", {
         threadId,
         input: [{ type: "text", text: mission.prompt, text_elements: [] }],

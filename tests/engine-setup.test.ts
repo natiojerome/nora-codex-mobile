@@ -425,8 +425,9 @@ fs.appendFileSync(process.env.NORA_CALLS,JSON.stringify(m)+'\\n');
 let result={};
 if(m.method==='config/read'){result={config:JSON.parse(process.env.NORA_POLICY)};if(fs.existsSync(process.env.NORA_BAD))result.config.sandbox_mode='danger-full-access';}
 if(m.method==='thread/start'||m.method==='thread/resume')result={thread:{id:'fixture-thread'}};
+if(m.method==='thread/resume')send({method:'thread/tokenUsage/updated',params:{threadId:'fixture-thread',tokenUsage:{total:{totalTokens:500},last:{totalTokens:200}}}});
 if(m.method==='mcpServerStatus/list')result={data:[]};
-if(m.method==='turn/start'){result={turn:{id:'fixture-turn'}};setImmediate(()=>{send({method:'item/completed',params:{threadId:'fixture-thread',item:{type:'agentMessage',text:'qualified'}}});send({method:'turn/completed',params:{threadId:'fixture-thread',turn:{id:'fixture-turn',status:'completed'}}});});}
+if(m.method==='turn/start'){result={turn:{id:'fixture-turn'}};setImmediate(()=>{send({method:'thread/tokenUsage/updated',params:{threadId:'fixture-thread',tokenUsage:{total:{totalTokens:750},last:{totalTokens:250}}}});send({method:'item/completed',params:{threadId:'fixture-thread',item:{type:'agentMessage',text:'qualified'}}});send({method:'turn/completed',params:{threadId:'fixture-thread',turn:{id:'fixture-turn',status:'completed'}}});});}
 send({id:m.id,result});
 });`,
     { mode: 0o700 },
@@ -508,6 +509,13 @@ send({id:m.id,result});
     );
     await assert.rejects(() =>
       run({ threadId: "old", turnId: null, provider: "openai" }),
+    );
+    assert.deepEqual(
+      events
+        .filter((e) => typeof e.totalTokens === "number")
+        .map((e) => e.totalTokens),
+      [250, 250],
+      "Inherited resume usage must not count in the new turn",
     );
     await writeFile(bad, "synthetic");
     await assert.rejects(() => run(null));

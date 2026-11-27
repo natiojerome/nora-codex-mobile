@@ -1,4 +1,5 @@
 const paths = {
+  speaker:"m11 5-6 4H2v6h3l6 4ZM15 8a5 5 0 0 1 0 8M18 5a9 9 0 0 1 0 14",
   newchat: "m4 14 8-8 4 4-8 8-5 1ZM11 7l4 4M19 2v6M16 5h6",
   cpu: "M6 6h12v12H6ZM9 9h6v6H9ZM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4",
   puzzle:

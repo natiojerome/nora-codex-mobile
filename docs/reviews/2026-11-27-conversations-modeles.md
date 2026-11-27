@@ -21,3 +21,6 @@ Revue effectuée par l’agent d’implémentation ; aucune revue indépendante 
 - Le choix avant envoi est un brouillon de l’appareil ; il est persistant côté serveur dans chaque demande envoyée. Titres et archives restent propres à l’appareil.
 - Tarifs OpenAI et capacités non communiqués par les catalogues restent inconnus. Chaque modèle du catalogue n’a pas été appelé.
 - Les scripts de migration restent réservés aux ajouts compatibles. Une restauration destructive de base est une opération distincte, jamais automatique.
+
+## Essai natif avant publication finale
+La transcription réelle synthétique et trois tours Codex ont réussi, dont changement de modèle et bifurcation vers OpenRouter gratuit. L’essai a révélé une notification de tokens héritée lors de la reprise : elle était comptée comme usage du nouveau tour. Correction : établir la base avant `turn/start`, ignorer ces notifications préalables et prendre en compte une remise à zéro au changement de fournisseur. L’icône de lecture vocale appartient au même catalogue SVG que les autres icônes.

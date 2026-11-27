@@ -1,5 +1,8 @@
+import { DeviceAccount } from "../dist/server/modules/accounts/device-account.js";
+import { McpData } from "../dist/server/modules/remote-data/client.js";
+import { projectReadTools } from "../dist/server/modules/remote-data/tools.js";
 // Explicit, bounded native qualification. Uses the installation ChatGPT subscription only.
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { randomInt, randomUUID } from "node:crypto";
 import { loadConfig, engineOptions } from "../dist/server/app/config.js";
 import { CodexEngine } from "../dist/server/modules/engines/codex/engine.js";
@@ -114,12 +117,54 @@ if (status.providers.find((p) => p.id === "openrouter")?.connected) {
     crossProvider = true;
   }
 }
+let realMcpTool = false;
+const credential = await DeviceAccount.service(
+  "/var/lib/nora/web/account",
+  "projects",
+);
+if (credential) {
+  const data = new McpData((service) =>
+    service === "projects" ? credential : null,
+  );
+  const connected = new CodexEngine(async () => ({
+    ...(await engineOptions(config, {
+      provider: "chatgpt",
+      model: first.id,
+      effort: first.efforts.includes("low") ? "low" : first.defaultEffort,
+    })),
+    tools: projectReadTools(data),
+  }));
+  const result = await connected.execute({
+    mission: {
+      id: randomUUID(),
+      sessionId: randomUUID(),
+      workspace: "demo",
+      prompt: `Appelle nora_projects_search avec query "nora-qualification-${randomUUID()}" et limit 1, puis réponds uniquement OK. Aucun autre outil.`,
+      policy: "read-only",
+      maxAttempts: 1,
+    },
+    directory: "/srv/nora/projects/demo",
+    checkpoint: null,
+    signal: AbortSignal.timeout(90000),
+    onCheckpoint: async () => {},
+    onEvent: async (kind, data) => {
+      if (
+        kind === "engine.toolCompleted" &&
+        data.name === "nora_projects_search"
+      )
+        realMcpTool = true;
+    },
+  });
+  if (!realMcpTool || result.trim() !== "OK")
+    throw Error("Real native MCP project read not proven");
+}
 const report = {
   at: new Date().toISOString(),
   passed: true,
   provider: "chatgpt",
   paidApiCalls: 0,
-  turns: crossProvider ? 3 : 2,
+  turns: (crossProvider ? 3 : 2) + (realMcpTool ? 1 : 0),
+  realMcpProjectRead: realMcpTool,
   crossProviderFreeOnly: crossProvider,
   models: [first.id, second.id],
   dynamicToolCalls: calls,
