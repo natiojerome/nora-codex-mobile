@@ -127,3 +127,24 @@ ignorée explicitement), puis Chromium sur les quatre vues en 320×740, 360×780
 390×844, 768×1024 et 1440×900. Aucun chevauchement de l’en-tête, débordement
 ou erreur JavaScript. Retour au QG par Nora vérifié, aucun appel modèle.
 Preuves : `qualification/ui/breadcrumbs.json` et captures `*-breadcrumbs.png`.
+
+## Densité sur petits téléphones — 27 novembre
+
+À partir de la capture utilisateur, le mode téléphone (moins de 760px) réduit
+l’en-tête à 64px et la navigation à 60px. Illustration adaptée à la hauteur
+disponible, cartes et espacements réduits, bouton principal de 46px minimum.
+Les vues projets, activité, conversation et réglages suivent cette densité.
+Le texte de contenu conserve sa taille lisible ; les commandes principales
+gardent des cibles de 44px minimum. Le clavier logiciel réel reste à qualifier
+sur appareil ; le test navigateur contrôle seulement le champ focalisé.
+
+Contrôles passés : check, format:check, build, 14 tests (suite PostgreSQL
+explicitement ignorée, stockage inchangé). Après l’ajustement du dernier
+espacement sur écran court, reconstruction web et nouvelle vérification Chromium.
+Les quatre vues sont vérifiées en 320×568, 360×560, 360×648, 390×664, 390×844,
+768×1024 et 1440×900 : aucun débordement horizontal ni erreur JavaScript.
+Le raccourci d’accueil tient au-dessus du dock sans défiler sur chaque petit
+format testé ; la fin du contenu reste accessible au défilement dans chaque vue.
+Menu et fil d’Ariane sans chevauchement ; accès au champ et aux réglages vérifié.
+Preuves : `qualification/ui/compact.json` et captures `*-compact.png`.
+Aucun appel modèle, aucune modification des données ou sessions.

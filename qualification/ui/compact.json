@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-27T13:33:44.834Z",
+  "passed": true,
+  "viewports": [
+    {
+      "width": 320,
+      "height": 568,
+      "pages": 4,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 360,
+      "height": 648,
+      "pages": 4,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 360,
+      "height": 560,
+      "pages": 4,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "height": 664,
+      "pages": 4,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "pages": 4,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "pages": 4,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "pages": 4,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "errors": [],
+  "modelCalls": 0
+}

@@ -501,6 +501,213 @@ dialog li {
   overflow: hidden;
   clip-path: inset(50%);
 }
+/* Compact phone layout: spend height on content, preserve touch targets. */
+@media (max-width: 759px) {
+  header {
+    height: 64px;
+    padding: 10px 14px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1.4rem;
+  }
+  .breadcrumbs ol,
+  .current-page {
+    gap: 8px;
+  }
+  .page-chip {
+    padding: 7px 10px;
+    border-radius: 11px;
+    font-size: 0.85rem;
+  }
+  .icon-button {
+    border-radius: 14px;
+  }
+  main {
+    min-height: calc(100dvh - 64px);
+    border-radius: 22px 22px 0 0;
+    padding: 10px 14px calc(190px + env(safe-area-inset-bottom));
+  }
+  .studio {
+    height: clamp(64px, 13svh, 96px);
+    border-radius: 14px;
+  }
+  .greeting {
+    font-size: 1.5rem;
+    margin: 14px 0 6px;
+  }
+  .intro {
+    font-size: 1rem;
+    line-height: 1.4;
+    margin-bottom: 14px;
+  }
+  .summary,
+  .shortcut,
+  .mission-row {
+    gap: 10px;
+  }
+  .summary {
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .summary strong,
+  .shortcut strong {
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  .summary small,
+  .shortcut small,
+  .mission-row small {
+    font-size: 0.875rem;
+    line-height: 1.35;
+    margin-top: 4px;
+  }
+  .tile {
+    width: 36px;
+    height: 40px;
+    border-radius: 11px;
+  }
+  .tile svg {
+    width: 22px;
+    height: 22px;
+  }
+  .section-title {
+    margin: 18px 0 10px;
+  }
+  .section-title h2,
+  .project-card h2 {
+    font-size: 1rem;
+  }
+  .shortcut {
+    min-height: 44px;
+    padding: 4px 0 10px;
+  }
+  .dock {
+    bottom: calc(60px + env(safe-area-inset-bottom));
+    padding: 8px 14px 10px;
+  }
+  .voice-note {
+    font-size: 0.75rem;
+    gap: 6px;
+    padding-bottom: 6px;
+    line-height: 1.4;
+  }
+  .voice-note svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+  .primary {
+    min-height: 46px;
+    border-radius: 14px;
+    font-size: 1rem;
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  nav {
+    height: calc(60px + env(safe-area-inset-bottom));
+  }
+  nav button {
+    gap: 4px;
+    font-size: 0.75rem;
+    min-height: 44px;
+  }
+  nav button svg {
+    width: 21px;
+    height: 21px;
+  }
+  nav button[aria-current]:after {
+    bottom: 3px;
+    height: 2px;
+    width: 28px;
+  }
+  main > section:not(.welcome):not(.chat) {
+    padding-top: 8px;
+  }
+  .project-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .project-card h2 {
+    margin-top: 8px;
+  }
+  .project-card p {
+    margin: 8px 0 12px;
+    line-height: 1.4;
+  }
+  .muted {
+    margin-top: 14px;
+    line-height: 1.45;
+  }
+  .empty {
+    padding: 16px;
+    border-radius: 16px;
+    line-height: 1.45;
+  }
+  .mission-row {
+    padding: 12px 0;
+    min-height: 44px;
+  }
+  .conversation-actions {
+    padding-top: 0;
+  }
+  .chat-empty {
+    padding: 4px;
+  }
+  .chat-empty img {
+    height: 84px;
+  }
+  .chat-empty p {
+    margin: 8px 0 12px;
+    line-height: 1.45;
+  }
+  .message {
+    margin: 12px 0;
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .message p {
+    line-height: 1.45;
+  }
+  #composer {
+    gap: 6px 8px;
+  }
+  #composer textarea {
+    padding: 10px;
+    min-height: 48px;
+  }
+  dialog {
+    padding: 20px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+  #notice {
+    bottom: calc(195px + env(safe-area-inset-bottom));
+    left: 14px;
+    right: 14px;
+    padding: 12px;
+  }
+}
+@media (max-width: 759px) and (max-height: 600px) {
+  .studio {
+    height: 64px;
+  }
+  .greeting {
+    margin-top: 10px;
+    font-size: 1.375rem;
+  }
+  .intro {
+    margin-bottom: 10px;
+  }
+  .section-title {
+    margin-top: 10px;
+  }
+  .chat-empty img {
+    height: 64px;
+  }
+}
 @media (min-width: 760px) {
   header {
     height: 100px;
