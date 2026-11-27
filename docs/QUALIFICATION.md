@@ -148,3 +148,25 @@ format testé ; la fin du contenu reste accessible au défilement dans chaque vu
 Menu et fil d’Ariane sans chevauchement ; accès au champ et aux réglages vérifié.
 Preuves : `qualification/ui/compact.json` et captures `*-compact.png`.
 Aucun appel modèle, aucune modification des données ou sessions.
+
+## Clarté des actions et navigation — 27 novembre
+
+Quatre destinations accessibles directement : QG, Conversation, Projets,
+Activité. Le dock est réservé à la saisie dans une conversation connectée.
+L’accueil connecté contient une seule action principale Écrire à Nora et un
+suivi des missions. L’aperçu public explique la connexion par lien personnel
+et ne présente pas d’envoi sans session. L’espace de démonstration est nommé
+Espace de test ; les fonctions futures sont indiquées dans le menu.
+Le rendu des écrans est isolé dans apps/web/src/screens.ts ; main.ts conserve
+la navigation, les appels et les événements. Les styles devenus inutiles
+(ancienne bannière et raccourcis) sont retirés.
+
+Contrôles passés : check, format:check, build, 14 tests, PostgreSQL explicitement
+ignoré (stockage inchangé). `tests/e2e/navigation.mjs` contrôle sans appel modèle
+les parcours publics puis, si un lien QA privé est fourni sur stdin, les parcours
+connectés, le brouillon conservé et la déconnexion de cette seule session.
+Exécution réelle avec lien QA : rapport passé dans `qualification/ui/navigation.json`,
+six formats de 320×568 à 1440×900 sans débordement ni erreur JavaScript.
+Captures publiques accueil/projets et conversation connectée vide dans
+`qualification/ui/*-clarity.png`. Aucune demande envoyée ni mission modifiée.
+Les sessions utilisateur existantes restent préservées.

@@ -76,32 +76,13 @@ main {
   background: var(--paper);
   border-radius: 30px 30px 0 0;
   min-height: calc(100dvh - 90px);
-  padding: 10px 18px 260px;
+  padding: 10px 18px calc(100px + env(safe-area-inset-bottom));
 }
 main > section {
   max-width: 900px;
   margin: auto;
 }
-.studio {
-  background: linear-gradient(#f1f1e8, #e3e9de);
-  border-radius: 18px;
-  height: 118px;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-}
-.studio img {
-  max-width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
 h1,
-.greeting {
-  font-size: clamp(1.8rem, 4vw, 2.3rem);
-  letter-spacing: -0.04em;
-  margin: 23px 0 12px;
-  line-height: 1.15;
-}
 .breadcrumbs {
   min-width: 0;
 }
@@ -140,11 +121,6 @@ h1,
   line-height: 1.2;
   white-space: nowrap;
 }
-.conversation-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 10px;
-}
 main > section:not(.welcome):not(.chat) {
   padding-top: 20px;
 }
@@ -160,7 +136,6 @@ h2 {
   margin: 0 0 22px;
 }
 .summary,
-.shortcut,
 .mission-row {
   display: flex;
   align-items: center;
@@ -177,21 +152,18 @@ h2 {
 .summary > span:nth-child(2) {
   flex: 1;
 }
-.summary > svg,
-.shortcut > svg {
+.summary > svg {
   width: 20px;
   height: 20px;
   color: #7b8c85;
   flex: none;
 }
-.summary strong,
-.shortcut strong {
+.summary strong {
   font-size: 1.05rem;
   display: block;
   line-height: 1.4;
 }
 .summary small,
-.shortcut small,
 .mission-row small {
   display: block;
   font-size: 0.95rem;
@@ -218,16 +190,6 @@ h2 {
   align-items: center;
   margin: 26px 0 14px;
 }
-.section-title h1 {
-  margin: 5px 0;
-}
-.shortcut {
-  background: none;
-  padding: 6px 0 18px;
-}
-.shortcut > span:nth-child(2) {
-  flex: 1;
-}
 .dock {
   position: fixed;
   bottom: calc(76px + env(safe-area-inset-bottom));
@@ -237,19 +199,6 @@ h2 {
   padding: 12px 18px 16px;
   background: var(--paper);
   z-index: 2;
-}
-.voice-note {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 0.875rem;
-  padding: 0 0 12px;
-}
-.voice-note svg {
-  width: 18px;
-  height: 18px;
 }
 .primary {
   display: flex;
@@ -281,13 +230,6 @@ h2 {
   padding: 10px 0;
   min-height: 44px;
 }
-.eyebrow {
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin: 12px 0;
-}
 .muted {
   font-size: 0.95rem;
   color: var(--muted);
@@ -303,7 +245,7 @@ h2 {
   padding: 20px;
 }
 .project-card h2 {
-  margin-top: 12px;
+  margin: 0;
 }
 .project-card p {
   line-height: 1.5;
@@ -501,6 +443,101 @@ dialog li {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+.welcome-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 18px;
+}
+.welcome-heading h2 {
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.welcome-heading p {
+  margin: 8px 0 0;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.welcome-heading img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  flex: none;
+}
+.connection-note {
+  border: 1px solid #dcded3;
+  border-radius: 16px;
+  padding: 16px;
+}
+.connection-note h2,
+.empty h2 {
+  font-size: 1rem;
+}
+.connection-note p,
+.empty p {
+  font-size: 0.95rem;
+  color: var(--muted);
+  line-height: 1.45;
+  margin: 8px 0 14px;
+}
+.empty p:last-child {
+  margin-bottom: 0;
+}
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.secondary svg {
+  width: 18px;
+  height: 18px;
+}
+.project-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.project-state {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.conversation-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 12px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.conversation-context button {
+  font-size: 0.8125rem;
+}
+.availability {
+  border-top: 1px solid #dcded3;
+  margin-top: 20px;
+  padding-top: 4px;
+}
+.availability h3 {
+  font-size: 0.9rem;
+  margin: 16px 0 6px;
+}
+.availability p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 0;
+}
+main:has(+ .chat-dock) {
+  padding-bottom: calc(190px + env(safe-area-inset-bottom));
+}
+
 /* Compact phone layout: spend height on content, preserve touch targets. */
 @media (max-width: 759px) {
   header {
@@ -528,15 +565,7 @@ dialog li {
   main {
     min-height: calc(100dvh - 64px);
     border-radius: 22px 22px 0 0;
-    padding: 10px 14px calc(190px + env(safe-area-inset-bottom));
-  }
-  .studio {
-    height: clamp(64px, 13svh, 96px);
-    border-radius: 14px;
-  }
-  .greeting {
-    font-size: 1.5rem;
-    margin: 14px 0 6px;
+    padding: 10px 14px calc(80px + env(safe-area-inset-bottom));
   }
   .intro {
     font-size: 1rem;
@@ -544,7 +573,6 @@ dialog li {
     margin-bottom: 14px;
   }
   .summary,
-  .shortcut,
   .mission-row {
     gap: 10px;
   }
@@ -552,13 +580,11 @@ dialog li {
     border-radius: 16px;
     padding: 12px;
   }
-  .summary strong,
-  .shortcut strong {
+  .summary strong {
     font-size: 1rem;
     line-height: 1.35;
   }
   .summary small,
-  .shortcut small,
   .mission-row small {
     font-size: 0.875rem;
     line-height: 1.35;
@@ -580,24 +606,9 @@ dialog li {
   .project-card h2 {
     font-size: 1rem;
   }
-  .shortcut {
-    min-height: 44px;
-    padding: 4px 0 10px;
-  }
   .dock {
     bottom: calc(60px + env(safe-area-inset-bottom));
     padding: 8px 14px 10px;
-  }
-  .voice-note {
-    font-size: 0.75rem;
-    gap: 6px;
-    padding-bottom: 6px;
-    line-height: 1.4;
-  }
-  .voice-note svg {
-    width: 14px;
-    height: 14px;
-    flex: none;
   }
   .primary {
     min-height: 46px;
@@ -612,6 +623,7 @@ dialog li {
   nav button {
     gap: 4px;
     font-size: 0.75rem;
+    min-width: 0;
     min-height: 44px;
   }
   nav button svg {
@@ -630,9 +642,6 @@ dialog li {
     padding: 14px;
     border-radius: 16px;
   }
-  .project-card h2 {
-    margin-top: 8px;
-  }
   .project-card p {
     margin: 8px 0 12px;
     line-height: 1.4;
@@ -649,9 +658,6 @@ dialog li {
   .mission-row {
     padding: 12px 0;
     min-height: 44px;
-  }
-  .conversation-actions {
-    padding-top: 0;
   }
   .chat-empty {
     padding: 4px;
@@ -691,13 +697,6 @@ dialog li {
   }
 }
 @media (max-width: 759px) and (max-height: 600px) {
-  .studio {
-    height: 64px;
-  }
-  .greeting {
-    margin-top: 10px;
-    font-size: 1.375rem;
-  }
   .intro {
     margin-bottom: 10px;
   }
@@ -716,7 +715,7 @@ dialog li {
   main {
     margin-left: 180px;
     border-radius: 30px 0 0 0;
-    padding: 25px 40px 220px;
+    padding: 25px 40px 50px;
     min-height: calc(100dvh - 100px);
   }
   nav {
@@ -753,9 +752,6 @@ dialog li {
     margin-left: auto;
     margin-right: auto;
   }
-  .studio {
-    height: 180px;
-  }
   .welcome {
     max-width: 760px;
   }
@@ -767,9 +763,6 @@ dialog li {
   }
   .primary {
     max-width: 900px;
-  }
-  h1 {
-    margin-top: 28px;
   }
   .summary {
     padding: 24px;

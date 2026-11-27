@@ -13,6 +13,8 @@ Jérôme retient le 26 novembre 2026 la direction « QG studio » de la planche 
 
 Le dossier de référence est maintenant `design/interfaces-detaillees/README.md` : 108 écrans individuels (100 mobiles, 4 tablette, 4 ordinateur), bibliothèque de composants, parcours illustrés, PDF et archive des images. Les composants communs sont rendus dans des cadres exacts : téléphone 390 × 844 CSS px, rendu à 2×. Les anciens storyboards restent des explorations historiques. Les images illustrent le comportement attendu ; elles ne qualifient pas l’intégration au moteur et ne constituent pas une application publiée.
 
+Les actions doivent annoncer leur effet : navigation directe QG / Conversation / Projets / Activité, une seule action principale pour écrire, état de connexion explicite. L’aperçu public n’affiche pas de formulaire d’envoi inutilisable. Les fonctions à venir sont décrites dans le menu, sans bandeau fixe occupant la place du contenu.
+
 Sur petit téléphone, la densité doit permettre de voir les actions utiles malgré les barres du navigateur : en-tête et navigation compacts, illustration secondaire, espacements réduits, texte lisible et cibles tactiles conservées.
 
 La voix est l’entrée principale. Nora déduit le contexte utile, prépare et exécute les actions réversibles déjà autorisées, choisit les agents et modèles, puis présente un résultat vérifié. L’écriture, les formulaires, les réglages et les switches restent disponibles en secours. Les mêmes actions et droits s’appliquent aux deux modalités. Demander uniquement les précisions réellement manquantes. Une coupure conserve le brouillon et le contexte ; une issue externe inconnue exige une réconciliation avant tout rejeu.
