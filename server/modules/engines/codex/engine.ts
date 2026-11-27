@@ -14,8 +14,13 @@ export const codexCapabilities = {
   nativeSubagents: false,
   interactiveApprovals: false,
 } as const;
+export interface RecoveredHistory {
+  exchanges: { user: string; assistant: string }[];
+  truncated: boolean;
+}
 export interface CodexOptions extends Omit<RpcOptions, "cwd" | "args"> {
   tools?: import("../../../contracts/agent-tool.js").AgentTool[];
+  recoverHistory?: () => Promise<RecoveredHistory>;
   model?: string;
   provider?: string;
   instructions: string;
@@ -60,10 +65,17 @@ export class CodexEngine implements Engine {
     const permissions = options.protectedHome
       ? executionPermissions(options.protectedHome, mission.policy)
       : null;
+    const recover =
+      !!permissions &&
+      !!input.checkpoint &&
+      (!input.checkpoint.permissionProfile ||
+        input.checkpoint.recoveryPending === true) &&
+      !!options.recoverHistory;
     if (
       permissions &&
       input.checkpoint &&
-      input.checkpoint.permissionProfile !== permissions.name
+      input.checkpoint.permissionProfile !== permissions.name &&
+      !recover
     )
       throw new DomainError(
         "UNSUPPORTED",
@@ -287,29 +299,38 @@ export class CodexEngine implements Engine {
         ...(options.provider ? { modelProvider: options.provider } : {}),
         excludeTurns: true,
       };
-      const response = input.checkpoint
-        ? await rpc.call(fork ? "thread/fork" : "thread/resume", {
-            ...common,
-            threadId: input.checkpoint.threadId,
-          })
-        : await rpc.call("thread/start", {
-            ...common,
-            ...(options.tools?.length
-              ? {
-                  dynamicTools: options.tools.map(
-                    ({ name, description, inputSchema }) => ({
-                      name,
-                      description,
-                      inputSchema,
-                    }),
-                  ),
-                }
-              : {}),
-          });
+      const recovered = recover ? await options.recoverHistory!() : null;
+      if (recovered)
+        await input.onEvent("engine.historyRestored", {
+          sourceThreadId: input.checkpoint?.threadId,
+          exchanges: recovered.exchanges.length,
+          truncated: recovered.truncated,
+        });
+      const response =
+        input.checkpoint && !recover
+          ? await rpc.call(fork ? "thread/fork" : "thread/resume", {
+              ...common,
+              threadId: input.checkpoint.threadId,
+            })
+          : await rpc.call("thread/start", {
+              ...common,
+              ...(options.tools?.length
+                ? {
+                    dynamicTools: options.tools.map(
+                      ({ name, description, inputSchema }) => ({
+                        name,
+                        description,
+                        inputSchema,
+                      }),
+                    ),
+                  }
+                : {}),
+            });
       threadId = threadResponse.parse(response).thread.id;
       await input.onCheckpoint({
         threadId,
         turnId: null,
+        ...(recover ? { recoveryPending: true } : {}),
         ...(permissions ? { permissionProfile: permissions.name } : {}),
         ...(options.provider ? { provider: options.provider } : {}),
         ...(options.model ? { model: options.model } : {}),
@@ -341,7 +362,18 @@ export class CodexEngine implements Engine {
       turnRequested = true;
       const started = await rpc.call("turn/start", {
         threadId,
-        input: [{ type: "text", text: mission.prompt, text_elements: [] }],
+        input: [
+          {
+            type: "text",
+            text: recovered
+              ? "Historique terminé de cette conversation Nora, restauré depuis ses messages :\n" +
+                JSON.stringify(recovered.exchanges) +
+                "\n\nNouvelle demande de l’utilisateur :\n" +
+                mission.prompt
+              : mission.prompt,
+            text_elements: [],
+          },
+        ],
         cwd: directory,
         approvalPolicy: "never",
         ...(permissions ? {} : { sandboxPolicy }),

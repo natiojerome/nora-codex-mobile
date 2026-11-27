@@ -181,7 +181,13 @@ export const historyErrors = new Map<
 >();
 export const progress = new Map<
   string,
-  { after: number; text: string; tokens: number | null; done: boolean }
+  {
+    after: number;
+    text: string;
+    tokens: number | null;
+    done: boolean;
+    restored?: { exchanges: number; truncated: boolean };
+  }
 >();
 export async function loadProgress() {
   const missions = state.missions
@@ -189,7 +195,9 @@ export async function loadProgress() {
     .slice(-3);
   await Promise.allSettled(
     missions.map(async (m) => {
-      const value = progress.get(m.id) ?? {
+      const value: NonNullable<ReturnType<typeof progress.get>> = progress.get(
+        m.id,
+      ) ?? {
         after: 0,
         text: "",
         tokens: null,
@@ -205,6 +213,11 @@ export async function loadProgress() {
         nextAfter: number | null;
       }>("/missions/" + m.id + "/events?after=" + value.after);
       for (const event of page.items) {
+        if (event.kind === "engine.historyRestored")
+          value.restored = {
+            exchanges: Number(event.data.exchanges ?? 0),
+            truncated: event.data.truncated === true,
+          };
         value.after = Math.max(value.after, event.sequence);
         if (event.kind === "engine.text" && typeof event.data.text === "string")
           value.text = event.data.text;

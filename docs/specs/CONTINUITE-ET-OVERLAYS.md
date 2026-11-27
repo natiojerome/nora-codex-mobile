@@ -14,3 +14,6 @@ Session : id/workspace/title/engine/createdAt/updatedAt. Engine = provider/model
 
 ## Réception
 Deux messages après rechargement restent dans le même fil et produisent une seule conversation ; un fil sans message est visible et réouvrable depuis un autre navigateur ; titre et modèle persistent côté serveur ; le QG propose Reprendre quand un fil existe ; chaque action d’édition ouvre un dialog visible sur 320×568 avec validation accessible et aucun formulaire ajouté sous une liste. Connexion fournisseur et choix du défaut sont explicitement séparés. Aucun changement de connexion ou de modèle n’envoie de demande au LLM.
+
+## Reprise des anciens checkpoints
+Trois fils existants n’ont pas de profil de permissions enregistré et restent refusés par l’ancien adaptateur. Ne pas reprendre ce thread natif avec ses anciennes permissions. Au prochain message, démarrer un thread neuf avec le profil actuel validé et restaurer les échanges terminés depuis la base Nora, sans changer l’identifiant public de la conversation. Historique borné à 32 échanges / 64 000 caractères ; troncature explicite dans l’événement. Garder un indicateur de restauration en attente dans le checkpoint jusqu’à l’accusé de réception du tour, pour résister à une coupure avant son démarrage. Les profils nommés divergents restent refusés. Aucun accès aux anciennes commandes ou aux identifiants.

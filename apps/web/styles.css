@@ -2024,3 +2024,11 @@ html[data-motion="reduced"] *:after {
   white-space: nowrap;
   margin-top: 5px;
 }
+
+.history-restored {
+  display: block;
+  white-space: normal;
+  font-size: 10px;
+  color: #877398;
+  margin-bottom: 8px;
+}

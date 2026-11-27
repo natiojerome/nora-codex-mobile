@@ -47,7 +47,33 @@ export async function composeWorker(config: Config) {
     throw new Error("Configure both engine UID and GID");
   const data = composeData(config),
     engine = new CodexEngine(async (mission) => {
-      const options = await engineOptions(config, mission.engine);
+      const options = {
+        ...(await engineOptions(config, mission.engine)),
+        recoverHistory: async () => {
+          const page = await data.store.list(undefined, 100, mission.sessionId);
+          const previous = page.items
+            .filter(
+              (m) =>
+                m.id !== mission.id &&
+                m.status === "succeeded" &&
+                m.result !== null &&
+                m.createdAt <= mission.createdAt,
+            )
+            .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+          const exchanges: { user: string; assistant: string }[] = [];
+          let characters = 0;
+          for (const m of [...previous].reverse()) {
+            const size = m.prompt.length + (m.result?.length ?? 0);
+            if (exchanges.length >= 32 || characters + size > 64000) break;
+            exchanges.unshift({ user: m.prompt, assistant: m.result! });
+            characters += size;
+          }
+          return {
+            exchanges,
+            truncated: !!page.nextAfter || exchanges.length < previous.length,
+          };
+        },
+      };
       const folder = process.env.NORA_WEB_STATE ?? "/var/lib/nora/web";
       const policy = await new LocalMcpPolicy(
         path.join(folder, "mcp-policy.json"),
@@ -58,10 +84,10 @@ export async function composeWorker(config: Config) {
         "projects",
       );
       if (!credential) return options;
-      const data = new McpData((service) =>
+      const remoteData = new McpData((service) =>
         service === "projects" ? credential : null,
       );
-      const tools = projectReadTools(data);
+      const tools = projectReadTools(remoteData);
       return { ...options, tools };
     });
   const worker = new Worker(data.store, engine, data.workspaces, {

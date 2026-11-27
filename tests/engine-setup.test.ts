@@ -397,11 +397,12 @@ import {
   checkExecutionPermissions,
 } from "../server/modules/engines/codex/permissions.js";
 import type { EngineCheckpoint, Mission } from "../server/contracts/mission.js";
-test("Worker uses fresh selections and protected native profiles; refuses weaker or legacy resume policies", async () => {
+test("Worker keeps protected profiles and restores legacy messages without resuming old permissions", async () => {
   const folder = await mkdtemp(path.join(os.tmpdir(), "nora-engine-policy-"));
   const command = path.join(folder, "codex-fixture"),
     calls = path.join(folder, "calls.jsonl"),
-    bad = path.join(folder, "bad-policy");
+    bad = path.join(folder, "bad-policy"),
+    rejectTurn = path.join(folder, "reject-turn");
   const permission = executionPermissions(
     path.join(folder, "codex"),
     "read-only",
@@ -427,12 +428,14 @@ if(m.method==='config/read'){result={config:JSON.parse(process.env.NORA_POLICY)}
 if(m.method==='thread/start'||m.method==='thread/resume')result={thread:{id:'fixture-thread'}};
 if(m.method==='thread/resume')send({method:'thread/tokenUsage/updated',params:{threadId:'fixture-thread',tokenUsage:{total:{totalTokens:500},last:{totalTokens:200}}}});
 if(m.method==='mcpServerStatus/list')result={data:[]};
+if(m.method==='turn/start'&&fs.existsSync(process.env.NORA_REJECT_TURN)){send({id:m.id,error:{message:'synthetic turn rejection'}});return;}
 if(m.method==='turn/start'){result={turn:{id:'fixture-turn'}};setImmediate(()=>{send({method:'thread/tokenUsage/updated',params:{threadId:'fixture-thread',tokenUsage:{total:{totalTokens:750},last:{totalTokens:250}}}});send({method:'item/completed',params:{threadId:'fixture-thread',item:{type:'agentMessage',text:'qualified'}}});send({method:'turn/completed',params:{threadId:'fixture-thread',turn:{id:'fixture-turn',status:'completed'}}});});}
 send({id:m.id,result});
 });`,
     { mode: 0o700 },
   );
-  let selected = "fixture-small";
+  let selected = "fixture-small",
+    legacyRecovery = false;
   const events: Record<string, unknown>[] = [],
     checkpoints: EngineCheckpoint[] = [];
   const engine = new CodexEngine(async () => ({
@@ -442,10 +445,21 @@ send({id:m.id,result});
       NORA_CALLS: calls,
       NORA_POLICY: JSON.stringify(config),
       NORA_BAD: bad,
+      NORA_REJECT_TURN: rejectTurn,
     },
     timeoutMs: 1000,
     maxFrameBytes: 100000,
     provider: "openai",
+    ...(legacyRecovery
+      ? {
+          recoverHistory: async () => ({
+            exchanges: [
+              { user: "Ancienne demande", assistant: "Ancienne réponse" },
+            ],
+            truncated: false,
+          }),
+        }
+      : {}),
     model: selected,
     effort: "low",
     instructions: "synthetic",
@@ -517,13 +531,43 @@ send({id:m.id,result});
       [250, 250],
       "Inherited resume usage must not count in the new turn",
     );
+    legacyRecovery = true;
+    assert.equal(
+      await run({ threadId: "old", turnId: null, provider: "openai" }),
+      "qualified",
+    );
+    assert.equal(checkpoints.at(-2)?.recoveryPending, true);
+    assert.equal(checkpoints.at(-1)?.recoveryPending, undefined);
+    const restoredCalls = (await readFile(calls, "utf8"))
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    assert.equal(
+      restoredCalls.filter((m) => m.method === "thread/resume").length,
+      1,
+      "Legacy recovery must start a fresh protected thread, never resume the old one",
+    );
+    assert(
+      JSON.stringify(
+        restoredCalls.filter((m) => m.method === "turn/start").at(-1),
+      ).includes("Ancienne réponse"),
+    );
+    await writeFile(rejectTurn, "synthetic");
+    await assert.rejects(() =>
+      run({ threadId: "old", turnId: null, provider: "openai" }),
+    );
+    const interrupted = checkpoints.at(-1)!;
+    assert.equal(interrupted.recoveryPending, true);
+    await rm(rejectTurn);
+    assert.equal(await run(interrupted), "qualified");
+    assert.equal(checkpoints.at(-1)?.recoveryPending, undefined);
     await writeFile(bad, "synthetic");
     await assert.rejects(() => run(null));
     const rejected = (await readFile(calls, "utf8"))
       .trim()
       .split("\n")
       .map((s) => JSON.parse(s) as { method?: string });
-    assert.equal(rejected.filter((m) => m.method === "turn/start").length, 2);
+    assert.equal(rejected.filter((m) => m.method === "turn/start").length, 5);
   } finally {
     await rm(folder, { recursive: true, force: true });
   }

@@ -48,6 +48,7 @@ export interface Mission extends MissionInput {
   updatedAt: string;
 }
 export interface EngineCheckpoint {
+  recoveryPending?: boolean;
   permissionProfile?: string;
   provider?: string;
   model?: string;

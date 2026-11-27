@@ -386,6 +386,7 @@ test(
           await store.checkpoint(claim, {
             threadId: "persisted",
             turnId: null,
+            recoveryPending: true,
           });
           await store.finish(claim, {
             status: "succeeded",
@@ -393,6 +394,23 @@ test(
           });
           const restarted = createStore(pool, 1);
           assert.equal((await restarted.get(m.id)).result, "persisted answer");
+          await service.submit(randomUUID(), {
+            ...defaults,
+            sessionId: m.sessionId,
+          });
+          const resumed = await restarted.claim("restored", 1, 30);
+          assert(resumed);
+          assert.equal(resumed.checkpoint?.recoveryPending, true);
+          await restarted.checkpoint(resumed, {
+            threadId: "fresh-protected",
+            turnId: "confirmed",
+            permissionProfile: "nora_read_only",
+          });
+          await restarted.finish(resumed, {
+            status: "succeeded",
+            result: "history restored",
+          });
+
           const first = await restarted.events(m.id, 0, 2);
           assert.equal(first.items.length, 2);
           assert(first.nextAfter);
