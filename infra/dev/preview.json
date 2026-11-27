@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-27T08:50:34.627734+00:00",
+  "domain": "dev.natio.re",
+  "ipv4": "2.29.218.6",
+  "dnsType": "A",
+  "ttl": 300,
+  "ovhRecordId": 5452014542,
+  "dnsOperationId": "d71963db-d2c3-450a-bc4b-5fddebc6d78c",
+  "operationStatus": "succeeded",
+  "authoritativeDnsVerified": true,
+  "publicResolversVerified": [
+    "1.1.1.1",
+    "8.8.8.8"
+  ],
+  "httpsStatus": 200,
+  "tlsVerification": "Default curl trust store; no insecure flag",
+  "httpStatus": 308,
+  "httpRedirect": "https://dev.natio.re/",
+  "caddyServiceActive": true,
+  "caddyAdminLoopbackOnly": true,
+  "robots": "noindex, nofollow",
+  "cacheControl": "no-store",
+  "publishedContent": "Plain-text placeholder only; UI implementation pending",
+  "sshVerifiedAfterSetup": true
+}

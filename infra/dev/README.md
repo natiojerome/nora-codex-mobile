@@ -29,7 +29,8 @@ Git, répertoire de projet, swap et UFW en préservant les ports SSH détectés.
 SHA256 est épinglé ; ce n’est pas l’installateur général du produit.
 Les futurs services devront résoudre le binaire Node sous `/usr/local/bin`.
 
-Nora complète, Docker, Codex et Caddy restent à installer. Aucun compte ou session
+Nora complète, Docker et Codex restent à installer. Caddy est maintenant installé
+pour le domaine de validation. Aucun compte ou session
 fournisseur LLM n’a été copié implicitement.
 
 ## Cible technique proposée
@@ -77,3 +78,23 @@ ignorée sans base de test : elle ne fait pas partie de ce résultat.
 Après ces contrôles : environ 14 Go libres, swap utilisé nul. Cela qualifie le
 build et ces tests légers sur 1 Go ; pas la pile complète avec PostgreSQL,
 Codex et plusieurs agents. Ne pas déduire une capacité de charge de ce résultat.
+
+## Domaine de validation UI
+
+**https://dev.natio.re** pointe sur ce serveur via une entrée A OVH à TTL300.
+Ce sera l’adresse partagée de revue de l’interface Neo Nora, sur téléphone,
+tablette et navigateur. Elle affiche actuellement un message d’accueil texte ;
+aucune application ni galerie d’images n’a été publiée implicitement.
+
+`enable-preview.sh` installe Caddy depuis son dépôt stable officiel et ajoute
+un fichier de site séparé, en conservant la configuration initiale. Caddy est
+natif et gère HTTPS. Vérification externe : HTTP200 en HTTPS avec validation
+TLS normale, redirection HTTP308, résolution autoritaire et via deux résolveurs
+publics. Voir `preview.json`. Le frontend remplacera ensuite ce placeholder.
+
+Le site envoie `noindex, nofollow` et `no-store` ; ces en-têtes ne constituent
+pas une authentification. Ne jamais publier secrets, sessions ou informations
+réelles privées dans les futures versions de démonstration publiques.
+L’API Nora n’est pas exposée par cette configuration. Le port admin Caddy2019
+reste en loopback. Les futurs MCP de mutation ne sont pas impliqués ni qualifiés
+par ce déploiement manuel.

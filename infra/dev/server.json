@@ -32,7 +32,7 @@
   "node": "v24.22.3",
   "applicationInstalled": false,
   "dockerInstalled": false,
-  "caddyInstalled": false,
+  "caddyInstalled": true,
   "codexInstalled": false,
   "verifiedAt": "2026-11-27T08:36:08.769396+00:00",
   "repositoryCopied": true,
@@ -47,5 +47,10 @@
     "skipReason": "PostgreSQL suite requires Docker and is explicitly excluded from ordinary unit tests"
   },
   "freeDiskAfterBuildGiBApprox": 14,
-  "swapUsedAfterBuildBytes": 0
+  "swapUsedAfterBuildBytes": 0,
+  "caddyVersion": "2.11.9",
+  "previewDomain": "dev.natio.re",
+  "previewUrl": "https://dev.natio.re",
+  "previewPlaceholderOnline": true,
+  "frontendImplemented": false
 }

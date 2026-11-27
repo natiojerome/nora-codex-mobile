@@ -5,6 +5,12 @@ skills locaux, moteur derrière un adaptateur. **Version 0.1 : backend fonctionn
 interfaces web/mobile encore à réaliser.** Les 108 écrans validés sont conservés
 dans [le dossier design](design/interfaces-detaillees/README.md).
 
+## Environnement de validation UI
+
+[dev.natio.re](https://dev.natio.re) sur le serveur dédié nora-dev : HTTPS vérifié,
+message d’accueil temporaire. Le frontend Neo Nora reste à implémenter.
+[Configuration et preuves](infra/dev/README.md).
+
 ## Architecture et premier lot MCP locaux
 
 - [Structure complète retenue](docs/architecture/STRUCTURE.md).
