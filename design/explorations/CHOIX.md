@@ -132,3 +132,10 @@ Jérôme rejette le style et relève encore alignements/espacements. Audit navig
 confirme notamment une gouttière divergente de4px et un décalage de2px dans le
 composeur à390px. Voir impulsion/README.md et qualification/ui/impulsion/geometry-review.json.
 Ne pas considérer les tests fonctionnels/sans overflow comme validation esthétique.
+
+## 28 novembre — changer d’univers, Circuit en vue unique
+Jérôme confirme ne plus vouloir l’esthétique Aurore. Circuit propose une petite
+console claire, bandeau intégré, posts sans bulles et cassette tactile ; avatars
+conservés. Une seule vue est travaillée avant déclinaison. Axes et hauteurs
+mesurés à six formats/hauteurs, contrôles48px et mêmes coordonnées.
+Prototype isolé /lab/circuit/, aucun backend, direction non approuvée.

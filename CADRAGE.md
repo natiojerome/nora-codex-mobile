@@ -333,3 +333,10 @@ Prototype Impulsion isolé publié sur /lab/impulsion/, captures du même HTML/C
 police auto-hébergée et avatars conservés. Tests sur cinq formats, contrôle HTTPS
 avec empreintes des ressources et zéro API. Direction non encore approuvée.
 Produit actuel conservé bit à bit. Voir design/explorations/impulsion/README.md.
+
+## Autre univers confirmé — Circuit
+Jérôme choisit explicitement de changer d’univers, Aurore écartée. Circuit est
+une seule vue de conversation HTML/CSS avec géométrie mesurée avant captures :
+axes communs et entrée/micro48px, menu/dialogs, prototypes de modèles/dictée.
+Aucun changement du produit raccordé ; retour artistique attendu.
+Sources design/explorations/circuit ; preuves qualification/ui/circuit.
