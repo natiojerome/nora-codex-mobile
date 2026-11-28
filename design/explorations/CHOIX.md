@@ -109,3 +109,8 @@ headers compacts, titres moins dominants, sous-titres (fil puis dossier), menu
 à revoir et d’autres alternatives Nora. Réponse en images dans aurore-v2/INDEX.md.
 Six incarnations supplémentaires ; aucune choisie implicitement. Menu v2 proposé
 en overlay regroupé navigation / Avec Nora / Configuration. Pas de code produit.
+
+## Aurore v2 appréciée ; Aube à harmoniser
+Jérôme : design nickel ; Aube magnifique mais en décalage avec le groupe et
+l’interface. Trois harmonisations proposées, sans choix implicite :
+../identite-aube/README.md. Les onze autres personnages restent inchangés.
