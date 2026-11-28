@@ -75,3 +75,12 @@ aux travailleurs. Réglages avancés conservés. Contrat canonique dans
 ../../docs/specs/INTERLOCUTRICE-UNIQUE.md. Deux planches dans aparte/, concept
 uniquement. Les sélecteurs de destinataire des anciennes images ne sont plus
 à reprendre dans la cible, même si leur style reste une option conservée.
+
+
+## Aparté apprécié ; identités v1 puis Clair
+Jérôme apprécie fortement l’interaction avec Nora et le suivi des projets dans
+Aparté, mais trouve la composition chargée. Il demande de définir d’abord les
+noms/rôles/portraits/icônes. Référence de travail dans ../identite-v1, six profils
+non limitatifs ; Nora garde le portrait approuvé. Clair allège les écrans et range
+les options dans un panneau. Une charte et une nouvelle planche, pas de démo ou
+transposition approuvée. Nora reste l’unique interlocutrice.

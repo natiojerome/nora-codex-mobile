@@ -31,3 +31,9 @@ Vérifier qu’un clic Reprendre garde le fil et le projet, et que le réglage d
 porte bien sur Nora/le fil ou le défaut, pas implicitement sur un exécutant.
 La miniature d’aperçu n’est pas une approbation de son propre menu. La composition
 et les arrondis restent à éprouver sur téléphone. Aucune validation finale déduite.
+
+
+## Retour de Jérôme — 28 novembre 2026
+Direction fortement appréciée : interactions avec Nora et suivi des projets.
+L’interface paraît trop chargée. Définir d’abord la charte de Nora et des agents,
+puis alléger ; références proposées dans design/identite-v1 et la piste Clair.
