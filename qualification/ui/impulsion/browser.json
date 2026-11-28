@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-28T12:45:57.605Z",
+  "passed": true,
+  "prototype": true,
+  "source": "actual HTML/CSS",
+  "apiCalls": 0,
+  "errors": [],
+  "checks": {
+    "fixedChromeAndComposerFiveViewports": true,
+    "overlayKeepsDraftAndFocusTrap": true,
+    "modelsAndLongTitle": true,
+    "simulatedVoiceExplicitAndDraftRetained": true,
+    "projectSearchAndFilters": true
+  },
+  "screens": [
+    "qualification/ui/impulsion/today-320.png",
+    "qualification/ui/impulsion/conversation-320.png",
+    "qualification/ui/impulsion/projects-320.png",
+    "qualification/ui/impulsion/team-320.png",
+    "qualification/ui/impulsion/today-390.png",
+    "qualification/ui/impulsion/conversation-390.png",
+    "qualification/ui/impulsion/projects-390.png",
+    "qualification/ui/impulsion/team-390.png"
+  ]
+}

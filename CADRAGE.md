@@ -325,3 +325,11 @@ créant un fil durable isolé. Pas de métriques inventées ni boutons de foncti
 non raccordées. Déployé sur dev.natio.re, ancien produit et labs conservés.
 Contrat : docs/specs/IMPLEMENTATION-AURORE.md ; auto-revue :
 docs/reviews/REVUE-AURORE.md ; preuves déployées : qualification/ui/aurore/live.json.
+
+## Impulsion — proposition codée avant les captures
+Après rejet du rendu Aurore (écarts visuels/alignements/espacements), Jérôme
+demande un nouveau design futuriste pratique et fun réellement implémentable.
+Prototype Impulsion isolé publié sur /lab/impulsion/, captures du même HTML/CSS,
+police auto-hébergée et avatars conservés. Tests sur cinq formats, contrôle HTTPS
+avec empreintes des ressources et zéro API. Direction non encore approuvée.
+Produit actuel conservé bit à bit. Voir design/explorations/impulsion/README.md.

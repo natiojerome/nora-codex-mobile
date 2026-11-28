@@ -119,3 +119,10 @@ l’interface. Trois harmonisations proposées, sans choix implicite :
 Jérôme valide la 2 Synthétique d’Aube harmonisée. Aurore v2 reste validée.
 Fidélité d’implémentation et faisabilité web exigées dès la proposition :
 ../../docs/specs/FIDELITE-DESIGN-WEB.md. Les exports dédiés restent à produire.
+
+## 28 novembre — rendu Aurore rejeté ; Impulsion construit avant captures
+Jérôme juge le HTML trop éloigné de la maquette et relève alignements/espacements.
+Il demande un autre design futuriste, pratique, fun et réellement implémentable.
+Impulsion est une proposition isolée HTML/CSS d’abord, puis captures du code,
+à /lab/impulsion/. Nora Synthétique conservée. Produit raccordé inchangé,
+aucune approbation de la nouvelle direction présumée. Voir impulsion/README.md.
