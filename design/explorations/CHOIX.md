@@ -102,3 +102,10 @@ titres, recherche et filtres fixes sur téléphone deviennent une exigence.
 Six alternatives pour une seule Nora et huit vues Aurore sont proposées en images,
 sans choix implicite de remplacement et sans modification du produit.
 Voir aurore/INDEX.md.
+
+## 28 novembre — Aurore fortement appréciée, compacité et menu
+Jérôme aime vraiment beaucoup Aurore : conserver le style. Il demande des
+headers compacts, titres moins dominants, sous-titres (fil puis dossier), menu
+à revoir et d’autres alternatives Nora. Réponse en images dans aurore-v2/INDEX.md.
+Six incarnations supplémentaires ; aucune choisie implicitement. Menu v2 proposé
+en overlay regroupé navigation / Avec Nora / Configuration. Pas de code produit.

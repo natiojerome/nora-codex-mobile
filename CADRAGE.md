@@ -305,3 +305,9 @@ nouvelle direction Aurore plus futuriste mais claire. Sur mobile, groupe supéri
 fixe avec titre, recherche et filtres ; contenu seul défilant, compositeur fixe
 en bas. Comportement clavier et petits écrans à qualifier avant code.
 Maquettes : design/explorations/aurore/INDEX.md.
+
+## Aurore appréciée — en-têtes et menu à affiner
+Jérôme aime vraiment beaucoup Aurore, demande uniquement compacité des headers,
+titres moins dominants, sous-titres et menu revu. Conversation en titre, dossier
+en sous-titre ; recherche/filtres restent fixes. Autres alternatives Nora encore
+ouvertes. Révision en images : design/explorations/aurore-v2/INDEX.md.
