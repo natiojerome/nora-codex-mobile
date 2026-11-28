@@ -1,3 +1,4 @@
+import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 // Inline account browser qualification: no portal tab, password persistence or model call.
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
@@ -7,7 +8,7 @@ const dist = path.resolve("apps/web/dist");
 const server = createServer(async (req, res) => {
   try {
     const p = new URL(req.url, "http://localhost").pathname;
-    const file = path.resolve(dist, "." + (p === "/" ? "/index.html" : p));
+    const file = path.resolve(dist, "." + fixturePath(p));
     if (!file.startsWith(dist + path.sep)) return res.writeHead(403).end();
     res.setHeader(
       "Content-Type",

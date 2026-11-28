@@ -11,6 +11,8 @@ dev.natio.re {
   }
   handle {
     root * /var/www/neo-nora
+    @product path / /connexion /configuration /recherche /menu /projets /projets/* /conversations /conversations/* /conversation /nouvelle-conversation /runs /runs/* /reglages /reglages/* /prompts /prompts/* /connexions /agents /lien-expire
+    rewrite @product /index.html
     file_server
   }
 }

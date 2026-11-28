@@ -1,5 +1,6 @@
 import { state } from "./state.js";
 import { canonicalId, liveIds, aliases } from "./catalog.js";
+import { paths, matchPath } from "./route-paths.js";
 export interface Route {
   id: string;
   design: boolean;
@@ -9,21 +10,35 @@ export interface Route {
   project: string | undefined;
   shared: string | undefined;
 }
+const uuid = (value: string | null | undefined) =>
+  value &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+    ? value
+    : undefined;
+const queryNames: Record<string, string> = {
+  session: "conversation",
+  mission: "run",
+  project: "projet",
+  prompt: "prompt",
+  shared: "partage",
+};
 export function route(): Route {
-  const hash = location.hash.slice(1);
-  const [path, search = ""] = hash.split("?");
-  const query = new URLSearchParams(search);
-  const id = path?.replace(/^\//, "") ?? "S003";
-  const uuid = (value: string | null) =>
-    value && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
+  const legacy = /^#\/?S\d{3}(?:\?|$)/.test(location.hash);
+  const [oldPath, oldQuery = ""] = location.hash.slice(1).split("?");
+  const matched = legacy ? null : matchPath(location.pathname);
+  const q = new URLSearchParams(legacy ? oldQuery : location.search);
+  const get = (key: string) =>
+    matched?.params[key] ?? q.get(queryNames[key]!) ?? q.get(key);
   return {
-    id: canonicalId(id),
+    id: legacy
+      ? canonicalId(oldPath!.replace(/^\//, ""))
+      : (matched?.id ?? "S003"),
     design: false,
-    mission: uuid(query.get("mission")),
-    session: uuid(query.get("session")),
-    prompt: query.get("prompt") ?? undefined,
-    project: uuid(query.get("project")),
-    shared: uuid(query.get("shared")),
+    session: uuid(get("session")),
+    mission: uuid(get("mission")),
+    project: uuid(get("project")),
+    prompt: uuid(get("prompt")),
+    shared: uuid(get("shared")),
   };
 }
 export function href(
@@ -33,7 +48,7 @@ export function href(
   if (!liveIds.has(id) && !aliases[id])
     throw Error("Unavailable product destination: " + id);
   id = canonicalId(id);
-  const q = new URLSearchParams();
+  const values = { ...params };
   if (
     [
       "S021",
@@ -48,17 +63,66 @@ export function href(
       "S128",
     ].includes(id) &&
     state.session &&
-    !params.session
+    !values.session
   )
-    q.set("session", state.session);
-
-  for (const [key, value] of Object.entries(params))
-    if (value) q.set(key, value);
-  return `#/${id}${q.size ? "?" + q : ""}`;
+    values.session = state.session;
+  let path = paths[id]!;
+  const used = new Set<string>();
+  if (id === "S021" && !values.session) path = "/conversation";
+  path = path.replace(/:([a-z]+)/g, (_, key: string) => {
+    used.add(key);
+    return encodeURIComponent(values[key] ?? "selection");
+  });
+  const q = new URLSearchParams();
+  for (const [key, value] of Object.entries(values))
+    if (value && !used.has(key) && queryNames[key])
+      q.set(queryNames[key]!, value);
+  return path + (q.size ? "?" + q : "");
+}
+export function normalizeLocation() {
+  const r = route(),
+    url = href(r.id, {
+      session: r.session,
+      mission: r.mission,
+      project: r.project,
+      prompt: r.prompt,
+      shared: r.shared,
+    });
+  if (location.pathname + location.search + location.hash !== url)
+    history.replaceState(history.state, "", url);
+}
+function visit(url: string) {
+  if (location.pathname + location.search === url && !location.hash) return;
+  history.pushState({ nora: true }, "", url);
+  window.dispatchEvent(new Event("nora-routechange"));
 }
 export function go(
   id: string,
   params: Record<string, string | undefined> = {},
 ) {
-  location.hash = href(id, params).slice(1);
+  visit(href(id, params));
+}
+export function initRouter(onNavigate: () => void) {
+  window.addEventListener("popstate", onNavigate);
+  window.addEventListener("nora-routechange", onNavigate);
+  // Registered after action delegation: data-action links are already handled there.
+  document.addEventListener("click", (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const a = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
+    if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self"))
+      return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.hash || !matchPath(url.pathname))
+      return;
+    event.preventDefault();
+    visit(url.pathname + url.search);
+  });
 }

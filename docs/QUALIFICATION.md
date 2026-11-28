@@ -595,3 +595,12 @@ continuity/conversations/onboarding/engine-setup/remote-data. Les nouvelles preu
 isolées dans qualification/ui/onde-product et son dossier regression.
 Aucune génération LLM requise pour ces contrôles ; le test déployé ne modifie pas les données.
 Voir docs/specs/IMPLEMENTATION-ONDE.md et docs/reviews/2026-11-28-onde-produit.md.
+
+
+## URLs lisibles et desktop Onde
+
+Suite tests/e2e/desktop-routing.mjs : 34 routes, compatibilité des anciens liens,
+rechargement profond et historique natif, identité et brouillons préservés, quatre formats
+desktop et contrôle mobile. Routage History API et fallback Caddy sélectif, sans migration
+ni changement des contrats backend. Captures et auto-revue dans qualification/ui/desktop-routing
+et docs/reviews/2026-11-28-urls-desktop.md. Régressions fonctionnelles et HTTPS contrôlés.

@@ -38,7 +38,7 @@ import {
   submitAccount,
 } from "./account.js";
 import { loadCatalog, screenById, catalog } from "./catalog.js";
-import { route, go, href } from "./router.js";
+import { route, go, href, normalizeLocation, initRouter } from "./router.js";
 import { state } from "./state.js";
 import { actual, renderPageOverlay, closePageOverlay } from "./pages.js";
 import {
@@ -236,11 +236,11 @@ async function startGlobal(mode: "send" | "voice" | "attach") {
   if (openingGlobal || state.pending) return;
   if (mode === "send" && !state.globalDraft.trim()) return;
   openingGlobal = true;
-  const originHash = location.hash;
+  const originUrl = location.href;
   const draft = state.globalDraft;
   try {
     const session = await createConversation();
-    if (location.hash !== originHash) {
+    if (location.href !== originUrl) {
       await loadSessions();
       notify("Conversation créée. Le brouillon global est conservé.");
       return;
@@ -252,7 +252,7 @@ async function startGlobal(mode: "send" | "voice" | "attach") {
     history.pushState(
       { nora: true },
       "",
-      location.pathname + href("S021", { session: session.id }),
+      href("S021", { session: session.id }),
     );
     await navigate();
     if (state.session !== session.id || !["S021", "S122"].includes(route().id))
@@ -353,21 +353,10 @@ async function navigate() {
   const ticket = ++navigationGeneration;
   if (!catalog.length) return;
   const legacyMenu = route().id === "S006";
-  if (legacyMenu)
-    history.replaceState(history.state, "", location.pathname + href("S003"));
+  if (legacyMenu) history.replaceState(history.state, "", href("S003"));
+  normalizeLocation();
   const r = route();
   if (!["S021", "S122"].includes(r.id)) stopVoice();
-  const current = new URLSearchParams(location.hash.split("?")[1] ?? "");
-  const rawId = location.hash.slice(1).split("?")[0]?.replace(/^\//, "");
-  if (rawId !== r.id || current.has("design")) {
-    current.delete("design");
-    const query = current.toString();
-    history.replaceState(
-      history.state,
-      "",
-      location.pathname + "#/" + r.id + (query ? "?" + query : ""),
-    );
-  }
   if (
     state.authenticated &&
     !r.design &&
@@ -382,11 +371,7 @@ async function navigate() {
     let id = r.session;
     if (r.id === "S122") {
       id ??= crypto.randomUUID();
-      history.replaceState(
-        { nora: true },
-        "",
-        location.pathname + "#/S122?session=" + id,
-      );
+      history.replaceState({ nora: true }, "", href("S122", { session: id }));
       switchDraft(id);
       conversations.loading = true;
       render();
@@ -419,10 +404,7 @@ async function navigate() {
     history.replaceState(
       { nora: true },
       "",
-      location.pathname +
-        "#/S021?session=" +
-        id +
-        (r.mission ? "&mission=" + r.mission : ""),
+      href("S021", { session: id, mission: r.mission }),
     );
     state.selectedMission = r.mission;
     conversations.loading = true;
@@ -502,7 +484,7 @@ async function start() {
         notify("Installation prête. Connecte ton compte MCP.");
       } catch (e) {
         state.error = (e as Error).message;
-        location.hash = "/S125";
+        history.replaceState(history.state, "", href("S125"));
       }
     } else if (history.state === null)
       history.replaceState({ nora: false }, "", location.href);
@@ -544,6 +526,10 @@ setInterval(() => {
 }, 2000);
 initNavigation();
 initViewport();
+initRouter(() => {
+  closeNavigation();
+  void navigate().catch(error);
+});
 window.addEventListener("hashchange", () => {
   closeNavigation();
   if (location.hash.startsWith("#access=")) void start();

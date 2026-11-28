@@ -1,0 +1,288 @@
+/* Desktop Onde: persistent navigation, readable central workspace, real context rail. */
+.desktop-sidebar,
+.desktop-context {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .runtime-shell {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    gap: 24px;
+    padding: 16px 24px;
+    max-width: 1760px;
+    margin: auto;
+    height: min(var(--app-height, 100dvh), 100dvh);
+  }
+  .runtime-shell > .app.actual {
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    border: 1px solid #d6e4dd;
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 6px 24px #173b4005;
+  }
+  .desktop-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px 0;
+    color: var(--ink);
+  }
+  .desktop-identity {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 64px;
+    padding: 0 12px;
+    margin-bottom: 20px;
+  }
+  .desktop-identity .user-initial {
+    width: 40px;
+    height: 40px;
+    background: #dcece6;
+    font-size: 15px;
+  }
+  .desktop-identity > div {
+    min-width: 0;
+  }
+  .desktop-identity small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .desktop-identity strong {
+    font-size: 15px;
+    font-weight: 600;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .desktop-sidebar nav section {
+    margin-bottom: 24px;
+  }
+  .desktop-sidebar h2 {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 400;
+    margin: 0 12px 8px;
+  }
+  .desktop-sidebar a {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #4d6d65;
+  }
+  .desktop-sidebar a > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .desktop-sidebar a:hover {
+    background: #e0ece6;
+  }
+  .desktop-sidebar a[aria-current="page"] {
+    background: white;
+    color: var(--accent);
+    box-shadow: 0 0 0 1px #d5e4dd;
+    font-weight: 600;
+  }
+  .desktop-sidebar .desktop-recent {
+    padding-top: 16px;
+    border-top: 1px solid #d5e4dd;
+    margin-bottom: 16px;
+  }
+  .desktop-recent a {
+    font-size: 11px;
+    min-height: 38px;
+  }
+  .desktop-sidebar footer {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding-top: 12px;
+    margin-top: auto;
+    border-top: 1px solid #d5e4dd;
+  }
+  .desktop-sidebar footer > a {
+    flex: 1;
+  }
+  .desktop-sidebar footer > button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    color: var(--muted);
+  }
+  .runtime-shell > .actual .menu-trigger {
+    display: none;
+  }
+  .runtime-shell > .actual .app-header {
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding-right: 12px;
+  }
+  .runtime-shell > .actual .app-head {
+    margin-top: 20px;
+  }
+  .runtime-shell > .actual > .content {
+    padding-top: 24px;
+  }
+  .runtime-shell > .actual > .footer {
+    margin-bottom: 24px;
+  }
+  .runtime-shell > .actual.conversation > .content,
+  .runtime-shell > .actual.conversation > .footer {
+    width: calc(100% - 64px);
+    max-width: 920px;
+    align-self: center;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .runtime-shell > .actual.conversation > .content {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .runtime-shell > .actual.conversation > .content > .bubble {
+    margin-bottom: 20px;
+  }
+  .message-body {
+    max-width: 76ch;
+  }
+  .runtime-shell > .actual:not(.conversation) > .content {
+    padding-bottom: 88px;
+  }
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .project-grid .project-card {
+    margin: 0;
+    min-height: 184px;
+  }
+  .project-grid .project-card h2 {
+    margin-top: 16px;
+  }
+  .project-grid .project-card small {
+    margin-top: 20px;
+  }
+  .character-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .character-grid figure {
+    padding: 20px 8px;
+  }
+  .character-grid .avatar {
+    width: 96px;
+    height: 96px;
+  }
+  .coordinator {
+    max-width: 560px;
+  }
+  .actual:not(.conversation) .compose-stack {
+    max-width: 920px;
+    margin: auto;
+  }
+  .actual:not(.conversation) > .footer {
+    max-width: 920px;
+    align-self: center;
+    width: calc(100% - 64px);
+  }
+  .onboarding.app {
+    max-width: 760px;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+  #notice {
+    left: auto;
+    right: 48px;
+    bottom: 48px;
+    width: 360px;
+  }
+}
+@media (min-width: 1440px) {
+  .runtime-shell:has(.desktop-context) {
+    grid-template-columns: 224px minmax(0, 1fr) 240px;
+  }
+  .desktop-context {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
+    padding: 28px 0 8px;
+  }
+  .desktop-context > h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 24px;
+  }
+  .desktop-context section {
+    padding: 20px 0;
+    border-top: 1px solid #d5e4dd;
+  }
+  .desktop-context h3 {
+    font-size: 11px;
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+  .desktop-context dl {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin: 0 0 16px;
+  }
+  .desktop-context dt {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .desktop-context dd {
+    margin: 0;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .desktop-context .button {
+    width: 100%;
+    font-size: 11px;
+    background: #f5faf7;
+  }
+  .desktop-context p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .desktop-context .badge {
+    margin-top: 8px;
+  }
+  .desktop-context section > a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    font-size: 11px;
+    color: var(--accent);
+  }
+  .desktop-policy {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid #d5e4dd;
+  }
+}
+@media (min-width: 1680px) {
+  .character-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .project-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

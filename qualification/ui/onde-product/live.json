@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-28T18:32:07.032Z",
+  "at": "2026-11-28T19:02:33.951Z",
   "passed": true,
   "deployed": true,
   "operatorIssuedQaSession": true,
@@ -9,6 +9,7 @@
     "servedBuildAndAvatarsMatch": true,
     "liveConversationAndMenuFiveViewports": true,
     "liveTwelveCharacters": true,
+    "readableUrlsDirectRefreshAndDesktop": true,
     "liveConnectedRoutesAndOverlays": true
   },
   "errors": [],

@@ -103,19 +103,24 @@ try {
     expect((await page.locator("#prompt").boundingBox()).height).toBe(160);
     await page.locator("#prompt").fill("Brouillon de vérification non envoyé");
     const url = page.url();
-    await page.getByRole("button", { name: "Menu", exact: true }).click();
-    await expect(page.locator("#navigation-menu")).toBeVisible();
-    expect(
-      (await page.locator("#navigation-menu").boundingBox()).height,
-    ).toBeLessThanOrEqual(height - 24);
-    await page.keyboard.press("Escape");
-    expect(page.url()).toBe(url);
-    await expect(page.locator("#prompt")).toHaveValue(
-      "Brouillon de vérification non envoyé",
-    );
-    if (width === 390) {
-      await page.locator(".content").evaluate((el) => (el.scrollTop = 0));
-      await page.screenshot({ path: folder + "/live-conversation-390.png" });
+    if (width < 1100) {
+      await page.getByRole("button", { name: "Menu", exact: true }).click();
+      await expect(page.locator("#navigation-menu")).toBeVisible();
+      expect(
+        (await page.locator("#navigation-menu").boundingBox()).height,
+      ).toBeLessThanOrEqual(height - 24);
+      await page.keyboard.press("Escape");
+      expect(page.url()).toBe(url);
+      await expect(page.locator("#prompt")).toHaveValue(
+        "Brouillon de vérification non envoyé",
+      );
+      if (width === 390) {
+        await page.locator(".content").evaluate((el) => (el.scrollTop = 0));
+        await page.screenshot({ path: folder + "/live-conversation-390.png" });
+      }
+    } else {
+      await expect(page.locator(".desktop-sidebar")).toBeVisible();
+      await expect(page.locator(".desktop-context")).toBeVisible();
     }
   }
   report.checks.liveConversationAndMenuFiveViewports = true;
@@ -151,6 +156,50 @@ try {
   await expect(page.locator("#model-results")).toBeVisible();
   await page.screenshot({ path: folder + "/live-models-390.png" });
   await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(new RegExp("/conversations/" + proof.sessionId));
+  await page.reload();
+  await expect(page.locator(".bubble.nora").first()).toBeVisible();
+  for (const [width, height] of [
+    [1280, 900],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(
+      (h) =>
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--app-height",
+          ),
+        ) === h,
+      height,
+    );
+    await expect(page.locator(".desktop-sidebar")).toBeVisible();
+    if (width >= 1440)
+      await expect(page.locator(".desktop-context")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.locator(".content").evaluate((el) => (el.scrollTop = 0));
+    await page.screenshot({
+      path:
+        "qualification/ui/desktop-routing/live-conversation-" + width + ".png",
+    });
+  }
+  await page.goto(origin + "/projets");
+  await expect(page.locator('[data-screen="S007"]')).toBeVisible();
+  await page.screenshot({
+    path: "qualification/ui/desktop-routing/live-projects-1920.png",
+  });
+  expect(
+    (await context.request.get(origin + "/assets/not-a-real-file.js")).status(),
+  ).toBe(404);
+  expect(
+    (await context.request.get(origin + "/not-a-product-route")).status(),
+  ).toBe(404);
+  report.checks.readableUrlsDirectRefreshAndDesktop = true;
   report.checks.liveConnectedRoutesAndOverlays = true;
   expect(report.blockedWrites).toBe(0);
   expect(report.errors).toEqual([]);

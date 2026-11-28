@@ -1,3 +1,4 @@
+import { desktopNavigation, desktopContext } from "./desktop.js";
 import { avatar } from "./avatars.js";
 import { appHeader } from "./chrome.js";
 import {
@@ -187,7 +188,7 @@ export function frame(
   const extra = chat
     ? `<div class="conversation-controls"><span>Lecture seule</span><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 16)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 16)}</button></div>`
     : "";
-  return `<div class="runtime-shell"><main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : global ? composer(true) : (options.footer ?? "")}${fab}</main></div>`;
+  return `<div class="runtime-shell">${desktopNavigation()}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : global ? composer(true) : (options.footer ?? "")}${fab}</main>${chat && !locked ? desktopContext() : ""}</div>`;
 }
 export function input(
   name: string,

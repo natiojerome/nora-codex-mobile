@@ -1,4 +1,5 @@
 import { cp, mkdir, writeFile } from "node:fs/promises";
+import { paths } from "./dist/assets/route-paths.js";
 import { productScreens } from "./dist/assets/catalog.js";
 const design = new URL(
   "../../design/station-claire/renderer/",
@@ -12,6 +13,7 @@ for (const file of [
   "layout.css",
   "aurore.css",
   "onde.css",
+  "desktop.css",
 ])
   await cp(
     new URL(file, import.meta.url),
@@ -39,7 +41,11 @@ await writeFile(
       id: s.id,
       title: s.title,
       mode: "product",
-      route: "https://dev.natio.re/#/" + s.id,
+      route:
+        "https://dev.natio.re" +
+        (s.id === "S021"
+          ? "/conversation"
+          : paths[s.id].replace(/:[a-z]+/g, "selection")),
     })),
   }),
 );

@@ -169,7 +169,7 @@ export function enginePage(meta?: Screen, summary = false) {
       title: "Fournisseurs et modèles",
       noNav: true,
     });
-  const html = `${body(summary)}${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}<div class="engine-bottom">${button("engine-refresh", "Actualiser")}${e?.required ? '<a href="#/S037">Voir les demandes en cours</a><button class="button text" data-action="logout">Se déconnecter</button>' : ""}</div>`;
+  const html = `${body(summary)}${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}<div class="engine-bottom">${button("engine-refresh", "Actualiser")}${e?.required ? '<a href="/runs">Voir les demandes en cours</a><button class="button text" data-action="logout">Se déconnecter</button>' : ""}</div>`;
   if (meta)
     return frame(meta, html, { title: "Fournisseurs et modèles", noNav: true });
   const phase = e?.ready

@@ -1,3 +1,4 @@
+import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
@@ -7,7 +8,7 @@ const dist = path.resolve("apps/web/dist");
 const server = createServer(async (req, res) => {
   try {
     const p = new URL(req.url, "http://localhost").pathname,
-      f = path.resolve(dist, "." + (p === "/" ? "/index.html" : p));
+      f = path.resolve(dist, "." + fixturePath(p));
     if (!f.startsWith(dist + path.sep)) return res.writeHead(403).end();
     res.setHeader(
       "Content-Type",
@@ -334,7 +335,9 @@ try {
   await expect(page.locator("#prompt")).toHaveValue("Un brouillon à conserver");
   expect(engineReads).toBe(1);
   report.checks.focusAndPolling = true;
-  await page.locator('[data-action="model-open"]').click();
+  await page
+    .getByRole("button", { name: "Modèle de cette conversation", exact: true })
+    .click();
   await expect(page.locator(".model-picker")).toBeVisible();
   await page.locator('[data-action="model-pick"][data-model="large"]').click();
   await page.locator("#conversation-model-form select").selectOption("high");
@@ -352,7 +355,9 @@ try {
   expect(defaultWrites).toBe(0);
   await page.goto(origin + "/#/S021?session=" + second);
   await expect(page.locator(".engine-model-label")).toHaveText("small");
-  await page.locator('[data-action="model-open"]').click();
+  await page
+    .getByRole("button", { name: "Modèle de cette conversation", exact: true })
+    .click();
   await page.locator("#model-provider").selectOption("openrouter");
   await expect(page.locator("#model-results .model-card")).toHaveCount(5);
   await page.locator("#model-cost").selectOption("free");
@@ -401,9 +406,7 @@ try {
   }, first);
   await expect(page.locator(".engine-model-label")).toHaveText("large");
   await page.waitForTimeout(1500);
-  expect(new URLSearchParams(page.url().split("?")[1]).get("session")).toBe(
-    first,
-  );
+  expect(sessionInUrl(page.url())).toBe(first);
   await expect(page.locator("#prompt")).toHaveValue("");
   expect(posts[2].sessionId).toBe(second);
   report.checks.inFlightNavigationKeepsConversation = true;
@@ -424,7 +427,9 @@ try {
   largeCatalog = true;
   await page.goto(origin + "/#/S021?session=" + second);
   await page.reload();
-  await page.locator('[data-action="model-open"]').click();
+  await page
+    .getByRole("button", { name: "Modèle de cette conversation", exact: true })
+    .click();
   await expect(page.locator("#model-results .model-card")).toHaveCount(60);
   await page.locator('[data-action="model-more"]').click();
   await expect(page.locator("#model-results .model-card")).toHaveCount(120);
@@ -507,31 +512,36 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page.getByRole("button", { name: "Menu", exact: true }).click();
-    const menu = page.locator("#navigation-menu");
-    await expect(menu).toBeVisible();
-    expect(
-      await menu
-        .locator(".navigation-body")
-        .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
-    ).toBe(true);
-    for (let i = 0; i < 12; i++) {
-      await page.keyboard.press("Tab");
+    if (width < 1100) {
+      await page.getByRole("button", { name: "Menu", exact: true }).click();
+      const menu = page.locator("#navigation-menu");
+      await expect(menu).toBeVisible();
       expect(
-        await menu.evaluate((el) => el.contains(document.activeElement)),
+        await menu
+          .locator(".navigation-body")
+          .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
       ).toBe(true);
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press("Tab");
+        expect(
+          await menu.evaluate((el) => el.contains(document.activeElement)),
+        ).toBe(true);
+      }
+      await page.screenshot({
+        path:
+          "qualification/ui/onde-product/regression/aurore/menu-" +
+          width +
+          ".png",
+      });
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#prompt")).toHaveValue(
+        "Brouillon du fil à conserver",
+      );
+      await expect(page.locator(".menu-trigger")).toBeFocused();
+    } else {
+      await expect(page.locator(".desktop-sidebar")).toBeVisible();
     }
-    await page.screenshot({
-      path:
-        "qualification/ui/onde-product/regression/aurore/menu-" +
-        width +
-        ".png",
-    });
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#prompt")).toHaveValue(
-      "Brouillon du fil à conserver",
-    );
-    await expect(page.locator(".menu-trigger")).toBeFocused();
+
     await page.screenshot({
       path:
         "qualification/ui/onde-product/regression/aurore/conversation-" +
@@ -589,10 +599,10 @@ try {
   const beforeAbandonedSend = posts.length;
   await page.locator('#global-composer [type="submit"]').click();
   await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await page.locator('#navigation-menu a[href^="#/S150"]').click();
+  await page.locator('#navigation-menu a[href^="/agents"]').click();
   await expect(page.locator(".character-grid")).toBeVisible();
   await page.waitForTimeout(1400);
-  await expect(page).toHaveURL(/S150/);
+  await expect(page).toHaveURL(/\/agents/);
   await expect(page.locator("#global-prompt")).toHaveValue(
     "Brouillon pendant changement de page",
   );

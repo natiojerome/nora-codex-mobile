@@ -5,7 +5,7 @@ skills locaux, moteur derrière un adaptateur. **L’interface expose 34 écrans
 utilisables, sans maquette ni contrôle non raccordé.** Les fonctions locales
 annoncent leur portée ; les services futurs sont absents de la navigation.
 
-[Interface](https://dev.natio.re) · [Spécification UI](docs/specs/UI-OPERATIONNELLE.md) ·
+[Interface](https://dev.natio.re/) · [Spécification UI](docs/specs/UI-OPERATIONNELLE.md) ·
 [Plan d’action](docs/plans/NETTOYAGE-UI.md) · [Revue](docs/reviews/REVUE-NETTOYAGE-UI.md) ·
 [Design Onde et implémentation](docs/specs/IMPLEMENTATION-ONDE.md).
 Onde est la référence validée et le thème produit actif. Les propositions de design
@@ -120,3 +120,11 @@ deploy/                           exploitation Ubuntu
 Les scripts `qualification/voice` documentent un essai vocal historique distinct,
 pas une fonctionnalité de ce backend. Les ZIP, caches et artefacts intermédiaires
 sont régénérables et exclus de Git ; les sources des visuels et les PDF restent versionnés.
+
+
+## Navigation Onde
+
+[Projets](https://dev.natio.re/projets) · [Conversations](https://dev.natio.re/conversations) ·
+[Prompts](https://dev.natio.re/prompts) · [Fournisseurs](https://dev.natio.re/reglages/fournisseurs).
+URLs lisibles, anciens favoris compatibles ; sidebar et contexte adaptés au desktop.
+Contrat : [URLs et desktop](docs/specs/URLS-ET-DESKTOP.md).

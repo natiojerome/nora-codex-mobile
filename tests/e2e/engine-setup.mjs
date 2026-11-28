@@ -1,3 +1,4 @@
+import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
@@ -7,7 +8,7 @@ const dist = path.resolve("apps/web/dist");
 const server = createServer(async (req, res) => {
   try {
     const p = new URL(req.url, "http://localhost").pathname,
-      f = path.resolve(dist, "." + (p === "/" ? "/index.html" : p));
+      f = path.resolve(dist, "." + fixturePath(p));
     if (!f.startsWith(dist + path.sep)) return res.writeHead(403).end();
     res.setHeader(
       "Content-Type",

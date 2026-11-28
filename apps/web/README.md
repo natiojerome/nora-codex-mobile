@@ -12,6 +12,8 @@ Onde est validé le 28 novembre 2026. Référence : design/explorations/onde.
 - src/components.ts : frames, bulles et composeur commun.
 - src/composer.ts : autogrow 48–160 px et prompts rapides, sans réseau à la saisie.
 - src/navigation.ts : menu natif en overlay, groupé et compact, focus conservé.
+- src/router.ts et route-paths.ts : URLs lisibles et History API, anciens liens compatibles.
+- src/desktop.ts et desktop.css : sidebar permanente et contexte réel du fil sur grand écran.
 - src/pages.ts : vues disponibles et overlays des prompts, pièces jointes et options du fil.
 - src/actions.ts, conversations.ts : messages idempotents, identité de fil, fichiers,
   reprise et renommage ; modèles du fil distincts du défaut des nouveaux fils.
@@ -52,3 +54,16 @@ du processus nora-web au navigateur nora par un pipe, sans fichier intermédiair
 Agents exécutables, skills et personnalités, tâches et flows, mémoire/fichiers complets,
 indicateurs du moteur : ce lot conserve les intégrations actuelles sans les simuler.
 Contrat : docs/specs/IMPLEMENTATION-ONDE.md à la racine.
+
+## Adresses et desktop
+
+Pages : /, /projets, /conversations, /prompts, /agents, /runs, /connexions,
+/reglages et /reglages/fournisseurs. Une conversation conserve son UUID dans
+/conversations/:id ; un projet dans /projets/:id. Les overlays ont leur chemin
+et gardent le contexte. Les anciens #/Sxxx sont remplacés à l’ouverture.
+Retour/avance et navigation interne ne rechargent pas le document.
+
+Dès1100px, la sidebar reste affichée ; dès1440px, le contexte du fil est visible
+à droite. Les listes de projets exploitent deux/trois colonnes. Le mobile conserve
+son menu overlay. Le serveur doit utiliser le fallback sélectif du template Caddy.
+Voir docs/specs/URLS-ET-DESKTOP.md et tests/e2e/desktop-routing.mjs.

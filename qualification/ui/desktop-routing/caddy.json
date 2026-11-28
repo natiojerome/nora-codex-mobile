@@ -1,0 +1,7 @@
+{
+  "validated": true,
+  "reloaded": true,
+  "backup": "/etc/caddy/sites-enabled/dev.natio.re.caddy.previous-20261128T190232",
+  "sha256": "0c764a2ccf04aa7ddc831cb763e84d9882949c4a1fa39786df7aba0f58f4e381",
+  "productMatcher": "@product path / /connexion /configuration /recherche /menu /projets /projets/* /conversations /conversations/* /conversation /nouvelle-conversation /runs /runs/* /reglages /reglages/* /prompts /prompts/* /connexions /agents /lien-expire"
+}

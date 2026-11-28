@@ -1,3 +1,4 @@
+import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { randomUUID } from "node:crypto";
 import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
@@ -8,7 +9,7 @@ const dist = path.resolve("apps/web/dist");
 const server = createServer(async (req, res) => {
   try {
     const p = new URL(req.url, "http://localhost").pathname,
-      f = path.resolve(dist, "." + (p === "/" ? "/index.html" : p));
+      f = path.resolve(dist, "." + fixturePath(p));
     if (!f.startsWith(dist + path.sep)) return res.writeHead(403).end();
     res.setHeader(
       "Content-Type",
@@ -174,13 +175,11 @@ try {
     .getByRole("button", { name: "Nouvelle conversation", exact: true })
     .last()
     .click();
-  await expect(page).toHaveURL(/S021\?session=/);
-  const first = new URLSearchParams(page.url().split("?")[1]).get("session");
+  await expect(page).toHaveURL(/\/conversations\/[0-9a-f-]{36}/);
+  const first = sessionInUrl(page.url());
   await page.reload();
   await expect(page.locator("#prompt")).toBeVisible();
-  expect(new URLSearchParams(page.url().split("?")[1]).get("session")).toBe(
-    first,
-  );
+  expect(sessionInUrl(page.url())).toBe(first);
   expect(puts.length).toBe(1);
   await page.locator("#prompt").fill("Premier message durable");
   await page.getByRole("button", { name: "Envoyer", exact: true }).click();
@@ -193,9 +192,7 @@ try {
   await expect(page.locator(".bubble.user")).toContainText(
     "Premier message durable",
   );
-  expect(new URLSearchParams(page.url().split("?")[1]).get("session")).toBe(
-    first,
-  );
+  expect(sessionInUrl(page.url())).toBe(first);
   await page
     .getByRole("button", { name: "Réglages de la conversation", exact: true })
     .click();
@@ -234,9 +231,7 @@ try {
   await expect(page.locator("#prompt")).toHaveValue("Texte à insérer");
   await page.reload();
   await expect(page.locator("#prompt")).toHaveValue("Texte à insérer");
-  expect(new URLSearchParams(page.url().split("?")[1]).get("session")).toBe(
-    first,
-  );
+  expect(sessionInUrl(page.url())).toBe(first);
   report.checks.resumeReloadAndPromptReturn = true;
   await page.goto(origin + "/#/S055");
   await page.getByRole("button", { name: "Modifier", exact: true }).click();
@@ -251,17 +246,17 @@ try {
   await expect(page.locator(".engine-model-label")).toHaveText("large");
   report.checks.defaultIsSeparateFromConversation = true;
   await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await page.locator('#navigation-menu a[href^="#/S019"]').click();
+  await page.locator('#navigation-menu a[href^="/conversations"]').click();
   await page
     .getByRole("button", { name: "Nouvelle conversation", exact: true })
     .click();
-  await expect(page).toHaveURL(/S021\?session=/);
-  const second = new URLSearchParams(page.url().split("?")[1]).get("session");
+  await expect(page).toHaveURL(/\/conversations\/[0-9a-f-]{36}/);
+  const second = sessionInUrl(page.url());
   expect(second).not.toBe(first);
   await expect(page.locator(".engine-model-label")).toHaveText("medium");
   await page.goto(origin + "/#/S019");
   await expect(
-    page.locator(`.route-row[href*="session=${second}"]`),
+    page.locator(`.route-row[href*="/conversations/${second}"]`),
   ).toBeVisible();
   report.checks.emptyConversationListed = true;
   const other = await browser.newContext({
@@ -271,7 +266,7 @@ try {
   const p2 = await other.newPage();
   p2.on("pageerror", (e) => report.errors.push(e.message));
   await p2.goto(origin + "/#/S019");
-  await p2.locator(`.route-row[href*="session=${first}"]`).click();
+  await p2.locator(`.route-row[href*="/conversations/${first}"]`).click();
   await expect(p2.locator(".engine-model-label")).toHaveText("large");
   await expect(p2.locator(".topbar h1")).toHaveText("Premier message durable");
   await p2.reload();
@@ -353,7 +348,7 @@ try {
     "Titre depuis les réglages",
   );
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp("S021\\?session=" + first));
+  await expect(page).toHaveURL(new RegExp("/conversations/" + first));
   await expect(page.locator(".topbar h1")).toHaveText(
     "Titre depuis les réglages",
   );

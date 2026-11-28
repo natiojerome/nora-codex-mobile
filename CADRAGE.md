@@ -359,3 +359,11 @@ autogrow et prompts rapides, habillage des routes réellement raccordées.
 Contrat : docs/specs/IMPLEMENTATION-ONDE.md ; auto-revue et preuves dédiées.
 Les nombres et données du prototype ne sont pas des données produit. Les fonctions
 agents exécutables/skills/personnalités/automatisations restent des lots à raccorder.
+
+
+## URLs et desktop — 28 novembre 2026
+
+À la demande de Jérôme, remplacement des codes d’écrans dans les adresses par des
+chemins lisibles, en gardant les favoris, UUID et données. Desktop Onde dédié : sidebar
+persistante, projets en grille, contexte de fil sur grand écran, lecteur à largeur bornée.
+Contrat docs/specs/URLS-ET-DESKTOP.md ; preuves qualification/ui/desktop-routing.

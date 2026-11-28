@@ -1,0 +1,56 @@
+import { navigation } from "./catalog.js";
+import { conversations, details, selection } from "./conversations.js";
+import { state } from "./state.js";
+import { preferences } from "./store.js";
+import { href, route } from "./router.js";
+import { icon } from "./design-kit.js";
+import { esc, statuses } from "./ui.js";
+function activeRoute() {
+  const id = route().id;
+  if (["S021", "S122", "S115", "S116", "S128"].includes(id)) return "S019";
+  if (["S008", "S009", "S010", "S011", "S012"].includes(id)) return "S007";
+  if (["S110", "S111", "S112", "S113"].includes(id)) return "S109";
+  if (["S039", "S040"].includes(id)) return "S037";
+  if (id === "S121") return "S055";
+  return id;
+}
+export function desktopNavigation() {
+  const active = activeRoute();
+  const groups = [
+    ["Ton espace", ["S003", "S007", "S019"]],
+    ["Avec Nora", ["S150", "S109"]],
+    ["Pilotage", ["S037", "S055", "S061"]],
+  ] as const;
+  const recent = conversations.items.slice(0, 4);
+  return `<aside class="desktop-sidebar" aria-label="Navigation desktop"><header class="desktop-identity"><span class="user-initial">${esc(preferences().name.slice(0, 1))}</span><div><small>Ton espace</small><strong>${esc(preferences().name)}</strong></div></header><nav aria-label="Menu principal desktop">${groups
+    .map(
+      ([name, ids]) =>
+        `<section><h2>${name}</h2>${ids
+          .map((id) => {
+            const entry = navigation.find((n) => n[0] === id)!;
+            return `<a href="${href(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(entry[2], 18)}<span>${esc(id === "S055" ? "Fournisseurs et modèles" : entry[1])}</span></a>`;
+          })
+          .join("")}</section>`,
+    )
+    .join(
+      "",
+    )}</nav>${recent.length ? `<section class="desktop-recent"><h2>À reprendre</h2>${recent.map((item) => `<a href="${href("S021", { session: item.id })}" title="${esc(item.title ?? item.prompt)}" ${active === "S019" && route().id !== "S019" && state.session === item.id ? 'aria-current="page"' : ""}>${icon("book", 15)}<span>${esc(item.title ?? item.prompt)}</span></a>`).join("")}</section>` : ""}<footer><a href="${href("S079")}" ${active === "S079" ? 'aria-current="page"' : ""}>${icon("sliders", 18)}Réglages</a><button data-action="${state.authenticated ? "logout" : "connection"}" aria-label="${state.authenticated ? "Déconnexion" : "Se connecter"}">${icon("lock", 18)}</button></footer></aside>`;
+}
+export function desktopContext() {
+  if (!state.session) return "";
+  const chosen = selection(),
+    session = details.get(state.session);
+  const items = state.missions
+      .filter((m) => m.sessionId === state.session)
+      .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)),
+    last = items.at(-1);
+  const provider =
+    chosen?.provider === "chatgpt"
+      ? "ChatGPT"
+      : chosen?.provider === "openai-api"
+        ? "OpenAI API"
+        : chosen?.provider === "openrouter"
+          ? "OpenRouter"
+          : "Non communiqué";
+  return `<aside class="desktop-context" aria-label="Contexte de la conversation"><h2>Dans ce fil</h2><section><h3>Moteur</h3><dl><dt>Fournisseur</dt><dd>${provider}</dd><dt>Modèle</dt><dd>${esc(chosen?.model ?? "Non communiqué")}</dd>${chosen?.effort ? `<dt>Raisonnement</dt><dd>${esc(chosen.effort)}</dd>` : ""}</dl><button class="button soft" data-action="model-open">${icon("cpu", 16)}Changer le modèle</button></section><section><h3>Suivi</h3><p>${items.length} demande${items.length > 1 ? "s" : ""} chargée${items.length > 1 ? "s" : ""}</p>${last ? `<span class="badge">${esc(statuses[last.status] ?? last.status)}</span><a href="${href("S039", { mission: last.id, session: state.session })}">${icon("activity", 16)}Dernière demande</a>` : ""}</section><section><h3>Ressources</h3><a href="${href("S113")}">${icon("spark", 16)}Prompts du fil</a><a href="${href("S115")}">${icon("attach", 16)}Pièces jointes${state.attachments.length ? " · " + state.attachments.length : ""}</a><a href="${href("S116")}">${icon("sliders", 16)}Options de la conversation</a></section>${session?.workspace === "demo" ? '<p class="desktop-policy">Exécution en lecture seule.</p>' : ""}</aside>`;
+}

@@ -1,3 +1,4 @@
+import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { randomUUID } from "node:crypto";
 import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
@@ -8,7 +9,7 @@ const dist = path.resolve("apps/web/dist");
 const server = createServer(async (req, res) => {
   try {
     const p = new URL(req.url, "http://localhost").pathname,
-      f = path.resolve(dist, "." + (p === "/" ? "/index.html" : p));
+      f = path.resolve(dist, "." + fixturePath(p));
     if (!f.startsWith(dist + path.sep)) return res.writeHead(403).end();
     res.setHeader(
       "Content-Type",
@@ -359,21 +360,26 @@ try {
       "À conserver\n\nFais le point : avancement, blocages et prochaine action.",
     );
     expect(posts.length).toBe(0);
-    await page.getByRole("button", { name: "Menu", exact: true }).click();
-    await expect(page.locator("#navigation-menu")).toBeVisible();
-    for (let i = 0; i < 12; i++) {
-      await page.keyboard.press("Tab");
-      expect(
-        await page
-          .locator("#navigation-menu")
-          .evaluate((el) => el.contains(document.activeElement)),
-      ).toBe(true);
+    if (width < 1100) {
+      await page.getByRole("button", { name: "Menu", exact: true }).click();
+      await expect(page.locator("#navigation-menu")).toBeVisible();
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press("Tab");
+        expect(
+          await page
+            .locator("#navigation-menu")
+            .evaluate((el) => el.contains(document.activeElement)),
+        ).toBe(true);
+      }
+      if (width === 390 && height === 844)
+        await page.screenshot({ path: folder + "/menu-390.png" });
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".menu-trigger")).toBeFocused();
+      await expect(page.locator("#prompt")).toHaveValue(/À conserver/);
+    } else {
+      await expect(page.locator(".desktop-sidebar")).toBeVisible();
+      await expect(page.locator(".desktop-context")).toBeVisible();
     }
-    if (width === 390 && height === 844)
-      await page.screenshot({ path: folder + "/menu-390.png" });
-    await page.keyboard.press("Escape");
-    await expect(page.locator(".menu-trigger")).toBeFocused();
-    await expect(page.locator("#prompt")).toHaveValue(/À conserver/);
     report.geometry.push({ width, height, ...geometry });
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -384,12 +390,10 @@ try {
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Joindre un fichier texte" }).click();
   await expect(page.locator("#settings")).toContainText("Pièces jointes");
-  expect(new URLSearchParams(page.url().split("?")[1]).get("session")).toBe(
-    session,
-  );
+  expect(sessionInUrl(page.url())).toBe(session);
   await page.screenshot({ path: folder + "/attachments-390.png" });
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp("S021\\?session=" + session));
+  await expect(page).toHaveURL(new RegExp("/conversations/" + session));
   await page
     .getByRole("button", { name: "Modèle de cette conversation" })
     .click();
