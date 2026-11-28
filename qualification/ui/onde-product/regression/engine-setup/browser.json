@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-28T18:27:05.249Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "errors": [],
+  "screens": [
+    "qualification/ui/onde-product/regression/engine-setup/providers-320.png",
+    "qualification/ui/onde-product/regression/engine-setup/providers-360.png",
+    "qualification/ui/onde-product/regression/engine-setup/chatgpt-authorization-320.png",
+    "qualification/ui/onde-product/regression/engine-setup/chatgpt-authorization-360.png",
+    "qualification/ui/onde-product/regression/engine-setup/models-320.png",
+    "qualification/ui/onde-product/regression/engine-setup/models-360.png",
+    "qualification/ui/onde-product/regression/engine-setup/preferences-320.png",
+    "qualification/ui/onde-product/regression/engine-setup/preferences-360.png",
+    "qualification/ui/onde-product/regression/engine-setup/ready-320.png",
+    "qualification/ui/onde-product/regression/engine-setup/ready-360.png"
+  ],
+  "providerVisible": true,
+  "noEarlyCompletion": true,
+  "savedSettingsReachBackend": true,
+  "keyNotStored": true
+}

@@ -1,14 +1,15 @@
 # Nora — socle du harness portable
 
 Assistante mobile autour de Codex CLI : données partagées par MCP, workspaces et
-skills locaux, moteur derrière un adaptateur. **L’interface expose 33 écrans
+skills locaux, moteur derrière un adaptateur. **L’interface expose 34 écrans
 utilisables, sans maquette ni contrôle non raccordé.** Les fonctions locales
 annoncent leur portée ; les services futurs sont absents de la navigation.
 
 [Interface](https://dev.natio.re) · [Spécification UI](docs/specs/UI-OPERATIONNELLE.md) ·
 [Plan d’action](docs/plans/NETTOYAGE-UI.md) · [Revue](docs/reviews/REVUE-NETTOYAGE-UI.md) ·
-[Parcours et captures](design/station-claire/IMPLEMENTATION-WEB.md).
-Les propositions de design antérieures restent dans design/, hors produit.
+[Design Onde et implémentation](docs/specs/IMPLEMENTATION-ONDE.md).
+Onde est la référence validée et le thème produit actif. Les propositions de design
+antérieures et le lab de comparaison restent dans design/, hors bundle produit.
 
 ## Environnement de validation UI
 

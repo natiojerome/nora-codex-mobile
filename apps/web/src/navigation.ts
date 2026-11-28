@@ -29,11 +29,15 @@ export function openNavigation() {
             ? "S037"
             : current;
   const groups = [
-    { label: "", kind: "primary", ids: ["S003", "S019", "S007"] },
-    { label: "Avec Nora", kind: "tools", ids: ["S150", "S109"] },
-    { label: "Configuration", kind: "config", ids: ["S055", "S061", "S037"] },
+    { label: "Ton espace", kind: "primary", ids: ["S003", "S007", "S019"] },
+    { label: "Nora et son équipe", kind: "tools", ids: ["S150", "S109"] },
+    {
+      label: "Pilotage et configuration",
+      kind: "config",
+      ids: ["S037", "S055", "S061", "S079"],
+    },
   ];
-  dialog().innerHTML = `<header class="navigation-head"><div><h2 id="navigation-title">Menu</h2><p>Ton espace Nora</p></div><button class="iconbutton" data-action="menu-close" aria-label="Fermer le menu" autofocus>${icon("close", 20)}</button></header><div class="navigation-body"><nav class="menu-groups" aria-label="Menu principal">${groups
+  dialog().innerHTML = `<header class="navigation-head"><div><h2 id="navigation-title">Explorer</h2></div><button class="iconbutton" data-action="menu-close" aria-label="Fermer le menu" autofocus>${icon("close", 20)}</button></header><div class="navigation-body"><nav class="menu-groups" aria-label="Menu principal">${groups
     .map(
       (group) =>
         `<section class="menu-${group.kind}">${group.label ? `<h3>${group.label}</h3>` : ""}<div class="navigation-grid">${group.ids

@@ -1,31 +1,54 @@
-# Frontend Nora — Station claire
+# Frontend Nora — Onde
 
-TypeScript/DOM, sans framework runtime. Les 128 vues du catalogue de design sont accessibles par hash, par exemple `/#/S021` et `/#/catalogue`. Ajouter `?design=1` au hash ouvre la maquette avec un badge explicite et sans action backend.
+TypeScript/DOM, sans framework runtime. Le produit possède 34 routes réelles définies
+par src/catalog.ts ; les anciens catalogues de maquettes ne sont jamais des fallbacks.
+Onde est validé le 28 novembre 2026. Référence : design/explorations/onde.
 
-- `build.mjs` produit le catalogue depuis design/station-claire, copie le kit commun, externalise les styles inline et génère coverage.json.
-- `main.ts` assure le cycle de rendu et les événements délégués ; `router.ts` gère la navigation et les paramètres.
-- `pages.ts` et `components.ts` produisent les vues avec données disponibles ; `preview.ts` produit et relie les aperçus marqués.
-- `actions.ts` gère API, envoi idempotent, fichiers, copie et actions locales ; `store.ts` valide/persiste les Prompts, préférences, titres et archives sur l’appareil.
-- `api.ts` parle uniquement à la passerelle cookie /ui. Aucun secret de fournisseur ni jeton serveur n’est compilé dans le frontend.
+## Structure
 
-Après un résultat réseau inconnu, le payload et la clé d’idempotence restent en sessionStorage et le nouvel envoi vérifie la même demande. Un changement de brouillon ne remplace pas silencieusement la demande à vérifier. Aucun rejeu automatique d’une mission à réconcilier. Les Prompts actifs et pièces jointes sont explicitement inclus dans le message, sans étendre les droits lecture seule imposés par le serveur.
+- src/chrome.ts : bloc d’entête commun, identité, titre compact, sous-titre et outils fixes.
+- onde.css : unique feuille de style active ; Space auto-hébergée et tokens Onde.
+  Les anciens skins restent en source pour l’historique, sans être chargés.
+- src/components.ts : frames, bulles et composeur commun.
+- src/composer.ts : autogrow 48–160 px et prompts rapides, sans réseau à la saisie.
+- src/navigation.ts : menu natif en overlay, groupé et compact, focus conservé.
+- src/pages.ts : vues disponibles et overlays des prompts, pièces jointes et options du fil.
+- src/actions.ts, conversations.ts : messages idempotents, identité de fil, fichiers,
+  reprise et renommage ; modèles du fil distincts du défaut des nouveaux fils.
+- src/account.ts, engine-setup.ts : compte MCP et fournisseur configurés directement dans Nora.
+- src/remote-data.ts : projets, objectifs et connexions MCP via la passerelle.
+- src/voice.ts : dictée locale/navigateur selon disponibilité et lecture des réponses.
 
-Les données locales restent sur cet appareil, ne sont pas une sauvegarde MCP et sont masquées dans les vues privées après déconnexion. Les vues serveur affichent uniquement les données réellement reçues ; métriques absentes et services non raccordés sont signalés.
+Le navigateur appelle seulement /ui avec un cookie privé. Les clés ne sont pas compilées
+ni persistées côté client. Prompts et préférences locaux ne sont pas une sauvegarde MCP.
+Les messages gardent leur clé d’idempotence si l’issue réseau est inconnue.
 
-Vérification : npm run check, npm run format:check, npm run build, npm test, npm run test:ui (navigateur installé). Qualification déployée sans mission : node tests/e2e/station-live.mjs, lien QA éventuel sur stdin. Le fichier de lien ne doit jamais entrer dans Git.
+## Composeur
 
-Déploiement : construire sous le propriétaire du code, puis exécuter deploy/ubuntu/deploy-web.py sous root. Ce script remplace atomiquement le lien statique et conserve l’ancienne release sans redémarrer les services.
+Textarea seul sur toute la largeur et outils séparés : modèle, prompts, pièce jointe,
+voix, envoi. Les prompts rapides filtrent les portées et ajoutent au brouillon sans envoi,
+sans navigation ni création de fil, y compris depuis le composeur global.
+L’autogrow est resynchronisé après saisie, dictée, restauration et patch du DOM.
+Les pièces jointes utilisent un dialog visible au-dessus de la conversation.
+Les métriques de contexte/quotas non fournies par le backend ne sont pas inventées.
 
-Onboarding : `src/account.ts` présente les formulaires du compte MCP directement
-dans Nora. Le mot de passe est transmis pour cette requête, sans stockage local. Le serveur détient les
-credentials ; les missions sont bloquées avant connexion au propriétaire.
-Tests : `node tests/e2e/onboarding.mjs` (fixtures, sans compte réel) ; le test
-HTTPS vérifie un refus de connexion fictive sur le portail réel sans créer de compte ni clé.
+## Qualification
 
-## Aurore v2
+npm run check, npm run format:check, npm run build, npm test.
+Puis tests/e2e/onde.mjs et les suites continuity, conversations, onboarding,
+engine-setup, remote-data (Playwright installé). Rapports et captures :
+qualification/ui/onde-product ; le lab conserve ses preuves distinctes.
 
-Le thème produit est désormais aurore.css, chargé après les styles communs.
-Avatars dans assets/avatars.png via src/avatars.ts ; Nora Synthétique est la
-référence. Galerie visuelle S150, pas de lancement d’agents. Navigation mobile
-par overlay ; en-têtes fixes et contenu seul défilant. Contrat et revue :
-docs/specs/IMPLEMENTATION-AURORE.md et docs/reviews/REVUE-AURORE.md à la racine.
+Déployer avec deploy/ubuntu/deploy-web.py sous root après build sous nora.
+Déploiement atomique, ancienne release et labs conservés, aucun service redémarré.
+Le test HTTPS onde-live.mjs --read-only reçoit par stdin une session QA de dix minutes,
+émise par l’opérateur sous le compte nora-web, bloque les mutations dans la page et
+révoque sa propre session à la fin. Aucun token ne doit entrer dans les logs ou Git. L’opérateur exécute
+`python3 scripts/qualify-ui-readonly.py` sous root : le jeton passe directement
+du processus nora-web au navigateur nora par un pipe, sans fichier intermédiaire.
+
+## Raccordements suivants
+
+Agents exécutables, skills et personnalités, tâches et flows, mémoire/fichiers complets,
+indicateurs du moteur : ce lot conserve les intégrations actuelles sans les simuler.
+Contrat : docs/specs/IMPLEMENTATION-ONDE.md à la racine.

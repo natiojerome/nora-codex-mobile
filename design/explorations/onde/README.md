@@ -1,4 +1,8 @@
-# Onde — parcours complet à juger
+# Onde — référence validée
+
+Validé par Jérôme le 28 novembre 2026. Premier lot porté dans le produit connecté
+à https://dev.natio.re/ ; contrat dans docs/specs/IMPLEMENTATION-ONDE.md.
+Le lab ci-dessous conserve la référence de comparaison.
 
 - Interface : https://dev.natio.re/lab/onde/
 - Galerie des vues : https://dev.natio.re/lab/onde/gallery.html

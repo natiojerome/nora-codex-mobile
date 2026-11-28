@@ -6,7 +6,13 @@ const design = new URL(
 );
 const assets = new URL("./dist/assets/", import.meta.url);
 await mkdir(assets, { recursive: true });
-for (const file of ["index.html", "styles.css", "layout.css", "aurore.css"])
+for (const file of [
+  "index.html",
+  "styles.css",
+  "layout.css",
+  "aurore.css",
+  "onde.css",
+])
   await cp(
     new URL(file, import.meta.url),
     new URL("./dist/" + file, import.meta.url),
@@ -39,4 +45,15 @@ await writeFile(
 );
 console.log(
   "Nora: " + productScreens.length + " product routes; no preview bundle",
+);
+
+for (const weight of ["400", "600", "700"])
+  await cp(
+    new URL(`./assets/space-${weight}.ttf`, import.meta.url),
+    new URL(`space-${weight}.ttf`, assets),
+  );
+
+await cp(
+  new URL("./assets/OFL-Space-Grotesk.txt", import.meta.url),
+  new URL("OFL-Space-Grotesk.txt", assets),
 );

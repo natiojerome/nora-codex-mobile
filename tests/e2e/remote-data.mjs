@@ -76,7 +76,9 @@ const receipts = new Map(),
     },
   ];
 try {
-  await mkdir("qualification/ui/remote-data", { recursive: true });
+  await mkdir("qualification/ui/onde-product/regression/remote-data", {
+    recursive: true,
+  });
   const ctx = await browser.newContext({
     viewport: { width: 320, height: 568 },
   });
@@ -273,7 +275,10 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    const file = "qualification/ui/remote-data/" + name + "-320.png";
+    const file =
+      "qualification/ui/onde-product/regression/remote-data/" +
+      name +
+      "-320.png";
     await page.screenshot({ path: file });
     report.screens.push(file);
   };
@@ -476,7 +481,7 @@ try {
   await browser.close();
   await new Promise((r) => server.close(r));
   await writeFile(
-    "qualification/ui/remote-data/browser.json",
+    "qualification/ui/onde-product/regression/remote-data/browser.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 }

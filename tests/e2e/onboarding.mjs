@@ -48,7 +48,9 @@ let configured = false,
   privateCalls = 0,
   submissions = 0;
 try {
-  await mkdir("qualification/ui/onboarding", { recursive: true });
+  await mkdir("qualification/ui/onde-product/regression/onboarding", {
+    recursive: true,
+  });
   const context = await browser.newContext({
     viewport: { width: 320, height: 568 },
   });
@@ -176,7 +178,12 @@ try {
           ),
         ),
       ).toBe(false);
-      const file = "qualification/ui/onboarding/" + name + "-" + width + ".png";
+      const file =
+        "qualification/ui/onde-product/regression/onboarding/" +
+        name +
+        "-" +
+        width +
+        ".png";
       await page.screenshot({ path: file, fullPage: true });
       report.screenshots.push(file);
     }
@@ -265,7 +272,7 @@ try {
   await browser.close();
   await new Promise((r) => server.close(r));
   await writeFile(
-    "qualification/ui/onboarding/browser.json",
+    "qualification/ui/onde-product/regression/onboarding/browser.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 }

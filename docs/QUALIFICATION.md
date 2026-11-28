@@ -584,3 +584,14 @@ Contrat docs/specs/ONDE-VUES-COMPOSEUR.md ; auto-revue
  docs/reviews/2026-11-28-onde-vues-composeur.md. Tests dédiés et preuves dans
 qualification/ui/onde. Galerie issue de captures HTML/CSS réelles.
 Aucun backend ni microphone raccordé dans ce prototype ; produit connecté préservé.
+
+
+## Onde produit — premier lot validé visuellement
+
+Référence approuvée par Jérôme le 28 novembre. Le produit utilise onde.css et les
+avatars transparents, avec textarea plein format 48–160 px et prompts rapides en overlay.
+Suites dédiées : tests/e2e/onde.mjs et onde-live.mjs (--read-only), plus régressions
+continuity/conversations/onboarding/engine-setup/remote-data. Les nouvelles preuves sont
+isolées dans qualification/ui/onde-product et son dossier regression.
+Aucune génération LLM requise pour ces contrôles ; le test déployé ne modifie pas les données.
+Voir docs/specs/IMPLEMENTATION-ONDE.md et docs/reviews/2026-11-28-onde-produit.md.

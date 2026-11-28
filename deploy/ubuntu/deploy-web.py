@@ -36,7 +36,7 @@ def main():
         raise SystemExit("Run as root after building as the source owner")
     workspace = Path(__file__).resolve().parents[2]
     source = workspace / "apps/web/dist"
-    for name in ["index.html", "styles.css", "layout.css", "aurore.css", "assets/avatars.png", "assets/main.js", "assets/catalog.json", "assets/design.css", "assets/design-kit.js", "assets/drone.png", "assets/logo.png", "assets/icons.js", "assets/identity.js", "assets/coverage.json"]:
+    for name in ["index.html", "styles.css", "layout.css", "aurore.css", "onde.css", "assets/avatars.png", "assets/main.js", "assets/catalog.json", "assets/design.css", "assets/design-kit.js", "assets/drone.png", "assets/logo.png", "assets/icons.js", "assets/identity.js", "assets/coverage.json"]:
         if not (source / name).is_file():
             raise SystemExit("Build the web workspace first")
     if source.is_symlink() or any(p.is_symlink() for p in source.rglob("*")):
@@ -54,7 +54,7 @@ def main():
     release.parent.mkdir(exist_ok=True, mode=0o755)
     shutil.copytree(source, release, ignore=shutil.ignore_patterns("*.map", "*.d.ts"))
     metadata = {"at": stamp, "screens": len(catalogue), "styleSha256": hashlib.sha256((release / "styles.css").read_bytes()).hexdigest(), "catalogSha256": hashlib.sha256((release / "assets/catalog.json").read_bytes()).hexdigest(), "mainSha256": hashlib.sha256((release / "assets/main.js").read_bytes()).hexdigest()}
-    metadata["assetsSha256"] = {str(p.relative_to(release)): hashlib.sha256(p.read_bytes()).hexdigest() for p in release.rglob("*") if p.is_file() and p.suffix in (".js", ".css", ".png")}
+    metadata["assetsSha256"] = {str(p.relative_to(release)): hashlib.sha256(p.read_bytes()).hexdigest() for p in release.rglob("*") if p.is_file() and p.suffix in (".js", ".css", ".png", ".ttf")}
     (release / "release.json").write_text(json.dumps(metadata) + "\n")
     # Preserve isolated design labs outside the product bundle and product hashes.
     previous_labs = Path(previous) / "lab"

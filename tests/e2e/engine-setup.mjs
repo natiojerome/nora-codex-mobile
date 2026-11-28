@@ -47,7 +47,9 @@ let chatgpt = false,
   saved = null,
   invalidKey = true;
 try {
-  await mkdir("qualification/ui/engine-setup", { recursive: true });
+  await mkdir("qualification/ui/onde-product/regression/engine-setup", {
+    recursive: true,
+  });
   const ctx = await browser.newContext({
     viewport: { width: 320, height: 568 },
   });
@@ -192,7 +194,11 @@ try {
         ),
       ).toBe(true);
       const file =
-        "qualification/ui/engine-setup/" + name + "-" + width + ".png";
+        "qualification/ui/onde-product/regression/engine-setup/" +
+        name +
+        "-" +
+        width +
+        ".png";
       await page.screenshot({ path: file, fullPage: true });
       report.screens.push(file);
     }
@@ -243,7 +249,9 @@ try {
   await expect(page.locator(".default-model-card")).toContainText(
     "fixture-large",
   );
-  await page.locator('[data-action="model-open-default"]').click();
+  await page
+    .locator('.default-model-card [data-action="model-open-default"]')
+    .click();
   await expect(page.locator("#settings")).toContainText(
     "Défaut des nouvelles conversations",
   );
@@ -276,7 +284,7 @@ try {
   await browser.close();
   await new Promise((r) => server.close(r));
   await writeFile(
-    "qualification/ui/engine-setup/browser.json",
+    "qualification/ui/onde-product/regression/engine-setup/browser.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 }

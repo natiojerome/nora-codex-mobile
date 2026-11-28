@@ -1,3 +1,9 @@
+import {
+  syncComposer,
+  quickPrompts,
+  insertQuickPrompt,
+  filterQuickPrompts,
+} from "./composer.js";
 import { initViewport } from "./viewport.js";
 import {
   openNavigation,
@@ -130,6 +136,7 @@ export function render() {
   renderPageOverlay();
   renderProviderOverlay();
   syncNavigation();
+  syncComposer();
 }
 function error(e: unknown) {
   if (!state.authenticated && state.initialized) render();
@@ -147,6 +154,19 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name === "quick-prompts") {
+    quickPrompts(target.dataset.global === "true");
+    return;
+  }
+  if (name === "quick-prompt-insert") {
+    insertQuickPrompt(target.dataset.prompt ?? "");
+    return;
+  }
+  if (name === "quick-prompt-manage") {
+    document.querySelector<HTMLDialogElement>("#settings")?.close();
+    go("S109");
+    return;
+  }
   if (name === "menu-open") {
     openNavigation();
     return;
@@ -287,6 +307,10 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
+  if (el.id === "quick-prompt-search") {
+    filterQuickPrompts(el.value);
+    return;
+  }
   if (el.id.startsWith("model-")) {
     filterPicker();
     filterEngineCatalog();
@@ -296,6 +320,7 @@ document.addEventListener("input", (event) => {
   if (el.id === "global-prompt") {
     state.globalDraft = el.value;
     sessionStorage.setItem("nora-global-draft", el.value);
+    syncComposer();
     return;
   }
   if (el.id === "prompt") {
@@ -303,6 +328,7 @@ document.addEventListener("input", (event) => {
     sessionStorage.setItem("nora-draft", state.draft);
     if (state.session)
       sessionStorage.setItem("nora-draft:" + state.session, state.draft);
+    syncComposer();
     return;
   }
   const query = el.value.toLocaleLowerCase("fr-FR");

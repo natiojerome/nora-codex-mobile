@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-28T18:27:31.954Z",
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "passed": true,
+  "states": [
+    "inline registration, password visibility and invitation policy",
+    "incorrect password clears only the password",
+    "MCP connection continues to provider setup; onboarding remains incomplete",
+    "same-page MCP login continues setup, no popup or credential in storage",
+    "owner-bound installation"
+  ],
+  "screenshots": [
+    "qualification/ui/onde-product/regression/onboarding/register-inline-320.png",
+    "qualification/ui/onde-product/regression/onboarding/register-inline-360.png",
+    "qualification/ui/onde-product/regression/onboarding/login-inline-320.png",
+    "qualification/ui/onde-product/regression/onboarding/login-inline-360.png",
+    "qualification/ui/onde-product/regression/onboarding/login-error-320.png",
+    "qualification/ui/onde-product/regression/onboarding/login-error-360.png"
+  ],
+  "errors": [],
+  "externalRequests": 0
+}

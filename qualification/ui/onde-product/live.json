@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-28T18:32:07.032Z",
+  "passed": true,
+  "deployed": true,
+  "operatorIssuedQaSession": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "checks": {
+    "servedBuildAndAvatarsMatch": true,
+    "liveConversationAndMenuFiveViewports": true,
+    "liveTwelveCharacters": true,
+    "liveConnectedRoutesAndOverlays": true
+  },
+  "errors": [],
+  "qaSessionRevoked": true
+}

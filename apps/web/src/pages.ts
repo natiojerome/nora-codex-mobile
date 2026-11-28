@@ -28,7 +28,7 @@ import {
   busy,
 } from "./components.js";
 const localNote = () =>
-  note("Les préférences et Prompts sont enregistrés sur cet appareil.");
+  note("Les préférences et prompts sont enregistrés sur cet appareil.");
 function promptList(currentOnly = false) {
   const items = prompts().filter(
     (p) =>
@@ -54,7 +54,7 @@ function promptForm(edit: boolean) {
     return (
       empty(
         "Choisis un prompt à modifier",
-        "Ouvre la bibliothèque de Prompts.",
+        "Ouvre la bibliothèque de prompts.",
       ) + link("S109", "Prompts", "file")
     );
   return (
@@ -87,7 +87,7 @@ function conversation() {
         ? action("conversation-more", "Messages précédents", "plus")
         : "") +
         history.map((m) => message(m, true) + message(m, false)).join("")
-    : `<div class="chat-empty">${avatar("nora", "empty-avatar")}<h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p><small>Espace de test · lecture seule</small></div>`;
+    : `<div class="chat-empty">${avatar("nora", "empty-avatar")}<h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p></div>`;
 }
 function detail() {
   const m = selected();
@@ -300,7 +300,7 @@ export function actual(meta: Screen): string | null {
     default:
       return null;
   }
-  if (["S116", "S128"].includes(meta.id)) {
+  if (["S115", "S116", "S128"].includes(meta.id)) {
     body = conversation();
     chat = true;
     pageTitle = state.session ? sessionTitle(state.session) : "Conversation";
@@ -317,7 +317,7 @@ export function actual(meta: Screen): string | null {
 export function closePageOverlay() {
   const id = route().id;
   if (["S110", "S111"].includes(id)) go("S109");
-  else if (["S116", "S128"].includes(id))
+  else if (["S115", "S116", "S128"].includes(id))
     go("S021", { session: state.session });
 }
 export function renderPageOverlay() {
@@ -328,6 +328,12 @@ export function renderPageOverlay() {
       r.id === "S110" ? "Nouveau prompt" : "Modifier le prompt",
       promptForm(r.id === "S111"),
     );
+  } else if (r.id === "S115") {
+    showOverlay(
+      "attachments",
+      "Pièces jointes",
+      `<p class="overlay-caption">Fichiers texte · 100 Ko maximum par fichier.</p>${action("choose-file", "Choisir un fichier texte", "attach", "primary")}${state.attachments.length ? state.attachments.map((f) => `<div class="attached-row"><span>${esc(f.name)}<small>${f.bytes} octets</small></span><button class="iconbutton" data-action="remove-file" data-file="${f.id}" aria-label="Retirer ${esc(f.name)}">${icon("close", 18)}</button></div>`).join("") : '<p class="empty-prompts">Aucun fichier joint à cette demande.</p>'}`,
+    );
   } else if (["S116", "S128"].includes(r.id)) {
     if (overlayKind() === "rename") return;
     showOverlay(
@@ -335,6 +341,10 @@ export function renderPageOverlay() {
       "Cette conversation",
       `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("model-open", "Fournisseur et modèle", "cpu")}${link("S113", "Prompts de ce fil", "file")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages chargés", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
     );
-  } else if (["prompt", "conversation-settings"].includes(overlayKind() ?? ""))
+  } else if (
+    ["prompt", "attachments", "conversation-settings"].includes(
+      overlayKind() ?? "",
+    )
+  )
     closeOverlay();
 }

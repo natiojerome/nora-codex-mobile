@@ -349,3 +349,13 @@ d’arrière-plan en CSS. Atlas PNG RGBA et 12 SVG disponibles dans design/ident
 alpha contrôlé par navigateur et aperçu sur trois fonds CSS. L’atlas courant
 du produit est remplacé, sans changement de thème ou de comportement.
 Sources et preuves : design/explorations/onde, qualification/ui/onde.
+
+
+## Onde validé et début d’implémentation — 28 novembre 2026
+
+Jérôme valide explicitement Onde et autorise son portage dans le produit connecté.
+Premier lot : skin actif unique, en-tête bloc fixe, navigation, composeur pleine largeur,
+autogrow et prompts rapides, habillage des routes réellement raccordées.
+Contrat : docs/specs/IMPLEMENTATION-ONDE.md ; auto-revue et preuves dédiées.
+Les nombres et données du prototype ne sont pas des données produit. Les fonctions
+agents exécutables/skills/personnalités/automatisations restent des lots à raccorder.

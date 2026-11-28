@@ -444,8 +444,12 @@ try {
         controlsY,
     ),
   ).toBeLessThanOrEqual(1);
-  await mkdir("qualification/ui/aurore", { recursive: true });
-  await page.screenshot({ path: "qualification/ui/aurore/models-390.png" });
+  await mkdir("qualification/ui/onde-product/regression/aurore", {
+    recursive: true,
+  });
+  await page.screenshot({
+    path: "qualification/ui/onde-product/regression/aurore/models-390.png",
+  });
   await page.locator("#model-catalog").evaluate((el) => (el.scrollTop = 0));
 
   await page.locator("#model-search").fill("bulk-299");
@@ -468,16 +472,20 @@ try {
       expect(
         await page.evaluate(() => document.body.scrollWidth <= innerWidth + 1),
       ).toBe(true);
-      await mkdir("qualification/ui/conversations", { recursive: true });
+      await mkdir("qualification/ui/onde-product/regression/conversations", {
+        recursive: true,
+      });
       await page.screenshot({
-        path: `qualification/ui/conversations/${screen.slice(0, 4)}-${width}.png`,
+        path: `qualification/ui/onde-product/regression/conversations/${screen.slice(0, 4)}-${width}.png`,
         fullPage: true,
       });
     }
   }
 
-  // Aurore: fixed landmarks, real avatars, overlay preservation and isolated global entry.
-  await mkdir("qualification/ui/aurore", { recursive: true });
+  // Onde: fixed landmarks, real avatars, overlay preservation and isolated global entry.
+  await mkdir("qualification/ui/onde-product/regression/aurore", {
+    recursive: true,
+  });
   await page.goto(origin + "/#/S021?session=" + first);
   await expect(page.locator("#prompt")).toBeVisible();
   await page.locator("#prompt").fill("Brouillon du fil à conserver");
@@ -514,7 +522,10 @@ try {
       ).toBe(true);
     }
     await page.screenshot({
-      path: "qualification/ui/aurore/menu-" + width + ".png",
+      path:
+        "qualification/ui/onde-product/regression/aurore/menu-" +
+        width +
+        ".png",
     });
     await page.keyboard.press("Escape");
     await expect(page.locator("#prompt")).toHaveValue(
@@ -522,14 +533,17 @@ try {
     );
     await expect(page.locator(".menu-trigger")).toBeFocused();
     await page.screenshot({
-      path: "qualification/ui/aurore/conversation-" + width + ".png",
+      path:
+        "qualification/ui/onde-product/regression/aurore/conversation-" +
+        width +
+        ".png",
     });
   }
-  report.checks.auroreFixedChromeAndAccessibleMenu = true;
+  report.checks.ondeFixedChromeAndAccessibleMenu = true;
   await page.goto(origin + "/#/S150");
-  await expect(page.locator(".character-grid figure")).toHaveCount(12);
+  await expect(page.locator(".character-grid figure")).toHaveCount(11);
   const backgrounds = await page
-    .locator(".character-grid .avatar")
+    .locator(".coordinator .avatar,.character-grid .avatar")
     .evaluateAll((els) =>
       els.map((el) => getComputedStyle(el).backgroundPosition),
     );
@@ -540,7 +554,9 @@ try {
       .evaluate((el) => getComputedStyle(el).backgroundImage),
   ).toContain("avatars.png");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: "qualification/ui/aurore/characters-390.png" });
+  await page.screenshot({
+    path: "qualification/ui/onde-product/regression/aurore/characters-390.png",
+  });
   report.checks.twelveApprovedAvatars = true;
   await page.goto(origin + "/#/S003");
   await expect(page.locator("#global-prompt")).toBeVisible();
@@ -588,9 +604,11 @@ try {
 } finally {
   await browser.close();
   await new Promise((r) => server.close(r));
-  await mkdir("qualification/ui/conversations", { recursive: true });
+  await mkdir("qualification/ui/onde-product/regression/conversations", {
+    recursive: true,
+  });
   await writeFile(
-    "qualification/ui/conversations/browser.json",
+    "qualification/ui/onde-product/regression/conversations/browser.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 }

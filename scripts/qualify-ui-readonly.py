@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Operator-only, short-lived UI read-only verification without exposing the QA token."""
+import os
+from pathlib import Path
+import subprocess
+
+if os.geteuid() != 0:
+    raise SystemExit("Operator root execution required")
+workspace = Path(__file__).resolve().parents[1]
+runtime = Path("/opt/nora/web-current")
+source = (workspace / "scripts/issue-ui-qa-session.mjs").read_bytes()
+issuer = subprocess.Popen([
+    "runuser", "-u", "nora-web", "--", "env", "NORA_OPERATOR_QA=read-only",
+    "NORA_QA_AUTH_MODULE=" + (runtime / "dist/server/interfaces/http/browser-auth.js").as_uri(),
+    "/usr/local/bin/node", "--input-type=module"
+], stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=runtime)
+try:
+    issuer.stdin.write(source)
+    issuer.stdin.close()
+    verifier = subprocess.Popen([
+        "runuser", "-u", "nora", "--", "env",
+        "PLAYWRIGHT_BROWSERS_PATH=/var/cache/neo-playwright",
+        "node", "tests/e2e/onde-live.mjs", "--read-only"
+    ], stdin=issuer.stdout, cwd=workspace)
+    issuer.stdout.close()
+    result = verifier.wait()
+    issued = issuer.wait()
+    raise SystemExit(result or issued)
+finally:
+    if issuer.poll() is None:
+        issuer.terminate()
+        issuer.wait()

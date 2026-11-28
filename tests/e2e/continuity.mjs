@@ -214,7 +214,12 @@ try {
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(page.locator(".engine-model-label")).toHaveText("large");
   expect(defaultWrites).toBe(0);
-  await page.getByRole("button", { name: "Prompts", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Prompts rapides", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Gérer les prompts", exact: true })
+    .click();
   await page
     .getByRole("link", { name: "Créer un prompt", exact: false })
     .click();
@@ -293,13 +298,15 @@ try {
   await expect(page.locator('#settings [role="alert"]')).toBeVisible();
   await expect(page.locator('[name="key"]')).toHaveValue("");
   report.checks.providerOverlayAndVisibleError = true;
-  await mkdir("qualification/ui/continuity", { recursive: true });
+  await mkdir("qualification/ui/onde-product/regression/continuity", {
+    recursive: true,
+  });
   await page.screenshot({
-    path: "qualification/ui/continuity/provider-overlay-320.png",
+    path: "qualification/ui/onde-product/regression/continuity/provider-overlay-320.png",
   });
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await page.screenshot({
-    path: "qualification/ui/continuity/providers-320.png",
+    path: "qualification/ui/onde-product/regression/continuity/providers-320.png",
   });
   await page.goto(origin + "/#/S021?session=" + first);
   await page.locator("#prompt").fill("Brouillon pendant renommage");
@@ -351,10 +358,12 @@ try {
     "Titre depuis les réglages",
   );
   expect(posts.length).toBe(2);
-  await mkdir("qualification/ui/fab-navigation", { recursive: true });
+  await mkdir("qualification/ui/onde-product/regression/fab-navigation", {
+    recursive: true,
+  });
   await page.locator("#notice.visible").waitFor({ state: "hidden" });
   await page.screenshot({
-    path: "qualification/ui/fab-navigation/renamed-conversation-320.png",
+    path: "qualification/ui/onde-product/regression/fab-navigation/renamed-conversation-320.png",
   });
   report.checks.renamePersistsAndRecoversFromFailure = true;
   expect(report.errors).toEqual([]);
@@ -362,9 +371,11 @@ try {
 } finally {
   await browser.close();
   await new Promise((r) => server.close(r));
-  await mkdir("qualification/ui/continuity", { recursive: true });
+  await mkdir("qualification/ui/onde-product/regression/continuity", {
+    recursive: true,
+  });
   await writeFile(
-    "qualification/ui/continuity/browser.json",
+    "qualification/ui/onde-product/regression/continuity/browser.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 }
