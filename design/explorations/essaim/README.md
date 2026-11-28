@@ -37,3 +37,8 @@ Les métadonnées du fil doivent venir de son fournisseur/modèle réellement ut
 séparés du modèle de chaque sous-agent. Qualifier les scopes personnalité/prompt,
 reprise et configuration de concurrence avant toute transposition.
 Aucune sélection finale de cette direction n’est déduite de la demande.
+
+
+## Retour de Jérôme — 28 novembre 2026
+Jérôme dit aimer Essaim mais demande une proposition plus originale. Conserver
+les images pour comparaison ; aucune transposition ou sélection finale déduite.

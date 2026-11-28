@@ -57,3 +57,11 @@ avec une proposition vraiment différente et des agents/sous-agents visibles.
 Conserver Signal, Équipage et Tandem. Essaim explore la carte de délégation comme
 écran principal, le parentage et les reprises ; deux planches dans essaim/,
 concept uniquement, sans démo ou transposition produit.
+
+
+## Habitat
+Jérôme dit aimer Essaim mais veut plus original. Habitat propose un atelier orbital
+comme navigation, avec agents à leurs postes et sous-agents auprès du parent,
+mission sélectionnée, fil et vue liste équivalente. Deux planches dans habitat/ ;
+concept uniquement, pas de rendu qualifié ni de transposition produit.
+Signal, Équipage et Tandem restent conservés comme options explicites.
