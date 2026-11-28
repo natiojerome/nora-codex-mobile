@@ -114,3 +114,8 @@ en overlay regroupé navigation / Avec Nora / Configuration. Pas de code produit
 Jérôme : design nickel ; Aube magnifique mais en décalage avec le groupe et
 l’interface. Trois harmonisations proposées, sans choix implicite :
 ../identite-aube/README.md. Les onze autres personnages restent inchangés.
+
+## Nora — validation finale de direction
+Jérôme valide la 2 Synthétique d’Aube harmonisée. Aurore v2 reste validée.
+Fidélité d’implémentation et faisabilité web exigées dès la proposition :
+../../docs/specs/FIDELITE-DESIGN-WEB.md. Les exports dédiés restent à produire.

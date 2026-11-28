@@ -311,3 +311,9 @@ Jérôme aime vraiment beaucoup Aurore, demande uniquement compacité des header
 titres moins dominants, sous-titres et menu revu. Conversation en titre, dossier
 en sous-titre ; recherche/filtres restent fixes. Autres alternatives Nora encore
 ouvertes. Révision en images : design/explorations/aurore-v2/INDEX.md.
+
+## Nora Synthétique validée et fidélité web
+Jérôme valide la variante 2 Synthétique de design/identite-aube/aube-harmonisee.png.
+Aurore v2 demeure la référence. Les designs proposés doivent être réalisables
+avec la stack web et implémentés fidèlement ; vérifier les effets incertains
+avant proposition. Contrat : docs/specs/FIDELITE-DESIGN-WEB.md.
