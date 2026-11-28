@@ -1,10 +1,10 @@
 {
-  "at": "2026-11-28T13:47:19.137Z",
+  "at": "2026-11-28T14:24:39.211Z",
   "passed": true,
   "deployed": true,
   "prototype": true,
   "apiCalls": 0,
-  "assets": 21,
+  "assets": 52,
   "errors": [],
   "productAtlasMatchesTransparentCanonical": true
 }

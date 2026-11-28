@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-28T13:46:26.565Z",
+  "at": "2026-11-28T14:22:56.333Z",
   "passed": true,
   "prototype": true,
   "apiCalls": 0,
@@ -10,91 +10,91 @@
       "height": 568,
       "header": {
         "x": 16,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 60,
-        "b": 56
+        "b": 69
       },
       "stream": {
         "x": 0,
-        "y": 140,
+        "y": 146,
         "w": 320,
-        "h": 309,
+        "h": 290,
         "r": 320,
-        "b": 449
+        "b": 436
       },
       "cassette": {
         "x": 16,
-        "y": 449,
+        "y": 436,
         "w": 288,
-        "h": 103,
+        "h": 116,
         "r": 304,
         "b": 552
       },
       "title": {
         "x": 72,
-        "y": 11.296875,
+        "y": 24.296875,
         "w": 176,
         "h": 41.390625,
         "r": 248,
-        "b": 52.6875
+        "b": 65.6875
       },
       "post": {
         "x": 16,
-        "y": 156,
+        "y": 162,
         "w": 288,
         "h": 90.390625,
         "r": 304,
-        "b": 246.390625
+        "b": 252.390625
       },
       "body": {
         "x": 72,
-        "y": 212,
+        "y": 218,
         "w": 220,
         "h": 22.390625,
         "r": 292,
-        "b": 234.390625
+        "b": 240.390625
       },
       "author": {
         "x": 72,
-        "y": 168,
+        "y": 174,
         "w": 220,
         "h": 44,
         "r": 292,
-        "b": 212
+        "b": 218
       },
       "input": {
         "x": 25,
-        "y": 495,
-        "w": 214,
-        "h": 48,
-        "r": 239,
-        "b": 543
-      },
-      "mic": {
-        "x": 247,
-        "y": 495,
-        "w": 48,
+        "y": 445,
+        "w": 270,
         "h": 48,
         "r": 295,
+        "b": 493
+      },
+      "mic": {
+        "x": 213,
+        "y": 499,
+        "w": 44,
+        "h": 44,
+        "r": 257,
         "b": 543
       },
       "firstPortrait": {
         "x": 28,
-        "y": 168,
+        "y": 174,
         "w": 32,
         "h": 44,
         "r": 60,
-        "b": 212
+        "b": 218
       },
       "identity": {
         "x": 16,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 60,
-        "b": 56
+        "b": 69
       }
     },
     {
@@ -102,91 +102,91 @@
       "height": 640,
       "header": {
         "x": 16,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 60,
-        "b": 56
+        "b": 69
       },
       "stream": {
         "x": 0,
-        "y": 140,
+        "y": 146,
         "w": 360,
-        "h": 381,
+        "h": 362,
         "r": 360,
-        "b": 521
+        "b": 508
       },
       "cassette": {
         "x": 16,
-        "y": 521,
+        "y": 508,
         "w": 328,
-        "h": 103,
+        "h": 116,
         "r": 344,
         "b": 624
       },
       "title": {
         "x": 72,
-        "y": 11.296875,
+        "y": 24.296875,
         "w": 216,
         "h": 41.390625,
         "r": 288,
-        "b": 52.6875
+        "b": 65.6875
       },
       "post": {
         "x": 16,
-        "y": 156,
+        "y": 162,
         "w": 328,
         "h": 90.390625,
         "r": 344,
-        "b": 246.390625
+        "b": 252.390625
       },
       "body": {
         "x": 72,
-        "y": 212,
+        "y": 218,
         "w": 260,
         "h": 22.390625,
         "r": 332,
-        "b": 234.390625
+        "b": 240.390625
       },
       "author": {
         "x": 72,
-        "y": 168,
+        "y": 174,
         "w": 260,
         "h": 44,
         "r": 332,
-        "b": 212
+        "b": 218
       },
       "input": {
         "x": 25,
-        "y": 567,
-        "w": 254,
-        "h": 48,
-        "r": 279,
-        "b": 615
-      },
-      "mic": {
-        "x": 287,
-        "y": 567,
-        "w": 48,
+        "y": 517,
+        "w": 310,
         "h": 48,
         "r": 335,
+        "b": 565
+      },
+      "mic": {
+        "x": 249,
+        "y": 571,
+        "w": 44,
+        "h": 44,
+        "r": 293,
         "b": 615
       },
       "firstPortrait": {
         "x": 28,
-        "y": 168,
+        "y": 174,
         "w": 32,
         "h": 44,
         "r": 60,
-        "b": 212
+        "b": 218
       },
       "identity": {
         "x": 16,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 60,
-        "b": 56
+        "b": 69
       }
     },
     {
@@ -194,91 +194,91 @@
       "height": 844,
       "header": {
         "x": 16,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 60,
-        "b": 56
+        "b": 69
       },
       "stream": {
         "x": 0,
-        "y": 140,
+        "y": 146,
         "w": 390,
-        "h": 585,
+        "h": 566,
         "r": 390,
-        "b": 725
+        "b": 712
       },
       "cassette": {
         "x": 16,
-        "y": 725,
+        "y": 712,
         "w": 358,
-        "h": 103,
+        "h": 116,
         "r": 374,
         "b": 828
       },
       "title": {
         "x": 72,
-        "y": 11.296875,
+        "y": 24.296875,
         "w": 246,
         "h": 41.390625,
         "r": 318,
-        "b": 52.6875
+        "b": 65.6875
       },
       "post": {
         "x": 16,
-        "y": 156,
+        "y": 162,
         "w": 358,
         "h": 90.390625,
         "r": 374,
-        "b": 246.390625
+        "b": 252.390625
       },
       "body": {
         "x": 72,
-        "y": 212,
+        "y": 218,
         "w": 290,
         "h": 22.390625,
         "r": 362,
-        "b": 234.390625
+        "b": 240.390625
       },
       "author": {
         "x": 72,
-        "y": 168,
+        "y": 174,
         "w": 290,
         "h": 44,
         "r": 362,
-        "b": 212
+        "b": 218
       },
       "input": {
         "x": 25,
-        "y": 771,
-        "w": 284,
-        "h": 48,
-        "r": 309,
-        "b": 819
-      },
-      "mic": {
-        "x": 317,
-        "y": 771,
-        "w": 48,
+        "y": 721,
+        "w": 340,
         "h": 48,
         "r": 365,
+        "b": 769
+      },
+      "mic": {
+        "x": 279,
+        "y": 775,
+        "w": 44,
+        "h": 44,
+        "r": 323,
         "b": 819
       },
       "firstPortrait": {
         "x": 28,
-        "y": 168,
+        "y": 174,
         "w": 32,
         "h": 44,
         "r": 60,
-        "b": 212
+        "b": 218
       },
       "identity": {
         "x": 16,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 60,
-        "b": 56
+        "b": 69
       }
     },
     {
@@ -286,91 +286,91 @@
       "height": 1024,
       "header": {
         "x": 32,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 76,
-        "b": 56
+        "b": 69
       },
       "stream": {
         "x": 0,
-        "y": 140,
+        "y": 146,
         "w": 768,
-        "h": 765,
+        "h": 746,
         "r": 768,
-        "b": 905
+        "b": 892
       },
       "cassette": {
         "x": 32,
-        "y": 905,
+        "y": 892,
         "w": 704,
-        "h": 103,
+        "h": 116,
         "r": 736,
         "b": 1008
       },
       "title": {
         "x": 88,
-        "y": 11.296875,
+        "y": 24.296875,
         "w": 592,
         "h": 41.390625,
         "r": 680,
-        "b": 52.6875
+        "b": 65.6875
       },
       "post": {
         "x": 32,
-        "y": 156,
+        "y": 162,
         "w": 704,
         "h": 90.390625,
         "r": 736,
-        "b": 246.390625
+        "b": 252.390625
       },
       "body": {
         "x": 88,
-        "y": 212,
+        "y": 218,
         "w": 636,
         "h": 22.390625,
         "r": 724,
-        "b": 234.390625
+        "b": 240.390625
       },
       "author": {
         "x": 88,
-        "y": 168,
+        "y": 174,
         "w": 636,
         "h": 44,
         "r": 724,
-        "b": 212
+        "b": 218
       },
       "input": {
         "x": 41,
-        "y": 951,
-        "w": 630,
-        "h": 48,
-        "r": 671,
-        "b": 999
-      },
-      "mic": {
-        "x": 679,
-        "y": 951,
-        "w": 48,
+        "y": 901,
+        "w": 686,
         "h": 48,
         "r": 727,
+        "b": 949
+      },
+      "mic": {
+        "x": 641,
+        "y": 955,
+        "w": 44,
+        "h": 44,
+        "r": 685,
         "b": 999
       },
       "firstPortrait": {
         "x": 44,
-        "y": 168,
+        "y": 174,
         "w": 32,
         "h": 44,
         "r": 76,
-        "b": 212
+        "b": 218
       },
       "identity": {
         "x": 32,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 76,
-        "b": 56
+        "b": 69
       }
     },
     {
@@ -378,91 +378,91 @@
       "height": 900,
       "header": {
         "x": 292,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 336,
-        "b": 56
+        "b": 69
       },
       "stream": {
         "x": 260,
-        "y": 140,
+        "y": 146,
         "w": 920,
-        "h": 641,
+        "h": 622,
         "r": 1180,
-        "b": 781
+        "b": 768
       },
       "cassette": {
         "x": 292,
-        "y": 781,
+        "y": 768,
         "w": 856,
-        "h": 103,
+        "h": 116,
         "r": 1148,
         "b": 884
       },
       "title": {
         "x": 348,
-        "y": 11.296875,
+        "y": 24.296875,
         "w": 744,
         "h": 41.390625,
         "r": 1092,
-        "b": 52.6875
+        "b": 65.6875
       },
       "post": {
         "x": 292,
-        "y": 156,
+        "y": 162,
         "w": 856,
         "h": 90.390625,
         "r": 1148,
-        "b": 246.390625
+        "b": 252.390625
       },
       "body": {
         "x": 348,
-        "y": 212,
+        "y": 218,
         "w": 788,
         "h": 22.390625,
         "r": 1136,
-        "b": 234.390625
+        "b": 240.390625
       },
       "author": {
         "x": 348,
-        "y": 168,
+        "y": 174,
         "w": 788,
         "h": 44,
         "r": 1136,
-        "b": 212
+        "b": 218
       },
       "input": {
         "x": 301,
-        "y": 827,
-        "w": 782,
-        "h": 48,
-        "r": 1083,
-        "b": 875
-      },
-      "mic": {
-        "x": 1091,
-        "y": 827,
-        "w": 48,
+        "y": 777,
+        "w": 838,
         "h": 48,
         "r": 1139,
+        "b": 825
+      },
+      "mic": {
+        "x": 1053,
+        "y": 831,
+        "w": 44,
+        "h": 44,
+        "r": 1097,
         "b": 875
       },
       "firstPortrait": {
         "x": 304,
-        "y": 168,
+        "y": 174,
         "w": 32,
         "h": 44,
         "r": 336,
-        "b": 212
+        "b": 218
       },
       "identity": {
         "x": 292,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 336,
-        "b": 56
+        "b": 69
       }
     },
     {
@@ -470,91 +470,91 @@
       "height": 500,
       "header": {
         "x": 16,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 60,
-        "b": 56
+        "b": 69
       },
       "stream": {
         "x": 0,
-        "y": 140,
+        "y": 146,
         "w": 390,
-        "h": 241,
+        "h": 222,
         "r": 390,
-        "b": 381
+        "b": 368
       },
       "cassette": {
         "x": 16,
-        "y": 381,
+        "y": 368,
         "w": 358,
-        "h": 103,
+        "h": 116,
         "r": 374,
         "b": 484
       },
       "title": {
         "x": 72,
-        "y": 11.296875,
+        "y": 24.296875,
         "w": 246,
         "h": 41.390625,
         "r": 318,
-        "b": 52.6875
+        "b": 65.6875
       },
       "post": {
         "x": 16,
-        "y": 156,
+        "y": 162,
         "w": 358,
         "h": 90.390625,
         "r": 374,
-        "b": 246.390625
+        "b": 252.390625
       },
       "body": {
         "x": 72,
-        "y": 212,
+        "y": 218,
         "w": 290,
         "h": 22.390625,
         "r": 362,
-        "b": 234.390625
+        "b": 240.390625
       },
       "author": {
         "x": 72,
-        "y": 168,
+        "y": 174,
         "w": 290,
         "h": 44,
         "r": 362,
-        "b": 212
+        "b": 218
       },
       "input": {
         "x": 25,
-        "y": 427,
-        "w": 284,
-        "h": 48,
-        "r": 309,
-        "b": 475
-      },
-      "mic": {
-        "x": 317,
-        "y": 427,
-        "w": 48,
+        "y": 377,
+        "w": 340,
         "h": 48,
         "r": 365,
+        "b": 425
+      },
+      "mic": {
+        "x": 279,
+        "y": 431,
+        "w": 44,
+        "h": 44,
+        "r": 323,
         "b": 475
       },
       "firstPortrait": {
         "x": 28,
-        "y": 168,
+        "y": 174,
         "w": 32,
         "h": 44,
         "r": 60,
-        "b": 212
+        "b": 218
       },
       "identity": {
         "x": 16,
-        "y": 8,
+        "y": 21,
         "w": 44,
         "h": 48,
         "r": 60,
-        "b": 56
+        "b": 69
       }
     }
   ],
@@ -562,9 +562,12 @@
     "realAlphaAllTwelveCells": true,
     "twelveTransparentVectorIcons": true,
     "conversationAndPlanLocalStates": true,
-    "sharedAxesExactAndEqual48pxControls": true,
+    "sharedAxesAndSeparateComposerToolbar": true,
     "fixedChromeAndOverlayDraftAndFocus": true,
-    "longTitleModelAndSimulatedVoice": true
+    "fullWidthAutogrowAndQuickPromptsWithoutSend": true,
+    "longTitleAndConversationModel": true,
+    "allScreensSixFormatsAndProviderFilters": true,
+    "navigationRetainsDraft": true
   },
   "alpha": {
     "width": 1448,
@@ -670,6 +673,578 @@
       "id": "adam",
       "corner": 0,
       "pixels": 276
+    }
+  ],
+  "screens": [
+    {
+      "screen": "today",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "projects",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "project",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "conversations",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "agents",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "skills",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "prompts",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "personality",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "providers",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "mcps",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "tasks",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "flows",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "queue",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "memory",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "files",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "settings",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "login",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "signup",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "onboarding",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "screen": "today",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "projects",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "project",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "conversations",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "agents",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "skills",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "prompts",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "personality",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "providers",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "mcps",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "tasks",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "flows",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "queue",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "memory",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "files",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "settings",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "login",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "signup",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "onboarding",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "screen": "today",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "projects",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "project",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "conversations",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "agents",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "skills",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "prompts",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "personality",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "providers",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "mcps",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "tasks",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "flows",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "queue",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "memory",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "files",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "settings",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "login",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "signup",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "onboarding",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screen": "today",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "projects",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "project",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "conversations",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "agents",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "skills",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "prompts",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "personality",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "providers",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "mcps",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "tasks",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "flows",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "queue",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "memory",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "files",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "settings",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "login",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "signup",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "onboarding",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "screen": "today",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "projects",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "project",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "conversations",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "agents",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "skills",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "prompts",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "personality",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "providers",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "mcps",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "tasks",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "flows",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "queue",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "memory",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "files",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "settings",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "login",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "signup",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "onboarding",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "screen": "today",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "projects",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "project",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "conversations",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "agents",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "skills",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "prompts",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "personality",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "providers",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "mcps",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "tasks",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "flows",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "queue",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "memory",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "files",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "settings",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "login",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "signup",
+      "width": 390,
+      "height": 500
+    },
+    {
+      "screen": "onboarding",
+      "width": 390,
+      "height": 500
     }
   ]
 }

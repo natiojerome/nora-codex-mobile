@@ -50,8 +50,8 @@ try {
   const input = await page.locator(".input-zone").boundingBox(),
     mic = await page.locator(".voice").boundingBox();
   expect(input.height).toBe(48);
-  expect(mic.height).toBe(48);
-  expect(input.y).toBe(mic.y);
+  expect(mic.height).toBe(44);
+  expect(input.y + input.height).toBeLessThanOrEqual(mic.y);
   await page.screenshot({ path: out + "/live-conversation-390.png" });
   await page.getByRole("tab", { name: "Plan" }).click();
   await expect(page.locator(".plan-task")).toHaveCount(3);
@@ -70,6 +70,34 @@ try {
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await expect(page.locator("#panel")).toBeVisible();
   await page.screenshot({ path: out + "/live-menu-390.png" });
+  await page.keyboard.press("Escape");
+  for (const screen of [
+    "today",
+    "projects",
+    "project",
+    "conversations",
+    "agents",
+    "skills",
+    "prompts",
+    "personality",
+    "providers",
+    "mcps",
+    "tasks",
+    "flows",
+    "queue",
+    "memory",
+    "files",
+    "settings",
+    "login",
+    "signup",
+    "onboarding",
+  ]) {
+    await page.goto(url + "?screen=" + screen, { waitUntil: "networkidle" });
+    await page.screenshot({ path: out + "/live-" + screen + "-390.png" });
+    expect(await page.locator("body").innerText()).not.toMatch(
+      /démo|démonstration/i,
+    );
+  }
   expect(report.apiCalls).toBe(0);
   expect(report.errors).toEqual([]);
   report.passed = true;

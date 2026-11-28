@@ -211,16 +211,6 @@ textarea:focus-visible {
   color: #173b40;
   font-weight: 600;
 }
-.prototype {
-  margin-left: auto;
-  padding: 3px 4px;
-  border: 1px solid #dce8e4;
-  border-radius: 4px;
-  font-size: 9px;
-  color: #687f80;
-  background: #fff;
-  min-height: 24px;
-}
 .modebar {
   display: flex;
   align-items: center;
@@ -427,107 +417,90 @@ textarea:focus-visible {
   box-shadow: 0 4px 16px #173b4008;
   flex: none;
 }
-.cassette-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 4px 8px;
-  border-bottom: 1px solid #e6eeeb;
-}
-.model {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  font-size: 10px;
-  max-width: 58%;
-  min-width: 0;
-  padding: 4px;
-  color: #087f79;
-  border-radius: 4px;
-}
-.model span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.scope {
-  margin-left: auto;
-  font-size: 9px;
-  color: #687f80;
-  white-space: nowrap;
-}
-.options {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  background: #edf5f2;
-  flex: none;
-}
-.entry {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-}
+/* Composer: full-width field, separate toolbar. */
 .input-zone {
-  display: flex;
-  align-items: center;
-  flex: 1;
+  margin: 8px 8px 0;
   min-width: 0;
-  height: 48px;
-  border-radius: 8px;
-  background: #f1f6f4;
 }
 .input-zone textarea {
-  flex: 1;
+  display: block;
+  width: 100%;
   min-width: 0;
-  width: 0;
-  border: 0;
-  background: transparent;
-  resize: none;
-  padding: 12px 8px;
   height: 48px;
-  max-height: 48px;
-  font-size: 14px;
+  min-height: 48px;
+  max-height: 160px;
+  resize: none;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 8px;
+  background: #f1f6f4;
+  padding: 12px;
+  font-size: 16px;
   line-height: 24px;
 }
 .input-zone textarea::placeholder {
   color: #819795;
 }
-.input-zone .icon {
-  width: 36px;
+.composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 8px 8px;
+}
+.model {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px;
+  color: var(--accent);
+  font-size: 10px;
+}
+.model span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer-actions {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  flex: none;
+}
+.composer-actions .icon {
+  width: 40px;
   height: 44px;
-  min-width: 36px;
-  padding: 8px;
-  color: #087f79;
+  padding: 10px;
 }
 .voice {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  flex: none;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #087f79;
-  color: #fff;
-  box-shadow: 0 2px 4px #087f7922;
+  background: var(--accent);
+  color: white;
+  flex: none;
 }
-.voice:active {
-  background: #066a65;
+.send {
+  color: var(--accent);
 }
-.voice.on {
-  background: #f3b590;
-  color: #653d27;
+.send:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
-.recording {
-  font-size: 11px;
-  color: #087f79;
-  padding: 8px 12px 0;
+.voice-stage {
+  padding: 24px 0;
+  text-align: center;
+}
+.voice-stage .avatar {
+  width: 96px;
+  height: 96px;
+}
+.voice-stage h3 {
+  margin-top: 12px;
 }
 .plan-intro {
   display: flex;

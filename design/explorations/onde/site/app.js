@@ -1,4 +1,12 @@
+import { catalogue, screenBody, screenTools } from "./views.js";
 const paths = {
+  plus: "M12 4v16M4 12h16",
+  spark: "m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z",
+  calendar: "M4 5h16v16H4ZM8 2v6M16 2v6M4 10h16M8 14h2M14 14h2",
+  memory: "M7 3h10l4 9-4 9H7l-4-9ZM9 8h6v8H9Z",
+  link: "m9 15 6-6M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0M16 8l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0",
+  account: "M8 6a4 4 0 1 0 8 0 4 4 0 0 0-8 0ZM4 21v-3a8 8 0 0 1 16 0v3Z",
+
   menu: "M4 6h16M4 12h16M4 18h16",
   close: "m6 6 12 12M18 6 6 18",
   folder: "M3 6h7l2 3h9v11H3Z",
@@ -46,21 +54,6 @@ const btn = (a, label, i) =>
   "</button>";
 const root = document.querySelector("#app"),
   panel = document.querySelector("#panel");
-let mode = "fil";
-const tasks = [true, false, false];
-let title = "Prochaine version",
-  draft = "",
-  model = "Équilibré",
-  picked = model,
-  voice = false;
-const messages = [
-  { user: true, text: "Fais le point sur Nora mobile." },
-  {
-    user: false,
-    text: "L’aperçu est prêt. Je te propose de valider l’accueil avant de poursuivre.",
-    file: true,
-  },
-];
 const names = [
   ["nora", "Nora"],
   ["lin", "Lin"],
@@ -75,6 +68,30 @@ const names = [
   ["zoe", "Zoé"],
   ["adam", "Adam"],
 ];
+const prompts = [
+  [
+    "Faire le point",
+    "Fais le point sur ce projet : avancement, blocages et prochaine action.",
+  ],
+  [
+    "Préparer ma journée",
+    "Aide-moi à organiser ma journée en fonction de mes priorités.",
+  ],
+  [
+    "Vérifier",
+    "Relis le résultat et signale les problèmes concrets à corriger.",
+  ],
+];
+const additions = {},
+  tasks = [true, false, false];
+let screen = "conversation",
+  mode = "fil",
+  draft = "",
+  title = "Prochaine version",
+  model = "Équilibré",
+  picked = model,
+  query = "",
+  filter = "Tous";
 function toast(text) {
   const el = document.querySelector("#toast");
   el.textContent = text;
@@ -84,13 +101,12 @@ function toast(text) {
 }
 function close() {
   panel.close();
-  panel.innerHTML = "";
 }
-function show(t, body) {
+function show(title, body) {
   panel.setAttribute("aria-labelledby", "panel-title");
   panel.innerHTML =
     '<header class="panel-head"><h2 id="panel-title">' +
-    t +
+    esc(title) +
     "</h2>" +
     btn("close", "Fermer", "close") +
     '</header><div class="panel-body">' +
@@ -98,64 +114,59 @@ function show(t, body) {
     "</div>";
   if (!panel.open) panel.showModal();
 }
-function post(m, i) {
+function go(key) {
+  if (!catalogue[key]) return;
+  screen = key;
+  query = "";
+  filter = "Tous";
+  close();
+  render();
+  history.replaceState(null, "", "?screen=" + screen);
+}
+function grow() {
+  const node = document.querySelector("#draft");
+  if (!node) return;
+  node.style.height = "auto";
+  node.style.height = Math.min(160, Math.max(48, node.scrollHeight)) + "px";
+}
+function post(user, text, i) {
   return (
     '<article class="post ' +
-    (m.user ? "user" : "nora") +
+    (user ? "user" : "nora") +
     '"><div class="portrait">' +
-    (m.user ? '<span class="user-initial">J</span>' : avatar()) +
+    (user ? '<span class="user-initial">J</span>' : avatar()) +
     '</div><header class="post-head"><strong>' +
-    (m.user ? "Jérôme" : "Nora") +
+    (user ? "Jérôme" : "Nora") +
     "</strong><time>28/11 10:" +
-    String(12 + i).padStart(2, "0") +
+    String(12 + i) +
     "</time>" +
-    (m.user ? btn("retry-" + i, "Relancer", "retry") : "") +
+    (user ? btn("retry", "Relancer", "retry") : "") +
     btn("copy-" + i, "Copier", "copy") +
     '</header><div class="body">' +
-    esc(m.text) +
+    esc(text) +
     "</div>" +
-    (m.file
+    (!user
       ? '<section class="deliverable"><div><div class="label">' +
         icon("file", 14) +
-        'Aperçu prêt</div><h2>Accueil mobile</h2></div><button class="open-preview" type="button" data-action="preview" aria-label="Ouvrir l’aperçu">' +
-        icon("arrow", 20) +
-        "</button></section>"
-      : "") +
-    (!m.user
-      ? '<footer class="post-meta"><span>Démo</span><span>' +
-        model +
-        "</span><span>1,2 s</span><span>384 tok</span></footer>"
-      : "") +
-    (m.file
-      ? '<div class="next-step"><span class="dot"></span>À toi de jouer<button data-action="progress">Voir le suivi</button></div>'
+        'Aperçu prêt</div><h2>Accueil mobile</h2></div><button class="open-preview" data-action="go-project" aria-label="Ouvrir l’aperçu">' +
+        icon("arrow") +
+        '</button></section><footer class="post-meta"><span>Codex</span><span>Équilibré</span><span>1,2 s</span><span>384 tok</span></footer><div class="next-step"><span class="dot"></span>À toi de jouer<button data-action="mode-plan">Voir le suivi</button></div>'
       : "") +
     "</article>"
   );
 }
-function modeTabs() {
-  return (
-    '<nav class="modebar" role="tablist" aria-label="Vue du projet"><button role="tab" aria-selected="' +
-    (mode === "fil") +
-    '" data-action="mode-fil">Conversation</button><button role="tab" aria-selected="' +
-    (mode === "plan") +
-    '" data-action="mode-plan">Plan <span class="count">3</span></button></nav>'
-  );
-}
+const texts = [
+  "Fais le point sur Nora mobile.",
+  "L’aperçu est prêt. Je te propose de valider l’accueil avant de poursuivre.",
+];
 function plan() {
   return (
-    '<div class="plan-intro"><div><h2>Le prochain pas</h2><p>Nora mobile · Plan de démonstration</p></div><span class="plan-count">' +
+    '<div class="plan-intro"><div><h2>Le prochain pas</h2><p>Nora mobile · Prochaine version</p></div><span class="plan-count">' +
     tasks.filter(Boolean).length +
     '/3 étapes</span></div><section class="plan-card">' +
-    [
-      [
-        "Vérifier les conversations",
-        "Les fils existants reprennent correctement.",
-      ],
-      ["Relire l’accueil", "L’aperçu est prêt pour ton retour."],
-      ["Valider la suite", "Nora poursuivra selon ton choix."],
-    ]
+    ["Vérifier les conversations", "Relire l’accueil", "Valider la suite"]
       .map(
-        ([t, d], i) =>
+        (t, i) =>
           '<button class="plan-task ' +
           (tasks[i] ? "done" : "") +
           '" data-action="task-' +
@@ -165,7 +176,11 @@ function plan() {
           "</span><span><strong>" +
           t +
           "</strong><small>" +
-          d +
+          [
+            "Reprendre les fils existants",
+            "Donner ton retour sur l’aperçu",
+            "Choisir la prochaine action",
+          ][i] +
           "</small></span></button>",
       )
       .join("") +
@@ -173,128 +188,208 @@ function plan() {
     avatar() +
     avatar("lin") +
     avatar("milo") +
-    "<p>Nora coordonne.<br>Répartition propre à cette démonstration.</p></div></section>"
+    "<p>Nora coordonne.<br>Tu gardes un seul interlocuteur.</p></div></section>"
   );
 }
-function render() {
-  root.innerHTML =
-    '<main class="app"><header class="header"><a class="identity" href="#" data-action="about" aria-label="Nora · Prototype">' +
-    avatar() +
-    '<span>Nora</span></a><div class="heading"><h1 title="' +
-    esc(title) +
-    '">' +
-    esc(title) +
-    '</h1><div class="subtitle">' +
-    icon("folder", 12) +
-    "Nora mobile</div></div>" +
-    btn("menu", "Menu", "menu") +
-    '</header><div class="instruments"><span>Contexte <b>12 %</b></span><span>Quota <b>64 %</b></span><span>Reset <b>18:00</b></span><button class="prototype" data-action="about">Démo</button></div>' +
-    modeTabs() +
-    '<section class="stream" tabindex="-1">' +
-    (mode === "plan" ? plan() : messages.map(post).join("")) +
-    '</section><footer class="cassette"><form id="compose"><div class="cassette-top"><button type="button" class="model" data-action="models">' +
+function composer() {
+  return (
+    '<footer class="cassette"><form id="compose"><div class="input-zone"><textarea id="draft" rows="1" aria-label="Ta demande à Nora" placeholder="Écrire à Nora…">' +
+    esc(draft) +
+    '</textarea></div><div class="composer-toolbar"><button class="model" type="button" data-action="models" aria-label="Modèle du fil">' +
     icon("cpu", 14) +
     "<span>" +
     model +
     "</span>" +
     icon("down", 12) +
-    '</button><span class="scope">Ce fil uniquement</span><button type="button" class="options" data-action="options" aria-label="Options du fil">' +
-    icon("sliders", 14) +
-    "</button></div>" +
-    (voice
-      ? '<div class="recording">Dictée simulée · Terminer pour ajouter le texte</div>'
-      : "") +
-    '<div class="entry"><div class="input-zone"><textarea id="draft" rows="1" aria-label="Ta demande à Nora" placeholder="Écrire à Nora…">' +
-    esc(draft) +
-    "</textarea>" +
+    '</button><div class="composer-actions">' +
+    btn("prompts-quick", "Prompts rapides", "spark") +
     btn("attach", "Joindre", "attach") +
-    '<button class="icon" type="submit" aria-label="Envoyer">' +
-    icon("send", 20) +
-    '</button></div><button class="voice ' +
-    (voice ? "on" : "") +
-    '" type="button" data-action="voice" aria-label="' +
-    (voice ? "Terminer la dictée" : "Dicter une demande") +
-    '">' +
-    icon(voice ? "stop" : "mic", 22) +
-    "</button></div></form></footer></main>";
-}
-function menu() {
-  show(
-    "Tes commandes",
-    '<nav class="menu"><button class="active" data-action="close">' +
-      icon("chat") +
-      '<strong>Conversation</strong><small>En cours</small></button><button data-action="projects">' +
-      icon("folder") +
-      "<strong>Projets</strong>" +
-      icon("arrow", 16) +
-      '</button><button data-action="team">' +
-      icon("team") +
-      "<strong>Personnages</strong>" +
-      icon("arrow", 16) +
-      '</button><button data-action="models">' +
-      icon("cpu") +
-      "<strong>Modèle du fil</strong>" +
-      icon("arrow", 16) +
-      '</button><button data-action="rename">' +
-      icon("pen") +
-      "<strong>Renommer le fil</strong>" +
-      icon("arrow", 16) +
-      '</button><button data-action="about">' +
-      icon("sliders") +
-      "<strong>À propos du prototype</strong>" +
-      icon("arrow", 16) +
-      "</button></nav>",
+    '<button class="voice" type="button" data-action="voice" aria-label="Dicter une demande">' +
+    icon("mic", 20) +
+    '</button><button class="icon send" type="submit" aria-label="Envoyer" ' +
+    (!draft.trim() ? "disabled" : "") +
+    ">" +
+    icon("send") +
+    "</button></div></div></form></footer>"
   );
 }
-function modelRows() {
-  return ["Équilibré", "Compact", "Approfondi"]
-    .map(
-      (n) =>
-        '<button class="model-row ' +
-        (n === picked ? "selected" : "") +
-        '" data-model="' +
-        n +
-        '">' +
-        icon("cpu", 20) +
-        "<span><strong>" +
-        n +
-        "</strong><small>Modèle d’exemple · Aucun LLM raccordé</small></span>" +
-        (n === picked ? icon("check", 18) : "") +
-        "</button>",
-    )
-    .join("");
+function render() {
+  const spec = catalogue[screen];
+  root.innerHTML =
+    '<main class="app"><div class="app-head"><header class="header"><a class="identity" href="?screen=today" data-action="go-today" aria-label="Nora · Accueil">' +
+    avatar() +
+    '<span>Nora</span></a><div class="heading"><h1>' +
+    esc(screen === "conversation" ? title : spec[0]) +
+    '</h1><div class="subtitle">' +
+    icon("folder", 12) +
+    esc(screen === "conversation" ? "Nora mobile" : spec[1]) +
+    "</div></div>" +
+    btn("menu", "Menu", "menu") +
+    "</header>" +
+    (screen === "conversation"
+      ? '<div class="instruments"><span>Contexte <b>12 %</b></span><span>Quota <b>64 %</b></span><span>Reset <b>18:00</b></span>' +
+        btn("rename", "Options du fil", "sliders") +
+        '</div><nav class="modebar" role="tablist" aria-label="Vue du projet"><button role="tab" aria-selected="' +
+        (mode === "fil") +
+        '" data-action="mode-fil">Conversation</button><button role="tab" aria-selected="' +
+        (mode === "plan") +
+        '" data-action="mode-plan">Plan <span class="count">3</span></button></nav>'
+      : screenTools(screen, query, filter)) +
+    '</div><section class="stream" tabindex="-1">' +
+    (screen === "conversation"
+      ? mode === "plan"
+        ? plan()
+        : texts.map((text, i) => post(i === 0, text, i)).join("")
+      : screenBody(screen, {
+          icon,
+          avatar,
+          esc,
+          names,
+          prompts,
+          query,
+          filter,
+        }) +
+        (additions[screen] || [])
+          .map(
+            (value) =>
+              '<div class="surface local-addition">' + esc(value) + "</div>",
+          )
+          .join("")) +
+    "</section>" +
+    (screen === "conversation"
+      ? composer()
+      : '<footer class="view-footer"><button data-action="go-conversation">' +
+        avatar() +
+        "<span>Parler à Nora</span>" +
+        icon("arrow") +
+        "</button></footer>") +
+    "</main>";
+  grow();
 }
-function modelPanel() {
-  picked = model;
+function menu() {
+  const groups = [
+    ["Ton espace", ["today", "projects", "conversations"]],
+    ["Nora et son équipe", ["agents", "skills", "prompts", "personality"]],
+    ["Pilotage", ["tasks", "flows", "queue", "memory", "files"]],
+    ["Configuration", ["providers", "mcps", "settings", "login"]],
+  ];
+  show(
+    "Explorer",
+    '<nav class="compact-menu">' +
+      groups
+        .map(
+          ([name, keys]) =>
+            "<section><h3>" +
+            name +
+            "</h3><div>" +
+            keys
+              .map(
+                (key) =>
+                  '<button data-action="go-' +
+                  key +
+                  '" ' +
+                  (key === screen ? 'aria-current="page"' : "") +
+                  ">" +
+                  icon(catalogue[key][2], 18) +
+                  "<span>" +
+                  catalogue[key][0] +
+                  "</span></button>",
+              )
+              .join("") +
+            "</div></section>",
+        )
+        .join("") +
+      "</nav>",
+  );
+}
+function quickPrompts() {
+  show(
+    "Prompts rapides",
+    '<div class="prompt-list">' +
+      prompts
+        .map(
+          ([name, text], i) =>
+            '<button data-action="insert-' +
+            i +
+            '"><strong>' +
+            esc(name) +
+            "</strong><small>" +
+            esc(text) +
+            "</small></button>",
+        )
+        .join("") +
+      '</div><button class="primary" data-action="go-prompts">Gérer les prompts</button>',
+  );
+}
+function models() {
   show(
     "Modèle du fil",
-    '<div id="models">' +
-      modelRows() +
-      '</div><button class="primary" data-action="apply-model">Appliquer dans la démo</button>',
+    '<p class="hint">Ce choix s’applique uniquement à cette conversation.</p><div id="models">' +
+      ["Équilibré", "Compact", "Approfondi"]
+        .map(
+          (name) =>
+            '<button class="model-row" data-model="' +
+            name +
+            '" aria-pressed="' +
+            (name === picked) +
+            '">' +
+            icon("cpu") +
+            "<span><strong>" +
+            name +
+            "</strong><small>" +
+            {
+              Équilibré: "Polyvalent · Outils",
+              Compact: "Réponses courtes · Rapide",
+              Approfondi: "Analyse longue · Outils",
+            }[name] +
+            "</small></span>" +
+            icon(name === picked ? "check" : "arrow", 16) +
+            "</button>",
+        )
+        .join("") +
+      '</div><button class="primary" data-action="apply-model">Appliquer à ce fil</button>',
   );
 }
 document.addEventListener("input", (e) => {
-  if (e.target.id === "draft") draft = e.target.value;
+  if (e.target.id === "draft") {
+    draft = e.target.value;
+    grow();
+    document.querySelector(".send").disabled = !draft.trim();
+    if (draft === "/") quickPrompts();
+  }
+  if (e.target.id === "view-search") {
+    query = e.target.value;
+    document.querySelector(".stream").innerHTML = screenBody(screen, {
+      icon,
+      avatar,
+      esc,
+      names,
+      prompts,
+      query,
+      filter,
+    });
+  }
 });
 document.addEventListener("submit", (e) => {
   e.preventDefault();
-  if (e.target.id === "compose" && draft.trim()) {
-    messages.push(
-      { user: true, text: draft },
-      {
-        user: false,
-        text: "Demande reçue dans la démonstration. Aucun traitement métier n’est lancé.",
-      },
-    );
-    draft = "";
-    render();
-    document.querySelector(".stream").scrollTop = 999999;
-  }
+  if (e.target.id === "compose")
+    toast("L’envoi sera disponible après raccordement au moteur.");
   if (e.target.id === "rename") {
     title = new FormData(e.target).get("title").trim() || title;
     close();
     render();
   }
+  if (e.target.id === "local-editor") {
+    const data = new FormData(e.target),
+      value = data.get("value").trim();
+    if (screen === "prompts") prompts.push([value, data.get("content")]);
+    else additions[screen] = [...(additions[screen] || []), value];
+    close();
+    render();
+    toast("Enregistré pour cette session.");
+  }
+  if (e.target.id === "account")
+    toast("La connexion sera disponible dans l’interface raccordée.");
 });
 document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-action],[data-model]");
@@ -302,120 +397,94 @@ document.addEventListener("click", async (e) => {
   e.preventDefault();
   if (el.dataset.model) {
     picked = el.dataset.model;
-    document.querySelector("#models").innerHTML = modelRows();
+    models();
     return;
   }
   const a = el.dataset.action;
-  if (a === "mode-fil" || a === "mode-plan") {
-    mode = a === "mode-plan" ? "plan" : "fil";
+  if (a.startsWith("go-")) go(a.slice(3));
+  else if (a === "menu") menu();
+  else if (a === "close") close();
+  else if (a.startsWith("mode-")) {
+    mode = a.slice(5);
     render();
   } else if (a.startsWith("task-")) {
-    const i = Number(a.split("-")[1]);
+    const i = Number(a.slice(5));
     tasks[i] = !tasks[i];
     render();
-  } else if (a === "close") close();
-  else if (a === "menu") menu();
-  else if (a === "models") modelPanel();
-  else if (a === "apply-model") {
+  } else if (a.startsWith("filter-")) {
+    filter = a.slice(7);
+    render();
+  } else if (a === "models") {
+    picked = model;
+    models();
+  } else if (a === "apply-model") {
     model = picked;
     close();
     render();
-    toast("Modèle modifié dans la démonstration.");
-  } else if (a === "voice") {
-    voice = !voice;
-    if (!voice)
-      draft +=
-        (draft ? " " : "") + "Prépare le prochain point sur Nora mobile.";
-    render();
+    toast("Modèle du fil modifié.");
+  } else if (a === "prompts-quick") quickPrompts();
+  else if (a.startsWith("insert-")) {
+    const text = prompts[Number(a.slice(7))][1];
+    draft =
+      (draft === "/" ? "" : draft) +
+      (draft && draft !== "/" ? "\n" : "") +
+      text;
+    close();
+    go("conversation");
+    document.querySelector("#draft").focus();
   } else if (a === "rename")
     show(
       "Renommer le fil",
       '<form id="rename"><label class="field"><span>Titre de conversation</span><input name="title" value="' +
         esc(title) +
-        '" maxlength="120" required></label><button class="primary">Enregistrer</button></form>',
+        '" required maxlength="120"></label><button class="primary">Enregistrer</button></form>',
     );
-  else if (a === "team")
+  else if (a === "create")
     show(
-      "Les personnages",
-      '<p class="hint">Tu échanges uniquement avec Nora. Les spécialités restent à définir.</p><div class="team">' +
-        names
-          .map(
-            ([id, n]) =>
-              "<figure>" +
-              avatar(id) +
-              "<figcaption>" +
-              n +
-              "</figcaption></figure>",
-          )
-          .join("") +
-        "</div>",
+      screen === "prompts" ? "Nouveau prompt" : "Ajouter",
+      '<form id="local-editor"><label class="field"><span>Nom</span><input name="value" required maxlength="120"></label>' +
+        (screen === "prompts"
+          ? '<label class="field"><span>Prompt</span><textarea name="content" required rows="4"></textarea></label>'
+          : "") +
+        '<button class="primary">Enregistrer</button></form>',
     );
-  else if (a === "projects")
+  else if (a === "voice")
     show(
-      "Projets · Démonstration",
-      '<div class="state-row">' +
-        icon("folder") +
-        '<span>Nora mobile</span><small>En cours</small></div><div class="state-row">' +
-        icon("folder") +
-        '<span>Site Natio</span><small>À relire</small></div><p class="hint">Une seule vue de référence est travaillée ici. Les projets sont fictifs.</p>',
-    );
-  else if (a === "progress")
-    show(
-      "Suivi de la demande",
-      '<div class="state-row">' +
+      "Parler à Nora",
+      '<div class="voice-stage">' +
         avatar() +
-        '<span>Nora coordonne</span><small>Terminé</small></div><div class="state-row">' +
-        avatar("lin") +
-        '<span>Prépare les éléments</span><small>Terminé</small></div><div class="state-row">' +
-        avatar("milo") +
-        '<span>Vérifie le résultat</span><small>Terminé</small></div><p class="hint">Répartition de cet exemple, sans spécialités attribuées.</p>',
-    );
-  else if (a === "preview")
-    show(
-      "Accueil mobile",
-      '<p>Ce composant présente un livrable dans le fil. Le contenu est une démonstration, sans fichier ni projet réel.</p><button class="primary" data-action="close">Retour au fil</button>',
-    );
-  else if (a === "about")
-    show(
-      "Onde · Prototype",
-      "<p>Ce rendu est du HTML/CSS réel. Données, métriques, modèles et dictée sont simulés. Aucun compte ni LLM n’est sollicité.</p>",
-    );
-  else if (a === "options")
-    show(
-      "Options du fil",
-      '<div class="menu"><button data-action="models">' +
-        icon("cpu") +
-        "<strong>Modèle</strong>" +
-        icon("arrow", 16) +
-        '</button><button data-action="attach">' +
-        icon("attach") +
-        "<strong>Joindre</strong>" +
-        icon("arrow", 16) +
-        '</button><button data-action="rename">' +
-        icon("pen") +
-        "<strong>Renommer</strong>" +
-        icon("arrow", 16) +
-        "</button></div>",
+        '<h3>Parler à Nora</h3><p>Microphone · Service vocal</p></div><p>La capture vocale sera disponible après raccordement du service.</p><button class="primary" data-action="close">Retour au brouillon</button>',
     );
   else if (a === "attach")
     show(
-      "Ajouter à la demande",
-      "<p>Le panneau reste au-dessus du fil. Aucun fichier de ton appareil n’est ouvert par cette démonstration.</p>",
+      "Pièces jointes",
+      '<p>La sélection de fichiers sera disponible après raccordement du stockage.</p><button class="primary" data-action="go-files">Parcourir les fichiers</button>',
     );
-  else if (a.startsWith("copy-")) {
+  else if (a === "retry") {
+    draft = texts[0];
+    render();
+    document.querySelector("#draft").focus();
+  } else if (a.startsWith("copy-")) {
     try {
-      await navigator.clipboard.writeText(
-        messages[Number(a.split("-")[1])].text,
-      );
+      await navigator.clipboard.writeText(texts[Number(a.slice(5))]);
       toast("Message copié.");
     } catch {
       toast("Copie indisponible dans ce navigateur.");
     }
-  } else if (a.startsWith("retry-")) {
-    draft = messages[Number(a.split("-")[1])].text;
-    render();
-    toast("Demande remise dans le brouillon.");
-  }
+  } else if (a.startsWith("toggle-")) {
+    const on = el.getAttribute("aria-pressed") !== "true";
+    el.setAttribute("aria-pressed", on);
+    el.textContent = on ? "Actif" : "En pause";
+  } else if (a.startsWith("inspect-"))
+    show(
+      el.dataset.title || "Détails",
+      "<p>" +
+        esc(
+          el.dataset.description ||
+            "Les paramètres seront disponibles après raccordement de ce service.",
+        ) +
+        '</p><button class="primary" data-action="close">Fermer</button>',
+    );
 });
 panel.addEventListener("click", (e) => {
   if (e.target === panel) {
@@ -431,7 +500,9 @@ panel.addEventListener("click", (e) => {
 });
 panel.addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
-  const els = [...panel.querySelectorAll("button,input,a[href]")],
+  const els = [
+      ...panel.querySelectorAll("button,input,textarea,select,a[href]"),
+    ],
     first = els[0],
     last = els.at(-1);
   if (e.shiftKey && document.activeElement === first) {
@@ -442,10 +513,8 @@ panel.addEventListener("keydown", (e) => {
     first?.focus();
   }
 });
+const params = new URLSearchParams(location.search);
+if (catalogue[params.get("screen")]) screen = params.get("screen");
+if (params.get("view") === "plan") mode = "plan";
 render();
-if (new URLSearchParams(location.search).get("panel") === "menu") menu();
-
-if (new URLSearchParams(location.search).get("view") === "plan") {
-  mode = "plan";
-  render();
-}
+if (params.get("panel") === "menu") menu();

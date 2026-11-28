@@ -574,3 +574,13 @@ Contrôle HTTPS : empreintes locales/servies identiques, atlas produit égal au
 PNG canonique transparent, zéro API et aucune erreur détectée.
 Auto-revue des captures ; pas de validation sur le téléphone physique.
 Rapports : qualification/ui/onde/browser.json et live.json.
+
+
+## Onde — vues et composeur (28 novembre 2026)
+
+Prototype isolé /lab/onde : entête unifié, saisie pleine largeur avec autogrow
+48–160 px, outils séparés, prompts rapides, et catalogue des autres vues.
+Contrat docs/specs/ONDE-VUES-COMPOSEUR.md ; auto-revue
+ docs/reviews/2026-11-28-onde-vues-composeur.md. Tests dédiés et preuves dans
+qualification/ui/onde. Galerie issue de captures HTML/CSS réelles.
+Aucun backend ni microphone raccordé dans ce prototype ; produit connecté préservé.

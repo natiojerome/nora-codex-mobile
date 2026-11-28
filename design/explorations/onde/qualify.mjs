@@ -102,8 +102,10 @@ try {
     expect(g.title.x).toBe(g.body.x);
     expect(g.author.x).toBe(g.body.x);
     expect(g.input.h).toBe(48);
-    expect(g.mic.h).toBe(48);
-    expect(g.input.y).toBe(g.mic.y);
+    expect(g.mic.h).toBe(44);
+    expect(g.input.b).toBeLessThanOrEqual(g.mic.y);
+    expect(g.input.w).toBe(g.cassette.w - 18);
+    expect(await page.locator(".input-zone button").count()).toBe(0);
     expect(g.cassette.b).toBeLessThanOrEqual(height - 15);
     expect((await page.locator(".header > .icon").boundingBox()).x + 44).toBe(
       g.cassette.r,
@@ -222,11 +224,10 @@ try {
   await page.getByRole("tab", { name: "Conversation" }).click();
   report.checks.conversationAndPlanLocalStates = true;
 
-  report.checks.sharedAxesExactAndEqual48pxControls = true;
+  report.checks.sharedAxesAndSeparateComposerToolbar = true;
   report.checks.fixedChromeAndOverlayDraftAndFocus = true;
   await page.setViewportSize({ width: 320, height: 568 });
   await page.getByRole("button", { name: "Options du fil" }).click();
-  await page.locator('#panel [data-action="rename"]').click();
   await page
     .locator('input[name="title"]')
     .fill("Un titre long qui doit rester dans sa colonne");
@@ -238,12 +239,114 @@ try {
   ).toBe(true);
   await page.locator(".model").click();
   await page.locator('[data-model="Compact"]').click();
-  await page.getByRole("button", { name: "Appliquer dans la démo" }).click();
+  await page.getByRole("button", { name: "Appliquer à ce fil" }).click();
   await expect(page.locator(".model span")).toHaveText("Compact");
   await page.getByRole("button", { name: "Dicter une demande" }).click();
-  await page.getByRole("button", { name: "Terminer la dictée" }).click();
-  await expect(page.locator("#draft")).toHaveValue(/Prépare le prochain point/);
-  report.checks.longTitleModelAndSimulatedVoice = true;
+  await expect(page.locator("#panel")).toContainText("après raccordement");
+  await page.getByRole("button", { name: "Retour au brouillon" }).click();
+  await page.locator("#draft").fill("Ligne\n".repeat(20));
+  expect((await page.locator("#draft").boundingBox()).height).toBe(160);
+  await page.locator("#draft").fill("Brouillon important");
+  expect((await page.locator("#draft").boundingBox()).height).toBe(48);
+  await page
+    .getByRole("button", { name: "Prompts rapides", exact: true })
+    .click();
+  await page.screenshot({ path: out + "/quick-prompts-320.png" });
+  await page.locator('[data-action="insert-0"]').click();
+  await expect(page.locator("#draft")).toHaveValue(
+    /Brouillon important\nFais le point/,
+  );
+  await expect(page.locator(".post")).toHaveCount(2);
+  report.checks.fullWidthAutogrowAndQuickPromptsWithoutSend = true;
+  report.checks.longTitleAndConversationModel = true;
+  const screens = [
+    "today",
+    "projects",
+    "project",
+    "conversations",
+    "agents",
+    "skills",
+    "prompts",
+    "personality",
+    "providers",
+    "mcps",
+    "tasks",
+    "flows",
+    "queue",
+    "memory",
+    "files",
+    "settings",
+    "login",
+    "signup",
+    "onboarding",
+  ];
+  report.screens = [];
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+    [390, 500],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const screen of screens) {
+      await page.goto(origin + "/?screen=" + screen, {
+        waitUntil: "networkidle",
+      });
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      expect(await page.locator("h1").count()).toBe(1);
+      expect(await page.locator("body").innerText()).not.toMatch(
+        /démo|démonstration/i,
+      );
+      const head = await page.locator(".app-head").boundingBox(),
+        stream = await page.locator(".stream").boundingBox();
+      expect(stream.y).toBeGreaterThanOrEqual(head.y + head.height);
+      await page
+        .locator(".stream")
+        .evaluate((el) => (el.scrollTop = el.scrollHeight));
+      expect((await page.locator(".app-head").boundingBox()).y).toBe(head.y);
+      if (width === 390 && height === 844) {
+        await page.locator(".stream").evaluate((el) => (el.scrollTop = 0));
+        await page.screenshot({ path: out + "/" + screen + "-390.png" });
+      }
+      report.screens.push({ screen, width, height });
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin + "/?screen=providers");
+  await page.getByRole("button", { name: "Gratuits", exact: true }).click();
+  await expect(
+    page.locator(".list-row").filter({ hasText: "Compact" }),
+  ).toHaveCount(1);
+  await expect(
+    page.locator(".list-row").filter({ hasText: "Approfondi" }),
+  ).toHaveCount(0);
+  await page.goto(origin + "/?screen=agents");
+  await expect(page.locator(".agent-tile")).toHaveCount(11);
+  await expect(page.locator(".coordinator")).toContainText("Nora");
+  await page.goto(origin + "/?screen=conversation");
+  await page.locator("#draft").fill("Conserver ce texte");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.locator('[data-action="go-projects"]').click();
+  await page
+    .getByRole("button", { name: "Parler à Nora", exact: true })
+    .click();
+  await expect(page.locator("#draft")).toHaveValue("Conserver ce texte");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.screenshot({ path: out + "/menu-390.png" });
+  expect(
+    await page
+      .locator("#panel .panel-body")
+      .evaluate((el) => el.scrollHeight <= el.clientHeight),
+  ).toBe(true);
+  report.checks.allScreensSixFormatsAndProviderFilters = true;
+  report.checks.navigationRetainsDraft = true;
   expect(report.errors).toEqual([]);
   expect(report.apiCalls).toBe(0);
   report.passed = true;

@@ -1,47 +1,48 @@
-# Onde — nouvelle proposition
-Prototype : https://dev.natio.re/lab/onde/
+# Onde — parcours complet à juger
 
-Circuit a reçu un retour positif sur le purisme et la géométrie, pas sur sa
-direction générale. Onde conserve ces qualités et propose une interface plus
-douce : brume claire, lagon, abricot, surfaces sans encadrement noir, portraits
-détourés. Le fil et le plan d’un même projet sont reliés par des onglets fixes.
-Nora reste l’unique interlocutrice ; la répartition affichée est contextuelle.
+- Interface : https://dev.natio.re/lab/onde/
+- Galerie des vues : https://dev.natio.re/lab/onde/gallery.html
+- Contrat : EXPANSION.md et docs/specs/ONDE-VUES-COMPOSEUR.md.
 
-## Vue et interactions
-Conversation, Plan, modèle du fil, menu, renommage, contenu joint et personnages.
-Le plan et ses cases à cocher sont locaux ; aucune opération métier n’est lancée.
-Toutes les données/métriques/modèles/voix sont des simulations explicites.
-La dictée de démonstration n’ouvre pas le micro.
-Aucun écran généré par imagegen : les captures proviennent de ce HTML/CSS.
-Les portraits détourés utilisent imagegen puis un export natif, les icônes sont SVG.
+## Périmètre
 
-## Transparence
-Le PNG courant et les nouveaux pictogrammes viennent de design/identite-v3.
-Leurs fonds sont transparents. La planche assets.html affiche les douze portraits
-et les douze icônes sur trois supports CSS pour contrôler les contours.
-Le fichier source-chroma.png est uniquement un intermédiaire de construction.
+21 vues principales (conversation et plan compris), plus menu et prompts rapides.
+Aujourd’hui, projets, détail projet, conversations, agents (12 personnages), skills,
+prompts, personnalité Nora, fournisseurs/modèles, MCP, tâches récurrentes, flows,
+file des runs, mémoire, fichiers, réglages, connexion, création de compte, fournisseur initial.
+Le même HTML/CSS produit les captures et le prototype navigable, sans imagegen pour l’UI.
 
-## Qualité mesurée
-- Six tailles/hauteurs, de320×568 à1440×900 et faible hauteur390×500.
-- Axes communs des auteurs/réponses/titre ; containers alignés, saisie/micro48 px
-  et mêmes positions verticales ; zones de message44 px.
-- En-tête et onglets fixes, scroll du contenu, overlays, focus piégé/restauré,
-  brouillon conservé, titre long, modèles et état local du plan.
-- PNG :24 points de bord alpha 0 et12 centres alpha 255.
--12 icônes SVG : coins transparents, tracés présents.
-- Test HTTPS : empreintes comparées aux fichiers locaux, polices chargées,
-  composeur et onglets testés ; zéro API.
+Entête unifié et fixe, recherche et filtres fixes, éléments de liste partagés,
+création dans un overlay et FAB, navigation compacte groupée. Textarea pleine largeur
+sans bouton intégré ; autogrow 48–160 px ; outils séparés dessous et prompts rapides.
+Un prompt est ajouté au brouillon sans envoi ni perte du texte existant.
+
+## Limites
+
+Prototype isolé, sans backend ni appel LLM. Les métriques, noms de modèles et données
+sont du contenu de composition. Pas de réponse artificielle après un envoi.
+Le micro n’est pas ouvert et les actions externes expliquent leur indisponibilité au clic.
+L’authentification reprend e-mail et mot de passe du produit, mais le champ mot de passe
+reste désactivé et aucun secret n’est collecté. Aucune donnée de compte n’est stockée.
+Les détails des connexions, permissions, skills et flows restent des étapes à spécifier
+et raccorder après validation de la direction visuelle. Les intitulés des agents
+restent des prénoms, sans spécialités assignées.
+
+## Reproduire
+
+Sur nora-dev, depuis la racine :
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH=/var/cache/neo-playwright node design/explorations/onde/qualify.mjs
+PLAYWRIGHT_BROWSERS_PATH=/var/cache/neo-playwright node design/explorations/onde/gallery.mjs
+```
+
+qualify.mjs vérifie six tailles, dont 320×568 et 390×500, géométrie,
+header fixe, draft/focus dans les overlays, autogrow, prompts, modèle du fil,
+recherche/filtres et absence d’API. L’alpha des douze portraits et icônes reste contrôlé.
+gallery.mjs compose les planches à partir des captures réelles, sans réinterpréter les écrans.
+Après publication isolée via deploy.py, live.mjs vérifie les empreintes HTTPS et les vues.
 Preuves : qualification/ui/onde/browser.json et live.json.
-Auto-revue et captures, pas de revue indépendante ni de prise en main physique.
-La réussite des tests ne vaut pas validation esthétique.
 
-## Publication
-deploy.py ne remplace que /lab/onde/, conserve le produit et tous les autres
-prototypes bit à bit. La mise à jour séparée du produit ne concerne que son atlas
-d’avatars transparents, sans modification de thème ni de comportement.
-PNG nouveau qualifié par check/build/format et tests unitaires.
-Aucune nouvelle direction considérée comme approuvée.
-
-![Conversation](../../../qualification/ui/onde/live-conversation-390.png)
-![Plan](../../../qualification/ui/onde/live-plan-390.png)
-[Transparence](../../../qualification/ui/onde/transparent-assets-390.png).
+Le produit connecté et les autres propositions restent inchangés. Les tests et
+l’auto-revue ne valent pas validation esthétique ni prise en main sur téléphone physique.
