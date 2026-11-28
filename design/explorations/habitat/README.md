@@ -34,3 +34,10 @@ une liste équivalente accessible, tester clavier/focus, contraste et lisibilit�
 L’atelier ne doit pas manger l’espace nécessaire aux informations et actions.
 La cohérence visuelle des pièces et personnages entre captures devra être fixée
 par des assets réutilisables si cette piste est retenue. Aucun choix final déduit.
+
+
+## Retour de Jérôme — 28 novembre 2026
+Habitat est apprécié mais Jérôme réaffirme que seul Nora reçoit les demandes et
+coordonne les autres. Les sélecteurs À Nora et les contrôles normaux de distribution
+ou gestion directe d’un spécialiste ne doivent pas être repris. Les images restent
+historiques ; la règle canonique est docs/specs/INTERLOCUTRICE-UNIQUE.md.

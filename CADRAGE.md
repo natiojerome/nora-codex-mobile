@@ -278,3 +278,12 @@ remplacement du produit. Une troisième piste Prisme inclut les connexions compt
 fournisseur et MCP. Prototypes isolés, données et authentification simulées.
 Décisions : design/explorations/CHOIX.md ; contrat Prisme :
 docs/specs/PRISME-EXPLORATION.md et design/explorations/prisme/BRIEF.md.
+
+
+## Interlocutrice unique — 28 novembre 2026
+Jérôme réaffirme que l’humain parle uniquement à Nora ; elle coordonne agents et
+sous-agents. Leur travail peut rester visible dans un suivi facultatif. Supprimer
+de la cible de design tout sélecteur de destinataire ou affectation manuelle
+obligatoire. Réglages avancés possibles, séparés du parcours quotidien. Contrat :
+docs/specs/INTERLOCUTRICE-UNIQUE.md. La nouvelle piste Aparté l’illustre en images,
+sans changement du produit raccordé.

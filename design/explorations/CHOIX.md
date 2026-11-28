@@ -65,3 +65,13 @@ comme navigation, avec agents à leurs postes et sous-agents auprès du parent,
 mission sélectionnée, fil et vue liste équivalente. Deux planches dans habitat/ ;
 concept uniquement, pas de rendu qualifié ni de transposition produit.
 Signal, Équipage et Tandem restent conservés comme options explicites.
+
+
+## Aparté — Nora seule interlocutrice
+Habitat est apprécié mais Jérôme réaffirme que l’humain parle uniquement à Nora,
+qui coordonne agents et sous-agents. Aparté propose un tête-à-tête, des résultats
+présentés par Nora et un suivi facultatif En coulisses sans commandes directes
+aux travailleurs. Réglages avancés conservés. Contrat canonique dans
+../../docs/specs/INTERLOCUTRICE-UNIQUE.md. Deux planches dans aparte/, concept
+uniquement. Les sélecteurs de destinataire des anciennes images ne sont plus
+à reprendre dans la cible, même si leur style reste une option conservée.
