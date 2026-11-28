@@ -34,3 +34,11 @@ référence pour un autre usage, sans créer de nouveau projet ou démo sur cett
 Fréquence propose un interphone de travail : vues voix/texte d’un même fil, commande
 fixe, agents dépliables, plan opérationnel et configuration. Deux planches dans
 frequence/, sans démo exécutable ni modification du produit. Signal reste conservé.
+
+
+## Équipage
+Fréquence est apprécié mais pas pour Nora. Équipage explore une direction plus
+chaleureuse et des objets de travail dans le fil : mission, fichier, aperçu et
+ajustement. Deux planches dans equipage/, avec projet/équipe et parcours compte/
+fournisseur/modèle/personnalité. Images uniquement, aucune migration produit.
+Signal reste conservé et aucune nouvelle piste n’est encore approuvée.
