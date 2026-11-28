@@ -21,6 +21,7 @@ export interface Event {
   createdAt: string;
 }
 export const state = {
+  globalDraft: sessionStorage.getItem("nora-global-draft") ?? "",
   authenticated: false,
   engine: null as EngineState | null,
   account: null as SessionState | null,

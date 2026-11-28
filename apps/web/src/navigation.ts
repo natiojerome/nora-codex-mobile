@@ -29,23 +29,25 @@ export function openNavigation() {
             ? "S037"
             : current;
   const groups = [
-    { label: "Mon espace", ids: ["S003", "S019", "S007", "S037"] },
-    { label: "Personnaliser", ids: ["S109", "S055", "S061", "S079"] },
+    { label: "", kind: "primary", ids: ["S003", "S019", "S007"] },
+    { label: "Avec Nora", kind: "tools", ids: ["S150", "S109"] },
+    { label: "Configuration", kind: "config", ids: ["S055", "S061", "S037"] },
   ];
-  dialog().innerHTML = `<header class="navigation-head"><img src="/assets/drone.png" alt=""><div><h2 id="navigation-title">Menu</h2><p title="${esc(preferences().name)}">${esc(preferences().name)}<span> · ${state.authenticated ? "Connecté" : "Non connecté"}</span></p></div><button class="iconbutton" data-action="menu-close" aria-label="Fermer le menu" autofocus>${icon("close", 20)}</button></header><div class="navigation-body"><nav class="menu-groups" aria-label="Menu principal">${groups
+  dialog().innerHTML = `<header class="navigation-head"><div><h2 id="navigation-title">Menu</h2><p>Ton espace Nora</p></div><button class="iconbutton" data-action="menu-close" aria-label="Fermer le menu" autofocus>${icon("close", 20)}</button></header><div class="navigation-body"><nav class="menu-groups" aria-label="Menu principal">${groups
     .map(
       (group) =>
-        `<section><h3>${group.label}</h3><div class="navigation-grid">${navigation
-          .filter(([id]) => group.ids.includes(id))
+        `<section class="menu-${group.kind}">${group.label ? `<h3>${group.label}</h3>` : ""}<div class="navigation-grid">${group.ids
+          .map((id) => navigation.find((entry) => entry[0] === id))
+          .filter((entry): entry is (typeof navigation)[number] => !!entry)
           .map(
             ([id, label, ico]) =>
-              `<a href="${href(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(ico, 19)}<span>${esc(label)}</span></a>`,
+              `<a href="${href(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(ico, 20)}<span>${esc(id === "S055" ? "Fournisseurs et modèles" : id === "S061" ? "Connexions MCP" : label)}</span>${icon("chevron", 14)}</a>`,
           )
           .join("")}</div></section>`,
     )
     .join(
       "",
-    )}</nav></div><footer class="navigation-account"><span><i class="connection-dot"></i>${state.authenticated ? "Espace privé" : "Connexion requise"}</span><button class="button text" data-action="${state.authenticated ? "logout" : "connection"}">${icon("lock", 16)}${state.authenticated ? "Déconnexion" : "Se connecter"}</button></footer>`;
+    )}</nav></div><footer class="navigation-account"><span class="account-name"><b class="user-avatar">${esc(preferences().name.slice(0, 1).toUpperCase())}</b>${esc(preferences().name)}</span><a href="${href("S079")}">${icon("settings", 19)}Réglages</a><button class="iconbutton" data-action="${state.authenticated ? "logout" : "connection"}" aria-label="${state.authenticated ? "Déconnexion" : "Se connecter"}">${icon("lock", 17)}</button></footer>`;
   if (!dialog().open) dialog().showModal();
   syncNavigation();
 }

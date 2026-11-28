@@ -1,3 +1,4 @@
+import { avatar } from "./avatars.js";
 import { appHeader } from "./chrome.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
@@ -43,7 +44,7 @@ export function onboarding() {
     : mode && !locked
       ? form
       : `<span class="badge">Ton compte, d’un assistant à l’autre</span><h1>${session?.configured ? "Heureuse de te retrouver." : "Bienvenue à bord."}</h1><p>${session?.configured ? "Connecte-toi au compte associé à cette installation." : "Retrouve tes repères : mémoire, projets et coffre, sur ton serveur MCP."}</p>${locked ? `<div class="callout">${icon("lock", 18)}<span>Cette installation attend son propriétaire. Ouvre le lien privé d’installation pour associer ton compte.</span></div>` : `<div class="account-actions">${!session?.configured ? `<button class="button primary" data-action="account-register">Créer un compte ${icon("plus", 18)}</button>` : ""}<button class="button ${session?.configured ? "primary" : "soft"}" data-action="account-login">J’ai déjà un compte ${icon("chevron", 18)}</button></div>`}`;
-  return `<main class="app actual onboarding" data-screen="${state.authenticated ? "S002" : "S001"}">${appHeader()}<section class="content"><div class="onboarding-wrap"><div class="onboarding-progress" aria-label="Étape ${phase} sur 3">${[1, 2, 3].map((n) => `<span class="${n <= phase ? "done" : ""}"></span>`).join("")}</div><img class="onboarding-drone" src="/assets/drone.png" alt="Le drone Nora"><div class="onboarding-copy">${body}${status || state.error ? `<p class="account-error" role="alert">${esc(status || state.error)}</p>` : ""}</div><div class="account-authority">${icon("lock", 14)} Compte géré par mcps.natio.re</div>${mode && !state.authenticated ? '<p class="account-privacy">Mot de passe transmis en HTTPS au serveur MCP, jamais enregistré par Nora.</p>' : ""}</div></section></main>`;
+  return `<main class="app actual onboarding" data-screen="${state.authenticated ? "S002" : "S001"}">${appHeader()}<section class="content"><div class="onboarding-wrap"><div class="onboarding-progress" aria-label="Étape ${phase} sur 3">${[1, 2, 3].map((n) => `<span class="${n <= phase ? "done" : ""}"></span>`).join("")}</div>${avatar("nora", "onboarding-drone")}<div class="onboarding-copy">${body}${status || state.error ? `<p class="account-error" role="alert">${esc(status || state.error)}</p>` : ""}</div><div class="account-authority">${icon("lock", 14)} Compte géré par mcps.natio.re</div>${mode && !state.authenticated ? '<p class="account-privacy">Mot de passe transmis en HTTPS au serveur MCP, jamais enregistré par Nora.</p>' : ""}</div></section></main>`;
 }
 export async function accountAction(action: string, render: () => void) {
   if (busy) return;

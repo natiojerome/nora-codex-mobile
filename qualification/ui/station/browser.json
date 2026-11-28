@@ -1,9 +1,13 @@
 {
-  "at": "2026-11-27T21:41:54.178Z",
+  "at": "2026-11-28T12:18:50.347Z",
   "fixtureOnly": true,
   "modelCalls": 0,
   "passed": true,
   "routes": [
+    {
+      "id": "S150",
+      "mode": "product"
+    },
     {
       "id": "S001",
       "mode": "product"
@@ -141,7 +145,7 @@
   "posts": 2,
   "removedRoutesCannotOpenPreviews": true,
   "assetsLoaded": true,
-  "normalRoutes": 33,
+  "normalRoutes": 34,
   "innerContentOverflowChecked": true,
   "normalViewport": {
     "width": 320,

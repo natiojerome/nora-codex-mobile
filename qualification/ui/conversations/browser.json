@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-27T21:40:40.430Z",
+  "at": "2026-11-28T12:21:17.392Z",
   "passed": true,
   "fixtureOnly": true,
   "modelCalls": 0,
@@ -10,6 +10,10 @@
     "microphoneCaptureAndDraft": true,
     "inFlightNavigationKeepsConversation": true,
     "mcpToolsAndActivation": true,
-    "largeCatalogBoundedAndSearchable": true
+    "largeCatalogBoundedAndSearchable": true,
+    "auroreFixedChromeAndAccessibleMenu": true,
+    "twelveApprovedAvatars": true,
+    "globalComposerCreatesDurableIsolatedThread": true,
+    "globalOpeningCannotStealNavigationOrDraft": true
   }
 }

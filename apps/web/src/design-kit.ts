@@ -1,2 +1,15 @@
-export { icon, iconNames } from "./icons.js";
+import { icon as baseIcon, iconNames as baseNames } from "./icons.js";
 export { brand } from "./identity.js";
+const paths: Record<string, string> = {
+  book: "M4 4h16v12H9l-5 4ZM8 8h8M8 12h5",
+  team: "M5 7h14v13H5ZM9 3h6M12 3v4M2 11v5M22 11v5M8 12h1M15 12h1M9 16h6",
+  quote: "M4 6h6v7H6v5H3v-6ZM14 6h6v7h-4v5h-3v-6Z",
+  plug: "M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0ZM12 18v4",
+};
+export const iconNames = [...new Set([...baseNames, ...Object.keys(paths)])];
+export function icon(name = "file", size = 24) {
+  const path = paths[name];
+  return path
+    ? `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`
+    : baseIcon(name, size);
+}

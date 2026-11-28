@@ -6,6 +6,7 @@ export interface Screen {
   format: "mobile" | "tablet" | "desktop";
 }
 export const productScreens: Screen[] = [
+  { id: "S150", title: "Personnages", domain: "Personnages", format: "mobile" },
   {
     id: "S001",
     title: "Bienvenue",
@@ -18,7 +19,12 @@ export const productScreens: Screen[] = [
     domain: "Accueil et accès",
     format: "mobile",
   },
-  { id: "S003", title: "Le QG", domain: "Accueil et accès", format: "mobile" },
+  {
+    id: "S003",
+    title: "Aujourd’hui",
+    domain: "Accueil et accès",
+    format: "mobile",
+  },
   {
     id: "S004",
     title: "Recherche globale",
@@ -33,7 +39,7 @@ export const productScreens: Screen[] = [
   },
   {
     id: "S007",
-    title: "Tous les projets",
+    title: "Projets",
     domain: "Projets",
     format: "mobile",
   },
@@ -220,12 +226,13 @@ export function canonicalId(id: string) {
 }
 
 export const navigation = [
-  ["S003", "QG", "home"],
+  ["S003", "Aujourd’hui", "home"],
   ["S019", "Conversations", "book"],
   ["S007", "Projets", "folder"],
   ["S037", "Activité", "activity"],
-  ["S109", "Prompts", "file"],
+  ["S150", "Personnages", "team"],
+  ["S109", "Prompts", "quote"],
   ["S055", "Modèles et fournisseurs", "cpu"],
-  ["S061", "Connexions", "link"],
+  ["S061", "Connexions", "plug"],
   ["S079", "Réglages", "sliders"],
 ] as const;

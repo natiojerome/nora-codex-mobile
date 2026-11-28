@@ -1282,15 +1282,6 @@ html[data-motion="reduced"] *:after {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.voice-button {
-  color: #6c54c9 !important;
-  background: #eee8fc !important;
-  border-radius: 12px !important;
-}
-.voice-button.listening {
-  color: #be364b !important;
-  background: #ffe3e8 !important;
-}
 .voice-status {
   font-size: 12px;
   padding: 7px 4px;

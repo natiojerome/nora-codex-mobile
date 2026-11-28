@@ -222,14 +222,9 @@ try {
   });
   await page.goto(origin, { waitUntil: "networkidle" });
   await expect(page.locator('[data-screen="S003"]')).toBeVisible();
-  await expect(page.locator(".navbar a")).toHaveText([
-    "QG",
-    "Conversations",
-    "Projets",
-  ]);
-  await expect(page.locator('.navbar a[href="#/S037"]')).toHaveCount(0);
+  await expect(page.locator(".navbar")).toHaveCount(0);
   const ids = new Set(screens.map((s) => s.id));
-  expect(screens.length).toBe(33);
+  expect(screens.length).toBe(34);
   expect(screens.every((s) => !("html" in s) && !("destinations" in s))).toBe(
     true,
   );
@@ -280,7 +275,8 @@ try {
           els.every((el) => el.scrollWidth <= el.clientWidth + 1),
         ),
     ).toBe(true);
-    expect(await page.locator("[style]").count()).toBe(0);
+    // The root owns only the dynamic visible-viewport height for mobile keyboards.
+    expect(await page.locator("[style]:not(html)").count()).toBe(0);
     await page.locator(".masthead img[alt=Nora]").waitFor();
     expect(
       await page
@@ -507,7 +503,7 @@ try {
     const menu = page.locator("#navigation-menu");
     await expect(menu).toBeVisible();
     expect(page.url()).toBe(conversationUrl);
-    await expect(menu.locator("a")).toHaveCount(8);
+    await expect(menu.locator("a")).toHaveCount(9);
     await expect(menu.locator('[data-action="new-chat"]')).toHaveCount(0);
     await expect(menu.locator('[aria-current="page"]')).toHaveText(
       "Conversations",
@@ -535,12 +531,10 @@ try {
         }),
       ),
     );
-    expect(
-      rows[0].every(
-        (row, index) =>
-          Math.abs(row.y - rows[1][index].y) <= 1 && row.h === rows[1][index].h,
-      ),
-    ).toBe(true);
+    expect(rows).toHaveLength(3);
+    expect(rows.map((group) => group.length)).toEqual([3, 2, 3]);
+    expect(rows[0][0].y).toBeLessThan(rows[1][0].y);
+    expect(rows[1][0].y).toBeLessThan(rows[2][0].y);
     for (let i = 0; i < 14; i++) {
       await page.keyboard.press("Tab");
       expect(

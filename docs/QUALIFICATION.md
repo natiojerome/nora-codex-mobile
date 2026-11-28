@@ -557,3 +557,10 @@ renommage, agents/skills/personnalités, connexion/reprise, panneau et retour au
 vérifiés, zéro API et aucune erreur navigateur. Produit et quatre autres pistes
 préservés byte pour byte. Preuves : qualification/ui/relais/live.json et
 deployment.json. Aucun service ni donnée de production modifié.
+
+## Aurore et avatars — 28 novembre 2026
+check/format/build réussis ; 25 tests unitaires passent, 1 opt-in ignoré.
+Scénarios navigateur conversations, station (34 routes), MCP projets et onboarding
+passent. Aurore en production dev.natio.re : vérification read-only sur cinq tailles
+avec empreintes JS/CSS/PNG identiques au build, zéro appel LLM, aucune écriture
+métier, session QA révoquée. Auto-revue et limites : docs/reviews/REVUE-AURORE.md.

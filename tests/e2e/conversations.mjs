@@ -72,6 +72,7 @@ let engineReads = 0,
   voicePosts = 0,
   delayMission = false,
   largeCatalog = false;
+let delaySession = false;
 const report = {
   at: new Date().toISOString(),
   passed: false,
@@ -91,6 +92,8 @@ try {
     effort: "low",
   }));
   await context.route("**/ui/**", async (route) => {
+    if (delaySession && route.request().method() === "PUT")
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     if (await sessions(route)) return;
     const req = route.request(),
       url = new URL(req.url()),
@@ -352,7 +355,6 @@ try {
   await page.locator('[data-action="model-open"]').click();
   await page.locator("#model-provider").selectOption("openrouter");
   await expect(page.locator("#model-results .model-card")).toHaveCount(5);
-  await page.locator(".model-filter-options summary").click();
   await page.locator("#model-cost").selectOption("free");
   await expect(page.locator("#model-results .model-card")).toHaveCount(2);
   await page.locator("#model-tools").check();
@@ -426,6 +428,26 @@ try {
   await expect(page.locator("#model-results .model-card")).toHaveCount(60);
   await page.locator('[data-action="model-more"]').click();
   await expect(page.locator("#model-results .model-card")).toHaveCount(120);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const headerY = (await page.locator("#settings .panel-head").boundingBox()).y;
+  const controlsY = (
+    await page.locator("#settings .model-controls").boundingBox()
+  ).y;
+  await page.locator("#model-catalog").evaluate((el) => (el.scrollTop = 600));
+  expect((await page.locator("#settings .panel-head").boundingBox()).y).toBe(
+    headerY,
+  );
+  expect(
+    Math.abs(
+      (await page.locator("#settings .model-controls").boundingBox()).y -
+        controlsY,
+    ),
+  ).toBeLessThanOrEqual(1);
+  await mkdir("qualification/ui/aurore", { recursive: true });
+  await page.screenshot({ path: "qualification/ui/aurore/models-390.png" });
+  await page.locator("#model-catalog").evaluate((el) => (el.scrollTop = 0));
+
   await page.locator("#model-search").fill("bulk-299");
   await expect(page.locator("#model-results .model-card")).toHaveCount(1);
   await expect(page.locator("#model-results .model-card")).toHaveAttribute(
@@ -453,6 +475,114 @@ try {
       });
     }
   }
+
+  // Aurore: fixed landmarks, real avatars, overlay preservation and isolated global entry.
+  await mkdir("qualification/ui/aurore", { recursive: true });
+  await page.goto(origin + "/#/S021?session=" + first);
+  await expect(page.locator("#prompt")).toBeVisible();
+  await page.locator("#prompt").fill("Brouillon du fil à conserver");
+  for (const [width, height] of [
+    [320, 568],
+    [360, 648],
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const titleY = (await page.locator(".topbar").boundingBox()).y;
+    await page
+      .locator(".content")
+      .evaluate((el) => (el.scrollTop = el.scrollHeight));
+    expect((await page.locator(".topbar").boundingBox()).y).toBe(titleY);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    const menu = page.locator("#navigation-menu");
+    await expect(menu).toBeVisible();
+    expect(
+      await menu
+        .locator(".navigation-body")
+        .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+    ).toBe(true);
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press("Tab");
+      expect(
+        await menu.evaluate((el) => el.contains(document.activeElement)),
+      ).toBe(true);
+    }
+    await page.screenshot({
+      path: "qualification/ui/aurore/menu-" + width + ".png",
+    });
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#prompt")).toHaveValue(
+      "Brouillon du fil à conserver",
+    );
+    await expect(page.locator(".menu-trigger")).toBeFocused();
+    await page.screenshot({
+      path: "qualification/ui/aurore/conversation-" + width + ".png",
+    });
+  }
+  report.checks.auroreFixedChromeAndAccessibleMenu = true;
+  await page.goto(origin + "/#/S150");
+  await expect(page.locator(".character-grid figure")).toHaveCount(12);
+  const backgrounds = await page
+    .locator(".character-grid .avatar")
+    .evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).backgroundPosition),
+    );
+  expect(new Set(backgrounds).size).toBe(12);
+  expect(
+    await page
+      .locator(".brand-avatar")
+      .evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).toContain("avatars.png");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "qualification/ui/aurore/characters-390.png" });
+  report.checks.twelveApprovedAvatars = true;
+  await page.goto(origin + "/#/S003");
+  await expect(page.locator("#global-prompt")).toBeVisible();
+  await page.locator("#global-prompt").fill("Demande globale indépendante");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#global-prompt")).toHaveValue(
+    "Demande globale indépendante",
+  );
+  const previousPosts = posts.length;
+  await page.locator('#global-composer [type="submit"]').click();
+  await expect.poll(() => posts.length).toBe(previousPosts + 1);
+  const globalId = posts.at(-1).sessionId;
+  expect(globalId).not.toBe(first);
+  expect(globalId).not.toBe(second);
+  expect(posts.at(-1).displayPrompt).toBe("Demande globale indépendante");
+  await expect(page).toHaveURL(new RegExp(globalId));
+  await page.goto(origin + "/#/S021?session=" + first);
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon du fil à conserver",
+  );
+  await expect(page.locator(".engine-model-label")).toHaveText("large");
+  report.checks.globalComposerCreatesDurableIsolatedThread = true;
+
+  delaySession = true;
+  await page.goto(origin + "/#/S003");
+  await page
+    .locator("#global-prompt")
+    .fill("Brouillon pendant changement de page");
+  const beforeAbandonedSend = posts.length;
+  await page.locator('#global-composer [type="submit"]').click();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.locator('#navigation-menu a[href^="#/S150"]').click();
+  await expect(page.locator(".character-grid")).toBeVisible();
+  await page.waitForTimeout(1400);
+  await expect(page).toHaveURL(/S150/);
+  await expect(page.locator("#global-prompt")).toHaveValue(
+    "Brouillon pendant changement de page",
+  );
+  expect(posts.length).toBe(beforeAbandonedSend);
+  report.checks.globalOpeningCannotStealNavigationOrDraft = true;
+
   expect(report.errors).toEqual([]);
   report.passed = true;
 } finally {

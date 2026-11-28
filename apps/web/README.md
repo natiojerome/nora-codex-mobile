@@ -21,3 +21,11 @@ dans Nora. Le mot de passe est transmis pour cette requête, sans stockage local
 credentials ; les missions sont bloquées avant connexion au propriétaire.
 Tests : `node tests/e2e/onboarding.mjs` (fixtures, sans compte réel) ; le test
 HTTPS vérifie un refus de connexion fictive sur le portail réel sans créer de compte ni clé.
+
+## Aurore v2
+
+Le thème produit est désormais aurore.css, chargé après les styles communs.
+Avatars dans assets/avatars.png via src/avatars.ts ; Nora Synthétique est la
+référence. Galerie visuelle S150, pas de lancement d’agents. Navigation mobile
+par overlay ; en-têtes fixes et contenu seul défilant. Contrat et revue :
+docs/specs/IMPLEMENTATION-AURORE.md et docs/reviews/REVUE-AURORE.md à la racine.

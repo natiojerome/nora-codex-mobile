@@ -1,3 +1,4 @@
+import { avatar, characterGallery } from "./avatars.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import {
   conversations,
@@ -86,7 +87,7 @@ function conversation() {
         ? action("conversation-more", "Messages précédents", "plus")
         : "") +
         history.map((m) => message(m, true) + message(m, false)).join("")
-    : `<div class="chat-empty"><img src="/assets/drone.png" alt=""><h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p><small>Espace de test · lecture seule</small></div>`;
+    : `<div class="chat-empty">${avatar("nora", "empty-avatar")}<h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p><small>Espace de test · lecture seule</small></div>`;
 }
 function detail() {
   const m = selected();
@@ -106,6 +107,9 @@ export function actual(meta: Screen): string | null {
     publicPage = false,
     footer = "";
   switch (meta.id) {
+    case "S150":
+      body = characterGallery();
+      break;
     case "S125":
       publicPage = true;
       body =
@@ -134,9 +138,9 @@ export function actual(meta: Screen): string | null {
     case "S006": // Compatibility while startup resolves the legacy menu URL.
     case "S003":
       publicPage = true;
-      pageTitle = "Le QG";
+      pageTitle = "Aujourd’hui";
       body =
-        `<div class="home-welcome"><div><h2>Bonjour ${esc(preferences().name)}.</h2><p>Qu’est-ce qu’on fait avancer ?</p></div><img src="/assets/drone.png" alt="Le drone de Nora"></div>` +
+        `<div class="home-welcome"><div><h2>Bonjour ${esc(preferences().name)}.</h2><p>Qu’est-ce qu’on fait avancer ?</p></div>${avatar("nora", "welcome-avatar")}</div>` +
         (state.authenticated
           ? `<div class="home-summary"><span>${state.missions.filter(busy).length} demande${state.missions.filter(busy).length > 1 ? "s" : ""} en cours</span><a href="${href("S037")}">${icon("activity", 16)}Journal des demandes</a></div>${state.missions.length ? `<h3>Dernièrement</h3>${missionRows(state.missions.slice(-3).reverse())}` : empty("On commence ?", "Ta première demande apparaîtra ici.")}`
           : access());

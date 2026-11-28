@@ -317,3 +317,11 @@ Jérôme valide la variante 2 Synthétique de design/identite-aube/aube-harmonis
 Aurore v2 demeure la référence. Les designs proposés doivent être réalisables
 avec la stack web et implémentés fidèlement ; vérifier les effets incertains
 avant proposition. Contrat : docs/specs/FIDELITE-DESIGN-WEB.md.
+
+## Aurore v2 et Nora Synthétique implémentées — 28 novembre 2026
+Thème et avatars intégrés aux parcours raccordés ; galerie des douze personnages,
+en-têtes/outils fixes, menu overlay, compositeur vocal à droite et entrée globale
+créant un fil durable isolé. Pas de métriques inventées ni boutons de fonctions
+non raccordées. Déployé sur dev.natio.re, ancien produit et labs conservés.
+Contrat : docs/specs/IMPLEMENTATION-AURORE.md ; auto-revue :
+docs/reviews/REVUE-AURORE.md ; preuves déployées : qualification/ui/aurore/live.json.

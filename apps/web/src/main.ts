@@ -1,3 +1,4 @@
+import { initViewport } from "./viewport.js";
 import {
   openNavigation,
   closeNavigation,
@@ -171,6 +172,10 @@ document.addEventListener("click", (event) => {
     void modelAction(name, target, render).catch(error);
     return;
   }
+  if (name === "global-voice" || name === "global-attach") {
+    void startGlobal(name === "global-voice" ? "voice" : "attach").catch(error);
+    return;
+  }
   if (name === "voice-toggle") {
     void toggleVoice(render).catch(error);
     return;
@@ -206,6 +211,44 @@ document.addEventListener("keydown", (event) => {
     (event.target as HTMLElement).click();
   }
 });
+let openingGlobal = false;
+async function startGlobal(mode: "send" | "voice" | "attach") {
+  if (openingGlobal || state.pending) return;
+  if (mode === "send" && !state.globalDraft.trim()) return;
+  openingGlobal = true;
+  const originHash = location.hash;
+  const draft = state.globalDraft;
+  try {
+    const session = await createConversation();
+    if (location.hash !== originHash) {
+      await loadSessions();
+      notify("Conversation créée. Le brouillon global est conservé.");
+      return;
+    }
+    switchDraft(session.id);
+    state.draft = draft;
+    sessionStorage.setItem("nora-draft:" + session.id, state.draft);
+    state.selectedMission = undefined;
+    history.pushState(
+      { nora: true },
+      "",
+      location.pathname + href("S021", { session: session.id }),
+    );
+    await navigate();
+    if (state.session !== session.id || !["S021", "S122"].includes(route().id))
+      return;
+    if (state.globalDraft === draft) {
+      state.globalDraft = "";
+      sessionStorage.removeItem("nora-global-draft");
+    }
+    if (mode === "voice") await toggleVoice(render);
+    else if (mode === "attach") go("S115");
+    else await send(render);
+  } finally {
+    openingGlobal = false;
+  }
+}
+
 document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
@@ -224,6 +267,10 @@ document.addEventListener("submit", (event) => {
   }
   if (form.id === "account-form") {
     void submitAccount(form, render, refresh).catch(error);
+    return;
+  }
+  if (form.id === "global-composer") {
+    void startGlobal("send").catch(error);
     return;
   }
   if (form.id === "composer") {
@@ -246,6 +293,11 @@ document.addEventListener("input", (event) => {
     return;
   }
   if (el.closest("#account-form,.engine-form,.data-form")) return;
+  if (el.id === "global-prompt") {
+    state.globalDraft = el.value;
+    sessionStorage.setItem("nora-global-draft", el.value);
+    return;
+  }
   if (el.id === "prompt") {
     state.draft = el.value;
     sessionStorage.setItem("nora-draft", state.draft);
@@ -465,6 +517,7 @@ setInterval(() => {
   void pollEngine(render);
 }, 2000);
 initNavigation();
+initViewport();
 window.addEventListener("hashchange", () => {
   closeNavigation();
   if (location.hash.startsWith("#access=")) void start();
