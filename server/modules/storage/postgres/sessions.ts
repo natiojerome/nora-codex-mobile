@@ -9,6 +9,7 @@ function row(r: Record<string, unknown>): Conversation {
   return {
     id: String(r.id),
     workspace: String(r.workspace),
+    project: (r.project ?? null) as Conversation["project"],
     title: String(r.title),
     engine: r.engine as EngineSelection | null,
     createdAt: new Date(r.created_at as string).toISOString(),
@@ -17,17 +18,32 @@ function row(r: Record<string, unknown>): Conversation {
 }
 export class PostgresSessions {
   constructor(private readonly pool: Pool) {}
-  async create(id: string, workspace: string, engine?: EngineSelection) {
+  async create(
+    id: string,
+    workspace: string,
+    engine?: EngineSelection,
+    project?: import("../../../contracts/project-workspaces.js").ProjectContext,
+  ) {
     return transaction(this.pool, async (db) => {
       await db.query(
-        "INSERT INTO nora_runtime.sessions(id,workspace,engine) VALUES($1,$2,$3) ON CONFLICT(id) DO NOTHING",
-        [id, workspace, engine ? JSON.stringify(engine) : null],
+        "INSERT INTO nora_runtime.sessions(id,workspace,engine,project) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO NOTHING",
+        [
+          id,
+          workspace,
+          engine ? JSON.stringify(engine) : null,
+          project ? JSON.stringify(project) : null,
+        ],
       );
       const result = await db.query(
         "SELECT * FROM nora_runtime.sessions WHERE id=$1",
         [id],
       );
-      if (result.rows[0].workspace !== workspace)
+      if (
+        result.rows[0].workspace !== workspace ||
+        (result.rows[0].project?.id ?? null) !== (project?.id ?? null) ||
+        (result.rows[0].project?.accountId ?? null) !==
+          (project?.accountId ?? null)
+      )
         throw new DomainError(
           "CONFLICT",
           "Une conversation ne peut pas changer de workspace.",
@@ -60,14 +76,24 @@ export class PostgresSessions {
       throw new DomainError("NOT_FOUND", "Conversation introuvable.");
     return row(rows[0]);
   }
-  async list(after: string | undefined, limit: number) {
+  async list(after: string | undefined, limit: number, projectId?: string) {
+    if (after && projectId) {
+      const cursor = await this.get(after);
+      if (cursor.project?.id !== projectId)
+        throw new DomainError(
+          "INVALID",
+          "Ce curseur appartient à un autre projet.",
+        );
+    }
     const { rows } = await this.pool.query(
-      `SELECT s.*,COALESCE(m.display_prompt,m.prompt,s.title) AS prompt FROM nora_runtime.sessions s LEFT JOIN LATERAL(SELECT display_prompt,prompt FROM nora_runtime.missions WHERE session_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1)m ON true WHERE ($1::uuid IS NULL OR (s.updated_at,s.id)<(SELECT updated_at,id FROM nora_runtime.sessions WHERE id=$1)) ORDER BY s.updated_at DESC,s.id DESC LIMIT $2`,
-      [after ?? null, limit + 1],
+      `SELECT s.*,COALESCE(m.display_prompt,m.prompt,s.title) AS prompt FROM nora_runtime.sessions s LEFT JOIN LATERAL(SELECT display_prompt,prompt FROM nora_runtime.missions WHERE session_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1)m ON true WHERE ($3::uuid IS NULL OR s.project->>'id'=$3::text) AND ($1::uuid IS NULL OR (s.updated_at,s.id)<(SELECT updated_at,id FROM nora_runtime.sessions WHERE id=$1)) ORDER BY s.updated_at DESC,s.id DESC LIMIT $2`,
+      [after ?? null, limit + 1, projectId ?? null],
     );
     return {
       items: rows.slice(0, limit).map((r) => ({
         id: String(r.id),
+        workspace: String(r.workspace),
+        project: (r.project ?? null) as Conversation["project"],
         title: String(r.title),
         prompt: String(r.prompt),
         engine: r.engine as EngineSelection | null,

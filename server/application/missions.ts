@@ -37,9 +37,10 @@ export class Missions {
     id: string,
     workspace: string,
     engine?: import("../contracts/mission.js").EngineSelection,
+    project?: import("../contracts/project-workspaces.js").ProjectContext,
   ) {
     await this.workspaces.resolve(workspace);
-    return this.store.createSession(id, workspace, engine);
+    return this.store.createSession(id, workspace, engine, project);
   }
   session(id: string) {
     return this.store.session(id);
@@ -59,8 +60,8 @@ export class Missions {
   list(after: string | undefined, limit: number, sessionId?: string) {
     return this.store.list(after, limit, sessionId);
   }
-  sessions(after: string | undefined, limit: number) {
-    return this.store.sessions(after, limit);
+  sessions(after: string | undefined, limit: number, projectId?: string) {
+    return this.store.sessions(after, limit, projectId);
   }
   events(id: string, after: number, limit: number) {
     return this.store.events(id, after, limit);

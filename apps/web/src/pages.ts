@@ -194,7 +194,7 @@ export function actual(meta: Screen): string | null {
                     const summary = conversations.items.find(
                       (s) => s.id === id,
                     );
-                    return `<a class="route-row conversation-entry" href="${href("S021", { session: id })}"><span class="rowicon">${icon("book", 18)}</span><span class="conversation-row-copy"><strong>${esc(sessionTitle(id))}</strong><small>${summary ? esc(stamp(summary.updatedAt)) : ""}${summary?.engine ? " · " + esc(summary.engine.model) : ""}</small></span>${icon("chevron", 16)}</a>`;
+                    return `<a class="route-row conversation-entry" href="${href("S021", { session: id })}"><span class="rowicon">${icon("book", 18)}</span><span class="conversation-row-copy"><strong>${esc(sessionTitle(id))}</strong><small>${summary?.project ? esc(summary.project.name) + " · " : ""}${summary ? esc(stamp(summary.updatedAt)) : ""}${summary?.engine ? " · " + esc(summary.engine.model) : ""}</small></span>${icon("chevron", 16)}</a>`;
                   })() +
                   (state.showArchived
                     ? `<button class="button text" data-action="restore-conversation" data-session="${id}">Restaurer sur cet appareil</button>`

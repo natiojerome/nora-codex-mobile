@@ -1,3 +1,9 @@
+import { projectConversation } from "./project-conversations.js";
+import {
+  WorkspaceFailure,
+  type ProjectWorkspaces,
+} from "../../contracts/project-workspaces.js";
+import { DataFailure } from "../../contracts/remote-data.js";
 import { registerSkills } from "./skills.js";
 import type { NativeSkills } from "../../contracts/skills.js";
 import { VoiceFailure } from "../../contracts/voice.js";
@@ -23,6 +29,7 @@ export function buildBrowser(options: {
   mcpPolicy?: import("../../contracts/mcp-policy.js").McpPolicy;
   engineSetup?: EngineSetup;
   skills?: NativeSkills;
+  projectWorkspaces?: ProjectWorkspaces;
   remoteData?: RemoteData;
   connectHistory?: (
     password: string,
@@ -70,22 +77,40 @@ export function buildBrowser(options: {
   app.setErrorHandler((error, _req, res) =>
     res
       .code(
-        error instanceof z.ZodError
-          ? 400
-          : error instanceof SetupFailure && error.code === "BUSY_RUNS"
+        error instanceof WorkspaceFailure
+          ? error.code === "WORKSPACE_CONFLICT"
             ? 409
-            : error instanceof SetupFailure && error.code === "LOGIN_REQUIRED"
-              ? 401
-              : 503,
+            : 503
+          : error instanceof DataFailure
+            ? error.code === "DATA_NOT_FOUND"
+              ? 404
+              : error.code === "DATA_CONFLICT"
+                ? 409
+                : error.code === "DATA_CONNECTION_REQUIRED" ||
+                    error.code === "DATA_AUTH_REQUIRED"
+                  ? 412
+                  : 503
+            : error instanceof z.ZodError
+              ? 400
+              : error instanceof SetupFailure && error.code === "BUSY_RUNS"
+                ? 409
+                : error instanceof SetupFailure &&
+                    error.code === "LOGIN_REQUIRED"
+                  ? 401
+                  : 503,
       )
       .send({
         error: {
           code:
-            error instanceof SetupFailure
+            error instanceof WorkspaceFailure
               ? error.code
-              : error instanceof z.ZodError
-                ? "INVALID"
-                : "UNAVAILABLE",
+              : error instanceof DataFailure
+                ? error.code
+                : error instanceof SetupFailure
+                  ? error.code
+                  : error instanceof z.ZodError
+                    ? "INVALID"
+                    : "UNAVAILABLE",
         },
       }),
   );
@@ -388,9 +413,21 @@ export function buildBrowser(options: {
   });
   app.put("/ui/sessions/:id", async (req, res) => {
     const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
-    const body = z
-      .strictObject({ workspace: z.literal("demo") })
+    const input = z
+      .union([
+        z.strictObject({ workspace: z.literal("demo") }),
+        z.strictObject({ projectId: z.string().uuid() }),
+      ])
       .parse(req.body);
+    const body =
+      "projectId" in input
+        ? await projectConversation(
+            input.projectId,
+            accounts?.state().account?.id,
+            options.remoteData,
+            options.projectWorkspaces,
+          )
+        : input;
     const profile = setup ? (await setup.status()).profile : null;
     return upstream(
       "PUT",
@@ -450,7 +487,10 @@ export function buildBrowser(options: {
   });
   app.get("/ui/sessions", (req, res) => {
     const q = z
-      .strictObject({ after: z.string().uuid().optional() })
+      .strictObject({
+        after: z.string().uuid().optional(),
+        projectId: z.string().uuid().optional(),
+      })
       .parse(req.query);
     return upstream(
       "GET",
@@ -512,6 +552,16 @@ export function buildBrowser(options: {
       )
         return res.code(400).send({ error: { code: "MODEL_NOT_AVAILABLE" } });
     }
+    const scope = z
+      .object({
+        workspace: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/),
+        sessionId: z.string().uuid().optional(),
+        policy: z.literal("read-only").default("read-only"),
+      })
+      .passthrough()
+      .parse(req.body);
+    if (scope.workspace !== "demo" && !scope.sessionId)
+      return res.code(400).send({ error: { code: "CONVERSATION_REQUIRED" } });
     return upstream(
       "POST",
       "/v1/missions",

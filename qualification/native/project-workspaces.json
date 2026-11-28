@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-28T19:56:14.845Z",
+  "passed": true,
+  "isolatedHome": true,
+  "modelCalls": 0,
+  "checks": {
+    "realNativeThreadCwd": true,
+    "projectSkillDiscovery": true,
+    "otherProjectIsolated": true,
+    "portableAgentsPreserved": true,
+    "idempotentWorkspace": true,
+    "noGeneration": true
+  }
+}

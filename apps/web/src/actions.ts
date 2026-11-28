@@ -117,7 +117,8 @@ function outstanding(): PendingSend | undefined {
         typeof value.key === "string" &&
         /^[a-f0-9-]{36}$/i.test(value.key) &&
         typeof value.draft === "string" &&
-        value.payload?.workspace === "demo" &&
+        typeof value.payload?.workspace === "string" &&
+        /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/.test(value.payload.workspace) &&
         value.payload.policy === "read-only" &&
         value.payload.maxAttempts === 1 &&
         typeof value.payload.prompt === "string"
@@ -180,8 +181,17 @@ export async function send(render: () => void, verifiedRetry = false) {
           .map((f) => `--- ${f.name} ---\n${f.text}`)
           .join("\n\n")
       : "";
+    const startingSession = state.session,
+      startingDraft = state.draft;
+    if (startingSession && !details.has(startingSession))
+      await readSession(startingSession);
+    if (state.session !== startingSession || state.draft !== startingDraft)
+      return;
+    const context = state.session ? details.get(state.session) : undefined;
+    if (state.session && !context)
+      throw Error("Le contexte de cette conversation est indisponible.");
     const payload: PendingSend["payload"] = {
-      workspace: "demo",
+      workspace: context?.workspace ?? "demo",
       prompt: prefix + state.draft.trim() + attached,
       displayPrompt: state.draft.trim(),
       ...(selection() ? { engine: selection()! } : {}),
@@ -318,8 +328,22 @@ export async function perform(
       return;
     case "new-chat":
       stopVoice();
+      const openingFrom = location.href;
+      const nextThread = await createConversation(
+        undefined,
+        route().project ??
+          (["S021", "S122"].includes(route().id) && state.session
+            ? details.get(state.session)?.project?.id
+            : undefined),
+      );
+      if (location.href !== openingFrom) {
+        await loadSessions();
+        notify("Conversation créée. Ta navigation est conservée.");
+        return;
+      }
       state.selectedMission = undefined;
-      go("S122", { session: crypto.randomUUID() });
+      switchDraft(nextThread.id);
+      go("S021", { session: nextThread.id });
       return;
     case "refresh":
       await refresh();

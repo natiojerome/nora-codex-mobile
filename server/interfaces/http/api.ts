@@ -163,9 +163,16 @@ export function buildApi(
       .strictObject({
         workspace: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/),
         engine: engineSchema.optional(),
+        project: z
+          .strictObject({
+            id,
+            accountId: id,
+            name: z.string().trim().min(1).max(200),
+          })
+          .optional(),
       })
       .parse(req.body);
-    return missions.createSession(session, b.workspace, b.engine);
+    return missions.createSession(session, b.workspace, b.engine, b.project);
   });
   app.get("/v1/sessions/:id", (req) =>
     missions.session(z.object({ id }).parse(req.params).id),
@@ -185,11 +192,16 @@ export function buildApi(
   });
   app.get("/v1/sessions", async (req) => {
     const q = z
-      .strictObject({ after: id.optional(), limit: positive.optional() })
+      .strictObject({
+        after: id.optional(),
+        limit: positive.optional(),
+        projectId: id.optional(),
+      })
       .parse(req.query);
     return missions.sessions(
       q.after,
       Math.min(q.limit ?? options.pageSize, options.pageSize),
+      q.projectId,
     );
   });
   app.get("/v1/missions/:id", async (req) =>

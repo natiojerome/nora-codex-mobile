@@ -162,9 +162,11 @@ export function frame(
   const subtitle =
     options.subtitle ??
     (chat
-      ? workspace === "demo"
-        ? "Espace personnel"
-        : (workspace ?? "Conversation")
+      ? state.session && details.get(state.session)?.project?.name
+        ? details.get(state.session)!.project!.name
+        : workspace === "demo"
+          ? "Espace personnel"
+          : (workspace ?? "Conversation")
       : (subtitles[meta.id] ?? meta.domain));
   let tools = "";
   if (!locked) {

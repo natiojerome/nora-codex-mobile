@@ -98,3 +98,16 @@ le stylo du titre, overlay prérempli, sauvegarde serveur et retour correct au f
 Tests d’échec/reprise, reload et second navigateur qualifiés ; vérification réelle
 sur le fil synthétique avec restauration du titre, aucun appel modèle. Specs,
 auto-revue et preuves dans docs et qualification/ui/fab-navigation.
+
+## Lot 2 — projets, workspaces et conversations
+
+Le contexte projet est désormais persisté dans les conversations. La passerelle vérifie
+l’accès MCP avant préparation du workspace ; le broker crée un dossier dédié et un
+AGENTS.md initial sans adopter un dossier existant non reconnu. Les fils du projet sont
+listés sur sa fiche et leur projet devient le sous-titre de conversation. Les envois et
+reprises utilisent le workspace enregistré, les anciens fils restent inchangés.
+Contrat : ../specs/PROJETS-WORKSPACES-CONVERSATIONS.md.
+
+Limites : aucun clonage/import de fichiers ou déplacement d’ancien fil, pas de nouveau
+droit d’écriture du modèle. AGENTS.md est un instantané initial, non synchronisé avec
+les éditions MCP. Les rôles agents et la création/import de skills restent à réaliser.

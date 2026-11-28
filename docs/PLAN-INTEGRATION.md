@@ -23,7 +23,7 @@ Le présent plan prime sur les anciens états de livraison des maquettes.
 
 ## Ordre et réception des lots
 
-1. **Skills natifs — catalogue et activation** (lot courant). Port typé, vrai skills/list
+1. **Skills natifs — catalogue et activation** (livré). Port typé, vrai skills/list
    et skills/config/write ; UI et persistance réelle, aucun appel de génération.
    Contrat détaillé : specs/SKILLS-NATIFS.md. La découverte ne prouve pas qu’un skill
    a été exécuté ni que ses dépendances sont disponibles.
@@ -84,6 +84,17 @@ Qualité : TypeScript/frontières, format, build, 28 tests unitaires/intégratio
 sans appel LLM. Contrôle du site réel réussi, session opérateur temporaire révoquée.
 Auto-revue : reviews/2026-11-28-skills-natifs.md.
 
-Le prochain lot est le rattachement projet/workspace/conversation. Sa spec doit préciser
-création et réutilisation des répertoires, autorisations et erreurs avant de coder.
+Le lot 2 relie les projets, workspaces et conversations ; contrat :
+[PROJETS-WORKSPACES-CONVERSATIONS](specs/PROJETS-WORKSPACES-CONVERSATIONS.md).
+Après sa réception, le prochain lot sera la création/import de skills portables.
 Les autres lots restent planifiés, sans écrans de remplacement ni fonctionnalités simulées.
+
+## Livraison du lot 2
+
+Lien projet/workspace/fil livré et déployé : création depuis la fiche, fils filtrés par
+projet, sous-titre, composeur contextualisé et reprise sans changer de workspace.
+Migration additive, AGENTS.md initial préservé, exécution read-only.
+30 tests backend, 13 tests PostgreSQL, neuf suites navigateur, vrai Codex sans génération
+et contrôle des droits du broker réel réussis. Revue et limites :
+[2026-11-28-projets-workspaces](reviews/2026-11-28-projets-workspaces.md).
+Prochain lot : création/import de skills portables, puis personnalités dans un lot distinct.

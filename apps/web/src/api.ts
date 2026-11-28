@@ -57,6 +57,10 @@ export async function request<T>(
         VOICE_INVALID:
           "L’enregistrement audio n’a pas pu être lu. Réessaie avec un message plus court.",
         VOICE_NO_SPEECH: "Aucune parole reconnue. Réessaie près du microphone.",
+        WORKSPACE_CONFLICT:
+          "Le dossier de ce projet n’a pas pu être vérifié. Il a été conservé sans modification.",
+        WORKSPACE_UNAVAILABLE:
+          "Le workspace du projet est indisponible. Réessaie la même création ; aucun fil personnel ne sera créé en secours.",
         DATA_CONNECTION_REQUIRED: "Autorise ce service dans Connexions.",
         DATA_AUTH_REQUIRED:
           "Cet accès MCP a expiré ou a été révoqué. Rétablis-le dans Connexions.",

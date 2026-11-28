@@ -29,6 +29,13 @@ versionnées. L’historique Conversations est consultable après autorisation d
 dans Nora. Les nouveaux échanges restent locaux ; synchronisation et outils LLM
 sont la tranche suivante.
 
+## Projets et workspaces
+
+Depuis une fiche projet, une nouvelle conversation reçoit un workspace dédié et un
+AGENTS.md initial portable. Le lien et le modèle du fil persistent côté serveur ;
+les anciens fils restent en place et les exécutions restent en lecture seule.
+[Contrat et limites](docs/specs/PROJETS-WORKSPACES-CONVERSATIONS.md).
+
 ## Skills natifs
 
 Le [catalogue Skills](docs/specs/SKILLS-NATIFS.md) lit les fichiers découverts par

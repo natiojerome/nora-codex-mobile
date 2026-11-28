@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "verifiedProjectCreationAndUnknownRetrySameUuid": true,
+    "refreshDraftAndSendBoundToProject": true,
+    "unknownSendReconciledSameProjectWithoutDuplicate": true,
+    "resumeFromProjectAndCleanBrowser": true,
+    "mobileDesktopAndLongProjectName": true,
+    "projectGlobalComposerKeepsScope": true,
+    "personalComposerDoesNotInheritLastProject": true,
+    "deniedProjectDoesNotCreatePersonalFallback": true
+  },
+  "errors": []
+}

@@ -7,6 +7,8 @@ export interface Selection {
   effort: string | null;
 }
 export interface Summary {
+  project?: { id: string; accountId: string; name: string } | null;
+  workspace?: string;
   id: string;
   title?: string;
   prompt: string;
@@ -20,6 +22,7 @@ export const conversations = {
   historyNext: new Map<string, string | null>(),
 };
 export interface Conversation {
+  project?: { id: string; accountId: string; name: string } | null;
   id: string;
   workspace: string;
   title: string;
@@ -43,10 +46,17 @@ export async function readSession(id: string) {
   historyErrors.delete(id);
   return value;
 }
-export async function createConversation(id: string = crypto.randomUUID()) {
-  const value = await request<Conversation>("/sessions/" + id, "PUT", {
-    workspace: "demo",
-  });
+export async function createConversation(id?: string, projectId?: string) {
+  const key = "nora-create-thread:" + (projectId ?? "personal");
+  const pending = id ?? sessionStorage.getItem(key) ?? crypto.randomUUID();
+  if (!id) sessionStorage.setItem(key, pending);
+  id = pending;
+  const value = await request<Conversation>(
+    "/sessions/" + id,
+    "PUT",
+    projectId ? { projectId } : { workspace: "demo" },
+  );
+  sessionStorage.removeItem(key);
   details.set(id, value);
   bindNewSession(id, id);
   historyErrors.delete(id);

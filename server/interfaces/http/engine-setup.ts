@@ -1,3 +1,5 @@
+import type { ProjectWorkspaces } from "../../contracts/project-workspaces.js";
+import { DomainError } from "../../contracts/mission.js";
 import { registerSkills } from "./skills.js";
 import type { NativeSkills } from "../../contracts/skills.js";
 import Fastify from "fastify";
@@ -6,7 +8,11 @@ import {
   SetupFailure,
   type EngineSetup,
 } from "../../contracts/engine-setup.js";
-export function buildEngineSetup(engine: EngineSetup, skills?: NativeSkills) {
+export function buildEngineSetup(
+  engine: EngineSetup,
+  skills?: NativeSkills,
+  workspaces?: ProjectWorkspaces,
+) {
   const app = Fastify({ logger: false, bodyLimit: 16384 });
   app.addHook("onRequest", async (req, res) => {
     res.header("Cache-Control", "no-store");
@@ -36,6 +42,26 @@ export function buildEngineSetup(engine: EngineSetup, skills?: NativeSkills) {
       }),
   );
   if (skills) registerSkills(app, skills);
+  if (workspaces)
+    app.post("/workspaces/project", { bodyLimit: 70000 }, async (req, res) => {
+      const input = z
+        .strictObject({
+          id: z.string().uuid(),
+          accountId: z.string().uuid(),
+          name: z.string().trim().min(1).max(200),
+          objective: z.string().max(16000),
+        })
+        .parse(req.body);
+      try {
+        return await workspaces.prepare(input);
+      } catch (e) {
+        if (e instanceof DomainError)
+          return res
+            .code(e.code === "INVALID" ? 400 : 409)
+            .send({ error: { code: e.code } });
+        throw e;
+      }
+    });
   app.get("/status", () => engine.status());
   app.get("/models", (req) =>
     engine.models(

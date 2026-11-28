@@ -8,6 +8,7 @@ const suites = [
   "onde",
   "desktop-routing",
   "skills",
+  "project-workspaces",
 ];
 for (const suite of suites) {
   const child = spawn(process.execPath, [`tests/e2e/${suite}.mjs`], {

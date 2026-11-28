@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-28T19:46:58.351Z",
+  "at": "2026-11-28T20:02:47.576Z",
   "passed": true,
   "deployed": true,
   "operatorIssuedQaSession": true,
@@ -9,6 +9,7 @@
     "servedBuildAndAvatarsMatch": true,
     "liveConversationAndMenuFiveViewports": true,
     "liveTwelveCharacters": true,
+    "liveProjectConversationEntryAndFilter": true,
     "readableUrlsDirectRefreshAndDesktop": true,
     "liveConnectedRoutesAndOverlays": true,
     "liveNativeSkillsOwnerOnly": true

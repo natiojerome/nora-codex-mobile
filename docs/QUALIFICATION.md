@@ -624,3 +624,32 @@ Référence active : [plan d’intégration](PLAN-INTEGRATION.md),
 
 L’activation ne vaut ni installation des dépendances ni permission supplémentaire.
 Création/import et déclenchement d’un skill dans un tour LLM : non qualifiés dans ce lot.
+
+## Lot 2 — projets, workspaces et conversations
+
+Contrat : [PROJETS-WORKSPACES-CONVERSATIONS](specs/PROJETS-WORKSPACES-CONVERSATIONS.md).
+Auto-revue : [2026-11-28-projets-workspaces](reviews/2026-11-28-projets-workspaces.md).
+
+- Types/frontières (196), format et builds réussis. `npm test` : 30 tests réussis,
+  un groupe SQL séparé. PostgreSQL temporaire : 13 tests réussis dont le lien projet,
+  les curseurs inter-projets, le refus de modifier le lien et le cwd du worker.
+- Neuf suites Playwright réussies. Nouvelle suite `tests/e2e/project-workspaces.mjs` :
+  création et envoi d’issue inconnue sans doublon, fil lié au projet, modèle/brouillon,
+  rechargement, navigateur vierge, séparation projet/personnel et 320/390/1440 px.
+- `node scripts/qualify-project-workspaces.mjs` : vrai Codex en HOME temporaire, thread
+  éphémère dans le cwd lié et découverte d’un skill du projet, absent de l’autre projet.
+  Aucun turn/start, appel de génération ou credential réel.
+- Opérateur : `python3 scripts/qualify-project-broker.py` contrôle le broker déployé,
+  préparation/réutilisation, identité, lecture par API/moteur et absence de droit
+  d’écriture de dossier ; workspace synthétique supprimé. Preuve native/project-broker-live.json.
+  Les tests filesystem passent aussi sous umask 0077.
+- Migration additive 004 après pg_dump privé ; API, broker/worker au repos, passerelle et
+  statiques déployés. Qualification HTTPS en lecture seule réussie, données MCP réelles,
+  section conversations d’un projet et filtre de fils, régressions UI et Skills.
+  Session QA révoquée ; aucune conversation utilisateur ni projet MCP créé pour cette preuve.
+
+Les captures de conversation `qualification/ui/project-workspaces/conversation-*.png`
+sont des fixtures. Les captures `live-project-*.png` et le rapport
+`qualification/ui/onde-product/live.json` proviennent du site déployé.
+La création complète avec MCP/SQL est couverte par les intégrations ; la qualification
+déployée ne soumet pas de mission LLM et ne prouve pas l’obéissance aux instructions.

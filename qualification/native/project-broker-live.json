@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "deployed": true,
+  "temporaryWorkspaceRemoved": true,
+  "checks": {
+    "brokerPrepareAndReuse": true,
+    "apiAndEngineCanRead": true,
+    "apiAndEngineCannotWriteDirectory": true,
+    "ownerIdentityVerified": true
+  }
+}

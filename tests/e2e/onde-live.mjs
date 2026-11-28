@@ -199,6 +199,33 @@ try {
   expect(
     (await context.request.get(origin + "/not-a-product-route")).status(),
   ).toBe(404);
+  const projectsResponse = await context.request.get(
+    origin + "/ui/projects?limit=1",
+  );
+  expect(projectsResponse.status()).toBe(200);
+  const connectedProjects = await projectsResponse.json();
+  if (connectedProjects.items.length) {
+    const project = connectedProjects.items[0];
+    await page.goto(origin + "/projets/" + project.id);
+    await expect(page.locator(".project-conversations")).toBeVisible();
+    await expect(page.locator(".app-header h1")).toContainText(project.name);
+    const linkedResponse = await context.request.get(
+      origin + "/ui/sessions?projectId=" + project.id,
+    );
+    expect(linkedResponse.status()).toBe(200);
+    const linked = await linkedResponse.json();
+    expect(
+      linked.items.every((thread) => thread.project?.id === project.id),
+    ).toBe(true);
+    await page.screenshot({
+      path: "qualification/ui/project-workspaces/live-project-1440.png",
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+      path: "qualification/ui/project-workspaces/live-project-390.png",
+    });
+    report.checks.liveProjectConversationEntryAndFilter = true;
+  }
   report.checks.readableUrlsDirectRefreshAndDesktop = true;
   report.checks.liveConnectedRoutesAndOverlays = true;
   const discovered = await context.request.get(

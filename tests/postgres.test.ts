@@ -62,9 +62,136 @@ test(
         "001_runtime.sql",
         "002_conversation_engine.sql",
         "003_durable_conversations.sql",
+        "004_project_conversations.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Project conversations are durable, immutable and paginated by project; worker uses bound directory",
+        async () => {
+          const project = {
+              id: randomUUID(),
+              accountId: randomUUID(),
+              name: "Projet durable",
+            },
+            other = { ...project, id: randomUUID() };
+          const id = randomUUID(),
+            second = randomUUID(),
+            foreign = randomUUID();
+          const engine = {
+            provider: "chatgpt" as const,
+            model: "fixture",
+            effort: null,
+          };
+          await Promise.all([
+            service.createSession(id, "one", engine, project),
+            service.createSession(id, "one", engine, project),
+          ]);
+          await service.createSession(second, "one", engine, project);
+          await service.createSession(foreign, "two", engine, other);
+          assert.deepEqual((await service.session(id)).project, project);
+          await assert.rejects(
+            () => service.createSession(id, "two", engine, project),
+            /workspace/,
+          );
+          await assert.rejects(
+            () => service.createSession(id, "one", engine, other),
+            /workspace/,
+          );
+          await assert.rejects(
+            () => service.createSession(id, "one", engine),
+            /workspace/,
+          );
+          const page = await service.sessions(undefined, 1, project.id);
+          assert.equal(page.items.length, 1);
+          assert(page.nextAfter);
+          assert.equal(
+            (await service.sessions(page.nextAfter, 1, project.id)).items
+              .length,
+            1,
+          );
+          assert.equal(
+            (await service.sessions(undefined, 10, project.id)).items.length,
+            2,
+          );
+          await assert.rejects(
+            () => service.sessions(foreign, 10, project.id),
+            /curseur/,
+          );
+          await service.updateSession(id, {
+            title: "Mon fil",
+            engine: { ...engine, model: "other" },
+          });
+          assert.deepEqual((await service.session(id)).project, project);
+          await assert.rejects(
+            () =>
+              service.submit(randomUUID(), {
+                ...defaults,
+                sessionId: id,
+                workspace: "two",
+              }),
+            /workspace/,
+          );
+          const run = await service.submit(randomUUID(), {
+            ...defaults,
+            sessionId: id,
+          });
+          let directory = "";
+          const worker = new Worker(
+            store,
+            {
+              capabilities: codexCapabilities,
+              execute: async (input) => {
+                directory = input.directory;
+                return "observed";
+              },
+            },
+            workspaces,
+            {
+              capacity: 1,
+              leaseSeconds: 10,
+              heartbeatMs: 100,
+              missionTimeoutMs: 5000,
+            },
+          );
+          await worker.once(new AbortController().signal);
+          assert.equal(directory, path.join(folder, "one"));
+          assert.equal((await service.get(run.id)).status, "succeeded");
+          assert.equal((await service.session(id)).workspace, "one");
+          assert.deepEqual((await service.session(id)).project, project);
+          const api = buildApi(service, {
+            token: "s".repeat(40),
+            bodyBytes: 100000,
+            pageSize: 10,
+            health: async () => {},
+          });
+          try {
+            const denied = await api.inject({
+              method: "PATCH",
+              url: "/v1/sessions/" + id,
+              headers: { authorization: "Bearer " + "s".repeat(40) },
+              payload: { project: other },
+            });
+            assert.equal(denied.statusCode, 400);
+            const list = await api.inject({
+              url: "/v1/sessions?projectId=" + project.id,
+              headers: { authorization: "Bearer " + "s".repeat(40) },
+            });
+            assert.equal(list.statusCode, 200);
+            assert(
+              list
+                .json()
+                .items.every(
+                  (item: { project: { id: string } }) =>
+                    item.project.id === project.id,
+                ),
+            );
+          } finally {
+            await api.close();
+          }
+          await reset();
+        },
+      );
       await t.test(
         "Runtime role has no migration, role or event update authority",
         async () => {

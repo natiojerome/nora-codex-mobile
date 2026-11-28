@@ -250,7 +250,7 @@ async function startGlobal(mode: "send" | "voice" | "attach") {
   const originUrl = location.href;
   const draft = state.globalDraft;
   try {
-    const session = await createConversation();
+    const session = await createConversation(undefined, route().project);
     if (location.href !== originUrl) {
       await loadSessions();
       notify("Conversation créée. Le brouillon global est conservé.");

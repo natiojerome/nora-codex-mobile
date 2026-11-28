@@ -1,3 +1,4 @@
+import type { ProjectContext } from "./project-workspaces.js";
 export type MissionStatus =
   | "queued"
   | "running"
@@ -12,6 +13,7 @@ export interface EngineSelection {
   effort: string | null;
 }
 export interface Conversation {
+  project: ProjectContext | null;
   id: string;
   workspace: string;
   title: string;
@@ -20,6 +22,8 @@ export interface Conversation {
   updatedAt: string;
 }
 export interface ConversationSummary {
+  workspace: string;
+  project: ProjectContext | null;
   title: string;
   id: string;
   prompt: string;

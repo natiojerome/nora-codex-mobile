@@ -1,3 +1,4 @@
+import { LocalProjectWorkspaces } from "../modules/storage/project-workspaces.js";
 import { LocalWorkspaces } from "../modules/storage/workspaces.js";
 import { lstat, chmod } from "node:fs/promises";
 import path from "node:path";
@@ -62,7 +63,14 @@ async function main() {
     new LocalWorkspaces(config.NORA_WORKSPACES_ROOT),
     [config.NORA_CODEX_HOME, config.NORA_WORKSPACES_ROOT],
   );
-  const app = buildEngineSetup(engine, skills);
+  const app = buildEngineSetup(
+    engine,
+    skills,
+    new LocalProjectWorkspaces(
+      config.NORA_WORKSPACES_ROOT,
+      config.NORA_CODEX_GID,
+    ),
+  );
   await app.listen({ path: socket });
   await chmod(socket, 0o660);
   for (const signal of ["SIGINT", "SIGTERM"])

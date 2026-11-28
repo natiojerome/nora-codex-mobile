@@ -1,3 +1,8 @@
+import {
+  createConversation,
+  switchDraft,
+  type Summary,
+} from "./conversations.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
@@ -111,6 +116,9 @@ let sharedNext: string | null = null,
   editor: Item | { kind: string } | null = null,
   connect = false;
 let generation = 0;
+let projectThreads: Summary[] = [],
+  threadsAfter: string | null = null,
+  threadsError = "";
 let projectTools = false;
 let servicesAt = 0;
 const supported = new Set([
@@ -161,6 +169,9 @@ export function resetData() {
   connect = false;
   error = "";
   generation++;
+  projectThreads = [];
+  threadsAfter = null;
+  threadsError = "";
 }
 export async function prepareDataRoute(r: Route, render: () => void) {
   if (
@@ -174,7 +185,12 @@ export async function prepareDataRoute(r: Route, render: () => void) {
   loading = true;
   error = "";
   editor = null;
-  if (overview?.project.id !== r.project) overview = null;
+  if (overview?.project.id !== r.project) {
+    overview = null;
+    projectThreads = [];
+    threadsAfter = null;
+    threadsError = "";
+  }
   render();
   try {
     if (r.id === "S007") {
@@ -191,6 +207,19 @@ export async function prepareDataRoute(r: Route, render: () => void) {
     if (["S009", "S010", "S011", "S012"].includes(r.id) && r.project) {
       const p = await request<Overview>("/projects/" + r.project + "?limit=30");
       if (token === generation) overview = p;
+      try {
+        const threads = await request<{
+          items: Summary[];
+          nextAfter: string | null;
+        }>("/sessions?projectId=" + r.project);
+        if (token === generation) {
+          projectThreads = threads.items;
+          threadsAfter = threads.nextAfter;
+          threadsError = "";
+        }
+      } catch (e) {
+        if (token === generation) threadsError = (e as Error).message;
+      }
     }
     if (r.id === "S061" || r.id === "S019") {
       const p =
@@ -249,7 +278,7 @@ function projectForm(create: boolean) {
       empty("Choisis un projet", "Ouvre un projet depuis la liste.") +
       link("S007", "Mes projets", "folder")
     );
-  return `<form id="data-project-form" class="data-form" data-id="${esc(p?.id ?? "")}" data-version="${p?.version ?? ""}">${input("name", "Nom du projet", p?.name ?? "", "text", true)}${input("objective", "Résultat attendu", p?.objective ?? "", "textarea", true)}${input("nextAction", "Prochaine action", p?.nextAction ?? "")}${select("status", "État", projectStates, p?.status ?? "planning")}${input("description", "Description", p?.description ?? "", "textarea")}${input("successCriteria", "Critères de réussite", p?.successCriteria ?? "", "textarea")}${input("evidence", "Résultat vérifié ou preuve", p?.evidence ?? "", "textarea")}<p class="account-hint">Un projet terminé doit avoir des critères et une preuve. Les fichiers du workspace seront raccordés dans une étape distincte.</p><button class="button primary" ${busy ? "disabled" : ""}>${busy ? "Enregistrement…" : create ? "Créer le projet" : "Enregistrer"}</button></form>${link(p ? "S009" : "S007", "Annuler", "back", p ? { project: p.id } : {})}`;
+  return `<form id="data-project-form" class="data-form" data-id="${esc(p?.id ?? "")}" data-version="${p?.version ?? ""}">${input("name", "Nom du projet", p?.name ?? "", "text", true)}${input("objective", "Résultat attendu", p?.objective ?? "", "textarea", true)}${input("nextAction", "Prochaine action", p?.nextAction ?? "")}${select("status", "État", projectStates, p?.status ?? "planning")}${input("description", "Description", p?.description ?? "", "textarea")}${input("successCriteria", "Critères de réussite", p?.successCriteria ?? "", "textarea")}${input("evidence", "Résultat vérifié ou preuve", p?.evidence ?? "", "textarea")}<p class="account-hint">Un projet terminé doit avoir des critères et une preuve. Le workspace local sera préparé au premier fil du projet.</p><button class="button primary" ${busy ? "disabled" : ""}>${busy ? "Enregistrement…" : create ? "Créer le projet" : "Enregistrer"}</button></form>${link(p ? "S009" : "S007", "Annuler", "back", p ? { project: p.id } : {})}`;
 }
 function itemForm() {
   if (!editor) return "";
@@ -271,7 +300,7 @@ function projectDetail(id: string) {
           ? ["goal", "task"].includes(i.kind)
           : true,
     );
-  return `<span class="badge">${esc(projectStates[p.status] ?? p.status)}</span><p class="lead">${esc(p.objective)}</p><section class="card"><h2>Prochaine action</h2><p>${esc(p.nextAction || "À définir")}</p></section><div class="data-links">${link("S012", "Réglages du projet", "sliders", { project: p.id })}${link("S010", "Objectifs et tâches", "check", { project: p.id })}${link("S011", "Blocages", "activity", { project: p.id })}</div>${p.description ? `<p class="preserve-lines">${esc(p.description)}</p>` : ""}<div class="data-statistics">${overview.statistics.map((s) => `<span class="badge">${s.count} · ${esc(kinds[s.kind] ?? s.kind)} · ${esc(itemStates[s.kind]?.[s.status] ?? s.status)}</span>`).join("")}</div><div class="actions">${["goal", "task", "blocker", "decision"].map((kind) => button("data-add-item", `+ ${kinds[kind]}`, false, `data-kind="${kind}"`)).join("")}</div>${items.length ? items.map((i) => `<section class="card data-item"><span class="badge">${esc(kinds[i.kind] ?? i.kind)} · ${esc(itemStates[i.kind]?.[i.status] ?? i.status)}</span><h2>${esc(i.title)}</h2>${i.details ? `<p class="preserve-lines">${esc(i.details)}</p>` : ""}${button("data-edit-item", "Modifier", false, `data-item="${i.id}"`)}</section>`).join("") : empty("Aucun élément dans cette vue", "Ajoute le prochain résultat à atteindre ou une action utile.")}${overview.nextCursor ? button("data-more-items", "Charger la suite") : ""}${link("S007", "Tous les projets", "folder")}`;
+  return `<span class="badge">${esc(projectStates[p.status] ?? p.status)}</span><p class="lead">${esc(p.objective)}</p><section class="card project-conversations"><div class="skills-heading"><h2>Conversations</h2>${p.status !== "archived" ? `<button class="iconbutton paper" data-action="data-new-chat" aria-label="Nouvelle conversation dans ce projet" ${busy ? "disabled" : ""}>${icon("plus", 18)}</button>` : ""}</div>${threadsError ? `<p role="alert" class="account-error">${esc(threadsError)}</p>` : projectThreads.length ? projectThreads.map((t) => `<a class="route-row" href="${href("S021", { session: t.id })}"><span>${icon("book", 16)}</span><span><strong>${esc(t.title ?? t.prompt)}</strong><small>${esc(stamp(t.updatedAt))}</small></span>${icon("chevron", 16)}</a>`).join("") : `<p class="hint">Aucune conversation liée.</p>`}${threadsAfter ? button("data-more-threads", "Charger d’autres conversations") : ""}</section><section class="card"><h2>Prochaine action</h2><p>${esc(p.nextAction || "À définir")}</p></section><div class="data-links">${link("S012", "Réglages du projet", "sliders", { project: p.id })}${link("S010", "Objectifs et tâches", "check", { project: p.id })}${link("S011", "Blocages", "activity", { project: p.id })}</div>${p.description ? `<p class="preserve-lines">${esc(p.description)}</p>` : ""}<div class="data-statistics">${overview.statistics.map((s) => `<span class="badge">${s.count} · ${esc(kinds[s.kind] ?? s.kind)} · ${esc(itemStates[s.kind]?.[s.status] ?? s.status)}</span>`).join("")}</div><div class="actions">${["goal", "task", "blocker", "decision"].map((kind) => button("data-add-item", `+ ${kinds[kind]}`, false, `data-kind="${kind}"`)).join("")}</div>${items.length ? items.map((i) => `<section class="card data-item"><span class="badge">${esc(kinds[i.kind] ?? i.kind)} · ${esc(itemStates[i.kind]?.[i.status] ?? i.status)}</span><h2>${esc(i.title)}</h2>${i.details ? `<p class="preserve-lines">${esc(i.details)}</p>` : ""}${button("data-edit-item", "Modifier", false, `data-item="${i.id}"`)}</section>`).join("") : empty("Aucun élément dans cette vue", "Ajoute le prochain résultat à atteindre ou une action utile.")}${overview.nextCursor ? button("data-more-items", "Charger la suite") : ""}${link("S007", "Tous les projets", "folder")}`;
 }
 function connections() {
   const names: Record<string, string> = {
@@ -377,6 +406,60 @@ export async function dataAction(
   target: HTMLElement,
   render: () => void,
 ) {
+  if (action === "data-new-chat") {
+    if (busy || !overview || overview.project.id !== route().project) return;
+    const project = overview.project.id,
+      origin = location.href;
+    // Keep this UUID for uncertain outcomes; repeating cannot duplicate a conversation.
+    const key = "nora-project-thread:" + project;
+    const id = sessionStorage.getItem(key) ?? crypto.randomUUID();
+    sessionStorage.setItem(key, id);
+    busy = true;
+    error = "";
+    render();
+    try {
+      const thread = await createConversation(id, project);
+      sessionStorage.removeItem(key);
+      if (location.href === origin) {
+        switchDraft(thread.id);
+        go("S021", { session: thread.id });
+      } else notify("Conversation créée dans son projet.");
+    } catch (e) {
+      error = (e as Error).message;
+    } finally {
+      busy = false;
+      render();
+    }
+    return;
+  }
+  if (action === "data-more-threads") {
+    if (busy || !overview || !threadsAfter) return;
+    const project = overview.project.id,
+      cursor = threadsAfter;
+    busy = true;
+    render();
+    try {
+      const page = await request<{
+        items: Summary[];
+        nextAfter: string | null;
+      }>("/sessions?projectId=" + project + "&after=" + cursor);
+      if (overview?.project.id === project) {
+        projectThreads = [
+          ...new Map(
+            [...projectThreads, ...page.items].map((t) => [t.id, t]),
+          ).values(),
+        ];
+        threadsAfter = page.nextAfter;
+        threadsError = "";
+      }
+    } catch (e) {
+      threadsError = (e as Error).message;
+    } finally {
+      busy = false;
+      render();
+    }
+    return;
+  }
   if (action === "data-toggle-project-tools") {
     if (busy) return;
     busy = true;

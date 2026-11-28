@@ -16,6 +16,7 @@ export interface MissionStore {
     id: string,
     workspace: string,
     engine?: EngineSelection,
+    project?: import("./project-workspaces.js").ProjectContext,
   ): Promise<Conversation>;
   session(id: string): Promise<Conversation>;
   updateSession(
@@ -36,6 +37,7 @@ export interface MissionStore {
   sessions(
     after: string | undefined,
     limit: number,
+    projectId?: string,
   ): Promise<{ items: ConversationSummary[]; nextAfter: string | null }>;
   events(
     id: string,
