@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-28T12:51:25.904Z",
+  "rejectedDesign": "Impulsion",
+  "measurements": [
+    {
+      "width": 320,
+      "title": {
+        "x": 1,
+        "y": 44,
+        "width": 318,
+        "height": 59.390625,
+        "padding": "4px 12px 10px"
+      },
+      "content": {
+        "x": 1,
+        "y": 133.390625,
+        "width": 318,
+        "height": 330.609375,
+        "padding": "12px"
+      },
+      "input": {
+        "x": 13,
+        "y": 510,
+        "width": 238,
+        "height": 46,
+        "padding": "0px"
+      },
+      "microphone": {
+        "x": 259,
+        "y": 508,
+        "width": 48,
+        "height": 48,
+        "padding": "1px 6px"
+      },
+      "footer": {
+        "x": 1,
+        "y": 464,
+        "width": 318,
+        "height": 104,
+        "padding": "8px 12px 12px"
+      },
+      "message": {
+        "x": 13,
+        "y": 189.390625,
+        "width": 294,
+        "height": 45.6875,
+        "padding": "12px"
+      }
+    },
+    {
+      "width": 390,
+      "title": {
+        "x": 1,
+        "y": 48,
+        "width": 388,
+        "height": 62,
+        "padding": "4px 16px 10px"
+      },
+      "content": {
+        "x": 1,
+        "y": 140,
+        "width": 388,
+        "height": 600,
+        "padding": "4px 16px 16px"
+      },
+      "input": {
+        "x": 13,
+        "y": 786,
+        "width": 308,
+        "height": 46,
+        "padding": "0px"
+      },
+      "microphone": {
+        "x": 329,
+        "y": 784,
+        "width": 48,
+        "height": 48,
+        "padding": "1px 6px"
+      },
+      "footer": {
+        "x": 1,
+        "y": 740,
+        "width": 388,
+        "height": 104,
+        "padding": "8px 12px 12px"
+      },
+      "message": {
+        "x": 17,
+        "y": 188,
+        "width": 356,
+        "height": 45.6875,
+        "padding": "12px"
+      }
+    }
+  ]
+}

@@ -126,3 +126,9 @@ Il demande un autre design futuriste, pratique, fun et réellement implémentabl
 Impulsion est une proposition isolée HTML/CSS d’abord, puis captures du code,
 à /lab/impulsion/. Nora Synthétique conservée. Produit raccordé inchangé,
 aucune approbation de la nouvelle direction présumée. Voir impulsion/README.md.
+
+## 28 novembre — Impulsion rejeté
+Jérôme rejette le style et relève encore alignements/espacements. Audit navigateur
+confirme notamment une gouttière divergente de4px et un décalage de2px dans le
+composeur à390px. Voir impulsion/README.md et qualification/ui/impulsion/geometry-review.json.
+Ne pas considérer les tests fonctionnels/sans overflow comme validation esthétique.

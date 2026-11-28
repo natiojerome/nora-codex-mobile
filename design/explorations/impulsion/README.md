@@ -48,3 +48,12 @@ de Caddy, des comptes ou des données. Commandes à exécuter sur nora-dev :
 PLAYWRIGHT_BROWSERS_PATH=/var/cache/neo-playwright node design/explorations/impulsion/qualify.mjs
 Root : python3 design/explorations/impulsion/deploy.py
 Puis : node design/explorations/impulsion/live.mjs
+
+## Retour utilisateur — direction rejetée
+Jérôme n’aime pas Impulsion et signale encore des défauts d’alignement et
+d’espacement. Ne pas utiliser les tests sans overflow comme preuve de qualité
+visuelle. Audit mesuré dans qualification/ui/impulsion/geometry-review.json :
+à390px, contenu x17 contre entrée x13 ; entrée46px contre micro48px, haut
+786contre784. Il faut un axe commun et des hauteurs égales pour cette rangée,
+un rythme d’espacement explicite et une relecture artistique distincte.
+Aucune correction de palette ne vaut nouvelle direction. Cette piste est rejetée.
