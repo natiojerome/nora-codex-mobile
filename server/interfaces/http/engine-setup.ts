@@ -1,3 +1,4 @@
+import type { SkillPackages } from "../../contracts/skill-packages.js";
 import type { ProjectWorkspaces } from "../../contracts/project-workspaces.js";
 import { DomainError } from "../../contracts/mission.js";
 import { registerSkills } from "./skills.js";
@@ -12,6 +13,7 @@ export function buildEngineSetup(
   engine: EngineSetup,
   skills?: NativeSkills,
   workspaces?: ProjectWorkspaces,
+  packages?: SkillPackages,
 ) {
   const app = Fastify({ logger: false, bodyLimit: 16384 });
   app.addHook("onRequest", async (req, res) => {
@@ -41,7 +43,7 @@ export function buildEngineSetup(
         },
       }),
   );
-  if (skills) registerSkills(app, skills);
+  if (skills) registerSkills(app, skills, "/skills", packages);
   if (workspaces)
     app.post("/workspaces/project", { bodyLimit: 70000 }, async (req, res) => {
       const input = z

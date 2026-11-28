@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Additive runtime migration and API release with private backup and code rollback."""
+from runtime_dependencies import runtime_dependencies
 from pathlib import Path
 from datetime import datetime, timezone
 import fcntl,gzip,json,os,shutil,subprocess,time,urllib.request,uuid
@@ -8,6 +9,7 @@ def main():
  if os.geteuid()!=0:raise SystemExit("Root required")
  root=Path(__file__).resolve().parents[2]
  if not (root/"dist/server/app/api.js").is_file():raise SystemExit("Build backend first")
+ dependencies=runtime_dependencies(root)
  with open("/run/lock/nora-runtime-deploy.lock","a") as lock:
   fcntl.flock(lock,fcntl.LOCK_EX)
   def run(*args,**kwargs):return subprocess.run(args,check=True,**kwargs)
@@ -34,7 +36,7 @@ def main():
    run("systemctl","stop","nora-worker","nora-api");stopped=True
    release=Path("/opt/nora/api-releases")/stamp;(release/"dist").mkdir(parents=True,mode=0o755)
    shutil.copytree(root/"dist/server",release/"dist/server");shutil.copy2(root/"package.json",release/"package.json")
-   (release/"node_modules").symlink_to(Path("/opt/nora/current").resolve()/"node_modules",target_is_directory=True)
+   (release/"node_modules").symlink_to(dependencies,target_is_directory=True)
    for file in [release,*release.rglob("*")]:
     if not file.is_symlink():file.chmod(0o755 if file.is_dir() else 0o644)
    config=json.loads(Path("/etc/nora/installation.json").read_text())

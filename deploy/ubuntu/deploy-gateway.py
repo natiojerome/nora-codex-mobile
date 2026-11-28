@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Deploy only the browser gateway; preserve API, worker, sessions and account state."""
+from runtime_dependencies import runtime_dependencies
 import fcntl, hashlib, json, os, pathlib, shutil, subprocess, time, urllib.request, uuid
 from datetime import datetime, timezone
 
 def main():
     if os.geteuid() != 0: raise SystemExit("Root required")
     root = pathlib.Path(__file__).resolve().parents[2]
+    dependencies=runtime_dependencies(root)
     with open("/run/lock/nora-web-deploy.lock", "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         source = root / "dist/server"
@@ -19,7 +21,7 @@ def main():
         (release / "dist").mkdir(parents=True, mode=0o755)
         shutil.copytree(source, release / "dist/server")
         shutil.copy2(root / "package.json", release / "package.json")
-        (release / "node_modules").symlink_to(current.resolve() / "node_modules", target_is_directory=True)
+        (release / "node_modules").symlink_to(dependencies, target_is_directory=True)
         for p in [release, *release.rglob("*")]:
             if not p.is_symlink(): p.chmod(0o755 if p.is_dir() else 0o644)
         def activate(target):

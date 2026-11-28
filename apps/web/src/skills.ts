@@ -1,3 +1,8 @@
+import {
+  openSkillEditor,
+  resetSkillEditor,
+  skillEditorAction,
+} from "./skills-editor.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
 import { details } from "./conversations.js";
@@ -51,6 +56,7 @@ const message = (e: unknown) => {
             : "Le catalogue n’est pas disponible. Réessaie dans un instant.";
 };
 export function resetSkills() {
+  resetSkillEditor(!state.authenticated);
   if (overlayKind() === "skill-details") closeOverlay();
   catalog = null;
   loading = false;
@@ -60,6 +66,7 @@ export function resetSkills() {
 }
 export async function prepareSkills(id: string, render: () => void) {
   if (id !== "S151") {
+    resetSkillEditor();
     if (overlayKind() === "skill-details") closeOverlay();
     return;
   }
@@ -98,6 +105,9 @@ async function loadSkills(render: () => void) {
     }
   }
 }
+export async function reloadSkills(render: () => void) {
+  await loadSkills(render);
+}
 function rows() {
   if (!catalog) return "";
   const items = catalog.items.filter(
@@ -132,6 +142,7 @@ export function skillsPage(meta: Screen) {
     `<div class="skills-heading"><span>${catalog ? catalog.items.length + " skills" : ""}</span><button class="button soft" data-action="skills-refresh" ${loading || busy ? "disabled" : ""}>${loading ? '<span class="spinner"></span> Chargement…' : "Actualiser"}</button></div>${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}${busy ? '<p class="skill-saving" role="status"><span class="spinner"></span> Enregistrement…</p>' : ""}<div id="skills-results">${catalog ? rows() : loading ? '<p role="status" class="empty-prompts">Découverte des skills…</p>' : ""}</div>${catalog?.warnings ? '<p class="hint">Certains fichiers n’ont pas pu être chargés ou sont hors du périmètre autorisé.</p>' : ""}${catalog?.truncated ? '<p class="hint">Affichage limité à 300 skills.</p>' : ""}<p class="skill-policy">Réglage de cette installation, appliqué aux prochains chargements. Les instructions déjà présentes dans un historique restent dans ce fil.</p>`;
   return frame(meta, body, {
     title: "Skills",
+    creationDisabled: !catalog || loading || busy || !!error,
     subtitle: "Catalogue de l’espace courant",
   });
 }
@@ -145,6 +156,18 @@ export async function skillsAction(
   target: HTMLElement,
   render: () => void,
 ) {
+  if (action === "skills-package-open") {
+    if (catalog && !busy && !loading && !error)
+      openSkillEditor(
+        catalog.workspace,
+        state.session ? details.get(state.session)?.project?.name : undefined,
+      );
+    return;
+  }
+  if (action.startsWith("skills-package-")) {
+    skillEditorAction(action);
+    return;
+  }
   if (action === "skills-refresh") {
     await loadSkills(render);
     return;

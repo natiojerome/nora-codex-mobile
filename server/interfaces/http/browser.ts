@@ -1,3 +1,4 @@
+import type { SkillPackages } from "../../contracts/skill-packages.js";
 import { projectConversation } from "./project-conversations.js";
 import {
   WorkspaceFailure,
@@ -29,6 +30,7 @@ export function buildBrowser(options: {
   mcpPolicy?: import("../../contracts/mcp-policy.js").McpPolicy;
   engineSetup?: EngineSetup;
   skills?: NativeSkills;
+  skillPackages?: SkillPackages;
   projectWorkspaces?: ProjectWorkspaces;
   remoteData?: RemoteData;
   connectHistory?: (
@@ -331,7 +333,8 @@ export function buildBrowser(options: {
     res.code(response.status);
     return response.json() as Promise<unknown>;
   }
-  if (options.skills) registerSkills(app, options.skills, "/ui/skills");
+  if (options.skills)
+    registerSkills(app, options.skills, "/ui/skills", options.skillPackages);
   if (options.mcpPolicy) {
     app.get("/ui/mcp/policy", () => options.mcpPolicy!.status());
     app.post("/ui/mcp/policy", (req) =>

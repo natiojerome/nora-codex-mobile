@@ -121,6 +121,7 @@ export function frame(
     chat?: boolean;
     title?: string;
     subtitle?: string;
+    creationDisabled?: boolean;
     footer?: string;
     private?: boolean;
     noNav?: boolean;
@@ -132,15 +133,17 @@ export function frame(
   const creation = !locked
     ? ["S003", "S019"].includes(meta.id)
       ? { action: "new-chat", label: "Nouvelle conversation" }
-      : meta.id === "S007"
-        ? { route: "S008", label: "Nouveau projet" }
-        : ["S109", "S113"].includes(meta.id)
-          ? { route: "S110", label: "Créer un prompt" }
-          : null
+      : meta.id === "S151"
+        ? { action: "skills-package-open", label: "Ajouter un skill" }
+        : meta.id === "S007"
+          ? { route: "S008", label: "Nouveau projet" }
+          : ["S109", "S113"].includes(meta.id)
+            ? { route: "S110", label: "Créer un prompt" }
+            : null
     : null;
   const fab = creation
     ? "action" in creation
-      ? `<button class="creation-fab" data-action="${creation.action}" aria-label="${creation.label}" title="${creation.label}">${icon("plus", 24)}</button>`
+      ? `<button class="creation-fab" ${options.creationDisabled ? "disabled" : ""} data-action="${creation.action}" aria-label="${creation.label}" title="${creation.label}">${icon("plus", 24)}</button>`
       : `<a class="creation-fab" href="${href(creation.route!)}" aria-label="${creation.label}" title="${creation.label}">${icon("plus", 24)}</a>`
     : "";
   const subtitles: Record<string, string> = {

@@ -1,3 +1,4 @@
+import type { SkillPackages } from "../../contracts/skill-packages.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { SkillFailure, type NativeSkills } from "../../contracts/skills.js";
@@ -10,8 +11,11 @@ export function registerSkills(
   app: FastifyInstance,
   skills: NativeSkills,
   prefix = "/skills",
+  packages?: SkillPackages,
 ) {
   const status = {
+    PACKAGE_INVALID: 422,
+    ALREADY_EXISTS: 409,
     INVALID: 400,
     NOT_FOUND: 404,
     CONFLICT: 409,
@@ -34,9 +38,45 @@ export function registerSkills(
             ? "INVALID"
             : "UNAVAILABLE";
       res.code(status[code]);
-      return { error: { code } };
+      return {
+        error: {
+          code,
+          ...(error instanceof SkillFailure && error.issues.length
+            ? { issues: error.issues }
+            : {}),
+        },
+      };
     }
   };
+  if (packages) {
+    const input = z.strictObject({
+      workspace,
+      scope: z.enum(["installation", "project"]),
+      files: z
+        .array(
+          z.strictObject({
+            path: z.string().max(240),
+            base64: z.string().max(350000),
+          }),
+        )
+        .min(1)
+        .max(32),
+    });
+    app.post(prefix + "/packages/preview", { bodyLimit: 800000 }, (req, res) =>
+      execute(() => packages.preview(input.parse(req.body)), res),
+    );
+    app.post(prefix + "/packages/install", { bodyLimit: 800000 }, (req, res) =>
+      execute(
+        () =>
+          packages.install(
+            input
+              .extend({ operationId: z.string().uuid(), digest: opaque })
+              .parse(req.body),
+          ),
+        res,
+      ),
+    );
+  }
   app.get(prefix, (req, res) =>
     execute(() => {
       const query = z.strictObject({ workspace }).parse(req.query);

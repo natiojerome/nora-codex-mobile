@@ -41,7 +41,9 @@ les anciens fils restent en place et les exécutions restent en lecture seule.
 Le [catalogue Skills](docs/specs/SKILLS-NATIFS.md) lit les fichiers découverts par
 Codex et permet leur activation persistante depuis `/skills`. Recherche et filtres
 locaux, conflits détectés et relecture après une modification incertaine.
-La création/import et la qualification de leur utilisation par un LLM restent à réaliser.
+La [création et l’import local](docs/specs/CREATION-IMPORT-SKILLS.md) passent par un aperçu,
+une portée installation/projet et une installation sans remplacement. Les ressources sont
+conservées et les scripts ne sont pas exécutés. L’utilisation effective par un LLM reste à qualifier.
 
 ## Architecture et premier lot MCP locaux
 

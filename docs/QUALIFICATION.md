@@ -653,3 +653,31 @@ sont des fixtures. Les captures `live-project-*.png` et le rapport
 `qualification/ui/onde-product/live.json` proviennent du site déployé.
 La création complète avec MCP/SQL est couverte par les intégrations ; la qualification
 déployée ne soumet pas de mission LLM et ne prouve pas l’obéissance aux instructions.
+
+## Lot 3 — création/import de skills
+
+Spécification : [CREATION-IMPORT-SKILLS](specs/CREATION-IMPORT-SKILLS.md).
+Auto-revue : [2026-11-28-creation-import-skills](reviews/2026-11-28-creation-import-skills.md).
+
+- check/frontières (213), Prettier, builds, contrôle produit et modèles systemd réussis.
+- `npm test` : 34 tests réussis, groupe SQL séparé ; PostgreSQL temporaire : 13 réussis.
+- Dix suites navigateur réussies ; nouvelle suite skill-packages : création, aperçu avant
+  installation, import de fichiers et d’un dossier avec ressources relatives, portée
+  projet, erreurs, échappement HTML, reprise après reload avec le même operationId,
+  doublon refusé, overlay et boutons visibles à 320/390/1440 px.
+- `node scripts/qualify-skill-packages.mjs` : vrai Codex, HOME et projets temporaires,
+  création/import réellement découverts, portée projet isolée et portée globale visible
+  dans le projet, bytes conservés et répétition idempotente. Zéro génération.
+- `python3 scripts/qualify-skill-package-broker.py` (opérateur) : broker déployé,
+  installation dans un projet temporaire, relecture native, permissions et même reçu
+  d’installation. Workspace synthétique et reçu retirés après contrôle.
+- Dépendances production installées depuis le lockfile dans un cache versionné avant
+  redémarrage. Anciennes dépendances conservées pour retour arrière ; API/DB inchangées.
+- Contrôle HTTPS : catalogue et preview réellement raccordés ; seul le POST de preview
+  sans écriture est autorisé par la QA navigateur. Aucun clic Installer, aucune mutation
+  de l’espace utilisateur et aucun appel modèle. Session QA révoquée.
+
+Preuves : qualification/native/skill-packages*.json, qualification/ui/skill-packages,
+qualification/ui/onde-product/live.json. Captures live-* : site déployé ; autres : fixtures.
+Ni cette découverte ni la validation YAML ne certifient l’exécution d’un skill par un LLM,
+les dépendances ou les instructions importées. Pas d’import ZIP/URL/Git dans ce lot.

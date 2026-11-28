@@ -23,6 +23,7 @@ export class ApiError extends Error {
     message: string,
     readonly status: number,
     readonly code?: string,
+    readonly issues: string[] = [],
   ) {
     super(message);
   }
@@ -46,7 +47,7 @@ export async function request<T>(
     });
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as {
-        error?: { code?: string };
+        error?: { code?: string; issues?: unknown };
       };
       const code = body.error?.code ?? "";
       const message: Record<string, string> = {
@@ -99,6 +100,13 @@ export async function request<T>(
                     : "La connexion a été interrompue. Ta saisie est conservée."),
         res.status,
         code,
+        Array.isArray(body.error?.issues)
+          ? body.error.issues
+              .filter(
+                (i): i is string => typeof i === "string" && i.length <= 200,
+              )
+              .slice(0, 5)
+          : [],
       );
     }
     return (await res.json()) as T;

@@ -1,3 +1,9 @@
+import type {
+  SkillPackages,
+  SkillPackageInput,
+  SkillPackagePreview,
+  SkillPackageResult,
+} from "../../contracts/skill-packages.js";
 import { callControl, ControlFailure } from "./socket.js";
 import {
   SkillFailure,
@@ -6,6 +12,8 @@ import {
   type SkillErrorCode,
 } from "../../contracts/skills.js";
 const codes = new Set([
+  "PACKAGE_INVALID",
+  "ALREADY_EXISTS",
   "INVALID",
   "NOT_FOUND",
   "CONFLICT",
@@ -14,7 +22,7 @@ const codes = new Set([
   "UNAVAILABLE",
   "OUTCOME_UNKNOWN",
 ]);
-export class LocalSkills implements NativeSkills {
+export class LocalSkills implements NativeSkills, SkillPackages {
   constructor(
     private readonly socket = "/run/nora-engine-setup/control.sock",
   ) {}
@@ -26,8 +34,15 @@ export class LocalSkills implements NativeSkills {
         error instanceof ControlFailure && codes.has(error.code)
           ? (error.code as SkillErrorCode)
           : "UNAVAILABLE",
+        error instanceof ControlFailure ? error.issues : [],
       );
     }
+  }
+  preview(input: SkillPackageInput) {
+    return this.call<SkillPackagePreview>("/skills/packages/preview", input);
+  }
+  install(input: SkillPackageInput & { operationId: string; digest: string }) {
+    return this.call<SkillPackageResult>("/skills/packages/install", input);
   }
   list(workspace: string) {
     return this.call<SkillCatalog>(

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Install the private Codex setup broker and update an idle worker, preserving all state."""
+from runtime_dependencies import runtime_dependencies
 from pathlib import Path
 from datetime import datetime, timezone
 import os, json, shlex, subprocess, shutil, uuid, socket, http.client, time, fcntl
@@ -8,6 +9,7 @@ def main():
     if os.geteuid()!=0: raise SystemExit("Root required")
     root=Path(__file__).resolve().parents[2]
     if not (root/"dist/server/app/engine-setup.js").is_file(): raise SystemExit("Build backend first")
+    dependencies=runtime_dependencies(root)
     with open("/run/lock/nora-engine-deploy.lock","a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         environment={}
@@ -28,7 +30,7 @@ def main():
         (release/"dist").mkdir(parents=True,mode=0o755)
         shutil.copytree(root/"dist/server",release/"dist/server")
         shutil.copy2(root/"package.json",release/"package.json")
-        (release/"node_modules").symlink_to(Path("/opt/nora/current").resolve()/"node_modules",target_is_directory=True)
+        (release/"node_modules").symlink_to(dependencies,target_is_directory=True)
         for p in [release,*release.rglob("*")]:
             if not p.is_symlink():p.chmod(0o755 if p.is_dir() else 0o644)
         link=Path("/opt/nora/engine-current")
@@ -68,7 +70,7 @@ ProtectHome=true
 PrivateTmp=true
 ProtectProc=invisible
 ReadWritePaths=/tmp /var/lib/nora/codex /etc/nora/engine /run/nora-engine-setup /srv/nora/projects
-CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL CAP_DAC_READ_SEARCH CAP_CHOWN
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL CAP_DAC_READ_SEARCH CAP_DAC_OVERRIDE CAP_CHOWN
 MemoryMax=192M
 MemorySwapMax=512M
 TasksMax=128

@@ -1,6 +1,9 @@
 import http from "node:http";
 export class ControlFailure extends Error {
-  constructor(readonly code: string) {
+  constructor(
+    readonly code: string,
+    readonly issues: string[] = [],
+  ) {
     super(code);
   }
 }
@@ -31,9 +34,23 @@ export function callControl<T>(
         res.on("error", () => reject(new ControlFailure("UNAVAILABLE")));
         res.on("end", () => {
           try {
-            const value = JSON.parse(data) as T & { error?: { code?: string } };
+            const value = JSON.parse(data) as T & {
+              error?: { code?: string; issues?: unknown };
+            };
             if (res.statusCode !== 200)
-              reject(new ControlFailure(value.error?.code ?? "UNAVAILABLE"));
+              reject(
+                new ControlFailure(
+                  value.error?.code ?? "UNAVAILABLE",
+                  Array.isArray(value.error?.issues)
+                    ? value.error.issues
+                        .filter(
+                          (i): i is string =>
+                            typeof i === "string" && i.length <= 200,
+                        )
+                        .slice(0, 5)
+                    : [],
+                ),
+              );
             else resolve(value);
           } catch {
             reject(new ControlFailure("UNAVAILABLE"));

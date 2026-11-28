@@ -1,3 +1,4 @@
+import { LocalSkillPackages } from "../modules/skills/packages.js";
 import { LocalProjectWorkspaces } from "../modules/storage/project-workspaces.js";
 import { LocalWorkspaces } from "../modules/storage/workspaces.js";
 import { lstat, chmod } from "node:fs/promises";
@@ -63,6 +64,18 @@ async function main() {
     new LocalWorkspaces(config.NORA_WORKSPACES_ROOT),
     [config.NORA_CODEX_HOME, config.NORA_WORKSPACES_ROOT],
   );
+  const state = path.join(
+    path.dirname(config.NORA_ENGINE_PROFILE_FILE),
+    "skill-installations",
+  );
+  const packages = new LocalSkillPackages({
+    home: config.NORA_CODEX_HOME,
+    state,
+    workspaces: new LocalWorkspaces(config.NORA_WORKSPACES_ROOT),
+    catalog: skills,
+    group: config.NORA_CODEX_GID,
+    mutate: (work) => engine.skillMutation(work),
+  });
   const app = buildEngineSetup(
     engine,
     skills,
@@ -70,6 +83,7 @@ async function main() {
       config.NORA_WORKSPACES_ROOT,
       config.NORA_CODEX_GID,
     ),
+    packages,
   );
   await app.listen({ path: socket });
   await chmod(socket, 0o660);

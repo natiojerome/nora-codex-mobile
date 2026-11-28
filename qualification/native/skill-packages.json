@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "isolatedHome": true,
+  "modelCalls": 0,
+  "checks": {
+    "createdSkillDiscovered": true,
+    "importedSkillDiscovered": true,
+    "projectScopeIsolated": true,
+    "globalScopeVisibleInProject": true,
+    "bytesPreserved": true,
+    "idempotentReplay": true,
+    "noGeneration": true
+  }
+}

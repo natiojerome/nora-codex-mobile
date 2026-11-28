@@ -51,6 +51,9 @@ export class CodexSetup implements EngineSetup {
       (work) => this.mutation(work),
     );
   }
+  skillMutation<T>(work: () => Promise<T>) {
+    return this.mutation(work);
+  }
   private native(): Promise<CodexRpc> {
     if (this.rpc) return Promise.resolve(this.rpc);
     if (!this.starting)

@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "deployed": true,
+  "modelCalls": 0,
+  "temporaryWorkspaceRemoved": true,
+  "checks": {
+    "realPrivateInstall": true,
+    "nativeDiscovery": true,
+    "bytePreservation": true,
+    "sameOperationReplay": true,
+    "engineReadWithoutWrite": true
+  }
+}

@@ -1,4 +1,12 @@
 import {
+  submitSkillEditor,
+  skillEditorInput,
+  skillEditorFiles,
+  renderSkillEditor,
+  resetSkillEditor,
+} from "./skills-editor.js";
+import {
+  reloadSkills,
   prepareSkills,
   skillsAction,
   filterSkills,
@@ -140,6 +148,7 @@ function renderPage() {
 export function render() {
   renderPage();
   renderDataOverlay();
+  if (route().id === "S151") renderSkillEditor();
   renderPageOverlay();
   renderProviderOverlay();
   syncNavigation();
@@ -191,6 +200,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (name === "close-panel") {
+    resetSkillEditor();
     closeDataOverlay();
     closePageOverlay();
     closeProviderOverlay();
@@ -300,6 +310,10 @@ document.addEventListener("submit", (event) => {
     void submitAccount(form, render, refresh).catch(error);
     return;
   }
+  if (["skill-package-form", "skill-install-form"].includes(form.id)) {
+    void submitSkillEditor(form, () => reloadSkills(render)).catch(error);
+    return;
+  }
   if (form.id === "global-composer") {
     void startGlobal("send").catch(error);
     return;
@@ -318,6 +332,10 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
+  if (el.closest("#skill-package-form")) {
+    skillEditorInput(el);
+    return;
+  }
   if (el.id === "skill-search") {
     filterSkills(el.value);
     return;
@@ -519,7 +537,32 @@ async function start() {
       root.innerHTML = `<main class="load-error"><h1>Nora</h1><p>${esc(state.error)}</p><button data-action="reload">Réessayer</button></main>`;
   }
 }
+document.addEventListener(
+  "cancel",
+  (event) => {
+    if ((event.target as HTMLElement)?.dataset.overlay === "skill-editor") {
+      event.preventDefault();
+      resetSkillEditor();
+    }
+  },
+  true,
+);
 document.addEventListener("change", (event) => {
+  const skillTarget = event.target;
+  if (
+    skillTarget instanceof HTMLInputElement &&
+    ["skill-files", "skill-folder"].includes(skillTarget.id)
+  ) {
+    void skillEditorFiles(skillTarget).catch(error);
+    return;
+  }
+  if (
+    skillTarget instanceof HTMLSelectElement &&
+    skillTarget.name === "skill-scope"
+  ) {
+    skillEditorInput(skillTarget);
+    return;
+  }
   const input = event.target;
   if (
     input instanceof HTMLElement &&

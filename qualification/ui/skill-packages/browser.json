@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-28T20:46:58.619Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "createPreviewBeforeInstallAndNativeRefresh": true,
+    "importValidationEscapingAndPreservedFiles": true,
+    "unknownInstallSurvivesReloadSameOperation": true,
+    "overlayGeometryMobileDesktop": true,
+    "existingNamePreservedAndOverlayClosedOnNavigation": true,
+    "projectScopeAndFolderImportPreserveRelativePaths": true
+  },
+  "errors": []
+}

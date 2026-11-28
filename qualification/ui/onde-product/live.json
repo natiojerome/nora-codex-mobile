@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-28T20:02:47.576Z",
+  "at": "2026-11-28T20:48:39.155Z",
   "passed": true,
   "deployed": true,
   "operatorIssuedQaSession": true,
@@ -12,6 +12,7 @@
     "liveProjectConversationEntryAndFilter": true,
     "readableUrlsDirectRefreshAndDesktop": true,
     "liveConnectedRoutesAndOverlays": true,
+    "liveSkillPackagePreviewWithoutInstall": true,
     "liveNativeSkillsOwnerOnly": true
   },
   "errors": [],

@@ -97,4 +97,14 @@ Migration additive, AGENTS.md initial préservé, exécution read-only.
 30 tests backend, 13 tests PostgreSQL, neuf suites navigateur, vrai Codex sans génération
 et contrôle des droits du broker réel réussis. Revue et limites :
 [2026-11-28-projets-workspaces](reviews/2026-11-28-projets-workspaces.md).
-Prochain lot : création/import de skills portables, puis personnalités dans un lot distinct.
+Lot 3 : [création/import de skills](specs/CREATION-IMPORT-SKILLS.md).
+Ensuite : personnalités Nora dans un lot distinct, sans étendre les permissions.
+
+## Livraison du lot 3
+
+Création/import local de skills livré dans /skills, via aperçu, portée explicite et
+installation sans écrasement. Bytes et arborescence des ressources conservés ; scripts
+non exécutés. Validation YAML réelle et reçu idempotent, reprise après reload.
+34 tests backend, 13 PostgreSQL et dix suites UI réussis, qualifications avec Codex et
+broker déployé sans génération ; preview réel testé sans installation utilisateur.
+Prochaine tranche : personnalités Nora portables et préférences effectives par portée.

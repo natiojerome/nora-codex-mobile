@@ -20,6 +20,8 @@ Onde est validé le 28 novembre 2026. Référence : design/explorations/onde.
 - src/account.ts, engine-setup.ts : compte MCP et fournisseur configurés directement dans Nora.
 - src/remote-data.ts : projets, objectifs, fils par projet et connexions MCP via la passerelle.
 - src/skills.ts : catalogue natif, filtres locaux et activation persistante via le broker.
+- src/skills-editor.ts : overlays de création/import, aperçu et installation idempotente,
+  portée projet/installation, reprise d’une réponse incertaine avec le même identifiant.
 - src/voice.ts : dictée locale/navigateur selon disponibilité et lecture des réponses.
 
 Le navigateur appelle seulement /ui avec un cookie privé. Les clés ne sont pas compilées

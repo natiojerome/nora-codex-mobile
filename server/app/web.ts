@@ -29,6 +29,7 @@ async function main() {
       accounts.connectHistory(password, replace),
     engineSetup: new LocalEngineSetup(),
     skills: new LocalSkills(),
+    skillPackages: new LocalSkills(),
     projectWorkspaces: new LocalProjectWorkspaceClient(),
     apiToken: await readPrivate(
       process.env.NORA_WEB_TOKEN_FILE ?? "/etc/nora/web-api-token",

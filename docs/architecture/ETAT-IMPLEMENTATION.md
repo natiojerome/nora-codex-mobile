@@ -47,8 +47,8 @@ Les compléments datés ci-dessous conservent l’historique sans remplacer cett
 
 - Skills natifs : découverte et activation/désactivation via Codex, versions/conflits,
   contrôles de chemins, UI /skills et configuration persistante ; qualification native
-  dans un HOME temporaire, sans génération, et tests HTTP/UI. Création/import, exécution
-  des dépendances et choix automatique des skills ne sont pas qualifiés par cette liste.
+  dans un HOME temporaire, sans génération, et tests HTTP/UI. Création/import local désormais qualifié dans le lot 3 ci-dessous ;
+  exécution des dépendances et choix automatique restent à qualifier.
 
 ## À implémenter ou qualifier
 
@@ -110,4 +110,14 @@ Contrat : ../specs/PROJETS-WORKSPACES-CONVERSATIONS.md.
 
 Limites : aucun clonage/import de fichiers ou déplacement d’ancien fil, pas de nouveau
 droit d’écriture du modèle. AGENTS.md est un instantané initial, non synchronisé avec
-les éditions MCP. Les rôles agents et la création/import de skills restent à réaliser.
+les éditions MCP. Les rôles agents restent à décider. La création/import de skills est livrée dans le lot 3.
+
+## Lot 3 — création/import de skills
+
+Créer un SKILL.md ou importer des fichiers/dossier local depuis Skills, avec aperçu et
+portée installation/projet, est raccordé au broker natif. Validation YAML, noms et chemins,
+manifest borné, conservation des bytes et refus d’écrasement. Ressources non exécutées.
+L’opération d’installation est idempotente ; reprise d’une réponse incertaine avec le même ID.
+Qualification réelle de la découverte et des permissions, puis UI déployée, réussies.
+Personnalités, auteur automatique de skills par le modèle et exécution qualifiée de leurs
+dépendances restent distincts de ce lot. Spécification : ../specs/CREATION-IMPORT-SKILLS.md.

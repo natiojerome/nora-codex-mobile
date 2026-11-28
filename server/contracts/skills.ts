@@ -22,6 +22,8 @@ export interface NativeSkills {
   }): Promise<SkillCatalog>;
 }
 export type SkillErrorCode =
+  | "PACKAGE_INVALID"
+  | "ALREADY_EXISTS"
   | "INVALID"
   | "NOT_FOUND"
   | "CONFLICT"
@@ -30,7 +32,10 @@ export type SkillErrorCode =
   | "UNAVAILABLE"
   | "OUTCOME_UNKNOWN";
 export class SkillFailure extends Error {
-  constructor(readonly code: SkillErrorCode) {
+  constructor(
+    readonly code: SkillErrorCode,
+    readonly issues: string[] = [],
+  ) {
     super(code);
   }
 }

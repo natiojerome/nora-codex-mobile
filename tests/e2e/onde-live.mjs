@@ -41,7 +41,13 @@ try {
   ]);
   credentials.token = "";
   await context.route("**/ui/**", (r) => {
-    if (r.request().method() !== "GET") {
+    if (
+      r.request().method() !== "GET" &&
+      !(
+        r.request().method() === "POST" &&
+        new URL(r.request().url()).pathname === "/ui/skills/packages/preview"
+      )
+    ) {
       report.blockedWrites++;
       return r.abort();
     }
@@ -262,6 +268,46 @@ try {
       path: "qualification/ui/skills/live-" + width + ".png",
     });
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .getByRole("button", { name: "Ajouter un skill", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Créer un skill", exact: true })
+    .click();
+  await page.locator('[name="skill-name"]').fill("verifier-un-resultat");
+  await page
+    .locator('[name="skill-description"]')
+    .fill("Vérifier un résultat à partir de preuves concrètes.");
+  await page
+    .locator('[name="skill-instructions"]')
+    .fill(
+      "Lire les éléments du projet. Vérifier le résultat observé et signaler les limites.",
+    );
+  await page.screenshot({
+    path: "qualification/ui/skill-packages/live-create-390.png",
+  });
+  await page
+    .getByRole("button", { name: "Voir l’aperçu", exact: true })
+    .click();
+  await expect(page.locator(".skill-preview")).toContainText(
+    "verifier-un-resultat",
+  );
+  await expect(
+    page.getByRole("button", { name: "Installer le skill", exact: true }),
+  ).toBeVisible();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({
+      path: "qualification/ui/skill-packages/live-preview-" + width + ".png",
+    });
+  }
+  await page.keyboard.press("Escape");
+  report.checks.liveSkillPackagePreviewWithoutInstall = true;
   const guest = await browser.newContext();
   expect(
     (await guest.request.get(origin + "/ui/skills?workspace=demo")).status(),
