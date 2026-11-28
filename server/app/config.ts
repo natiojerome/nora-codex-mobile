@@ -6,6 +6,7 @@ const positive = (fallback: number) =>
   z.coerce.number().int().positive().default(fallback);
 const optionalInt = z.coerce.number().int().nonnegative().optional();
 const envSchema = z.object({
+  NORA_PERSONAS_ROOT: z.string().default("/var/lib/nora/personas"),
   NORA_DATABASE_URL: z.string().url(),
   NORA_API_HOST: z.string().default("127.0.0.1"),
   NORA_API_PORT: positive(8787),
@@ -83,6 +84,7 @@ export function redactor(secrets: readonly string[]) {
 export async function engineOptions(
   config: Config,
   selection?: import("../contracts/mission.js").EngineSelection,
+  instructionsOverride?: string,
 ) {
   const saved = await readProfile(config.NORA_ENGINE_PROFILE_FILE);
   const profile = selection ? { ...saved, ...selection } : saved;
@@ -141,7 +143,9 @@ export async function engineOptions(
     env,
     timeoutMs: config.NORA_RPC_TIMEOUT_MS,
     maxFrameBytes: config.NORA_MAX_FRAME_BYTES,
-    instructions: await readFile(config.NORA_INSTRUCTIONS_FILE, "utf8"),
+    instructions:
+      instructionsOverride ??
+      (await readFile(config.NORA_INSTRUCTIONS_FILE, "utf8")),
     redact: redactor(secrets),
     ...(model ? { model } : {}),
     ...(profile

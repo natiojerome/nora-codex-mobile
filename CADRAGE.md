@@ -1,10 +1,11 @@
 # Nora — cadrage fonctionnel
 
-État courant (28 novembre 2026) : Onde validé et publié, 35 routes produit ;
+État courant (28 novembre 2026) : Onde validé et publié, 36 routes produit ;
 compte MCP, fournisseurs, conversations, file, projets, voix et catalogue/activation
 native des skills raccordés. Workspaces de projet liés aux conversations, création/import
-local de skills avec aperçu et installation idempotente désormais livrés. Personnalités,
-délégation et automatisations restent à intégrer selon [le plan actif](docs/PLAN-INTEGRATION.md).
+local de skills avec aperçu et installation idempotente désormais livrés. Personnalités
+et préférences de réponse par portée sont appliquées avec snapshot de run. La délégation et les
+automatisations restent à intégrer selon [le plan actif](docs/PLAN-INTEGRATION.md).
 Les états datés des anciennes maquettes sont historiques, pas une preuve de fonctions actuelles.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 

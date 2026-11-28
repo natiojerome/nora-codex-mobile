@@ -681,3 +681,33 @@ Preuves : qualification/native/skill-packages*.json, qualification/ui/skill-pack
 qualification/ui/onde-product/live.json. Captures live-* : site déployé ; autres : fixtures.
 Ni cette découverte ni la validation YAML ne certifient l’exécution d’un skill par un LLM,
 les dépendances ou les instructions importées. Pas d’import ZIP/URL/Git dans ce lot.
+
+## Personnalités et préférences — 28 novembre 2026
+
+Références : [spec](specs/PERSONNALITES-PREFERENCES.md) et
+[auto-revue](reviews/2026-11-28-personnalites-preferences.md).
+
+- Check/frontières (236), format, build, 39 tests backend réussis ; groupe SQL séparé.
+- PostgreSQL temporaire : 14 tests réussis, dont snapshot après idempotence, seconde
+  tentative conservant sa version, préférences modifiées entre deux messages et refus
+  d’un snapshot fourni par le client. Texte des instructions absent des réponses de missions.
+- Onze suites navigateur réussies ; Personas rejouée après compaction de l’éditeur.
+  Héritage, base/custom, scopes, conflit conservant le brouillon, comparaison avant
+  remplacement, résultat incertain confirmé sans rejeu, export et navigateur vierge.
+- RPC fixture : instructions exactes, nouveau thread après changement, historique restauré,
+  reprise recoveryPending et sandbox lecture seule inchangé.
+- `node scripts/qualify-personas.mjs` : schéma de Codex installé déclarant developerInstructions
+  pour start/resume/fork, thread natif acceptant le snapshot et préférences incluses,
+  HOME temporaire sans identifiants ni génération. Ne prouve pas l’obéissance d’un LLM.
+- `python3 scripts/qualify-persona-api.py` : API déployée écrit/relit un profil de conversation
+  temporaire ; fichiers privés inaccessibles au moteur ; profil et conversation synthétiques
+  retirés. Aucun fichier installation/projet utilisateur modifié, aucun appel de génération.
+- Migration additive 005 après sauvegarde privée ; API/worker/passerelle et statiques mis
+  à jour, route Caddy validée. QA HTTPS lecture seule de l’éditeur sans sauvegarde et
+  régressions des conversations/skills ; session QA révoquée.
+
+Preuves : qualification/native/personas*.json, qualification/ui/personas et
+qualification/ui/onde-product/live.json. Captures live-* : site réel, sans modification
+des réglages utilisateur ; autres captures : fixtures. Les anciens runs sans snapshot
+ne sont pas rétroactivement réécrits et les fichiers AGENTS.md/skills ne sont pas gelés
+par ce snapshot de personnalité.

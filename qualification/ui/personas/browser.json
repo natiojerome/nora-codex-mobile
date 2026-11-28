@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-28T21:58:36.963Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "installationPersistsOnServer": true,
+    "scopeInheritanceAndBaseReset": true,
+    "conflictRequiresReviewAndPreservesDraft": true,
+    "unknownWriteConfirmedWithoutReplay": true,
+    "portableMarkdownExport": true,
+    "cleanBrowserAndConversationDraftPreserved": true,
+    "mobileDesktopOverlay": true
+  },
+  "errors": []
+}

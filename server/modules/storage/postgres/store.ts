@@ -3,8 +3,12 @@ import type { MissionStore } from "../../../contracts/ports.js";
 import { PostgresSessions } from "./sessions.js";
 import { PostgresMissions } from "./missions.js";
 import { PostgresQueue } from "./queue.js";
-export function createStore(pool: Pool, retryDelayMs: number): MissionStore {
-  const missions = new PostgresMissions(pool),
+export function createStore(
+  pool: Pool,
+  retryDelayMs: number,
+  persona?: import("../../../contracts/personas.js").PersonaResolver,
+): MissionStore {
+  const missions = new PostgresMissions(pool, persona),
     sessions = new PostgresSessions(pool),
     queue = new PostgresQueue(pool, retryDelayMs);
   return {

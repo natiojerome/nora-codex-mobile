@@ -1,7 +1,7 @@
 # Nora — socle du harness portable
 
 Assistante mobile autour de Codex CLI : données partagées par MCP, workspaces et
-skills locaux, moteur derrière un adaptateur. **L’interface expose 35 écrans
+skills locaux, moteur derrière un adaptateur. **L’interface expose 36 écrans
 utilisables, sans maquette ni contrôle non raccordé.** Les fonctions locales
 annoncent leur portée ; les services futurs sont absents de la navigation.
 
@@ -35,6 +35,14 @@ Depuis une fiche projet, une nouvelle conversation reçoit un workspace dédié 
 AGENTS.md initial portable. Le lien et le modèle du fil persistent côté serveur ;
 les anciens fils restent en place et les exécutions restent en lecture seule.
 [Contrat et limites](docs/specs/PROJETS-WORKSPACES-CONVERSATIONS.md).
+
+## Personnalité et réponses
+
+[Personnalité Nora](https://dev.natio.re/reglages/personnalite) : héritage installation,
+projet et conversation ; profil Markdown et langue/ton/niveau de détail. Chaque nouvelle
+mission fige sa version côté serveur ; les reprises conservent ce snapshot. Export portable,
+conflits relus avant remplacement, aucun droit d’exécution supplémentaire.
+[Spécification](docs/specs/PERSONNALITES-PREFERENCES.md).
 
 ## Skills natifs
 

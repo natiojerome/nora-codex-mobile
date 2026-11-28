@@ -23,6 +23,9 @@ export async function transaction<T>(
 }
 export function missionRow(row: Record<string, unknown>): Mission {
   return {
+    ...(row.persona
+      ? { persona: row.persona as NonNullable<Mission["persona"]> }
+      : {}),
     id: String(row.id),
     sessionId: String(row.session_id),
     workspace: String(row.workspace),

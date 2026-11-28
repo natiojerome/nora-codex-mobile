@@ -1,3 +1,6 @@
+import { FilePersonas } from "../modules/personas/files.js";
+import { Personas } from "../application/personas.js";
+import { resolvePersona } from "../core/personas.js";
 import { DeviceAccount } from "../modules/accounts/device-account.js";
 import { McpData } from "../modules/remote-data/client.js";
 import { LocalMcpPolicy } from "../modules/remote-data/policy.js";
@@ -22,7 +25,16 @@ export function composeData(config: Config) {
     application_name: "nora-harness",
   });
   pool.on("error", () => console.error('{"event":"database_pool_error"}'));
-  const store = createStore(pool, config.NORA_RETRY_DELAY_MS),
+  const personaFiles = new FilePersonas(
+    config.NORA_PERSONAS_ROOT,
+    config.NORA_INSTRUCTIONS_FILE,
+  );
+  const store = createStore(pool, config.NORA_RETRY_DELAY_MS, async (context) =>
+      resolvePersona(
+        await personaFiles.base(),
+        await personaFiles.read(context),
+      ),
+    ),
     workspaces = new LocalWorkspaces(config.NORA_WORKSPACES_ROOT);
   const missions = new Missions(
     store,
@@ -33,7 +45,13 @@ export function composeData(config: Config) {
     },
     codexCapabilities,
   );
-  return { pool, store, workspaces, missions };
+  return {
+    pool,
+    store,
+    workspaces,
+    missions,
+    personas: new Personas(personaFiles, store),
+  };
 }
 export async function composeWorker(config: Config) {
   if (process.getuid?.() === 0 && config.NORA_CODEX_UID === undefined)
@@ -48,7 +66,11 @@ export async function composeWorker(config: Config) {
   const data = composeData(config),
     engine = new CodexEngine(async (mission) => {
       const options = {
-        ...(await engineOptions(config, mission.engine)),
+        ...(await engineOptions(
+          config,
+          mission.engine,
+          mission.persona?.instructions,
+        )),
         recoverHistory: async () => {
           const page = await data.store.list(undefined, 100, mission.sessionId);
           const previous = page.items

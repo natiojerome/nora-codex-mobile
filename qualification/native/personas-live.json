@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "deployed": true,
+  "modelCalls": 0,
+  "temporaryConversationRemoved": true,
+  "checks": {
+    "apiCanWritePrivateMarkdown": true,
+    "effectiveReadAfterWrite": true,
+    "conversationScopeOnly": true,
+    "engineCannotReadSourceFiles": true,
+    "noGeneration": true
+  }
+}

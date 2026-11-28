@@ -16,7 +16,7 @@ Les compléments datés ci-dessous conservent l’historique sans remplacer cett
   observateurs ont été testés sous systemd puis arrêtés pour économiser la mémoire.
 - UFW : règles actives/configurées, accès temporaire au seul verrou UFW.
 - Caddy : domaines de la configuration disque, sans exposer sa configuration brute.
-- UI Onde publiée : 35 routes produit, mobile/desktop, URLs lisibles, avatars transparents et navigation réelle. Les maquettes ne sont pas des fallbacks.
+- UI Onde publiée : 36 routes produit, mobile/desktop, URLs lisibles, avatars transparents et navigation réelle. Les maquettes ne sont pas des fallbacks.
 - Manifeste produit unique ; tests des destinations, images et bulles avec contenu sur petit écran. Voir ../specs/UI-OPERATIONNELLE.md et ../../design/station-claire/IMPLEMENTATION-WEB.md.
 - Sessions privées côté serveur ; aucun jeton API dans le navigateur.
 - Onboarding : création/connexion au compte MCP dans Nora, sans onglet externe, client Nora distinct,
@@ -119,5 +119,15 @@ portée installation/projet, est raccordé au broker natif. Validation YAML, nom
 manifest borné, conservation des bytes et refus d’écrasement. Ressources non exécutées.
 L’opération d’installation est idempotente ; reprise d’une réponse incertaine avec le même ID.
 Qualification réelle de la découverte et des permissions, puis UI déployée, réussies.
-Personnalités, auteur automatique de skills par le modèle et exécution qualifiée de leurs
+Personnalités livrées dans la tranche suivante ; auteur automatique de skills par le modèle et exécution qualifiée de leurs
 dépendances restent distincts de ce lot. Spécification : ../specs/CREATION-IMPORT-SKILLS.md.
+
+## Personnalités et préférences effectives
+
+Profil Markdown versionné par installation/projet/conversation, modes héritage/socle/custom,
+préférences de réponse par champ, CAS et export. Source privée de l’API, snapshot complet
+socle/personnalité figé dans chaque nouvelle mission après idempotence ; texte retiré des
+réponses publiques de missions, version tracée dans les événements. Nouveau thread natif
+avec historique métier restauré quand les instructions changent, sans changer le fil Nora.
+Les profils existants AGENTS.md/skills et les permissions restent distincts et inchangés.
+Pas de bibliothèque de profils partagés ni de synchronisation MCP dans ce lot.

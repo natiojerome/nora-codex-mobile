@@ -1,6 +1,6 @@
 # Frontend Nora — Onde
 
-TypeScript/DOM, sans framework runtime. Le produit possède 35 routes réelles définies
+TypeScript/DOM, sans framework runtime. Le produit possède 36 routes réelles définies
 par src/catalog.ts ; les anciens catalogues de maquettes ne sont jamais des fallbacks.
 Onde est validé le 28 novembre 2026. Référence : design/explorations/onde.
 
@@ -19,6 +19,7 @@ Onde est validé le 28 novembre 2026. Référence : design/explorations/onde.
   reprise et renommage ; modèles du fil distincts du défaut des nouveaux fils.
 - src/account.ts, engine-setup.ts : compte MCP et fournisseur configurés directement dans Nora.
 - src/remote-data.ts : projets, objectifs, fils par projet et connexions MCP via la passerelle.
+- src/personas.ts : profil par portée, préférences héritées, overlay CAS et export Markdown.
 - src/skills.ts : catalogue natif, filtres locaux et activation persistante via le broker.
 - src/skills-editor.ts : overlays de création/import, aperçu et installation idempotente,
   portée projet/installation, reprise d’une réponse incertaine avec le même identifiant.

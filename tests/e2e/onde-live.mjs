@@ -308,6 +308,32 @@ try {
   }
   await page.keyboard.press("Escape");
   report.checks.liveSkillPackagePreviewWithoutInstall = true;
+  await page.goto(origin + "/reglages/personnalite");
+  await page.getByRole("button", { name: "Modifier", exact: true }).click();
+  await page.locator('[name="persona-mode"]').selectOption("custom");
+  await page.locator('[name="persona-name"]').fill("Nora attentive");
+  await page
+    .locator('[name="persona-instructions"]')
+    .fill(
+      "Garder des réponses claires et vérifiables. Distinguer les faits des hypothèses.",
+    );
+  await page.locator('[name="persona-language"]').selectOption("fr");
+  await page.locator('[name="persona-tone"]').selectOption("warm");
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(
+      page.getByRole("button", { name: "Enregistrer", exact: true }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: "qualification/ui/personas/live-editor-" + width + ".png",
+    });
+  }
+  await page.keyboard.press("Escape");
+  report.checks.livePersonaEditorWithoutSave = true;
   const guest = await browser.newContext();
   expect(
     (await guest.request.get(origin + "/ui/skills?workspace=demo")).status(),

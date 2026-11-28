@@ -40,6 +40,7 @@ export interface MissionInput {
   maxAttempts: number;
 }
 export interface Mission extends MissionInput {
+  persona?: import("./personas.js").PersonaSnapshot;
   id: string;
   sessionId: string;
   status: MissionStatus;
@@ -52,6 +53,7 @@ export interface Mission extends MissionInput {
   updatedAt: string;
 }
 export interface EngineCheckpoint {
+  instructionsRevision?: string;
   recoveryPending?: boolean;
   permissionProfile?: string;
   provider?: string;

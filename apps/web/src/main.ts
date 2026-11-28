@@ -1,4 +1,13 @@
 import {
+  preparePersonas,
+  resetPersonas,
+  renderPersonaEditor,
+  personaInput,
+  personaAction,
+  submitPersona,
+  closePersonaEditor,
+} from "./personas.js";
+import {
   submitSkillEditor,
   skillEditorInput,
   skillEditorFiles,
@@ -94,7 +103,10 @@ function applyHtml(markup: string) {
 
 function renderPage() {
   if (!catalog.length) return;
-  if (!state.authenticated) resetSkills();
+  if (!state.authenticated) {
+    resetSkills();
+    resetPersonas();
+  }
   const r = route();
   const pref = preferences();
   document.documentElement.dataset.scale = pref.scale;
@@ -148,6 +160,7 @@ function renderPage() {
 export function render() {
   renderPage();
   renderDataOverlay();
+  if (route().id === "S152") renderPersonaEditor();
   if (route().id === "S151") renderSkillEditor();
   renderPageOverlay();
   renderProviderOverlay();
@@ -170,6 +183,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name.startsWith("persona-")) {
+    void personaAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("skills-")) {
     void skillsAction(name, target, render).catch(error);
     return;
@@ -200,6 +217,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (name === "close-panel") {
+    closePersonaEditor();
     resetSkillEditor();
     closeDataOverlay();
     closePageOverlay();
@@ -314,6 +332,10 @@ document.addEventListener("submit", (event) => {
     void submitSkillEditor(form, () => reloadSkills(render)).catch(error);
     return;
   }
+  if (form.id === "persona-form") {
+    void submitPersona(render).catch(error);
+    return;
+  }
   if (form.id === "global-composer") {
     void startGlobal("send").catch(error);
     return;
@@ -332,6 +354,10 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
+  if (el.closest("#persona-form")) {
+    personaInput(el);
+    return;
+  }
   if (el.closest("#skill-package-form")) {
     skillEditorInput(el);
     return;
@@ -464,6 +490,7 @@ async function navigate() {
     }
   }
   await prepareSkills(r.id, render);
+  await preparePersonas(r.id, render);
   if (r.mission) state.selectedMission = r.mission;
   render();
   if (
@@ -547,7 +574,25 @@ document.addEventListener(
   },
   true,
 );
+document.addEventListener(
+  "cancel",
+  (event) => {
+    if ((event.target as HTMLElement)?.dataset.overlay === "persona-editor") {
+      event.preventDefault();
+      closePersonaEditor();
+    }
+  },
+  true,
+);
 document.addEventListener("change", (event) => {
+  const personaTarget = event.target;
+  if (
+    personaTarget instanceof HTMLSelectElement &&
+    personaTarget.closest("#persona-form")
+  ) {
+    personaInput(personaTarget);
+    return;
+  }
   const skillTarget = event.target;
   if (
     skillTarget instanceof HTMLInputElement &&

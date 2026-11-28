@@ -1,3 +1,6 @@
+import { FilePersonas } from "../server/modules/personas/files.js";
+import { resolvePersona } from "../server/core/personas.js";
+import { writeFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Pool } from "pg";
@@ -63,6 +66,7 @@ test(
         "002_conversation_engine.sql",
         "003_durable_conversations.sql",
         "004_project_conversations.sql",
+        "005_persona_snapshots.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
@@ -186,6 +190,130 @@ test(
                     item.project.id === project.id,
                 ),
             );
+          } finally {
+            await api.close();
+          }
+          await reset();
+        },
+      );
+      await t.test(
+        "Persona snapshots freeze after idempotence and remain unchanged across retries; browser never receives raw instructions",
+        async () => {
+          const base = path.join(folder, "persona-base.md");
+          await writeFile(base, "BASE_GUARD");
+          const repository = new FilePersonas(
+            path.join(folder, "personas"),
+            base,
+          );
+          let resolutions = 0;
+          const scopedStore = createStore(pool, 1, async (context) => {
+            resolutions++;
+            return resolvePersona(
+              await repository.base(),
+              await repository.read(context),
+            );
+          });
+          const appService = new Missions(
+            scopedStore,
+            workspaces,
+            { maxAttempts: 3, allowWorkspaceWrite: true },
+            codexCapabilities,
+          );
+          const id = randomUUID();
+          await appService.createSession(id, "one");
+          const ctx = { workspace: "one", sessionId: id, project: false };
+          const initial = (await repository.read(ctx))[0]!;
+          await repository.write(ctx, "installation", initial.revision, {
+            mode: "custom",
+            name: "First",
+            instructions: "FIRST_STYLE",
+            preferences: { language: "fr" },
+          });
+          const key = randomUUID(),
+            first = await appService.submit(key, {
+              ...defaults,
+              sessionId: id,
+              maxAttempts: 2,
+            });
+          assert(first.persona?.instructions.includes("FIRST_STYLE"));
+          const firstRevision = first.persona!.revision;
+          await repository.write(
+            ctx,
+            "installation",
+            (await repository.read(ctx))[0]!.revision,
+            {
+              mode: "custom",
+              name: "Second",
+              instructions: "SECOND_STYLE",
+              preferences: { tone: "warm" },
+            },
+          );
+          const replay = await appService.submit(key, {
+            ...defaults,
+            sessionId: id,
+            maxAttempts: 2,
+          });
+          assert.equal(replay.persona?.revision, firstRevision);
+          assert.equal(resolutions, 1);
+          const second = await appService.submit(randomUUID(), {
+            ...defaults,
+            sessionId: id,
+          });
+          assert(second.persona?.instructions.includes("SECOND_STYLE"));
+          assert(!second.persona?.instructions.includes("FIRST_STYLE"));
+          const claim = await scopedStore.claim("persona-test", 1, 10);
+          assert(claim);
+          assert.equal(claim.mission.persona?.revision, firstRevision);
+          await scopedStore.finish(claim, {
+            status: "failed",
+            errorCode: "ENGINE_FAILED",
+          });
+          await scopedStore.requestCancellation(second.id);
+          await delay(5);
+          const replayedAttempt = await scopedStore.claim(
+            "persona-retry",
+            1,
+            10,
+          );
+          assert(replayedAttempt);
+          assert.equal(replayedAttempt.mission.id, first.id);
+          assert.equal(
+            replayedAttempt.mission.persona?.revision,
+            firstRevision,
+          );
+          assert.equal(replayedAttempt.mission.attempt, 2);
+          await scopedStore.finish(replayedAttempt, {
+            status: "succeeded",
+            result: "Observed",
+          });
+          const retried = await scopedStore.get(first.id);
+          assert.equal(retried.persona?.revision, firstRevision);
+          const api = buildApi(appService, {
+            token: "p".repeat(40),
+            bodyBytes: 100000,
+            pageSize: 10,
+            health: async () => {},
+          });
+          try {
+            const response = await api.inject({
+              url: "/v1/missions/" + first.id,
+              headers: { authorization: "Bearer " + "p".repeat(40) },
+            });
+            assert.equal(response.statusCode, 200);
+            assert.equal(response.json().persona.revision, firstRevision);
+            assert(!response.body.includes("FIRST_STYLE"));
+            assert(!response.body.includes("BASE_GUARD"));
+            assert(!("instructions" in response.json().persona));
+            const spoofed = await api.inject({
+              method: "POST",
+              url: "/v1/missions",
+              headers: {
+                authorization: "Bearer " + "p".repeat(40),
+                "idempotency-key": randomUUID(),
+              },
+              payload: { ...defaults, sessionId: id, persona: first.persona },
+            });
+            assert.equal(spoofed.statusCode, 400);
           } finally {
             await api.close();
           }

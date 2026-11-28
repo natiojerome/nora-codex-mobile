@@ -108,3 +108,12 @@ non exécutés. Validation YAML réelle et reçu idempotent, reprise après relo
 34 tests backend, 13 PostgreSQL et dix suites UI réussis, qualifications avec Codex et
 broker déployé sans génération ; preview réel testé sans installation utilisateur.
 Prochaine tranche : personnalités Nora portables et préférences effectives par portée.
+
+## Personnalités — tranche livrée
+
+Profils Markdown par portée et préférences de réponse raccordés ; snapshot par run,
+contrôles d’héritage/isolation, CAS et reprise native en cas de changement d’instructions.
+39 tests backend, 14 PostgreSQL et onze suites navigateur réussis. Qualif native sans
+LLM et API déployée avec contexte temporaire nettoyé. Référence :
+[PERSONNALITES-PREFERENCES](specs/PERSONNALITES-PREFERENCES.md).
+Prochain lot : mémoire MCP et continuité partagée, à spécifier avant raccordement.

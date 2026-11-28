@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "isolatedHome": true,
+  "modelCalls": 0,
+  "checks": {
+    "installedSchemaDeclaresInstructions": true,
+    "nativeAcceptsPersonaInstructions": true,
+    "privateMarkdownPersistence": true,
+    "typedPreferencesIncluded": true,
+    "noGeneration": true
+  }
+}

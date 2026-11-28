@@ -1,8 +1,17 @@
+import { registerPersonas } from "./personas.js";
+import type { Personas } from "../../application/personas.js";
+import type { Mission } from "../../contracts/mission.js";
 import Fastify from "fastify";
 import { timingSafeEqual, createHash } from "node:crypto";
 import { z } from "zod";
 import type { Missions } from "../../application/missions.js";
 import { DomainError } from "../../contracts/mission.js";
+function publicMission(mission: Mission) {
+  if (!mission.persona) return mission;
+  const { instructions, ...persona } = mission.persona;
+  void instructions;
+  return { ...mission, persona };
+}
 const id = z.string().uuid(),
   positive = z.coerce.number().int().positive();
 const engineSchema = z.strictObject({
@@ -31,6 +40,7 @@ const hash = (value: string) => createHash("sha256").update(value).digest();
 export function buildApi(
   missions: Missions,
   options: {
+    personas?: Personas;
     token: string;
     bodyBytes: number;
     pageSize: number;
@@ -116,6 +126,7 @@ export function buildApi(
       },
     });
   });
+  if (options.personas) registerPersonas(app, options.personas);
   app.get("/health", async () => {
     await options.health();
     return { ok: true };
@@ -140,7 +151,7 @@ export function buildApi(
       ...(body.sessionId ? { sessionId: body.sessionId } : {}),
     });
     res.header("Location", "/v1/missions/" + value.id);
-    return res.code(201).send(value);
+    return res.code(201).send(publicMission(value));
   });
   app.get("/v1/missions", async (req) => {
     const q = z
@@ -151,11 +162,12 @@ export function buildApi(
       })
       .strict()
       .parse(req.query);
-    return missions.list(
+    const page = await missions.list(
       q.after,
       Math.min(q.limit ?? options.pageSize, options.pageSize),
       q.sessionId,
     );
+    return { ...page, items: page.items.map(publicMission) };
   });
   app.put("/v1/sessions/:id", async (req) => {
     const session = id.parse(z.object({ id }).parse(req.params).id);
@@ -205,7 +217,7 @@ export function buildApi(
     );
   });
   app.get("/v1/missions/:id", async (req) =>
-    missions.get(z.object({ id }).parse(req.params).id),
+    missions.get(z.object({ id }).parse(req.params).id).then(publicMission),
   );
   app.get("/v1/missions/:id/events", async (req) => {
     const mission = z.object({ id }).parse(req.params).id;
@@ -223,7 +235,7 @@ export function buildApi(
     );
   });
   app.post("/v1/missions/:id/cancel", async (req) =>
-    missions.cancel(z.object({ id }).parse(req.params).id),
+    missions.cancel(z.object({ id }).parse(req.params).id).then(publicMission),
   );
   app.post("/v1/missions/:id/retry", async (req) => {
     const mission = z.object({ id }).parse(req.params).id,
@@ -235,7 +247,9 @@ export function buildApi(
       })
       .strict()
       .parse(req.body);
-    return missions.retry(mission, body.expectedVersion, key, body.resolution);
+    return missions
+      .retry(mission, body.expectedVersion, key, body.resolution)
+      .then(publicMission);
   });
   app.post("/v1/missions/:id/reconcile", async (req) => {
     const mission = z.object({ id }).parse(req.params).id,
@@ -255,7 +269,9 @@ export function buildApi(
       })
       .strict()
       .parse(req.body);
-    return missions.reconcile(mission, body.expectedVersion, key, body.outcome);
+    return missions
+      .reconcile(mission, body.expectedVersion, key, body.outcome)
+      .then(publicMission);
   });
   return app;
 }

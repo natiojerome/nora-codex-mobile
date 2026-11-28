@@ -8,6 +8,7 @@ const suites = [
   "onde",
   "desktop-routing",
   "skills",
+  "personas",
   "skill-packages",
   "project-workspaces",
 ];

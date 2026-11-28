@@ -1,3 +1,4 @@
+import { personasPage } from "./personas.js";
 import { skillsPage } from "./skills.js";
 import { avatar, characterGallery } from "./avatars.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
@@ -100,6 +101,7 @@ function detail() {
       ) + link("S037", "Voir l’activité", "activity");
 }
 export function actual(meta: Screen): string | null {
+  if (meta.id === "S152") return personasPage(meta);
   if (meta.id === "S151") return skillsPage(meta);
   if (dataRoute(meta.id)) return dataPage(meta);
 
@@ -251,7 +253,7 @@ export function actual(meta: Screen): string | null {
     case "S079":
       body =
         localNote() +
-        `<form id="preferences-form">${input("name", "Nom affiché", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer sur cet appareil</button></form>${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
+        `<form id="preferences-form">${input("name", "Nom affiché", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer sur cet appareil</button></form>${link("S152", "Personnalité Nora", "persona", { session: "" })}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
       break;
     case "S083":
       body =
@@ -262,7 +264,7 @@ export function actual(meta: Screen): string | null {
       break;
     case "S116":
     case "S121":
-      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Les demandes sont exécutées en lecture seule. Le choix du fournisseur et du modèle de cette conversation ne change pas le défaut de l’installation.")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}${link("S128", "Options de cette conversation", "sliders")}`;
+      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Les demandes sont exécutées en lecture seule. Le choix du fournisseur et du modèle de cette conversation ne change pas le défaut de l’installation.")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}${link("S128", "Options de cette conversation", "sliders")}`;
       break;
     case "S085":
       body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p></section>${link("S055", "Fournisseurs et modèles", "cpu")}${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
@@ -295,6 +297,7 @@ export function actual(meta: Screen): string | null {
     case "S128":
       body =
         action("rename", "Renommer cette conversation", "pen") +
+        link("S152", "Personnalité de ce fil", "persona") +
         link("S113", "Prompts", "file") +
         action("export", "Exporter les demandes chargées", "download") +
         action("archive", "Archiver sur cet appareil", "folder");
@@ -341,7 +344,7 @@ export function renderPageOverlay() {
     showOverlay(
       "conversation-settings",
       "Cette conversation",
-      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("model-open", "Fournisseur et modèle", "cpu")}${link("S113", "Prompts de ce fil", "file")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages chargés", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
+      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("model-open", "Fournisseur et modèle", "cpu")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages chargés", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
     );
   } else if (
     ["prompt", "attachments", "conversation-settings"].includes(

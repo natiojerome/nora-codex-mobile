@@ -379,6 +379,21 @@ export function buildBrowser(options: {
       },
     );
   }
+  app.get("/ui/personas", (req, res) => {
+    const query = z
+      .strictObject({ sessionId: z.string().uuid().optional() })
+      .parse(req.query);
+    return upstream(
+      "GET",
+      "/v1/personas" + (query.sessionId ? "?sessionId=" + query.sessionId : ""),
+      undefined,
+      undefined,
+      res,
+    );
+  });
+  app.post("/ui/personas", { bodyLimit: 80000 }, (req, res) =>
+    upstream("POST", "/v1/personas", req.body, undefined, res),
+  );
   app.get("/ui/capabilities", async (_req, res) => {
     const capabilities = await upstream(
       "GET",

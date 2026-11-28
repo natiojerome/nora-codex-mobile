@@ -176,6 +176,7 @@ export function frame(
     const template = document.createElement("template");
     template.innerHTML = body;
     for (const selector of [
+      "#persona-toolbar",
       "#skills-toolbar",
       "#data-search-form",
       "label:has(#mission-search)",

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   executionPermissions,
   checkExecutionPermissions,
@@ -57,6 +58,19 @@ export class CodexEngine implements Engine {
       typeof this.source === "function"
         ? await this.source(mission)
         : this.source;
+    const instructionsRevision = createHash("sha256")
+      .update(options.instructions)
+      .digest("hex");
+    const changed =
+      !!input.checkpoint &&
+      (input.checkpoint.instructionsRevision !== undefined
+        ? input.checkpoint.instructionsRevision !== instructionsRevision
+        : !!mission.persona);
+    if (changed && !options.recoverHistory)
+      throw new DomainError(
+        "UNSUPPORTED",
+        "La reprise avec de nouvelles instructions exige une restauration de l’historique.",
+      );
     const fork =
       !!input.checkpoint &&
       !!(input.checkpoint.provider ?? options.legacyProvider) &&
@@ -66,11 +80,11 @@ export class CodexEngine implements Engine {
       ? executionPermissions(options.protectedHome, mission.policy)
       : null;
     const recover =
-      !!permissions &&
       !!input.checkpoint &&
-      (!input.checkpoint.permissionProfile ||
-        input.checkpoint.recoveryPending === true) &&
-      !!options.recoverHistory;
+      !!options.recoverHistory &&
+      (changed ||
+        input.checkpoint.recoveryPending === true ||
+        (!!permissions && !input.checkpoint.permissionProfile));
     if (
       permissions &&
       input.checkpoint &&
@@ -85,6 +99,8 @@ export class CodexEngine implements Engine {
       provider: options.provider ?? "openai",
       model: options.model ?? null,
       effort: options.effort ?? null,
+      instructionsRevision,
+      personaRevision: mission.persona?.revision ?? null,
     });
     const rpc = new CodexRpc({
       ...options,
@@ -329,6 +345,7 @@ export class CodexEngine implements Engine {
       threadId = threadResponse.parse(response).thread.id;
       await input.onCheckpoint({
         threadId,
+        instructionsRevision,
         turnId: null,
         ...(recover ? { recoveryPending: true } : {}),
         ...(permissions ? { permissionProfile: permissions.name } : {}),
@@ -383,6 +400,7 @@ export class CodexEngine implements Engine {
       turnId = turnResponse.parse(started).turn.id;
       await input.onCheckpoint({
         threadId,
+        instructionsRevision,
         turnId,
         ...(permissions ? { permissionProfile: permissions.name } : {}),
         ...(options.provider ? { provider: options.provider } : {}),

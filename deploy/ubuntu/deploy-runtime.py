@@ -3,13 +3,18 @@
 from runtime_dependencies import runtime_dependencies
 from pathlib import Path
 from datetime import datetime, timezone
-import fcntl,gzip,json,os,shutil,subprocess,time,urllib.request,uuid
+import fcntl,gzip,json,os,shutil,subprocess,time,urllib.request,uuid,pwd
 
 def main():
  if os.geteuid()!=0:raise SystemExit("Root required")
  root=Path(__file__).resolve().parents[2]
  if not (root/"dist/server/app/api.js").is_file():raise SystemExit("Build backend first")
  dependencies=runtime_dependencies(root)
+ persona=Path("/var/lib/nora/personas");api_user=pwd.getpwnam("nora-api")
+ if persona.exists() or persona.is_symlink():
+  if persona.is_symlink() or not persona.is_dir() or persona.stat().st_uid!=api_user.pw_uid or persona.stat().st_mode&0o077:raise SystemExit("Private API-owned persona directory required")
+ else:
+  persona.mkdir(mode=0o700);os.chown(persona,api_user.pw_uid,api_user.pw_gid)
  with open("/run/lock/nora-runtime-deploy.lock","a") as lock:
   fcntl.flock(lock,fcntl.LOCK_EX)
   def run(*args,**kwargs):return subprocess.run(args,check=True,**kwargs)
@@ -43,7 +48,7 @@ def main():
    env={**os.environ,"NORA_MIGRATION_DATABASE_URL":f"postgresql://nora_owner:{config['adminPassword']}@127.0.0.1:{config['dbPort']}/nora","NORA_CAPACITY":str(config["capacity"])}
    run("/usr/local/bin/node",str(release/"dist/server/app/migrate.js"),env=env,cwd=release,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
    activate(release);dropin.parent.mkdir(exist_ok=True)
-   dropin.write_text("[Service]\nWorkingDirectory=/opt/nora/api-current\nExecStart=\nExecStart=/usr/local/bin/node /opt/nora/api-current/dist/server/app/api.js\n")
+   dropin.write_text("[Service]\nWorkingDirectory=/opt/nora/api-current\nExecStart=\nExecStart=/usr/local/bin/node /opt/nora/api-current/dist/server/app/api.js\nReadWritePaths=/var/lib/nora/personas\n")
    run("systemctl","daemon-reload");run("systemctl","restart","nora-api")
    healthy=False
    for _ in range(30):

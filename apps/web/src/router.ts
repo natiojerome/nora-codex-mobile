@@ -51,6 +51,7 @@ export function href(
   const values = { ...params };
   if (
     [
+      "S152",
       "S151",
       "S021",
       "S109",
@@ -64,7 +65,7 @@ export function href(
       "S128",
     ].includes(id) &&
     state.session &&
-    !values.session
+    values.session === undefined
   )
     values.session = state.session;
   let path = paths[id]!;

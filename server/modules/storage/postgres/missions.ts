@@ -3,7 +3,10 @@ import type { Pool } from "pg";
 import { DomainError, type MissionInput } from "../../../contracts/mission.js";
 import { transaction, load, event, missionRow } from "./database.js";
 export class PostgresMissions {
-  constructor(private readonly pool: Pool) {}
+  constructor(
+    private readonly pool: Pool,
+    private readonly persona?: import("../../../contracts/personas.js").PersonaResolver,
+  ) {}
   async submit(key: string, fingerprint: string, input: MissionInput) {
     return transaction(this.pool, async (db) => {
       await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
@@ -23,14 +26,16 @@ export class PostgresMissions {
       }
       const sessionId = input.sessionId ?? randomUUID();
       let effectiveEngine = input.engine;
+      let project = false;
       if (input.sessionId) {
         const sessions = await db.query(
-          "SELECT workspace,engine FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+          "SELECT workspace,engine,project FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
           [sessionId],
         );
         if (!sessions.rows[0])
           throw new DomainError("NOT_FOUND", "Session Nora introuvable.");
         effectiveEngine ??= sessions.rows[0].engine ?? undefined;
+        project = !!sessions.rows[0].project;
         if (sessions.rows[0].workspace !== input.workspace)
           throw new DomainError(
             "CONFLICT",
@@ -41,9 +46,14 @@ export class PostgresMissions {
           "INSERT INTO nora_runtime.sessions(id,workspace) VALUES($1,$2)",
           [sessionId, input.workspace],
         );
+      const persona = await this.persona?.({
+        workspace: input.workspace,
+        sessionId,
+        project,
+      });
       const id = randomUUID();
       await db.query(
-        "INSERT INTO nora_runtime.missions(id,session_id,workspace,prompt,policy,max_attempts,engine,display_prompt) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
+        "INSERT INTO nora_runtime.missions(id,session_id,workspace,prompt,policy,max_attempts,engine,display_prompt,persona) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
         [
           id,
           sessionId,
@@ -53,6 +63,7 @@ export class PostgresMissions {
           input.maxAttempts,
           effectiveEngine ? JSON.stringify(effectiveEngine) : null,
           input.displayPrompt ?? null,
+          persona ? JSON.stringify(persona) : null,
         ],
       );
       await db.query(
@@ -71,6 +82,9 @@ export class PostgresMissions {
         sessionId,
         workspace: input.workspace,
         policy: input.policy,
+        ...(persona
+          ? { personaRevision: persona.revision, personaName: persona.name }
+          : {}),
       });
       return load(db, id);
     });
