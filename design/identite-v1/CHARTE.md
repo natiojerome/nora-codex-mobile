@@ -1,4 +1,6 @@
-# Identité visuelle des agents — référence de travail v1
+# Identité visuelle des agents — référence historique v1
+
+> Remplacée pour les noms et attributions par [Identités v2](../identite-v2/CHARTE.md) : douze prénoms, spécialités à décider. Les anciennes fonctions ci-dessous ne constituent plus la proposition courante.
 
 Demande du 28 novembre 2026 : Aparté est très apprécié pour l’interaction avec Nora
 et le suivi des projets, mais trop chargé. Définir d’abord noms, rôles, portraits

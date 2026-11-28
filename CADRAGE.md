@@ -287,3 +287,13 @@ de la cible de design tout sélecteur de destinataire ou affectation manuelle
 obligatoire. Réglages avancés possibles, séparés du parcours quotidien. Contrat :
 docs/specs/INTERLOCUTRICE-UNIQUE.md. La nouvelle piste Aparté l’illustre en images,
 sans changement du produit raccordé.
+
+## Douze prénoms et nouvelle proposition complète — 28 novembre 2026
+La demande remplace la distribution v1 : douze personnages au total, Nora comprise,
+avec de vrais prénoms et des spécialités à décider après. Identités v2 :
+Nora, Lin, Atlas, Iris, Milo, Oscar, Léa, Sacha, Alma, Jules, Zoé, Adam.
+Aucun agent opérationnel créé ; les rôles historiques v1 ne font plus autorité.
+Tempo propose une architecture nouvelle de journal quotidien et de commande
+vocale, en six planches / 24 vues majeures, pas une adaptation de Clair.
+Dossier : design/explorations/tempo/INDEX.md ; spécification :
+docs/specs/TEMPO-PROPOSITION-COMPLETE.md. Images seulement, produit raccordé préservé.

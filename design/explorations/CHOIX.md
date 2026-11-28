@@ -84,3 +84,13 @@ noms/rôles/portraits/icônes. Référence de travail dans ../identite-v1, six p
 non limitatifs ; Nora garde le portrait approuvé. Clair allège les écrans et range
 les options dans un panneau. Une charte et une nouvelle planche, pas de démo ou
 transposition approuvée. Nora reste l’unique interlocutrice.
+
+## 28 novembre — demande de douze prénoms et proposition Tempo
+Jérôme demande douze personnages au total avec de vrais prénoms ; les rôles
+seront définis après. Il exige une nouvelle proposition complète, pas une
+adaptation de la précédente. Identités v2 et Tempo livrés en images : six planches
+de quatre vues majeures, quotidien, projets, fils, suivi, navigation, capacités,
+modèles, prompts, personnalité, MCP, compte, automatisations, voix, données et reprises.
+Cette livraison est une proposition à comparer, pas une validation par l’utilisateur.
+Les pistes précédentes et le produit raccordé sont conservés.
+Voir tempo/INDEX.md et ../identite-v2/CHARTE.md.

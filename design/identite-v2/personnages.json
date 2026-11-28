@@ -1,0 +1,78 @@
+{
+  "type": "visual-proposal-only",
+  "operationalAgentsCreated": false,
+  "characters": [
+    {
+      "visualId": "nora",
+      "name": "Nora",
+      "role": null,
+      "board": "personnages-01.png"
+    },
+    {
+      "visualId": "lin",
+      "name": "Lin",
+      "role": null,
+      "board": "personnages-01.png"
+    },
+    {
+      "visualId": "atlas",
+      "name": "Atlas",
+      "role": null,
+      "board": "personnages-01.png"
+    },
+    {
+      "visualId": "iris",
+      "name": "Iris",
+      "role": null,
+      "board": "personnages-01.png"
+    },
+    {
+      "visualId": "milo",
+      "name": "Milo",
+      "role": null,
+      "board": "personnages-01.png"
+    },
+    {
+      "visualId": "oscar",
+      "name": "Oscar",
+      "role": null,
+      "board": "personnages-01.png"
+    },
+    {
+      "visualId": "lea",
+      "name": "Léa",
+      "role": null,
+      "board": "personnages-02.png"
+    },
+    {
+      "visualId": "sacha",
+      "name": "Sacha",
+      "role": null,
+      "board": "personnages-02.png"
+    },
+    {
+      "visualId": "alma",
+      "name": "Alma",
+      "role": null,
+      "board": "personnages-02.png"
+    },
+    {
+      "visualId": "jules",
+      "name": "Jules",
+      "role": null,
+      "board": "personnages-02.png"
+    },
+    {
+      "visualId": "zoe",
+      "name": "Zoé",
+      "role": null,
+      "board": "personnages-02.png"
+    },
+    {
+      "visualId": "adam",
+      "name": "Adam",
+      "role": null,
+      "board": "personnages-02.png"
+    }
+  ]
+}
