@@ -22,7 +22,7 @@
     "mcp:reverse-proxy": "npm run start --workspace @nora/reverse-proxy",
     "build:web": "npm run build --workspace @nora/web",
     "build:backend": "npm run build:modules && tsc && node scripts/copy-assets.mjs",
-    "test:ui": "node tests/e2e/station.mjs",
+    "test:ui": "node scripts/test-ui.mjs",
     "test:onboarding": "node tests/e2e/onboarding.mjs"
   },
   "dependencies": {

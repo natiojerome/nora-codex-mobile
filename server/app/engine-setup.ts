@@ -1,3 +1,4 @@
+import { LocalWorkspaces } from "../modules/storage/workspaces.js";
 import { lstat, chmod } from "node:fs/promises";
 import path from "node:path";
 import { Pool } from "pg";
@@ -57,7 +58,11 @@ async function main() {
         )
       ).rows[0].active,
   });
-  const app = buildEngineSetup(engine);
+  const skills = engine.skills(
+    new LocalWorkspaces(config.NORA_WORKSPACES_ROOT),
+    [config.NORA_CODEX_HOME, config.NORA_WORKSPACES_ROOT],
+  );
+  const app = buildEngineSetup(engine, skills);
   await app.listen({ path: socket });
   await chmod(socket, 0o660);
   for (const signal of ["SIGINT", "SIGTERM"])

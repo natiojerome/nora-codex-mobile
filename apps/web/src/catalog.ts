@@ -6,6 +6,7 @@ export interface Screen {
   format: "mobile" | "tablet" | "desktop";
 }
 export const productScreens: Screen[] = [
+  { id: "S151", title: "Skills", domain: "Skills", format: "mobile" },
   { id: "S150", title: "Agents", domain: "Agents", format: "mobile" },
   {
     id: "S001",
@@ -231,6 +232,7 @@ export const navigation = [
   ["S007", "Projets", "folder"],
   ["S037", "File des runs", "activity"],
   ["S150", "Agents", "team"],
+  ["S151", "Skills", "puzzle"],
   ["S109", "Prompts", "quote"],
   ["S055", "Modèles et fournisseurs", "cpu"],
   ["S061", "Connexions", "plug"],

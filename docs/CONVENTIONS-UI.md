@@ -1,6 +1,10 @@
 # Conventions de l’interface Nora
 
-Contraintes exprimées par Jérôme le 27 novembre 2026. Elles s’appliquent aux prochaines maquettes et à leur réalisation, indépendamment du choix de thème. La direction Station claire v4 est retenue ; sa déclinaison complète est dans design/station-claire. Les 128 routes sont intégrées au frontend ; les raccordements et leurs limites sont dans design/station-claire/IMPLEMENTATION-WEB.md. Les images ne constituent pas une qualification de l’application.
+Contraintes exprimées par Jérôme, complétées les27et28novembre2026. L’apparence
+active est Onde (IMPLEMENTATION-ONDE.md et URLS-ET-DESKTOP.md) ; les mentions datées
+Station claire plus bas sont historiques. Les règles de cohérence, métadonnées et
+absence de données inventées restent applicables. Le plan fonctionnel actif est
+[PLAN-INTEGRATION.md](PLAN-INTEGRATION.md), indépendamment des anciennes planches.
 
 ## Vocabulaire et icônes
 

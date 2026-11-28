@@ -1,6 +1,8 @@
 import { icon as baseIcon, iconNames as baseNames } from "./icons.js";
 export { brand } from "./identity.js";
 const paths: Record<string, string> = {
+  puzzle:
+    "M4 4h5V3a2 2 0 0 1 4 0v1h5v5h1a2 2 0 0 1 0 4h-1v5h-5v-1a2 2 0 0 0-4 0v1H4v-5H3a2 2 0 0 1 0-4h1Z",
   spark: "m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z",
   book: "M4 4h16v12H9l-5 4ZM8 8h8M8 12h5",
   team: "M5 7h14v13H5ZM9 3h6M12 3v4M2 11v5M22 11v5M8 12h1M15 12h1M9 16h6",

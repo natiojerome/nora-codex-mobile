@@ -24,4 +24,4 @@ jobs:
       - run: docker pull postgres:18.4-bookworm
       - run: npm run test:postgres
       - run: npx playwright install --with-deps chromium --only-shell
-      - run: npm run test:ui && npm run test:onboarding && node tests/e2e/engine-setup.mjs && node tests/e2e/remote-data.mjs && node tests/e2e/conversations.mjs && node tests/e2e/continuity.mjs
+      - run: npm run test:ui

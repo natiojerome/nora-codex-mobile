@@ -1,3 +1,5 @@
+import { CodexSkills } from "./skills.js";
+import type { WorkspaceResolver } from "../../../contracts/ports.js";
 import path from "node:path";
 import type {
   EngineSetup,
@@ -40,6 +42,15 @@ export class CodexSetup implements EngineSetup {
     },
     private readonly transport: typeof fetch = fetch,
   ) {}
+  skills(workspaces: WorkspaceResolver, roots: readonly string[]) {
+    return new CodexSkills(
+      () => this.native(),
+      workspaces,
+      roots,
+      path.join(this.options.env.CODEX_HOME ?? this.options.cwd, "config.toml"),
+      (work) => this.mutation(work),
+    );
+  }
   private native(): Promise<CodexRpc> {
     if (this.rpc) return Promise.resolve(this.rpc);
     if (!this.starting)

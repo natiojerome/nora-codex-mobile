@@ -1,4 +1,10 @@
 import {
+  prepareSkills,
+  skillsAction,
+  filterSkills,
+  resetSkills,
+} from "./skills.js";
+import {
   syncComposer,
   quickPrompts,
   insertQuickPrompt,
@@ -80,6 +86,7 @@ function applyHtml(markup: string) {
 
 function renderPage() {
   if (!catalog.length) return;
+  if (!state.authenticated) resetSkills();
   const r = route();
   const pref = preferences();
   document.documentElement.dataset.scale = pref.scale;
@@ -154,6 +161,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name.startsWith("skills-")) {
+    void skillsAction(name, target, render).catch(error);
+    return;
+  }
   if (name === "quick-prompts") {
     quickPrompts(target.dataset.global === "true");
     return;
@@ -307,6 +318,10 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
+  if (el.id === "skill-search") {
+    filterSkills(el.value);
+    return;
+  }
   if (el.id === "quick-prompt-search") {
     filterQuickPrompts(el.value);
     return;
@@ -430,6 +445,7 @@ async function navigate() {
       error(e);
     }
   }
+  await prepareSkills(r.id, render);
   if (r.mission) state.selectedMission = r.mission;
   render();
   if (

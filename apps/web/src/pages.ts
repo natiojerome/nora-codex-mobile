@@ -1,3 +1,4 @@
+import { skillsPage } from "./skills.js";
 import { avatar, characterGallery } from "./avatars.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import {
@@ -99,6 +100,7 @@ function detail() {
       ) + link("S037", "Voir l’activité", "activity");
 }
 export function actual(meta: Screen): string | null {
+  if (meta.id === "S151") return skillsPage(meta);
   if (dataRoute(meta.id)) return dataPage(meta);
 
   let body = "",

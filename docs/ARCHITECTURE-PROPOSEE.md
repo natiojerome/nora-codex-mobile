@@ -1,7 +1,8 @@
 # Architecture portable du harness Nora — référence retenue
 
 Architecture approuvée par Jérôme le 26 novembre 2026 (« Ok on part là dessus »).
-Elle constitue la référence de développement ; le harness reste à implémenter.
+Elle constitue la référence de développement ; le socle est livré et les modules
+restants sont suivis dans [le plan actif](PLAN-INTEGRATION.md).
 Les formats Nora ne sont pas présentés comme des standards inter-harness.
 Le chantier Fichiers/Sauvegardes est reporté jusqu'à la mise en place de la
 structure du harness, sur instruction de Jérôme. Les sauvegardes existantes

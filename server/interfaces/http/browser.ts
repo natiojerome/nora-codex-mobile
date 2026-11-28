@@ -1,3 +1,5 @@
+import { registerSkills } from "./skills.js";
+import type { NativeSkills } from "../../contracts/skills.js";
 import { VoiceFailure } from "../../contracts/voice.js";
 import { registerRemoteData } from "./remote-data.js";
 import type { RemoteData } from "../../contracts/remote-data.js";
@@ -20,6 +22,7 @@ export function buildBrowser(options: {
   voice?: import("../../contracts/voice.js").VoiceTranscriber;
   mcpPolicy?: import("../../contracts/mcp-policy.js").McpPolicy;
   engineSetup?: EngineSetup;
+  skills?: NativeSkills;
   remoteData?: RemoteData;
   connectHistory?: (
     password: string,
@@ -303,6 +306,7 @@ export function buildBrowser(options: {
     res.code(response.status);
     return response.json() as Promise<unknown>;
   }
+  if (options.skills) registerSkills(app, options.skills, "/ui/skills");
   if (options.mcpPolicy) {
     app.get("/ui/mcp/policy", () => options.mcpPolicy!.status());
     app.post("/ui/mcp/policy", (req) =>

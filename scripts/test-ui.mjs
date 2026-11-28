@@ -1,0 +1,25 @@
+import { spawn } from "node:child_process";
+const suites = [
+  "onboarding",
+  "engine-setup",
+  "remote-data",
+  "continuity",
+  "conversations",
+  "onde",
+  "desktop-routing",
+  "skills",
+];
+for (const suite of suites) {
+  const child = spawn(process.execPath, [`tests/e2e/${suite}.mjs`], {
+    stdio: "inherit",
+    env: process.env,
+  });
+  const code = await new Promise((resolve) => {
+    child.once("error", () => resolve(1));
+    child.once("exit", (code) => resolve(code ?? 1));
+  });
+  if (code) {
+    process.exitCode = Number(code);
+    break;
+  }
+}

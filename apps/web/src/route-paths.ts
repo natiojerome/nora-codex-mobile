@@ -1,5 +1,6 @@
 // Stable public paths; internal screen codes remain an implementation detail.
 export const paths: Record<string, string> = {
+  S151: "/skills",
   S003: "/",
   S001: "/connexion",
   S002: "/configuration",

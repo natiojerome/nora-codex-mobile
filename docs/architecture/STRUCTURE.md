@@ -168,5 +168,6 @@ Les sauvegardes du harness restent reportées conformément à la décision de J
 
 Jérôme a décidé de poursuivre les travaux exécutables sur un nouveau serveur
 Hetzner propre à ce projet. Voir [le cadrage de cette machine](../../infra/dev/README.md).
-Le provisionnement et l’accès ne sont pas encore réalisés ; aucune migration
-de services existants n’est implicite.
+Le serveur dédié nora-dev est provisionné et accessible ; Nora est publiée sur
+https://dev.natio.re/. Développement/tests sur ce serveur, miroir local pour le push.
+Aucune migration de services existants n’est implicite.

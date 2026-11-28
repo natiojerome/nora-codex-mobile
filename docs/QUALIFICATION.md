@@ -604,3 +604,23 @@ rechargement profond et historique natif, identité et brouillons préservés, q
 desktop et contrôle mobile. Routage History API et fallback Caddy sélectif, sans migration
 ni changement des contrats backend. Captures et auto-revue dans qualification/ui/desktop-routing
 et docs/reviews/2026-11-28-urls-desktop.md. Régressions fonctionnelles et HTTPS contrôlés.
+
+## Lot Skills natifs — 28 novembre 2026
+
+Référence active : [plan d’intégration](PLAN-INTEGRATION.md),
+[spécification](specs/SKILLS-NATIFS.md), [auto-revue](reviews/2026-11-28-skills-natifs.md).
+
+- `npm test` : 29 tests, dont 28 réussis et le groupe SQL ignoré sans base dédiée.
+- PostgreSQL isolé : 12 tests réussis via `node scripts/test-postgres.mjs --no-build`,
+  exécuté par l’opérateur Docker sur nora-dev. Aucun droit Docker ajouté à Nora.
+- `node scripts/qualify-native-skills.mjs` : vrai Codex, HOME temporaire, désactivation
+  puis réactivation relues par deux processus ; fichiers et réglages sans rapport préservés.
+  Preuve : `qualification/native/skills.json`. Aucun appel de génération.
+- `npm run test:ui` : huit suites maintenues, dont Skills. Les fixtures ne prouvent
+  pas une exécution LLM. Le catalogue natif déployé est vérifié séparément en lecture seule.
+- `PLAYWRIGHT_BROWSERS_PATH=/var/cache/neo-playwright node tests/e2e/skills.mjs` :
+  catalogue, filtres, échappement, activation, conflit, issue inconnue sans rejeu, overlay,
+  mobile/desktop et conservation du contexte de conversation après rechargement.
+
+L’activation ne vaut ni installation des dépendances ni permission supplémentaire.
+Création/import et déclenchement d’un skill dans un tour LLM : non qualifiés dans ce lot.

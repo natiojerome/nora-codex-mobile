@@ -201,6 +201,46 @@ try {
   ).toBe(404);
   report.checks.readableUrlsDirectRefreshAndDesktop = true;
   report.checks.liveConnectedRoutesAndOverlays = true;
+  const discovered = await context.request.get(
+    origin + "/ui/skills?workspace=demo",
+  );
+  expect(discovered.status()).toBe(200);
+  const skills = await discovered.json();
+  expect(skills.items.length).toBeGreaterThan(0);
+  expect(JSON.stringify(skills)).not.toContain("/var/lib/nora");
+  await page.goto(origin + "/skills");
+  await expect(page.locator(".skill-row")).toHaveCount(skills.items.length);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(
+      (h) =>
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--app-height",
+          ),
+        ) === h,
+      height,
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.locator(".content").evaluate((el) => (el.scrollTop = 0));
+    await page.screenshot({
+      path: "qualification/ui/skills/live-" + width + ".png",
+    });
+  }
+  const guest = await browser.newContext();
+  expect(
+    (await guest.request.get(origin + "/ui/skills?workspace=demo")).status(),
+  ).toBe(401);
+  await guest.close();
+  report.checks.liveNativeSkillsOwnerOnly = true;
   expect(report.blockedWrites).toBe(0);
   expect(report.errors).toEqual([]);
   report.passed = true;

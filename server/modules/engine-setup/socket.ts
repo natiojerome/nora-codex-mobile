@@ -1,0 +1,48 @@
+import http from "node:http";
+export class ControlFailure extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+export function callControl<T>(
+  socket: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const payload = body === undefined ? undefined : JSON.stringify(body);
+    const req = http.request(
+      {
+        socketPath: socket,
+        path,
+        method: payload === undefined ? "GET" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(payload ? { "Content-Length": Buffer.byteLength(payload) } : {}),
+        },
+      },
+      (res) => {
+        let data = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk: string) => {
+          data += chunk;
+          if (Buffer.byteLength(data) > 2 * 1024 * 1024) req.destroy();
+        });
+        res.on("error", () => reject(new ControlFailure("UNAVAILABLE")));
+        res.on("end", () => {
+          try {
+            const value = JSON.parse(data) as T & { error?: { code?: string } };
+            if (res.statusCode !== 200)
+              reject(new ControlFailure(value.error?.code ?? "UNAVAILABLE"));
+            else resolve(value);
+          } catch {
+            reject(new ControlFailure("UNAVAILABLE"));
+          }
+        });
+      },
+    );
+    req.setTimeout(25000, () => req.destroy());
+    req.on("error", () => reject(new ControlFailure("UNAVAILABLE")));
+    req.end(payload);
+  });
+}

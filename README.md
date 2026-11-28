@@ -1,12 +1,12 @@
 # Nora — socle du harness portable
 
 Assistante mobile autour de Codex CLI : données partagées par MCP, workspaces et
-skills locaux, moteur derrière un adaptateur. **L’interface expose 34 écrans
+skills locaux, moteur derrière un adaptateur. **L’interface expose 35 écrans
 utilisables, sans maquette ni contrôle non raccordé.** Les fonctions locales
 annoncent leur portée ; les services futurs sont absents de la navigation.
 
 [Interface](https://dev.natio.re/) · [Spécification UI](docs/specs/UI-OPERATIONNELLE.md) ·
-[Plan d’action](docs/plans/NETTOYAGE-UI.md) · [Revue](docs/reviews/REVUE-NETTOYAGE-UI.md) ·
+[Plan d’intégration](docs/PLAN-INTEGRATION.md) · [Revue](docs/reviews/REVUE-NETTOYAGE-UI.md) ·
 [Design Onde et implémentation](docs/specs/IMPLEMENTATION-ONDE.md).
 Onde est la référence validée et le thème produit actif. Les propositions de design
 antérieures et le lab de comparaison restent dans design/, hors bundle produit.
@@ -28,6 +28,13 @@ objectifs, tâches, blocages et décisions ; créations idempotentes et mises à
 versionnées. L’historique Conversations est consultable après autorisation dédiée
 dans Nora. Les nouveaux échanges restent locaux ; synchronisation et outils LLM
 sont la tranche suivante.
+
+## Skills natifs
+
+Le [catalogue Skills](docs/specs/SKILLS-NATIFS.md) lit les fichiers découverts par
+Codex et permet leur activation persistante depuis `/skills`. Recherche et filtres
+locaux, conflits détectés et relecture après une modification incertaine.
+La création/import et la qualification de leur utilisation par un LLM restent à réaliser.
 
 ## Architecture et premier lot MCP locaux
 

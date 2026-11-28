@@ -1,10 +1,12 @@
+import { registerSkills } from "./skills.js";
+import type { NativeSkills } from "../../contracts/skills.js";
 import Fastify from "fastify";
 import { z } from "zod";
 import {
   SetupFailure,
   type EngineSetup,
 } from "../../contracts/engine-setup.js";
-export function buildEngineSetup(engine: EngineSetup) {
+export function buildEngineSetup(engine: EngineSetup, skills?: NativeSkills) {
   const app = Fastify({ logger: false, bodyLimit: 16384 });
   app.addHook("onRequest", async (req, res) => {
     res.header("Cache-Control", "no-store");
@@ -33,6 +35,7 @@ export function buildEngineSetup(engine: EngineSetup) {
         },
       }),
   );
+  if (skills) registerSkills(app, skills);
   app.get("/status", () => engine.status());
   app.get("/models", (req) =>
     engine.models(

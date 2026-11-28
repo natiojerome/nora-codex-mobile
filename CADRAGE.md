@@ -1,6 +1,10 @@
 # Nora — cadrage fonctionnel
 
-État : architecture portable approuvée ; socle backend v0.1 construit le 26 novembre 2026, première interface web livrée ; refonte Station claire intégrée au frontend sur 128 routes ; onboarding de compte MCP intégré ; utilisation des services par les agents restant à compléter.
+État courant (28 novembre 2026) : Onde validé et publié, 35 routes produit ;
+compte MCP, fournisseurs, conversations, file, projets, voix et catalogue/activation
+native des skills raccordés. Workspaces de projet, personnalités, délégation et
+automatisations restent à intégrer selon [le plan actif](docs/PLAN-INTEGRATION.md).
+Les états datés des anciennes maquettes sont historiques, pas une preuve de fonctions actuelles.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 
 Décision du 27 novembre : Nora/Node.js/Codex et Caddy natifs sur Ubuntu, gérés par systemd ; PostgreSQL dans Docker. Docker disponible mais facultatif pour chaque projet. L’installateur devra gérer Docker, Node.js, Codex, Caddy et UFW en préservant l’existant. Le script tout-Compose livré reste à adapter et requalifier.
@@ -11,7 +15,14 @@ Le nom du produit est **Nora**. « Neo » désignait la nouvelle version, sans f
 
 Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de messages sont consignées dans [les conventions UI](docs/CONVENTIONS-UI.md). Elles sont indépendantes de la validation du thème graphique.
 
-## Direction visuelle retenue
+## Direction visuelle active
+
+Onde est la référence validée le 28 novembre. En-tête bloc fixe, avatars transparents,
+composeur pleine largeur, prompts rapides, desktop dédié et URLs lisibles.
+Specs actives : IMPLEMENTATION-ONDE.md, URLS-ET-DESKTOP.md ; la cible fonctionnelle
+reste l’architecture portable et docs/PLAN-INTEGRATION.md.
+
+## Historique de direction visuelle — Station claire (remplacée)
 
 Le 27 novembre 2026, Jérôme retient Station claire après la version v4 : science-fiction lumineuse, surfaces porcelaine, bleu glacier, touches lilas et orange. Logo Nora à orbite, drone comme avatar et dessin d’en-tête conservés. La direction QG studio du 26 novembre reste historique.
 

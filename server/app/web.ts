@@ -1,3 +1,4 @@
+import { LocalSkills } from "../modules/engine-setup/skills-client.js";
 import { LocalVoiceClient } from "../modules/voice/client.js";
 import { LocalMcpPolicy } from "../modules/remote-data/policy.js";
 import { McpData } from "../modules/remote-data/client.js";
@@ -26,6 +27,7 @@ async function main() {
     connectHistory: (password, replace) =>
       accounts.connectHistory(password, replace),
     engineSetup: new LocalEngineSetup(),
+    skills: new LocalSkills(),
     apiToken: await readPrivate(
       process.env.NORA_WEB_TOKEN_FILE ?? "/etc/nora/web-api-token",
     ),

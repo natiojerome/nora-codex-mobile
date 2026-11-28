@@ -1,5 +1,8 @@
 # État vérifiable de l’implémentation
 
+État actif : [plan d’intégration](../PLAN-INTEGRATION.md), révisé le28novembre2026.
+Les compléments datés ci-dessous conservent l’historique sans remplacer cette référence.
+
 ## Disponible et qualifié sur nora-dev
 
 - API propriétaire, file PostgreSQL, workers, adaptateur Codex, annulation,
@@ -13,7 +16,7 @@
   observateurs ont été testés sous systemd puis arrêtés pour économiser la mémoire.
 - UFW : règles actives/configurées, accès temporaire au seul verrou UFW.
 - Caddy : domaines de la configuration disque, sans exposer sa configuration brute.
-- UI Station claire publiée : 33 routes produit, logo/drone et navigation réelle. Les maquettes et les contrôles sans fonction ont été retirés du bundle.
+- UI Onde publiée : 35 routes produit, mobile/desktop, URLs lisibles, avatars transparents et navigation réelle. Les maquettes ne sont pas des fallbacks.
 - Manifeste produit unique ; tests des destinations, images et bulles avec contenu sur petit écran. Voir ../specs/UI-OPERATIONNELLE.md et ../../design/station-claire/IMPLEMENTATION-WEB.md.
 - Sessions privées côté serveur ; aucun jeton API dans le navigateur.
 - Onboarding : création/connexion au compte MCP dans Nora, sans onglet externe, client Nora distinct,
@@ -41,6 +44,11 @@
 - Rendu DOM progressif : focus, brouillon et scroll conservés ; réponse pendant la saisie, indicateurs réseau, erreurs/toasts et menu mobile regroupé.
 - Dictée locale via MediaRecorder → passerelle → Whisper.cpp, service Unix isolé sans identifiants, 30 s maximum, concurrence 1. Lecture vocale navigateur interrompable. Essai complet sur le site déployé avec microphone synthétique et transcription réelle, sans envoi automatique.
 - Connexions MCP : découverte Projets/Mémoire/Coffre/Conversations et outils affichés ; activation persistée de deux outils Projets en lecture. Appel réellement effectué par Codex vers le serveur MCP, sans exposition des clés.
+
+- Skills natifs : découverte et activation/désactivation via Codex, versions/conflits,
+  contrôles de chemins, UI /skills et configuration persistante ; qualification native
+  dans un HOME temporaire, sans génération, et tests HTTP/UI. Création/import, exécution
+  des dépendances et choix automatique des skills ne sont pas qualifiés par cette liste.
 
 ## À implémenter ou qualifier
 

@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-28T19:38:59.870Z",
+  "passed": true,
+  "isolatedHome": true,
+  "modelCalls": 0,
+  "checks": {
+    "nativeDiscovery": true,
+    "nativeDisableAndEnable": true,
+    "persistedAcrossAppServerProcesses": true,
+    "outOfBandChangeReloaded": true,
+    "standardSkillUnchanged": true,
+    "unrelatedSettingsPreserved": true,
+    "noGeneration": true
+  },
+  "skillSha256": "9e48607425c4ccb6ea9499bab84a1a1e718427ecc164e998fa660af1ba90bef4"
+}

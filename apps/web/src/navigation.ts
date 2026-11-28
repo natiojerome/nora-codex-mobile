@@ -30,7 +30,11 @@ export function openNavigation() {
             : current;
   const groups = [
     { label: "Ton espace", kind: "primary", ids: ["S003", "S007", "S019"] },
-    { label: "Nora et son équipe", kind: "tools", ids: ["S150", "S109"] },
+    {
+      label: "Nora et son équipe",
+      kind: "tools",
+      ids: ["S150", "S151", "S109"],
+    },
     {
       label: "Pilotage et configuration",
       kind: "config",
