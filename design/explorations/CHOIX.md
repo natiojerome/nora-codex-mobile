@@ -49,3 +49,11 @@ Le 28 novembre, Jérôme dit aimer Équipage et demande de le retenir comme opti
 Conserver Équipage et Signal, sans remplacement du produit. Tandem explore deux
 modes plein écran Discuter/Piloter, missions interprojets et réglages en overlays.
 Deux planches dans tandem/, concept uniquement. Aucun choix final de Tandem.
+
+
+## Tandem retenu ; Essaim change le point d’entrée
+Le 28 novembre, Jérôme apprécie Tandem et demande de le garder sous le coude,
+avec une proposition vraiment différente et des agents/sous-agents visibles.
+Conserver Signal, Équipage et Tandem. Essaim explore la carte de délégation comme
+écran principal, le parentage et les reprises ; deux planches dans essaim/,
+concept uniquement, sans démo ou transposition produit.

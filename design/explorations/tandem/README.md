@@ -31,3 +31,9 @@ basculement ne doit pas créer un nouveau fil. Contrôler le comportement du fil
 fournisseur et distinguer option gratuite de coût réel de la voix/exploitation.
 La mini signature graphique et certains arrondis restent à mesurer en code.
 Aucune transposition finale ou appréciation de Tandem déduite de cette demande.
+
+
+## Retour de Jérôme — 28 novembre 2026
+Jérôme apprécie Tandem et demande de le garder sous le coude. Il apprécie notamment
+la mise en avant des agents et sous-agents, et demande une proposition vraiment
+différente. Conserver Tandem avec Signal et Équipage, sans transposition finale.
