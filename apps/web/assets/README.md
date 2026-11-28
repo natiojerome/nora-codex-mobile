@@ -8,3 +8,10 @@ Alma, Jules, Zoé, Adam. Les métiers restent à décider.
 Source des prompts : design/aurore-implementation/prompts.json à la racine du dépôt.
 Références : design/identite-v2 et design/identite-aube (variante2).
 La galerie est un catalogue visuel, pas une liste d’agents réellement lancés.
+
+## Fonds transparents v3
+
+L’atlas est désormais le PNG RGBA de design/identite-v3. Les fonds éventuels
+sont appliqués par CSS. PNG natif exporté depuis le masque SVG qualifié ;
+24échantillons de bord alpha0 et12centres alpha255. Icônes SVG complémentaires
+dans design/identite-v3/icons. Aucun rôle d’exécutant n’est créé par ces visuels.

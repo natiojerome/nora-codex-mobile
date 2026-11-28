@@ -340,3 +340,12 @@ une seule vue de conversation HTML/CSS avec géométrie mesurée avant captures 
 axes communs et entrée/micro48px, menu/dialogs, prototypes de modèles/dictée.
 Aucun changement du produit raccordé ; retour artistique attendu.
 Sources design/explorations/circuit ; preuves qualification/ui/circuit.
+
+## Onde et transparence des personnages — 28 novembre 2026
+Circuit est apprécié pour son purisme et sa géométrie seulement. Nouvelle
+proposition Onde (conversation/plan) isolée, alignements mesurés avant capture.
+Exigence nouvelle : fonds transparents pour portraits et icônes ; couleurs
+d’arrière-plan en CSS. Atlas PNG RGBA et 12 SVG disponibles dans design/identite-v3,
+alpha contrôlé par navigateur et aperçu sur trois fonds CSS. L’atlas courant
+du produit est remplacé, sans changement de thème ou de comportement.
+Sources et preuves : design/explorations/onde, qualification/ui/onde.

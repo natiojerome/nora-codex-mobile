@@ -1,0 +1,87 @@
+{
+  "version": 3,
+  "portraits": {
+    "file": "avatars.png",
+    "columns": 4,
+    "rows": 3,
+    "width": 1448,
+    "height": 1086,
+    "pngColorType": 6,
+    "transparent": true,
+    "sha256": "7f71b731c7b0137ddff6de67bf5a510c17c04c525cfbd4aa5e15be286ff18e58"
+  },
+  "characters": [
+    {
+      "id": "nora",
+      "name": "Nora",
+      "role": null,
+      "icon": "icons/nora.svg"
+    },
+    {
+      "id": "lin",
+      "name": "Lin",
+      "role": null,
+      "icon": "icons/lin.svg"
+    },
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "role": null,
+      "icon": "icons/atlas.svg"
+    },
+    {
+      "id": "iris",
+      "name": "Iris",
+      "role": null,
+      "icon": "icons/iris.svg"
+    },
+    {
+      "id": "milo",
+      "name": "Milo",
+      "role": null,
+      "icon": "icons/milo.svg"
+    },
+    {
+      "id": "oscar",
+      "name": "Oscar",
+      "role": null,
+      "icon": "icons/oscar.svg"
+    },
+    {
+      "id": "lea",
+      "name": "Léa",
+      "role": null,
+      "icon": "icons/lea.svg"
+    },
+    {
+      "id": "sacha",
+      "name": "Sacha",
+      "role": null,
+      "icon": "icons/sacha.svg"
+    },
+    {
+      "id": "alma",
+      "name": "Alma",
+      "role": null,
+      "icon": "icons/alma.svg"
+    },
+    {
+      "id": "jules",
+      "name": "Jules",
+      "role": null,
+      "icon": "icons/jules.svg"
+    },
+    {
+      "id": "zoe",
+      "name": "Zoé",
+      "role": null,
+      "icon": "icons/zoe.svg"
+    },
+    {
+      "id": "adam",
+      "name": "Adam",
+      "role": null,
+      "icon": "icons/adam.svg"
+    }
+  ]
+}

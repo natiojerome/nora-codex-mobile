@@ -139,3 +139,11 @@ console claire, bandeau intégré, posts sans bulles et cassette tactile ; avata
 conservés. Une seule vue est travaillée avant déclinaison. Axes et hauteurs
 mesurés à six formats/hauteurs, contrôles48px et mêmes coordonnées.
 Prototype isolé /lab/circuit/, aucun backend, direction non approuvée.
+
+## 28 novembre — Circuit : purisme et géométrie appréciés, nouvelle piste Onde
+Jérôme apprécie le côté puriste et félicite les alignements/espacements, mais
+demande un autre design. Exigence explicite : avatars et icônes à fond transparent,
+supports ajoutés par CSS seulement. Onde propose un fil et un plan en onglets,
+surfaces claires plus souples, lagon et abricot. Captures du même HTML/CSS.
+Direction non approuvée, code et captures : onde/README.md. Assets :
+../identite-v3/README.md ; PNG alpha également mis à jour dans le produit, thème inchangé.

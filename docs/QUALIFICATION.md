@@ -564,3 +564,13 @@ Scénarios navigateur conversations, station (34 routes), MCP projets et onboard
 passent. Aurore en production dev.natio.re : vérification read-only sur cinq tailles
 avec empreintes JS/CSS/PNG identiques au build, zéro appel LLM, aucune écriture
 métier, session QA révoquée. Auto-revue et limites : docs/reviews/REVUE-AURORE.md.
+
+## Portraits transparents et exploration Onde
+check/build/format réussis ; 25 tests unitaires passent, 1 opt-in ignoré.
+PNG RGBA v3 contrôlé : 24 points de bord alpha 0 et 12 centres alpha 255.
+12 icônes SVG sans fond qualifiées. Onde : six formats/hauteurs, axes communs,
+champ/micro 48 px, onglets fil/plan, overlays/focus et brouillon.
+Contrôle HTTPS : empreintes locales/servies identiques, atlas produit égal au
+PNG canonique transparent, zéro API et aucune erreur détectée.
+Auto-revue des captures ; pas de validation sur le téléphone physique.
+Rapports : qualification/ui/onde/browser.json et live.json.
