@@ -60,6 +60,20 @@ export class CodexEngine implements Engine {
         : this.source;
     const instructionsRevision = createHash("sha256")
       .update(options.instructions)
+      .update(
+        options.tools?.length
+          ? "\0tools:" +
+              JSON.stringify(
+                options.tools
+                  .map(({ name, description, inputSchema }) => ({
+                    name,
+                    description,
+                    inputSchema,
+                  }))
+                  .sort((a, b) => a.name.localeCompare(b.name)),
+              )
+          : "",
+      )
       .digest("hex");
     const changed =
       !!input.checkpoint &&

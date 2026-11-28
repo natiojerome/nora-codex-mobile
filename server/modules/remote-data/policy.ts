@@ -3,6 +3,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { McpPolicy } from "../../contracts/mcp-policy.js";
 export class LocalMcpPolicy implements McpPolicy {
+  private saving: Promise<unknown> = Promise.resolve();
   constructor(private readonly file: string) {}
   async status() {
     try {
@@ -23,22 +24,36 @@ export class LocalMcpPolicy implements McpPolicy {
         !value ||
         typeof value !== "object" ||
         !("projectTools" in value) ||
-        typeof value.projectTools !== "boolean"
+        typeof value.projectTools !== "boolean" ||
+        ("memoryTools" in value && typeof value.memoryTools !== "boolean")
       )
         throw Error("Invalid MCP policy");
-      return { projectTools: value.projectTools };
+      return {
+        projectTools: value.projectTools,
+        memoryTools:
+          "memoryTools" in value ? (value.memoryTools as boolean) : false,
+      };
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code === "ENOENT")
-        return { projectTools: false };
+        return { projectTools: false, memoryTools: false };
       throw e;
     }
   }
-  async save(projectTools: boolean) {
-    await this.status();
+  save(projectTools?: boolean, memoryTools?: boolean) {
+    const task = this.saving.then(() => this.write(projectTools, memoryTools));
+    this.saving = task.catch(() => {});
+    return task;
+  }
+  private async write(projectTools?: boolean, memoryTools?: boolean) {
+    const current = await this.status();
+    const next = {
+      projectTools: projectTools ?? current.projectTools,
+      memoryTools: memoryTools ?? current.memoryTools,
+    };
     const temporary = this.file + "." + randomUUID();
     const file = await open(temporary, "wx", 0o600);
     try {
-      await file.writeFile(JSON.stringify({ version: 1, projectTools }));
+      await file.writeFile(JSON.stringify({ version: 2, ...next }));
       await file.sync();
       await file.close();
       await rename(temporary, this.file);
@@ -46,6 +61,6 @@ export class LocalMcpPolicy implements McpPolicy {
       await file.close().catch(() => {});
       await unlink(temporary).catch(() => {});
     }
-    return { projectTools };
+    return next;
   }
 }

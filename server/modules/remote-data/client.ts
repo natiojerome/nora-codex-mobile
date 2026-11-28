@@ -10,12 +10,21 @@ import type {
 } from "../../contracts/remote-data.js";
 import { DataFailure } from "../../contracts/remote-data.js";
 const writes = new Set<DataMethod>([
+  "memory_create",
+  "memory_update",
+  "memory_forget",
   "projects_create",
   "projects_update",
   "projects_item_create",
   "projects_item_update",
 ]);
 const known = new Set<DataMethod>([
+  "memory_search",
+  "memory_get",
+  "memory_create",
+  "memory_update",
+  "memory_forget",
+  "memory_revisions",
   "projects_search",
   "projects_overview",
   "projects_create",
@@ -142,7 +151,9 @@ export class McpData implements RemoteData {
     if (!known.has(method)) throw new DataFailure("DATA_INVALID");
     const service = method.startsWith("projects_")
       ? "projects"
-      : "conversations";
+      : method.startsWith("memory_")
+        ? "memory"
+        : "conversations";
     return this.use(
       service,
       async (client) => {
@@ -156,15 +167,21 @@ export class McpData implements RemoteData {
           throw new DataFailure(
             code === "CONFLICT" || code === "TURN_BUSY"
               ? "DATA_CONFLICT"
-              : code === "NOT_FOUND"
-                ? "DATA_NOT_FOUND"
-                : code === "INVALID"
-                  ? "DATA_INVALID"
-                  : "DATA_UNAVAILABLE",
+              : code === "GONE"
+                ? "DATA_GONE"
+                : code === "NOT_FOUND"
+                  ? "DATA_NOT_FOUND"
+                  : code === "INVALID"
+                    ? "DATA_INVALID"
+                    : writes.has(method)
+                      ? "DATA_OUTCOME_UNKNOWN"
+                      : "DATA_UNAVAILABLE",
           );
         }
         if (!body || typeof body !== "object" || Array.isArray(body))
-          throw new DataFailure("DATA_UNAVAILABLE");
+          throw new DataFailure(
+            writes.has(method) ? "DATA_OUTCOME_UNKNOWN" : "DATA_UNAVAILABLE",
+          );
         return body;
       },
       writes.has(method),

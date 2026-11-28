@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-28T22:02:20.906Z",
+  "at": "2026-11-28T22:25:03.249Z",
   "passed": true,
   "deployed": true,
   "operatorIssuedQaSession": true,
@@ -14,6 +14,7 @@
     "liveConnectedRoutesAndOverlays": true,
     "liveSkillPackagePreviewWithoutInstall": true,
     "livePersonaEditorWithoutSave": true,
+    "liveMemoryReadAndEditorWithoutSave": true,
     "liveNativeSkillsOwnerOnly": true
   },
   "errors": [],

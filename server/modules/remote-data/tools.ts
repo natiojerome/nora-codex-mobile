@@ -68,6 +68,7 @@ export function projectReadTools(data: RemoteData): AgentTool[] {
               projectId: z.string().uuid(),
               limit: z.number().int().min(1).max(30).default(10),
             })
+            .transform(({ projectId, ...page }) => ({ id: projectId, ...page }))
             .parse(args),
         ),
     },

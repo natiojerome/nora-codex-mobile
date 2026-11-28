@@ -1,3 +1,4 @@
+import { registerMemories } from "./memories.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { DataFailure, type RemoteData } from "../../contracts/remote-data.js";
@@ -50,16 +51,18 @@ export function registerRemoteData(
           e instanceof z.ZodError
             ? 400
             : e instanceof DataFailure
-              ? e.code === "DATA_NOT_FOUND"
-                ? 404
-                : e.code === "DATA_CONFLICT"
-                  ? 409
-                  : e.code === "DATA_INVALID"
-                    ? 400
-                    : e.code === "DATA_AUTH_REQUIRED" ||
-                        e.code === "DATA_CONNECTION_REQUIRED"
-                      ? 412
-                      : 503
+              ? e.code === "DATA_GONE"
+                ? 410
+                : e.code === "DATA_NOT_FOUND"
+                  ? 404
+                  : e.code === "DATA_CONFLICT"
+                    ? 409
+                    : e.code === "DATA_INVALID"
+                      ? 400
+                      : e.code === "DATA_AUTH_REQUIRED" ||
+                          e.code === "DATA_CONNECTION_REQUIRED"
+                        ? 412
+                        : 503
               : 503,
         )
         .send({
@@ -73,6 +76,7 @@ export function registerRemoteData(
           },
         }),
     );
+    registerMemories(scope, data);
     scope.get("/ui/data/status", () => data.status());
     if (connectHistory)
       scope.post(

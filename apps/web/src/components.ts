@@ -131,15 +131,17 @@ export function frame(
   const title = options.title ?? meta.title;
   const locked = options.private !== false && !state.authenticated;
   const creation = !locked
-    ? ["S003", "S019"].includes(meta.id)
-      ? { action: "new-chat", label: "Nouvelle conversation" }
-      : meta.id === "S151"
-        ? { action: "skills-package-open", label: "Ajouter un skill" }
-        : meta.id === "S007"
-          ? { route: "S008", label: "Nouveau projet" }
-          : ["S109", "S113"].includes(meta.id)
-            ? { route: "S110", label: "Créer un prompt" }
-            : null
+    ? meta.id === "S153"
+      ? { action: "memory-new", label: "Nouveau souvenir" }
+      : ["S003", "S019"].includes(meta.id)
+        ? { action: "new-chat", label: "Nouvelle conversation" }
+        : meta.id === "S151"
+          ? { action: "skills-package-open", label: "Ajouter un skill" }
+          : meta.id === "S007"
+            ? { route: "S008", label: "Nouveau projet" }
+            : ["S109", "S113"].includes(meta.id)
+              ? { route: "S110", label: "Créer un prompt" }
+              : null
     : null;
   const fab = creation
     ? "action" in creation
@@ -177,6 +179,7 @@ export function frame(
     template.innerHTML = body;
     for (const selector of [
       "#persona-toolbar",
+      "#memory-search-form",
       "#skills-toolbar",
       "#data-search-form",
       "label:has(#mission-search)",

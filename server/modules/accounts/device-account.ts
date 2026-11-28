@@ -100,7 +100,10 @@ export class DeviceAccount implements AccountAccess {
       await this.persist(this.data);
     }
   }
-  static async service(folder: string, name: "projects" | "conversations") {
+  static async service(
+    folder: string,
+    name: "projects" | "conversations" | "memory",
+  ) {
     const dir = await lstat(folder),
       file = path.join(folder, "installation.json"),
       info = await lstat(file);

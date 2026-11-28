@@ -334,10 +334,39 @@ try {
   }
   await page.keyboard.press("Escape");
   report.checks.livePersonaEditorWithoutSave = true;
+  await page.goto(origin + "/memoire", { waitUntil: "networkidle" });
+  await expect(page.locator("#memory-search-form")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Nouveau souvenir", exact: true }),
+  ).toBeVisible();
+  expect(await page.locator('[role="alert"]').count()).toBe(0);
+  await page
+    .getByRole("button", { name: "Nouveau souvenir", exact: true })
+    .click();
+  await expect(page.locator("#memory-editor-form")).toBeVisible();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await mkdir("qualification/ui/memory", { recursive: true });
+    await page.locator("#settings").screenshot({
+      path: "qualification/ui/memory/live-editor-" + width + ".png",
+    });
+  }
+  await page.keyboard.press("Escape");
+  report.checks.liveMemoryReadAndEditorWithoutSave = true;
   const guest = await browser.newContext();
   expect(
     (await guest.request.get(origin + "/ui/skills?workspace=demo")).status(),
   ).toBe(401);
+  expect((await guest.request.get(origin + "/ui/memories")).status()).toBe(401);
   await guest.close();
   report.checks.liveNativeSkillsOwnerOnly = true;
   expect(report.blockedWrites).toBe(0);

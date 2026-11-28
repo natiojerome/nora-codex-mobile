@@ -226,12 +226,23 @@ if(m.method==='mcpServerStatus/list')result={data:[]};
 if(m.method==='turn/start'){result={turn:{id:'fixture-turn'}};setImmediate(()=>{send({method:'item/completed',params:{threadId:'fixture-thread',item:{type:'agentMessage',text:'qualified'}}});send({method:'turn/completed',params:{threadId:'fixture-thread',turn:{id:'fixture-turn',status:'completed'}}});});}send({id:m.id,result});});`,
     { mode: 0o700 },
   );
+  let toolsEnabled = false;
   const engine = new CodexEngine(async (mission) => ({
     command,
     env: { PATH: process.env.PATH, NORA_CALLS: calls },
     timeoutMs: 2000,
     maxFrameBytes: 200000,
     instructions: mission.persona!.instructions,
+    tools: toolsEnabled
+      ? [
+          {
+            name: "nora_memory_get",
+            description: "Read only",
+            inputSchema: { type: "object" },
+            call: async () => ({}),
+          },
+        ]
+      : [],
     redact: (t) => t,
     recoverHistory: async () => ({
       exchanges: [{ user: "Earlier question", assistant: "Earlier answer" }],
@@ -293,6 +304,18 @@ if(m.method==='turn/start'){result={turn:{id:'fixture-turn'}};setImmediate(()=>{
       ).includes("Earlier answer"),
     );
     assert((checkpoint as EngineCheckpoint | null)?.instructionsRevision);
+    toolsEnabled = true;
+    assert.equal(await run("STYLE_B"), "qualified");
+    toolsEnabled = false;
+    assert.equal(await run("STYLE_B"), "qualified");
+    const all = (await readFile(calls, "utf8"))
+      .trim()
+      .split("\n")
+      .map((s) => JSON.parse(s));
+    const renewed = all.filter((m) => m.method === "thread/start");
+    assert.equal(renewed.length, 5);
+    assert.equal(renewed[3].params.dynamicTools[0].name, "nora_memory_get");
+    assert.equal(renewed[4].params.dynamicTools, undefined);
   } finally {
     await rm(folder, { recursive: true, force: true });
   }

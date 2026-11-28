@@ -119,7 +119,8 @@ let generation = 0;
 let projectThreads: Summary[] = [],
   threadsAfter: string | null = null,
   threadsError = "";
-let projectTools = false;
+let projectTools = false,
+  memoryTools = false;
 let servicesAt = 0;
 const supported = new Set([
   "S007",
@@ -230,9 +231,13 @@ export async function prepareDataRoute(r: Route, render: () => void) {
       if (token !== generation) return;
       services = p.services;
       if (r.id === "S061") {
-        const policy = await request<{ projectTools: boolean }>("/mcp/policy");
+        const policy = await request<{
+          projectTools: boolean;
+          memoryTools?: boolean;
+        }>("/mcp/policy");
         if (token !== generation) return;
         projectTools = policy.projectTools;
+        memoryTools = policy.memoryTools ?? false;
       }
       if (
         r.id === "S019" &&
@@ -309,7 +314,7 @@ function connections() {
     memory: "Mémoire",
     vault: "Coffre",
   };
-  return `<p class="lead">Connexions MCP</p><p>Serveur de données · mcps.natio.re</p><section class="card mcp-engine"><div class="flex between"><div><h2>Outils Projets pour Nora</h2><p>Recherche et lecture de fiches dans les nouvelles conversations. Aucune modification de projet par le modèle. Maximum 12 appels par demande.</p></div><button class="mcp-toggle ${projectTools ? "enabled" : ""}" role="switch" aria-checked="${projectTools}" aria-label="Outils Projets pour les nouvelles conversations" data-action="data-toggle-project-tools" ${busy ? "disabled" : ""}><span></span></button></div><small>${projectTools ? "Activés pour les nouvelles conversations" : "Désactivés pour le moteur"}</small></section>${services.map((s) => `<section class="card mcp-service"><div class="flex between"><h2>${esc(names[s.id] ?? s.id)}</h2><span class="badge ${s.connected ? "" : "warn"}">${s.connected ? "Connecté" : s.configured ? "Accès à rétablir" : "À autoriser"}</span></div><p>${s.id === "projects" ? "Projets et objectifs dans l’interface. Deux outils de lecture peuvent être activés pour Nora." : s.id === "conversations" ? "Consultation de l’historique partagé. Les nouveaux échanges sont enregistrés sur cette installation." : s.id === "memory" ? "Connexion reconnue. Les outils mémoire ne sont pas encore exposés au moteur." : "Connexion reconnue. Aucun secret de ce coffre n’est transmis au modèle."}</p>${s.toolDetails?.length ? `<details class="mcp-tools"><summary>${s.tools} outils découverts</summary>${s.toolDetails.map((t) => `<div><code>${esc(t.name)}</code><small>${t.readOnly === true ? "Lecture" : t.readOnly === false ? "Peut modifier des données" : "Droits non précisés"}</small><p>${esc(t.description)}</p></div>`).join("")}</details>` : ""}${s.id === "projects" && s.connected ? link("S007", "Ouvrir mes projets", "folder") : s.id === "conversations" && s.connected ? link("S019", "Voir les conversations", "book") : s.id === "conversations" && (!s.configured || s.error === "DATA_AUTH_REQUIRED") ? button("data-connect-history", s.configured ? "Rétablir l’historique" : "Connecter l’historique", true) : ""}</section>`).join("")}`;
+  return `<p class="lead">Connexions MCP</p><p>Serveur de données · mcps.natio.re</p><section class="card mcp-engine"><div class="flex between"><div><h2>Outils Projets pour Nora</h2><p>Recherche et lecture de fiches dans les nouvelles conversations. Aucune modification de projet par le modèle. Maximum 12 appels par demande.</p></div><button class="mcp-toggle ${projectTools ? "enabled" : ""}" role="switch" aria-checked="${projectTools}" aria-label="Outils Projets pour les nouvelles conversations" data-action="data-toggle-project-tools" ${busy ? "disabled" : ""}><span></span></button></div><small>${projectTools ? "Activés pour les nouvelles conversations" : "Désactivés pour le moteur"}</small></section>${`<section class="card mcp-engine"><div class="flex between"><div><h2>Lecture mémoire pour Nora</h2><p>Recherche et lecture des souvenirs du compte, toutes portées. Sources et contextes inclus. Aucune modification par le modèle.</p></div><button class="mcp-toggle ${memoryTools ? "enabled" : ""}" role="switch" aria-checked="${memoryTools}" aria-label="Lecture mémoire pour Nora" data-action="data-toggle-memory-tools" ${busy ? "disabled" : ""}><span></span></button></div><small>${memoryTools ? "Activée au prochain envoi" : "Désactivée pour le moteur"}</small></section>`}${services.map((s) => `<section class="card mcp-service"><div class="flex between"><h2>${esc(names[s.id] ?? s.id)}</h2><span class="badge ${s.connected ? "" : "warn"}">${s.connected ? "Connecté" : s.configured ? "Accès à rétablir" : "À autoriser"}</span></div><p>${s.id === "projects" ? "Projets et objectifs dans l’interface. Deux outils de lecture peuvent être activés pour Nora." : s.id === "conversations" ? "Consultation de l’historique partagé. Les nouveaux échanges sont enregistrés sur cette installation." : s.id === "memory" ? "Souvenirs partagés, provenance, révisions et gestion depuis Nora. Deux outils de lecture peuvent être activés pour le modèle." : "Connexion reconnue. Aucun secret de ce coffre n’est transmis au modèle."}</p>${s.toolDetails?.length ? `<details class="mcp-tools"><summary>${s.tools} outils découverts</summary>${s.toolDetails.map((t) => `<div><code>${esc(t.name)}</code><small>${t.readOnly === true ? "Lecture" : t.readOnly === false ? "Peut modifier des données" : "Droits non précisés"}</small><p>${esc(t.description)}</p></div>`).join("")}</details>` : ""}${s.id === "projects" && s.connected ? link("S007", "Ouvrir mes projets", "folder") : s.id === "memory" && s.connected ? link("S153", "Ouvrir la mémoire", "memory") : s.id === "conversations" && s.connected ? link("S019", "Voir les conversations", "book") : s.id === "conversations" && (!s.configured || s.error === "DATA_AUTH_REQUIRED") ? button("data-connect-history", s.configured ? "Rétablir l’historique" : "Connecter l’historique", true) : ""}</section>`).join("")}`;
 }
 function historyForm() {
   return `<section class="card"><h2>Autoriser Conversations</h2><p>Confirme le compte MCP ${esc(state.account?.account?.email ?? "")}. Une clé du service Conversations sera créée pour cette installation. Nora l’utilise actuellement pour consulter l’historique. Les accès existants sont conservés.</p><form id="data-history-form" class="data-form"><label class="field"><span>Mot de passe du compte MCP</span><input name="password" type="password" autocomplete="current-password" maxlength="1024" required></label><label class="check-row"><input type="checkbox" name="consent" required><span>Autoriser Conversations pour cette installation.</span></label><button class="button primary" ${busy ? "disabled" : ""}>Autoriser Conversations</button></form>${button("data-close-editor", "Annuler")}</section>`;
@@ -460,22 +465,38 @@ export async function dataAction(
     }
     return;
   }
-  if (action === "data-toggle-project-tools") {
+  if (
+    action === "data-toggle-project-tools" ||
+    action === "data-toggle-memory-tools"
+  ) {
     if (busy) return;
     busy = true;
     render();
     try {
-      const saved = await request<{ projectTools: boolean }>(
+      const saved = await request<{
+        projectTools: boolean;
+        memoryTools: boolean;
+      }>(
         "/mcp/policy",
         "POST",
-        { projectTools: !projectTools },
+        action === "data-toggle-memory-tools"
+          ? { memoryTools: !memoryTools }
+          : { projectTools: !projectTools },
       );
       projectTools = saved.projectTools;
-      notify(
-        projectTools
-          ? "Outils Projets activés pour les nouvelles conversations."
-          : "Outils Projets désactivés pour les prochains appels.",
-      );
+      memoryTools = saved.memoryTools ?? false;
+      if (action === "data-toggle-memory-tools")
+        notify(
+          memoryTools
+            ? "Lecture mémoire activée au prochain envoi."
+            : "Lecture mémoire désactivée pour les prochains appels.",
+        );
+      else
+        notify(
+          projectTools
+            ? "Outils Projets activés pour les nouvelles conversations."
+            : "Outils Projets désactivés pour les prochains appels.",
+        );
     } finally {
       busy = false;
       render();

@@ -13,7 +13,13 @@ export type DataMethod =
   | "projects_item_create"
   | "projects_item_update"
   | "conversations_list"
-  | "conversations_messages";
+  | "conversations_messages"
+  | "memory_search"
+  | "memory_get"
+  | "memory_create"
+  | "memory_update"
+  | "memory_forget"
+  | "memory_revisions";
 export interface RemoteData {
   status(): Promise<{
     services: {
@@ -41,6 +47,7 @@ export class DataFailure extends Error {
       | "DATA_AUTH_REQUIRED"
       | "DATA_UNAVAILABLE"
       | "DATA_CONFLICT"
+      | "DATA_GONE"
       | "DATA_NOT_FOUND"
       | "DATA_INVALID"
       | "DATA_OUTCOME_UNKNOWN",

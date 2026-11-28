@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-28T22:25:50.667207+00:00",
+  "passed": true,
+  "developmentHost": "nora-dev",
+  "modelCalls": 0,
+  "checks": {
+    "typescriptAnd245Boundaries": true,
+    "format": true,
+    "backendBuildAndWebBuild": true,
+    "productBuildGuard3Tests": true,
+    "systemdTemplates": true,
+    "autoReview": true
+  },
+  "backend": {
+    "passed": 44,
+    "skippedPostgresGroup": 1
+  },
+  "postgres": {
+    "passed": 14,
+    "isolatedDatabase": true
+  },
+  "ui": {
+    "passedSuites": 12,
+    "memoryRetestedAfterFinalMarkup": true,
+    "viewports": [
+      320,
+      390,
+      768,
+      1440
+    ]
+  },
+  "deployed": {
+    "httpsReadOnly": true,
+    "temporaryQaSessionRevoked": true,
+    "syntheticMemoryLifecycleAndCleanup": true,
+    "existingUserDataModified": false
+  },
+  "limits": [
+    "No model generation",
+    "Memory model tools read-only and opt-in",
+    "Conversation message synchronization not implemented"
+  ]
+}

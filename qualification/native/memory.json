@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "isolatedHome": true,
+  "modelCalls": 0,
+  "checks": {
+    "nativeAcceptsMemoryReadTools": true,
+    "nativeMcpServersEmpty": true,
+    "noGeneration": true
+  }
+}

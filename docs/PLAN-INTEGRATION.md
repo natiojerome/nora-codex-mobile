@@ -117,3 +117,19 @@ contrôles d’héritage/isolation, CAS et reprise native en cas de changement d
 LLM et API déployée avec contexte temporaire nettoyé. Référence :
 [PERSONNALITES-PREFERENCES](specs/PERSONNALITES-PREFERENCES.md).
 Prochain lot : mémoire MCP et continuité partagée, à spécifier avant raccordement.
+
+## Mémoire MCP — tranche verticale
+
+[Contrat](specs/MEMOIRE-MCP.md) : recherche paginée, détail avec provenance/contexte,
+création/édition/oubli confirmé et révisions dans Onde. Outils modèle de lecture
+uniquement, option distincte désactivée par défaut, sans accès au coffre.
+CAS, création idempotente après coupure, verrou d'écriture navigateur et relecture
+avant correction en conflit ; aucun contenu conservé dans le stockage navigateur.
+L'empreinte des outils provoque une reprise native avec historique borné si les
+permissions changent. Le contrat projectId→id de l'outil Projets est corrigé.
+
+Le jalon « mémoire et continuité partagée » reste ouvert : Conversations n'a pas
+encore de clé sur cette installation. Lot suivant : spec de synchronisation avec
+outbox persistante, correspondance des UUID, baux/renouvellement, ordre des messages,
+reprise sans doublons et consentement explicite. Ne pas confondre mémoire partagée
+et archivage des messages ; aucune migration des fils existants implicite.

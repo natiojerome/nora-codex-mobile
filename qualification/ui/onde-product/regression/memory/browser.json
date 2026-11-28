@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-28T22:23:55.416Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "pagination": true,
+    "provenanceHistoryAndEscaping": true,
+    "conflictRereadAndMetadataPreserved": true,
+    "explicitForget": true,
+    "creationRetryWithoutDuplicateOrBrowserStorage": true,
+    "reloadRequiresSearchAfterUncertainCreation": true,
+    "mobileTabletDesktop": true,
+    "closeDuringWriteCannotStartAnotherMutation": true,
+    "independentPermission": true
+  },
+  "errors": [],
+  "cardGeometry": {
+    "width": 1044,
+    "scroll": 1044,
+    "wrap": "anywhere",
+    "whiteSpace": "normal"
+  }
+}

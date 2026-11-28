@@ -2037,3 +2037,116 @@ html[data-scale="large"] .field :is(input, textarea, select) {
 .skill-switch:disabled {
   opacity: 0.5;
 }
+
+/* Memory shares Onde's fixed tools block, dialogs and spacing tokens. */
+.memory-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+.memory-toolbar .field {
+  margin: 0;
+  min-width: 0;
+}
+.memory-filters {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.memory-filters .field > span {
+  font-size: 11px;
+}
+.memory-filters select {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+}
+.memory-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.memory-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  text-align: left;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.memory-card strong {
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.memory-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.memory-card small {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.memory-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+}
+.memory-labels span {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.memory-metadata {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  margin: 16px 0;
+}
+.memory-metadata > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 10px;
+}
+.memory-metadata dt {
+  opacity: 0.65;
+}
+.memory-metadata dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.memory-content,
+.memory-history p,
+.memory-conflict p {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.memory-history,
+.memory-conflict {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 16px;
+}
+.memory-history details {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.memory-card p {
+  width: 100%;
+  min-width: 0;
+  word-break: break-word;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

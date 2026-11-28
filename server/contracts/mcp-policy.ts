@@ -1,4 +1,8 @@
+export interface McpPolicyState {
+  projectTools: boolean;
+  memoryTools: boolean;
+}
 export interface McpPolicy {
-  status(): Promise<{ projectTools: boolean }>;
-  save(projectTools: boolean): Promise<{ projectTools: boolean }>;
+  status(): Promise<McpPolicyState>;
+  save(projectTools?: boolean, memoryTools?: boolean): Promise<McpPolicyState>;
 }

@@ -1,9 +1,14 @@
+import type {
+  DataService,
+  ServiceCredential,
+} from "../contracts/remote-data.js";
 import { FilePersonas } from "../modules/personas/files.js";
 import { Personas } from "../application/personas.js";
 import { resolvePersona } from "../core/personas.js";
 import { DeviceAccount } from "../modules/accounts/device-account.js";
 import { McpData } from "../modules/remote-data/client.js";
 import { LocalMcpPolicy } from "../modules/remote-data/policy.js";
+import { memoryReadTools } from "../modules/remote-data/memory-tools.js";
 import { projectReadTools } from "../modules/remote-data/tools.js";
 import path from "node:path";
 import { Pool } from "pg";
@@ -100,16 +105,26 @@ export async function composeWorker(config: Config) {
       const policy = await new LocalMcpPolicy(
         path.join(folder, "mcp-policy.json"),
       ).status();
-      if (!policy.projectTools) return options;
-      const credential = await DeviceAccount.service(
-        path.join(folder, "account"),
-        "projects",
+      const credentials = new Map<DataService, ServiceCredential>();
+      for (const [name, enabled] of [
+        ["projects", policy.projectTools],
+        ["memory", policy.memoryTools],
+      ] as const) {
+        if (enabled) {
+          const credential = await DeviceAccount.service(
+            path.join(folder, "account"),
+            name,
+          );
+          if (credential) credentials.set(name, credential);
+        }
+      }
+      const remoteData = new McpData(
+        (service) => credentials.get(service) ?? null,
       );
-      if (!credential) return options;
-      const remoteData = new McpData((service) =>
-        service === "projects" ? credential : null,
-      );
-      const tools = projectReadTools(remoteData);
+      const tools = [
+        ...(credentials.has("projects") ? projectReadTools(remoteData) : []),
+        ...(credentials.has("memory") ? memoryReadTools(remoteData) : []),
+      ];
       return { ...options, tools };
     });
   const worker = new Worker(data.store, engine, data.workspaces, {

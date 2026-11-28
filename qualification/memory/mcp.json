@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-28T22:24:47.199Z",
+  "passed": true,
+  "realMcp": true,
+  "modelCalls": 0,
+  "existingUserDataModified": false,
+  "checks": {
+    "realSearchReadable": true,
+    "projectOverviewAliasUsesRealContract": true,
+    "realDetailAndRevisionsReadable": true,
+    "replayHasSameIdentity": true,
+    "casProvenanceAndRevisionPagination": true,
+    "syntheticForgottenWithoutResurrection": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "at": "20261128T222442809574",
+  "passed": true,
+  "backend": "engine and browser gateway; API/database unchanged",
+  "static": "/var/www/nora-ui-releases/20261128T222443057186",
+  "previousStatic": "/var/www/nora-ui-releases/20261128T220220077570",
+  "screens": 37,
+  "caddyValidatedAndReloaded": true,
+  "accountAndPolicyPreserved": true
+}

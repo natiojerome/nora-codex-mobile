@@ -380,3 +380,15 @@ agents exécutables/skills/personnalités/automatisations restent des lots à ra
 chemins lisibles, en gardant les favoris, UUID et données. Desktop Onde dédié : sidebar
 persistante, projets en grille, contexte de fil sur grand écran, lecteur à largeur bornée.
 Contrat docs/specs/URLS-ET-DESKTOP.md ; preuves qualification/ui/desktop-routing.
+
+## Mémoire MCP — 28 novembre 2026
+
+Vue Onde /memoire raccordée au vrai service : recherche/filtres, provenance,
+révisions, création/correction et oubli confirmé avec contrôle de version. Outils
+Nora de recherche/lecture activables séparément dans Connexions, aucun secret ni
+écriture modèle. Aucun contenu mémoire stocké dans le navigateur ; reprise de
+création et conflits qualifiés. 44 tests backend, 14 PostgreSQL et douze suites
+navigateur réussis ; Codex sans génération, cycle MCP synthétique nettoyé et
+contrôle HTTPS avec session QA révoquée. Déployé, 37 routes réelles.
+Mémoire et personnalité restent distinctes ; synchronisation Conversations non
+encore raccordée. Contrat docs/specs/MEMOIRE-MCP.md et auto-revue dédiés.

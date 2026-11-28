@@ -3,6 +3,7 @@ const suites = [
   "onboarding",
   "engine-setup",
   "remote-data",
+  "memory",
   "continuity",
   "conversations",
   "onde",

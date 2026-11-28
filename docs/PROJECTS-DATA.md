@@ -98,3 +98,12 @@ fils/messages dans Conversations avec baux et réconciliation, utilisation des
 outils par le LLM, Prompts synchronisés, voix, automatisations et délégation.
 Les projets MCP sont des données métier réelles ; leur fiche ne prétend pas créer
 déjà un workspace. Les demandes générales locales restent dans l’espace de test.
+
+## Mémoire — tranche du 28 novembre
+
+La route /memoire et les outils de lecture Memory sont désormais implémentés,
+sans changer le service de stockage distant. Voir docs/specs/MEMOIRE-MCP.md pour
+les endpoints, permissions, provenance, révisions et issues inconnues. Les
+personnalités restent des fichiers locaux et snapshots de mission ; les souvenirs
+restent des données MCP non fiables, jamais des instructions de personnalité.
+L'historique Conversations reste en lecture seule, sans synchronisation implicite.

@@ -1,3 +1,4 @@
+import { memoryPage } from "./memory.js";
 import { personasPage } from "./personas.js";
 import { skillsPage } from "./skills.js";
 import { avatar, characterGallery } from "./avatars.js";
@@ -101,6 +102,7 @@ function detail() {
       ) + link("S037", "Voir l’activité", "activity");
 }
 export function actual(meta: Screen): string | null {
+  if (meta.id === "S153") return memoryPage(meta);
   if (meta.id === "S152") return personasPage(meta);
   if (meta.id === "S151") return skillsPage(meta);
   if (dataRoute(meta.id)) return dataPage(meta);

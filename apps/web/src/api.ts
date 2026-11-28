@@ -69,9 +69,10 @@ export async function request<T>(
           "Le serveur MCP est momentanément indisponible. Tes données restent conservées.",
         DATA_CONFLICT:
           "Cet élément a changé. Actualise puis relis la version actuelle avant de modifier.",
+        DATA_GONE:
+          "Ce souvenir a été oublié. Cette création ne peut pas le rétablir.",
         DATA_NOT_FOUND: "Élément introuvable ou inaccessible à ce compte.",
-        DATA_INVALID:
-          "Vérifie les champs. Pour terminer, indique les critères et une preuve.",
+        DATA_INVALID: "Vérifie les champs et les informations obligatoires.",
         DATA_OUTCOME_UNKNOWN:
           "L’issue de l’écriture est inconnue. Vérifie la création avec la même demande, ou actualise l’élément avant une nouvelle modification.",
         BUSY_RUNS:

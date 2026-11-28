@@ -412,15 +412,13 @@ try {
   report.checks.inFlightNavigationKeepsConversation = true;
 
   await page.goto(origin + "/#/S061");
-  await expect(page.locator('[role="switch"]')).toHaveAttribute(
-    "aria-checked",
-    "false",
-  );
-  await page.locator('[role="switch"]').click();
-  await expect(page.locator('[role="switch"]')).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
+  await expect(
+    page.locator('[data-action="data-toggle-project-tools"]'),
+  ).toHaveAttribute("aria-checked", "false");
+  await page.locator('[data-action="data-toggle-project-tools"]').click();
+  await expect(
+    page.locator('[data-action="data-toggle-project-tools"]'),
+  ).toHaveAttribute("aria-checked", "true");
   await page.locator(".mcp-tools summary").click();
   await expect(page.locator(".mcp-tools")).toContainText("projects_search");
   report.checks.mcpToolsAndActivation = true;

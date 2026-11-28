@@ -1,4 +1,13 @@
 import {
+  prepareMemory,
+  memoryAction,
+  memoryInput,
+  renderMemoryDialog,
+  submitMemory,
+  closeMemory,
+  resetMemory,
+} from "./memory.js";
+import {
   preparePersonas,
   resetPersonas,
   renderPersonaEditor,
@@ -106,6 +115,7 @@ function renderPage() {
   if (!state.authenticated) {
     resetSkills();
     resetPersonas();
+    resetMemory();
   }
   const r = route();
   const pref = preferences();
@@ -160,6 +170,7 @@ function renderPage() {
 export function render() {
   renderPage();
   renderDataOverlay();
+  renderMemoryDialog();
   if (route().id === "S152") renderPersonaEditor();
   if (route().id === "S151") renderSkillEditor();
   renderPageOverlay();
@@ -183,6 +194,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name.startsWith("memory-")) {
+    void memoryAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("persona-")) {
     void personaAction(name, target, render).catch(error);
     return;
@@ -218,6 +233,7 @@ document.addEventListener("click", (event) => {
   }
   if (name === "close-panel") {
     closePersonaEditor();
+    closeMemory();
     resetSkillEditor();
     closeDataOverlay();
     closePageOverlay();
@@ -316,6 +332,10 @@ document.addEventListener("submit", (event) => {
     void saveConversationModel(form, render).catch(error);
     return;
   }
+  if (form.id.startsWith("memory-")) {
+    void submitMemory(form, render).catch(error);
+    return;
+  }
   if (form.id.startsWith("data-")) {
     void submitData(form, render).catch(error);
     return;
@@ -354,6 +374,10 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
+  if (el.closest("#memory-editor-form")) {
+    memoryInput(el);
+    return;
+  }
   if (el.closest("#persona-form")) {
     personaInput(el);
     return;
@@ -490,6 +514,7 @@ async function navigate() {
     }
   }
   await prepareSkills(r.id, render);
+  await prepareMemory(r.id, render);
   await preparePersonas(r.id, render);
   if (r.mission) state.selectedMission = r.mission;
   render();
@@ -585,6 +610,15 @@ document.addEventListener(
   true,
 );
 document.addEventListener("change", (event) => {
+  const memoryTarget = event.target;
+  if (
+    memoryTarget instanceof HTMLSelectElement &&
+    memoryTarget.closest("#memory-editor-form")
+  ) {
+    memoryInput(memoryTarget);
+    render();
+    return;
+  }
   const personaTarget = event.target;
   if (
     personaTarget instanceof HTMLSelectElement &&
@@ -701,6 +735,7 @@ root.innerHTML =
 void start();
 
 document.querySelector("#settings")?.addEventListener("cancel", () => {
+  closeMemory();
   closeDataOverlay();
   closePageOverlay();
   closeProviderOverlay();

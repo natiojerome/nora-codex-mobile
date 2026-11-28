@@ -129,3 +129,14 @@ isolation et révocation. Le portail est refait dans le style QG studio :
 `/projects/nora-mcps/docs/CONVERSATIONS.md` et `STUDIO.md`.
 L'audit ci-dessus décrit l'état avant construction. Le service de sauvegarde des
 fichiers locaux et la restauration ciblée par utilisateur restent à réaliser.
+
+## Raccordement Nora mobile — 28 novembre, mémoire
+
+Inventaire authentifié sur nora-dev : Memory connecté, huit outils déclarés ;
+Conversations non configuré pour cette installation. Les contrats nora-mcps sont
+confirmés par le SDK du serveur actif, sans publier les credentials/contenus.
+La nouvelle route /memoire utilise le service Memory existant. Recherche/détail,
+source/contexte/confiance, création/édition/oubli et révisions sont raccordés.
+Deux outils de lecture disponibles pour Nora après activation explicite ; pas
+écriture modèle, export/import global ou copie SQL locale. Voir la spec
+MEMOIRE-MCP. La continuité des messages en écriture reste à intégrer.

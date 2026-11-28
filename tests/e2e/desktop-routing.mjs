@@ -142,6 +142,7 @@ async function backend(r) {
         { id: "memory", configured: true, connected: true, tools: 0 },
       ],
     });
+  if (p === "/ui/memories") return send({ items: [], nextCursor: null });
   if (p === "/ui/mcp/policy") return send({ projectTools: false });
   if (p === "/ui/projects")
     return send({

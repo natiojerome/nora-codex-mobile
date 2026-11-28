@@ -337,12 +337,18 @@ export function buildBrowser(options: {
     registerSkills(app, options.skills, "/ui/skills", options.skillPackages);
   if (options.mcpPolicy) {
     app.get("/ui/mcp/policy", () => options.mcpPolicy!.status());
-    app.post("/ui/mcp/policy", (req) =>
-      options.mcpPolicy!.save(
-        z.strictObject({ projectTools: z.boolean() }).parse(req.body)
-          .projectTools,
-      ),
-    );
+    app.post("/ui/mcp/policy", (req) => {
+      const policy = z
+        .strictObject({
+          projectTools: z.boolean().optional(),
+          memoryTools: z.boolean().optional(),
+        })
+        .refine(
+          (v) => v.projectTools !== undefined || v.memoryTools !== undefined,
+        )
+        .parse(req.body);
+      return options.mcpPolicy!.save(policy.projectTools, policy.memoryTools);
+    });
   }
   if (options.voice) {
     app.get("/ui/voice/status", () => options.voice!.status());

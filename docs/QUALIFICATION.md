@@ -711,3 +711,34 @@ qualification/ui/onde-product/live.json. Captures live-* : site réel, sans modi
 des réglages utilisateur ; autres captures : fixtures. Les anciens runs sans snapshot
 ne sont pas rétroactivement réécrits et les fichiers AGENTS.md/skills ne sont pas gelés
 par ce snapshot de personnalité.
+
+## Mémoire MCP — 28 novembre 2026
+
+Spec MEMOIRE-MCP, auto-revue 2026-11-28-memoire-mcp. Contrôles TypeScript et
+245 frontières, format, builds backend/web, 44 tests backend réussis (groupe SQL
+ignoré hors URL dédiée), 14 tests PostgreSQL jetables réussis. Douze suites UI,
+dont mémoire à 320/390/768/1440px avec données longues, HTML hostile échappé,
+pagination, provenance/révisions, coupure/rejeu sans doublon, CAS/relecture,
+confirmation d'oubli, fermeture pendant écriture et marqueur UUID au rechargement.
+Le parcours mémoire a été retesté après les dernières corrections visuelles.
+Trois tests du garde de build produit et contrôle des unités systemd réussis.
+
+Acceptation des outils de lecture par Codex installé sans génération ; tests RPC
+prouvent le nouveau thread/restauration quand leur catalogue change. Qualification
+réelle via l'adaptateur MCP déployé : lecture, création synthétique, rejeu même UUID,
+correction/version périmée, provenance, révisions paginées, oubli/nettoyage et GONE.
+Aucun souvenir préexistant modifié. L'outil Projets traduit désormais projectId
+(public modèle) vers id (MCP) ; fiche réelle relue par ce même chemin.
+
+Moteur et passerelle déployés, API/SQL inchangés ; static 37 routes, Caddy validé et
+rechargé avec rollback prévu. Contrôle HTTPS des empreintes et parcours réels en
+lecture seule réussi ; nouvelle vue mémoire et dialog vierge sans sauvegarde,
+refus 401 sans cookie, session temporaire révoquée. Captures mémoire réelles
+limitées au dialog vierge ; aucun contenu utilisateur publié.
+Preuves : qualification/memory/{summary,mcp,deployment}.json,
+qualification/native/memory.json, qualification/ui/onde-product/live.json et
+qualification/ui/onde-product/regression/memory. Aucun test de génération LLM,
+de second harness réel ou de synchronisation des messages revendiqué. Lecture
+mémoire modèle désactivée par défaut, activable dans Connexions ; mutations UI
+uniquement. Conversations reste sans clé sur cette installation, aucun échange
+local poussé implicitement au MCP.
