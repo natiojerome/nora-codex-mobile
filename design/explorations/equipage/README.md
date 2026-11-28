@@ -33,3 +33,9 @@ utilisés dans les métadonnées, reprise/arrêt de mission et ouverture des fic
 L’aperçu miniature n’est pas une validation d’un nouveau menu de navigation.
 Les styles et certains arrondis générés restent à mesurer ; aucune transposition
 finale ou appréciation utilisateur n’est déduite de cette nouvelle demande.
+
+
+## Retour de Jérôme — 28 novembre 2026
+Jérôme dit aimer Équipage et demande de le retenir comme option. Conserver les
+planches et leur identité pendant l’exploration, comme Signal. Ce n’est pas une
+approbation de remplacement du produit ni une commande de transposition finale.

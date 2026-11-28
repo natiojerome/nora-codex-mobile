@@ -42,3 +42,10 @@ chaleureuse et des objets de travail dans le fil : mission, fichier, aperçu et
 ajustement. Deux planches dans equipage/, avec projet/équipe et parcours compte/
 fournisseur/modèle/personnalité. Images uniquement, aucune migration produit.
 Signal reste conservé et aucune nouvelle piste n’est encore approuvée.
+
+
+## Équipage retenu comme option ; Tandem en comparaison
+Le 28 novembre, Jérôme dit aimer Équipage et demande de le retenir comme option.
+Conserver Équipage et Signal, sans remplacement du produit. Tandem explore deux
+modes plein écran Discuter/Piloter, missions interprojets et réglages en overlays.
+Deux planches dans tandem/, concept uniquement. Aucun choix final de Tandem.
