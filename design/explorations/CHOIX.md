@@ -94,3 +94,11 @@ modèles, prompts, personnalité, MCP, compte, automatisations, voix, données e
 Cette livraison est une proposition à comparer, pas une validation par l’utilisateur.
 Les pistes précédentes et le produit raccordé sont conservés.
 Voir tempo/INDEX.md et ../identite-v2/CHARTE.md.
+
+## 28 novembre — personnages appréciés, Aurore et alternatives Nora
+Jérôme apprécie beaucoup les personnages v2 et le style Tempo. Il demande des
+alternatives Nora plus mystiques/vivantes et un futurisme lumineux. En-têtes,
+titres, recherche et filtres fixes sur téléphone deviennent une exigence.
+Six alternatives pour une seule Nora et huit vues Aurore sont proposées en images,
+sans choix implicite de remplacement et sans modification du produit.
+Voir aurore/INDEX.md.

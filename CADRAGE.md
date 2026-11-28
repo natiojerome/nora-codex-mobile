@@ -297,3 +297,11 @@ Tempo propose une architecture nouvelle de journal quotidien et de commande
 vocale, en six planches / 24 vues majeures, pas une adaptation de Clair.
 Dossier : design/explorations/tempo/INDEX.md ; spécification :
 docs/specs/TEMPO-PROPOSITION-COMPLETE.md. Images seulement, produit raccordé préservé.
+
+## Repères fixes et futurisme lumineux — 28 novembre 2026
+Personnages v2 fortement appréciés ; explorer Nora plus mystique/vivante, sans
+remplacer les onze autres ou attribuer leurs métiers. Style Tempo apprécié,
+nouvelle direction Aurore plus futuriste mais claire. Sur mobile, groupe supérieur
+fixe avec titre, recherche et filtres ; contenu seul défilant, compositeur fixe
+en bas. Comportement clavier et petits écrans à qualifier avant code.
+Maquettes : design/explorations/aurore/INDEX.md.
