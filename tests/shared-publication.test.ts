@@ -252,6 +252,21 @@ test("Publication gateway derives owner, rejects spoofed consent/account and req
       412,
     );
     authorized = true;
+    const enabled = await app.inject({
+      method: "POST",
+      url,
+      headers,
+      payload: { enabled: true, consent: true },
+    });
+    assert.equal(enabled.json().authorized, true);
+    const paused = await app.inject({
+      method: "POST",
+      url,
+      headers,
+      payload: { enabled: false, consent: false },
+    });
+    assert.equal(paused.json().authorized, true);
+
     assert.equal(
       (
         await app.inject({

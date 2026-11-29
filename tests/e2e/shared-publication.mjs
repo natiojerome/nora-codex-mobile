@@ -184,6 +184,10 @@ try {
     .getByRole("button", { name: "Mettre en pause", exact: true })
     .click();
   await expect(page.getByText("En pause", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Reprendre la publication", exact: true }),
+  ).toBeVisible({ timeout: 1000 });
+
   expect(writes.at(-1)).toEqual({ enabled: false, consent: false });
   await page.reload({ waitUntil: "networkidle" });
   await page
