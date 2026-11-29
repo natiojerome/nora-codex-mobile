@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-29T21:35:43Z",
+  "passed": false,
+  "modelCalls": 0,
+  "existingUserDataModified": false,
+  "fixture": {
+    "id": "8eea31eb-727b-467b-b272-3e09800f6157",
+    "title": "QA publication Nora 8eea31eb-727b-467b-b272-3e09800f6157",
+    "remoteId": "e1e48d86-14e2-4df1-81b7-32d54be16b77"
+  },
+  "phase": "prepare",
+  "browserPrepare": {
+    "at": "2026-11-29T21:35:43.884Z",
+    "phase": "prepare",
+    "passed": false,
+    "modelCalls": 0,
+    "blockedWrites": 0,
+    "fixture": {
+      "id": "8eea31eb-727b-467b-b272-3e09800f6157",
+      "title": "QA publication Nora 8eea31eb-727b-467b-b272-3e09800f6157",
+      "remoteId": "e1e48d86-14e2-4df1-81b7-32d54be16b77"
+    },
+    "checks": {
+      "deployedWorkerCreatedRemoteCopy": true
+    },
+    "errors": [],
+    "fixturePaused": true,
+    "qaSessionRevoked": true
+  },
+  "failureLine": 127,
+  "failurePhase": "prepare",
+  "remoteFixtureArchived": true,
+  "localFixtureRemoved": true,
+  "qaSessionsRevoked": true
+}

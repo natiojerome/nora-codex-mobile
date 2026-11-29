@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-29T21:40:54.569Z",
+  "passed": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "vaultValuesRead": false,
+  "services": [
+    {
+      "id": "projects",
+      "configured": true,
+      "connected": true,
+      "tools": 13
+    },
+    {
+      "id": "conversations",
+      "configured": true,
+      "connected": true,
+      "tools": 14
+    },
+    {
+      "id": "memory",
+      "configured": true,
+      "connected": true,
+      "tools": 8
+    },
+    {
+      "id": "vault",
+      "configured": true,
+      "connected": true,
+      "tools": 9
+    }
+  ]
+}

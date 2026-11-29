@@ -770,3 +770,39 @@ Cette tranche copie les échanges réussis et terminés ; les dates distantes so
 celles de la publication et le titre/projet est figé à l’activation. Reprise depuis
 un autre harness, import/merge, streaming des réponses et exécution sous bail
 distant restent à développer ; le jalon de continuité reste ouvert.
+
+## Campagne après autorisation Conversations — 29 novembre, soirée UTC
+
+L’accès est désormais autorisé. Les quatre MCP sont authentifiés : Projets (13
+outils découverts), Conversations (14), Mémoire (8), Coffre (9), sans lire de
+valeurs du Coffre. **La publication Conversations est maintenant qualifiée en
+écriture réelle**, avec un fil QA créé par le worker déployé et le vrai parcours
+HTTPS. Le protocole complet utilise ensuite les classes déployées et une base
+locale jetable pour simuler des réponses HTTP perdues après commit, rouvrir le
+pool, provoquer une vraie expiration de bail à 1s et vérifier les reçus/compteurs.
+Pagination figée, ajout concurrent QA et arrêt sans fusion confirmés ; les messages
+sont relus dans Nora. Les baux du produit et les autres conversations sont intacts.
+
+Défaut corrigé : POST de publication omettait le champ authorized, qui pouvait
+disparaître de l’overlay après pause. GET/POST partagent maintenant leur présentation.
+Le runner attend également la fin du POST avant d’en lire l’état. Auto-revues :
+2026-11-29-autorisation-publication et 2026-11-29-qualification-reelle.
+
+49 tests backend, 15 PostgreSQL isolés, 13 suites navigateur réussis ; cinq sondes
+natives Codex sans génération. Mémoire MCP : cycle synthétique corrigé/rejoué/oublié
+sans résurrection ; Projets : fiche réelle ; personnalités : API/fichier privé et
+contrôle d’accès moteur. Voix : transcription réelle Whisper, via HTTPS, du WAV
+synthétique tests/fixtures/voice/nora-fr.wav (empreinte contrôlée) et de sa
+conversion WebM/Opus. Aucun appel LLM.
+Contrôle HTTPS général réussi, session QA révoquée, empreintes identiques.
+
+Nettoyage : base/conteneur jetables retirés, fils QA locaux et profil temporaire
+retirés, souvenirs QA oubliés, cookies QA révoqués. Deux fils Conversations QA
+restent archivés sur le service, qui ne fournit pas d’effacement physique ; aucun
+fil existant de l’utilisateur modifié. Le micro/haut-parleur du téléphone et une
+nouvelle génération LLM ne sont pas qualifiés par ces essais. La reprise de copie
+MCP dans le moteur local reste un chantier distinct.
+
+Preuves : qualification/shared-publication/{summary,live,protocol-live,
+connections-live,voice-live}.json ; qualification/ui/shared-publication/live-*.json ;
+qualification/memory/mcp.json ; qualification/native et rapport HTTPS général.

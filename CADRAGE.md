@@ -405,3 +405,15 @@ déployés après sauvegarde SQL et migration additive 006 ; HTTPS contrôlé en
 seule, session QA révoquée. Clé Conversations actuellement absente : zéro publication,
 écriture MCP réelle non qualifiée jusqu’à autorisation depuis Nora. Reprise d’un
 fil d’un autre harness non encore implémentée. Spec/auto-revue/preuves dédiées.
+
+## Connexions et publication réellement éprouvées — 29 novembre, soirée UTC
+
+Après autorisation par Jérôme : quatre MCP connectés, publication Conversations
+réelle testée avec son worker et sa passerelle. Coupures après commit, reçus,
+reprise, expiration, pagination et conflit de séquence éprouvés sur un fil QA et
+une base locale jetable. Correction de l’état d’autorisation qui disparaissait
+après une pause. 49 tests backend, 15 PostgreSQL, treize suites UI et cinq sondes
+natives Codex réussis. Voix Whisper éprouvée via HTTPS avec audio synthétique WAV et WebM/Opus.
+Mémoire/projets/personnalité et isolation des sources revérifiés. Aucun appel LLM,
+aucune conversation utilisateur existante modifiée ; QA local nettoyé et deux
+copies QA distantes archivées. Reprise inter-harness encore à implémenter.

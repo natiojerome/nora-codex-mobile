@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-29T21:39:23.134Z",
+  "passed": true,
+  "realMcp": true,
+  "isolatedDatabase": true,
+  "modelCalls": 0,
+  "existingUserDataModified": false,
+  "fixture": {
+    "id": "87085beb-09a7-4f65-887c-233dbf213452",
+    "title": "QA publication Nora 87085beb-09a7-4f65-887c-233dbf213452",
+    "remoteId": "d361edc8-16d5-48c3-8ca9-f84395486fa9"
+  },
+  "checks": {
+    "deployedCreateReceiptReplaysSameRemoteId": true,
+    "committedUserReplyLostAndPoolRestartWithoutDuplicate": true,
+    "committedFinishReplyLostWithoutDuplicate": true,
+    "realExpiredLeaseReplacedWithoutRepeatingUser": true,
+    "fixedPrefixPaginationExcludesConcurrentAppend": true,
+    "realForeignAppendStopsBeforeAssistantAndPreservesMessages": true
+  },
+  "droppedResponses": [
+    "conversations_append",
+    "conversations_turn_finish"
+  ],
+  "phase": "complete",
+  "expectedMessages": 6,
+  "remoteFixtureArchived": true
+}

@@ -1,18 +1,44 @@
 {
-  "at": "2026-11-29T17:19:42.660441+00:00",
+  "at": "2026-11-29T21:51:00.634401+00:00",
   "codeAndReadOnlyDeploymentPassed": true,
-  "livePublicationQualified": false,
-  "authorizationRequired": true,
-  "modelCalls": 0,
+  "livePublicationQualified": true,
+  "authorizationRequired": false,
+  "llmCalls": 0,
   "backendPassed": 49,
   "postgresPassed": 15,
   "browserSuitesPassed": 13,
-  "sharedOverlayRetestedAfterFinalCopy": true,
-  "typeAndBoundaries": 265,
-  "privateBackupBeforeMigration": true,
-  "migration": "006_shared_publication.sql",
-  "httpsAssetsAndReadOnlyOverlay": true,
-  "temporaryQaSessionRevoked": true,
-  "existingDataPublished": false,
-  "next": "Authorize Conversations in Nora, then qualify explicit publication; remote-to-local engine resumption remains separate."
+  "nativeMetadataProbesPassed": 5,
+  "servicesConnected": [
+    "projects",
+    "conversations",
+    "memory",
+    "vault"
+  ],
+  "realWhisperHttpsTranscription": true,
+  "memoryMcpCrudAndForget": true,
+  "personaApiAndEngineSourceIsolation": true,
+  "realPublicationCases": {
+    "deployedCreateReceiptReplaysSameRemoteId": true,
+    "committedUserReplyLostAndPoolRestartWithoutDuplicate": true,
+    "committedFinishReplyLostWithoutDuplicate": true,
+    "realExpiredLeaseReplacedWithoutRepeatingUser": true,
+    "fixedPrefixPaginationExcludesConcurrentAppend": true,
+    "realForeignAppendStopsBeforeAssistantAndPreservesMessages": true
+  },
+  "gatewayPauseAuthorizationFixed": true,
+  "temporaryQaSessionsRevoked": true,
+  "temporaryDatabaseRemoved": true,
+  "localQaConversationsRemoved": true,
+  "remoteQaCopiesArchived": 2,
+  "existingUserDataModified": false,
+  "limits": [
+    "Synthetic speech; phone hardware microphone and playback not qualified",
+    "No model generation",
+    "No remote-to-local engine resumption implemented"
+  ],
+  "voiceFormats": [
+    "audio/wav",
+    "audio/webm"
+  ],
+  "qaResourcesRemoved": true
 }

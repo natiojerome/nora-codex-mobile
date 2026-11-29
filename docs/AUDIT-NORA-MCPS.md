@@ -151,3 +151,14 @@ synthétique et HTTPS en lecture seule, pas de publication distante réelle anno
 Autoriser Conversations dans Connexions avant l’essai choisi. La reprise dans le
 moteur depuis un autre harness et la synchronisation bidirectionnelle restent à
 raccorder. Aucun fil ou credential antérieur migré implicitement.
+
+## Connexions autorisées et écriture réelle — 29 novembre, soirée UTC
+
+Le précédent manque d’autorisation est résolu. Inventaire authentifié : Projets13,
+Conversations14, Mémoire8 et Coffre9 outils ; aucune valeur du Coffre lue. Création
+réelle de copie par le worker, puis protocole complet contre le vrai MCP avec base
+locale isolée, réponses perdues et baux expirés éprouvés. UI réelle de lecture des
+messages et pause/reprise contrôlée. Données utilisateur existantes préservées ;
+deux copies QA archivées. Voir qualification/shared-publication/summary.json et
+la revue 2026-11-29-qualification-reelle. La reprise d’un autre harness dans le
+moteur local n’est toujours pas une fonction livrée.

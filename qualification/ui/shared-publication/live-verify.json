@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-29T21:39:27.478Z",
+  "phase": "verify",
+  "passed": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "fixture": {
+    "id": "87085beb-09a7-4f65-887c-233dbf213452",
+    "title": "QA publication Nora 87085beb-09a7-4f65-887c-233dbf213452"
+  },
+  "checks": {
+    "realSharedMessagesReadableInUi": true
+  },
+  "errors": [],
+  "qaSessionRevoked": true
+}

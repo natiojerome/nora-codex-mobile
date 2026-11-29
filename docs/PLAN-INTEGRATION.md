@@ -148,3 +148,15 @@ l’interface pour l’essai distant réel, puis reprise des copies dans un fil 
 avec contexte borné et provenance. Pas de migration globale, fusion implicite ou
 exécution du modèle sous bail distant dans cette première tranche. Les fils
 existants restent locaux sans action explicite de leur utilisateur.
+
+## Réception réelle de la publication — 29 novembre, soirée UTC
+
+Autorisation Conversations obtenue et vérifiée. Publication réelle, pertes de
+réponse après commit, idempotence, expiration de bail, pagination et arrêt en cas
+d’écriture étrangère passent ; UI HTTPS/pause/reprise/reload qualifiés. L’état
+authorized après pause a été corrigé. Les tests généraux et la voix serveur passent.
+L’étape « autoriser Conversations avant qualification » n’est plus un blocage.
+
+Prochain lot : spécifier l’import/reprise d’une copie dans un fil local avec
+provenance, contexte borné et liaison projet/workspace vérifiée. Les publications
+ne deviennent pas une fusion bidirectionnelle ou une exécution sous bail distant.

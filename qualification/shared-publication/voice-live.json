@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-29T21:54:05.333Z",
+  "passed": true,
+  "syntheticAudio": true,
+  "llmCalls": 0,
+  "checks": {
+    "authenticatedHttps": true,
+    "realWhisperTranscription": true,
+    "knownSyntheticWordsPreserved": true,
+    "wavAndMobileWebmDecoded": true
+  },
+  "available": true,
+  "engine": "Whisper local",
+  "transcripts": [
+    {
+      "mime": "audio/wav",
+      "text": "Bonjour Nora, lit le fichier mission, donne le statut et le code."
+    },
+    {
+      "mime": "audio/webm",
+      "text": "Bonjour Nora, lit le fichier mission, donne le statut et le code."
+    }
+  ],
+  "qaSessionRevoked": true,
+  "fixtureSha256": "5b3551ade1d7a1f55c74c4df4a43fba8326e982e4a67156176200b9f968e858c"
+}

@@ -14,7 +14,7 @@ import { DeviceAccount } from "/opt/nora/web-current/dist/server/modules/account
 import { McpData } from "/opt/nora/web-current/dist/server/modules/remote-data/client.js";
 const account=new DeviceAccount("/var/lib/nora/web/account");await account.init();
 const credential=account.credential("conversations");
-const report={at:new Date().toISOString(),authorizationConfigured:!!credential,authenticatedReadQualified:false,livePublicationQualified:false,modelCalls:0,existingDataModified:false,status:credential?"checking":"authorization_required"};
+const report={at:new Date().toISOString(),authorizationConfigured:!!credential,authenticatedReadQualified:false,writeTestPerformed:false,modelCalls:0,existingDataModified:false,status:credential?"checking":"authorization_required"};
 if(credential){
  try{const data=new McpData(name=>name==="conversations"?credential:null);const page=await data.call("conversations_list",{limit:1});if(!Array.isArray(page.items))throw Error();report.authenticatedReadQualified=true;report.status="read_only_qualified";}
  catch{report.status="access_to_restore";}
