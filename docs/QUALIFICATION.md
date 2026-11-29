@@ -742,3 +742,31 @@ de second harness réel ou de synchronisation des messages revendiqué. Lecture
 mémoire modèle désactivée par défaut, activable dans Connexions ; mutations UI
 uniquement. Conversations reste sans clé sur cette installation, aucun échange
 local poussé implicitement au MCP.
+
+## Publication des conversations — 29 novembre 2026
+
+Spec PUBLICATION-CONVERSATIONS-MCP, auto-revue 2026-11-29-publication-conversations.
+49 tests backend réussis, un groupe SQL ignoré hors URL dédiée ; 15 tests PostgreSQL
+jetables et treize suites navigateur réussis. TypeScript/265 frontières, format,
+builds, trois tests du garde de publication et unités systemd vérifiés. Publication
+par étapes avec identifiants/requêtes figés, pertes de réponse, refus de bail expiré,
+fencing d’un ancien worker, concurrence globale, pause pendant envoi, compte lié,
+consentement et séquence distante étrangère couverts. SDK et HTTP testés avec des
+réponses synthétiques ; aucun appel LLM.
+
+Migration additive 006 appliquée après sauvegarde SQL privée. API, moteur,
+passerelle et interface déployés, 37 routes. Contrôle HTTPS réel : empreintes des
+assets, affichage/lecture de l’overlay sans activer une copie, refus 401 pour invité,
+session QA temporaire révoquée. Les captures de cet overlay ne contiennent aucun
+message utilisateur. Le compte installé n’autorise pas encore Conversations :
+zéro publication activée, zéro job, aucune donnée existante envoyée. **Une publication
+distante réelle n’est donc pas qualifiée** ; autorisation requise dans Connexions,
+puis essai explicitement choisi. Aucune création de clé par un accès administrateur
+ni utilisation d’un credential Mémoire/Projets à sa place.
+
+Preuves : qualification/shared-publication/{summary,connection,deployment}.json,
+qualification/ui/shared-publication et qualification/ui/onde-product/live.json.
+Cette tranche copie les échanges réussis et terminés ; les dates distantes sont
+celles de la publication et le titre/projet est figé à l’activation. Reprise depuis
+un autre harness, import/merge, streaming des réponses et exécution sous bail
+distant restent à développer ; le jalon de continuité reste ouvert.

@@ -4,6 +4,7 @@ const suites = [
   "engine-setup",
   "remote-data",
   "memory",
+  "shared-publication",
   "continuity",
   "conversations",
   "onde",

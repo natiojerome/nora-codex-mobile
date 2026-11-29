@@ -385,6 +385,46 @@ export function buildBrowser(options: {
       },
     );
   }
+  const sharedOwner = () => {
+    const owner = accounts?.state().account?.id;
+    if (!owner) throw new DataFailure("DATA_AUTH_REQUIRED");
+    return owner;
+  };
+  app.get("/ui/sessions/:id/shared", async (req, res) => {
+    const id = z.object({ id: z.uuid() }).parse(req.params).id;
+    z.strictObject({}).parse(req.query);
+    const result = await upstream(
+      "GET",
+      "/v1/sessions/" + id + "/shared?accountId=" + sharedOwner(),
+      undefined,
+      undefined,
+      res,
+    );
+    return result && typeof result === "object"
+      ? {
+          ...result,
+          authorized:
+            accounts?.state().services?.includes("conversations") ?? false,
+        }
+      : result;
+  });
+  app.post("/ui/sessions/:id/shared", (req, res) => {
+    const id = z.object({ id: z.uuid() }).parse(req.params).id;
+    const body = z
+      .strictObject({ enabled: z.boolean(), consent: z.boolean() })
+      .refine((v) => !v.enabled || v.consent)
+      .parse(req.body);
+    const owner = sharedOwner();
+    if (body.enabled && !accounts?.state().services?.includes("conversations"))
+      throw new DataFailure("DATA_CONNECTION_REQUIRED");
+    return upstream(
+      "POST",
+      "/v1/sessions/" + id + "/shared",
+      { ...body, accountId: owner },
+      undefined,
+      res,
+    );
+  });
   app.get("/ui/personas", (req, res) => {
     const query = z
       .strictObject({ sessionId: z.string().uuid().optional() })

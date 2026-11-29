@@ -1,3 +1,5 @@
+import { registerSharedPublication } from "./shared-publication.js";
+import type { SharedConversations } from "../../contracts/shared-conversations.js";
 import { registerPersonas } from "./personas.js";
 import type { Personas } from "../../application/personas.js";
 import type { Mission } from "../../contracts/mission.js";
@@ -41,6 +43,7 @@ export function buildApi(
   missions: Missions,
   options: {
     personas?: Personas;
+    shared?: SharedConversations;
     token: string;
     bodyBytes: number;
     pageSize: number;
@@ -126,6 +129,7 @@ export function buildApi(
       },
     });
   });
+  if (options.shared) registerSharedPublication(app, options.shared);
   if (options.personas) registerPersonas(app, options.personas);
   app.get("/health", async () => {
     await options.health();

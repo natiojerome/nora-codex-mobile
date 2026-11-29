@@ -1,3 +1,5 @@
+import { PostgresSharedConversations } from "../modules/storage/postgres/shared-conversations.js";
+import { SharedPublication } from "../application/shared-publication.js";
 import type {
   DataService,
   ServiceCredential,
@@ -56,6 +58,7 @@ export function composeData(config: Config) {
     workspaces,
     missions,
     personas: new Personas(personaFiles, store),
+    shared: new PostgresSharedConversations(pool),
   };
 }
 export async function composeWorker(config: Config) {
@@ -133,5 +136,15 @@ export async function composeWorker(config: Config) {
     heartbeatMs: config.NORA_HEARTBEAT_MS,
     missionTimeoutMs: config.NORA_MISSION_TIMEOUT_MS,
   });
-  return { ...data, worker };
+  const publication = new SharedPublication(data.shared, async (accountId) => {
+    const binding = await DeviceAccount.binding(
+      path.join(process.env.NORA_WEB_STATE ?? "/var/lib/nora/web", "account"),
+      "conversations",
+    );
+    if (!binding || binding.accountId !== accountId) return null;
+    return new McpData((service) =>
+      service === "conversations" ? binding.credential : null,
+    );
+  });
+  return { ...data, worker, publication };
 }

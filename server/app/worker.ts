@@ -8,8 +8,8 @@ async function main() {
   for (const signal of ["SIGINT", "SIGTERM"])
     process.once(signal, () => shutdown.abort());
   try {
-    await Promise.all(
-      Array.from({ length: config.NORA_CAPACITY }, async () => {
+    await Promise.all([
+      ...Array.from({ length: config.NORA_CAPACITY }, async () => {
         while (!shutdown.signal.aborted) {
           try {
             if (!(await data.worker.once(shutdown.signal)))
@@ -25,7 +25,20 @@ async function main() {
           }
         }
       }),
-    );
+      (async () => {
+        while (!shutdown.signal.aborted) {
+          try {
+            await data.publication.once();
+          } catch {
+            if (!shutdown.signal.aborted)
+              console.error('{"event":"shared_publication_iteration_failed"}');
+          }
+          await delay(2000, undefined, { signal: shutdown.signal }).catch(
+            () => {},
+          );
+        }
+      })(),
+    ]);
   } finally {
     await data.pool.end();
   }

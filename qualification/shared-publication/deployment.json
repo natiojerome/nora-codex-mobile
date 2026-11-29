@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-29T17:18:41.286793+00:00",
+  "passed": true,
+  "api": "/opt/nora/api-releases/20261129T171547044680",
+  "engine": "/opt/nora/engine-releases/20261129T171549246591",
+  "gateway": "/opt/nora/web-releases/20261129T171554408893",
+  "static": "/var/www/nora-ui-releases/20261129T171841140267",
+  "screens": 37,
+  "migration": "006_shared_publication.sql",
+  "privateBackupBeforeMigration": true,
+  "existingConversationsEnabledImplicitly": false,
+  "previousStatic": "/var/www/nora-ui-releases/20261129T171629905166"
+}

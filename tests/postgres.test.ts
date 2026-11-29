@@ -1,3 +1,6 @@
+import { PostgresSharedConversations } from "../server/modules/storage/postgres/shared-conversations.js";
+import { SharedPublication } from "../server/application/shared-publication.js";
+import { DataFailure } from "../server/contracts/remote-data.js";
 import { FilePersonas } from "../server/modules/personas/files.js";
 import { resolvePersona } from "../server/core/personas.js";
 import { writeFile } from "node:fs/promises";
@@ -67,9 +70,208 @@ test(
         "003_durable_conversations.sql",
         "004_project_conversations.sql",
         "005_persona_snapshots.sql",
+        "006_shared_publication.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn",
+        async () => {
+          const shared = new PostgresSharedConversations(pool),
+            account = randomUUID(),
+            sessionId = randomUUID();
+          await store.createSession(sessionId, "one");
+          try {
+            assert.equal(
+              (await shared.read(sessionId, account)).remoteId,
+              null,
+            );
+            await shared.configure(sessionId, account, true);
+            await assert.rejects(() =>
+              shared.configure(sessionId, randomUUID(), true),
+            );
+            await assert.rejects(
+              () => pool.query("DELETE FROM nora_runtime.shared_outbox"),
+              (e: unknown) => (e as { code: string }).code === "42501",
+            );
+            const first = await shared.claim();
+            assert(first);
+            const secondSession = randomUUID();
+            await store.createSession(secondSession, "two");
+            await shared.configure(secondSession, account, true);
+
+            assert.equal(await shared.claim(), null);
+            await shared.configure(secondSession, account, false);
+            await admin.query(
+              "UPDATE nora_runtime.shared_conversations SET lease_until=now()-interval '1 second'",
+            );
+            const restarted = new PostgresSharedConversations(pool),
+              next = await restarted.claim();
+            assert(next);
+            assert.deepEqual(next.job.args, first.job.args);
+            await assert.rejects(() =>
+              shared.advance(first, {
+                kind: "created",
+                remoteId: randomUUID(),
+              }),
+            );
+            const remoteId = randomUUID();
+            await restarted.advance(next, { kind: "created", remoteId });
+            const mission = await service.submit(randomUUID(), {
+              ...defaults,
+              sessionId,
+              prompt: "PRIVATE_SYSTEM_AND_FILE_CONTENT",
+              displayPrompt: "Visible question",
+            });
+            const work = await store.claim("synthetic-publication", 1, 10);
+            assert(work);
+            assert.equal(work.mission.id, mission.id);
+            await store.finish(work, {
+              status: "succeeded",
+              result: "Visible answer",
+            });
+            const receipts = new Map<string, Record<string, unknown>>();
+            let lost = true,
+              expired = true,
+              sequence = 0,
+              users = 0,
+              turns = 0;
+            const data = {
+              status: async () => ({ services: [] }),
+              call: async (method: string, args: Record<string, unknown>) => {
+                const key = args.operationId as string;
+                if (receipts.has(key)) return receipts.get(key)!;
+                let result: Record<string, unknown>;
+                if (method === "conversations_append") {
+                  assert.equal(
+                    (args.message as { content: string }).content,
+                    "Visible question",
+                  );
+                  users++;
+                  result = { sequence: ++sequence };
+                  receipts.set(key, result);
+                  if (lost) {
+                    lost = false;
+                    throw new DataFailure("DATA_OUTCOME_UNKNOWN");
+                  }
+                } else if (method === "conversations_turn_start") {
+                  turns++;
+                  result = { id: randomUUID() };
+                  receipts.set(key, result);
+                } else {
+                  if (expired) {
+                    expired = false;
+                    throw new DataFailure("DATA_LEASE_EXPIRED");
+                  }
+                  result = { message: { sequence: ++sequence } };
+                  receipts.set(key, result);
+                }
+                return result;
+              },
+            };
+            const publication = new SharedPublication(
+              restarted,
+              async (owner) => (owner === account ? data : null),
+            );
+            await publication.once();
+            assert.equal(
+              (await shared.read(sessionId, account)).error,
+              "DATA_OUTCOME_UNKNOWN",
+            );
+            const pending = (
+              await admin.query(
+                "SELECT args FROM nora_runtime.shared_outbox WHERE NOT done",
+              )
+            ).rows[0].args;
+            await admin.query(
+              "UPDATE nora_runtime.shared_conversations SET next_at=now()",
+            );
+            await publication.once();
+            assert.equal(users, 1);
+            assert.equal(
+              (pending.message as { content: string }).content,
+              "Visible question",
+            );
+            await publication.once();
+            await publication.once(); // start, definite expired finish
+            await publication.once();
+            await publication.once(); // new turn, final receipt
+            assert.equal(turns, 2);
+            assert.equal(users, 1);
+            assert.equal((await shared.read(sessionId, account)).published, 1);
+            assert.equal(sequence, 2);
+            assert.equal(await restarted.claim(), null);
+            await shared.configure(sessionId, account, false);
+            assert.equal(
+              (await shared.read(sessionId, account)).enabled,
+              false,
+            );
+            assert.equal(await restarted.claim(), null);
+            assert.equal(
+              (await shared.read(sessionId, account)).remoteId,
+              remoteId,
+            );
+
+            const secondMission = await service.submit(randomUUID(), {
+              ...defaults,
+              sessionId,
+              displayPrompt: "Visible question",
+            });
+            const work2 = await store.claim("synthetic-publication-2", 1, 10);
+            assert(work2);
+            assert.equal(work2.mission.id, secondMission.id);
+            await store.finish(work2, {
+              status: "succeeded",
+              result: "Second answer",
+            });
+            await shared.configure(sessionId, account, true);
+            const flight = await shared.claim();
+            assert(flight);
+            assert.equal(flight.job.method, "conversations_append");
+            await shared.configure(sessionId, account, false);
+            await shared.advance(flight, {
+              kind: "stage",
+              sequence: 3,
+              method: "conversations_turn_start",
+              args: {
+                conversationId: remoteId,
+                operationId: randomUUID(),
+                leaseSeconds: 120,
+              },
+            });
+            assert.equal(await shared.claim(), null);
+            await shared.configure(sessionId, account, true);
+            sequence = 3;
+            await publication.once();
+            await publication.once();
+            assert.equal((await shared.read(sessionId, account)).published, 2);
+            const third = await service.submit(randomUUID(), {
+              ...defaults,
+              sessionId,
+              displayPrompt: "Visible question",
+            });
+            const work3 = await store.claim("synthetic-publication-3", 1, 10);
+            assert(work3);
+            assert.equal(work3.mission.id, third.id);
+            await store.finish(work3, {
+              status: "succeeded",
+              result: "Third answer",
+            });
+            await new SharedPublication(restarted, async () => ({
+              status: data.status,
+              call: async () => ({ sequence: 99 }),
+            })).once();
+            assert.equal(
+              (await shared.read(sessionId, account)).error,
+              "REMOTE_CHANGED",
+            );
+            assert.equal(await shared.claim(), null);
+          } finally {
+            await reset();
+          }
+        },
+      );
+
       await t.test(
         "Project conversations are durable, immutable and paginated by project; worker uses bound directory",
         async () => {

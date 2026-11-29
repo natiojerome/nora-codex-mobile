@@ -10,6 +10,10 @@ import type {
 } from "../../contracts/remote-data.js";
 import { DataFailure } from "../../contracts/remote-data.js";
 const writes = new Set<DataMethod>([
+  "conversations_create",
+  "conversations_append",
+  "conversations_turn_start",
+  "conversations_turn_finish",
   "memory_create",
   "memory_update",
   "memory_forget",
@@ -19,6 +23,11 @@ const writes = new Set<DataMethod>([
   "projects_item_update",
 ]);
 const known = new Set<DataMethod>([
+  "conversations_create",
+  "conversations_get",
+  "conversations_append",
+  "conversations_turn_start",
+  "conversations_turn_finish",
   "memory_search",
   "memory_get",
   "memory_create",
@@ -91,6 +100,7 @@ export class McpData implements RemoteData {
             AbortSignal.timeout(15000),
           ]),
         });
+        if (res.status === 413) throw new DataFailure("DATA_INVALID");
         if (res.status === 401 || res.status === 403)
           throw new DataFailure("DATA_AUTH_REQUIRED");
         return res;
@@ -165,17 +175,21 @@ export class McpData implements RemoteData {
         if (r.isError) {
           const code = (body?.error as { code?: string } | undefined)?.code;
           throw new DataFailure(
-            code === "CONFLICT" || code === "TURN_BUSY"
-              ? "DATA_CONFLICT"
-              : code === "GONE"
-                ? "DATA_GONE"
-                : code === "NOT_FOUND"
-                  ? "DATA_NOT_FOUND"
-                  : code === "INVALID"
-                    ? "DATA_INVALID"
-                    : writes.has(method)
-                      ? "DATA_OUTCOME_UNKNOWN"
-                      : "DATA_UNAVAILABLE",
+            code === "LEASE_EXPIRED"
+              ? "DATA_LEASE_EXPIRED"
+              : code === "ARCHIVED"
+                ? "DATA_ARCHIVED"
+                : code === "CONFLICT" || code === "TURN_BUSY"
+                  ? "DATA_CONFLICT"
+                  : code === "GONE"
+                    ? "DATA_GONE"
+                    : code === "NOT_FOUND"
+                      ? "DATA_NOT_FOUND"
+                      : code === "INVALID"
+                        ? "DATA_INVALID"
+                        : writes.has(method)
+                          ? "DATA_OUTCOME_UNKNOWN"
+                          : "DATA_UNAVAILABLE",
           );
         }
         if (!body || typeof body !== "object" || Array.isArray(body))

@@ -133,3 +133,18 @@ encore de clé sur cette installation. Lot suivant : spec de synchronisation ave
 outbox persistante, correspondance des UUID, baux/renouvellement, ordre des messages,
 reprise sans doublons et consentement explicite. Ne pas confondre mémoire partagée
 et archivage des messages ; aucune migration des fils existants implicite.
+
+## Continuité Conversations — première tranche
+
+Spec [PUBLICATION-CONVERSATIONS-MCP](specs/PUBLICATION-CONVERSATIONS-MCP.md).
+Copie explicite par fil des échanges réussis et terminés vers le MCP : liaison
+UUID/compte persistante, outbox, fencing et publication bornée sans appel LLM.
+Pause/reprise, états réels et lien vers l’historique partagé dans un overlay Onde.
+Les requêtes sont rejouées avec leur reçu après coupure ; le bail distant court
+protège uniquement la publication d’une réponse déjà calculée.
+
+Le jalon de continuité reste ouvert : autorisation Conversations à obtenir dans
+l’interface pour l’essai distant réel, puis reprise des copies dans un fil local
+avec contexte borné et provenance. Pas de migration globale, fusion implicite ou
+exécution du modèle sous bail distant dans cette première tranche. Les fils
+existants restent locaux sans action explicite de leur utilisateur.

@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-29T17:19:42.660441+00:00",
+  "codeAndReadOnlyDeploymentPassed": true,
+  "livePublicationQualified": false,
+  "authorizationRequired": true,
+  "modelCalls": 0,
+  "backendPassed": 49,
+  "postgresPassed": 15,
+  "browserSuitesPassed": 13,
+  "sharedOverlayRetestedAfterFinalCopy": true,
+  "typeAndBoundaries": 265,
+  "privateBackupBeforeMigration": true,
+  "migration": "006_shared_publication.sql",
+  "httpsAssetsAndReadOnlyOverlay": true,
+  "temporaryQaSessionRevoked": true,
+  "existingDataPublished": false,
+  "next": "Authorize Conversations in Nora, then qualify explicit publication; remote-to-local engine resumption remains separate."
+}

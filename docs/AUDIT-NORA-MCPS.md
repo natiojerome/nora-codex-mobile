@@ -140,3 +140,14 @@ source/contexte/confiance, création/édition/oubli et révisions sont raccordé
 Deux outils de lecture disponibles pour Nora après activation explicite ; pas
 écriture modèle, export/import global ou copie SQL locale. Voir la spec
 MEMOIRE-MCP. La continuité des messages en écriture reste à intégrer.
+
+## Publication des conversations — 29 novembre 2026
+
+Nora mobile utilise les contrats Conversations existants pour publier une copie
+par fil après consentement : create, append, turn_start et turn_finish avec reçus
+idempotents, sans modifier le serveur MCP. Compte installé encore sans clé de ce
+service ; contrôle déployé : zéro activation et zéro job. Qualification SDK/SQL/UI
+synthétique et HTTPS en lecture seule, pas de publication distante réelle annoncée.
+Autoriser Conversations dans Connexions avant l’essai choisi. La reprise dans le
+moteur depuis un autre harness et la synchronisation bidirectionnelle restent à
+raccorder. Aucun fil ou credential antérieur migré implicitement.

@@ -392,3 +392,16 @@ navigateur réussis ; Codex sans génération, cycle MCP synthétique nettoyé e
 contrôle HTTPS avec session QA révoquée. Déployé, 37 routes réelles.
 Mémoire et personnalité restent distinctes ; synchronisation Conversations non
 encore raccordée. Contrat docs/specs/MEMOIRE-MCP.md et auto-revue dédiés.
+
+## Conversations MCP — première tranche du 29 novembre 2026
+
+Option « Copie partagée » dans les options d’un fil : consentement, file persistante,
+pause/reprise, compte et UUID liés, reprise idempotente après coupure et baux courts
+pour publier les succès déjà calculés. Aucun LLM lancé par cette file. Les fils
+existants restent locaux sans activation explicite ; instructions natives et traces
+outils non exportées. Dates distantes de publication, pas migration d’historique.
+49 tests backend, 15 PostgreSQL isolés, treize suites UI réussis. API/moteur/web
+déployés après sauvegarde SQL et migration additive 006 ; HTTPS contrôlé en lecture
+seule, session QA révoquée. Clé Conversations actuellement absente : zéro publication,
+écriture MCP réelle non qualifiée jusqu’à autorisation depuis Nora. Reprise d’un
+fil d’un autre harness non encore implémentée. Spec/auto-revue/preuves dédiées.

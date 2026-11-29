@@ -104,6 +104,12 @@ export class DeviceAccount implements AccountAccess {
     folder: string,
     name: "projects" | "conversations" | "memory",
   ) {
+    return (await this.binding(folder, name))?.credential ?? null;
+  }
+  static async binding(
+    folder: string,
+    name: "projects" | "conversations" | "memory",
+  ) {
     const dir = await lstat(folder),
       file = path.join(folder, "installation.json"),
       info = await lstat(file);
@@ -131,7 +137,8 @@ export class DeviceAccount implements AccountAccess {
       url.password
     )
       throw Error("Invalid MCP service URL");
-    return credential;
+    if (!value.account) throw Error("Account binding required");
+    return { accountId: value.account.id, credential };
   }
   private file() {
     return path.join(this.folder, "installation.json");

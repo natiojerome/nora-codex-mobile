@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T17:16:30.594Z",
+  "authorizationConfigured": false,
+  "authenticatedReadQualified": false,
+  "livePublicationQualified": false,
+  "modelCalls": 0,
+  "existingDataModified": false,
+  "status": "authorization_required",
+  "enabledPublications": 0,
+  "outboxJobs": 0
+}

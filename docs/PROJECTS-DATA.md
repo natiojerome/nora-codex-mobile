@@ -107,3 +107,14 @@ les endpoints, permissions, provenance, révisions et issues inconnues. Les
 personnalités restent des fichiers locaux et snapshots de mission ; les souvenirs
 restent des données MCP non fiables, jamais des instructions de personnalité.
 L'historique Conversations reste en lecture seule, sans synchronisation implicite.
+
+## Publication des conversations — 29 novembre
+
+L’option « Copie partagée » d’un fil publie ses échanges réussis et terminés,
+après autorisation du service Conversations et consentement par fil. La liaison
+et les requêtes en attente sont durables dans le runtime local ; données finales
+sur le MCP Conversations indépendant du moteur. Pas de persona/instructions
+natives, événements d’outil ou raisonnement caché exportés. Les dates MCP sont les
+dates de publication ; les originaux locaux restent intacts. Pause conservatrice,
+conflits de séquence arrêtés sans fusion. Reprise d’un autre harness à intégrer
+séparément. Contrat : docs/specs/PUBLICATION-CONVERSATIONS-MCP.md.

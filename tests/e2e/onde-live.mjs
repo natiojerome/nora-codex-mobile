@@ -362,11 +362,36 @@ try {
   }
   await page.keyboard.press("Escape");
   report.checks.liveMemoryReadAndEditorWithoutSave = true;
+  await page.goto(origin + "/conversations/" + proof.sessionId + "/options", {
+    waitUntil: "networkidle",
+  });
+  await page
+    .getByRole("button", { name: "Copie partagée", exact: true })
+    .click();
+  await expect(page.locator("#settings")).toHaveAttribute(
+    "data-overlay",
+    "shared-publication",
+  );
+  await expect(page.getByText(/échange.*publié/)).toBeVisible();
+  await mkdir("qualification/ui/shared-publication", { recursive: true });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.locator("#settings").screenshot({
+    path: "qualification/ui/shared-publication/live-overlay-320.png",
+  });
+  await page.keyboard.press("Escape");
+  report.checks.liveSharedPublicationReadWithoutActivation = true;
   const guest = await browser.newContext();
   expect(
     (await guest.request.get(origin + "/ui/skills?workspace=demo")).status(),
   ).toBe(401);
   expect((await guest.request.get(origin + "/ui/memories")).status()).toBe(401);
+  expect(
+    (
+      await guest.request.get(
+        origin + "/ui/sessions/" + proof.sessionId + "/shared",
+      )
+    ).status(),
+  ).toBe(401);
   await guest.close();
   report.checks.liveNativeSkillsOwnerOnly = true;
   expect(report.blockedWrites).toBe(0);

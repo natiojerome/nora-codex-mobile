@@ -1,4 +1,11 @@
 import {
+  sharedPublicationAction,
+  renderSharedPublication,
+  closeSharedPublication,
+  submitSharedPublication,
+  sharedPublicationConsent,
+} from "./shared-publication.js";
+import {
   prepareMemory,
   memoryAction,
   memoryInput,
@@ -175,6 +182,7 @@ export function render() {
   if (route().id === "S151") renderSkillEditor();
   renderPageOverlay();
   renderProviderOverlay();
+  renderSharedPublication();
   syncNavigation();
   syncComposer();
 }
@@ -194,6 +202,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name.startsWith("shared-")) {
+    void sharedPublicationAction(name, render).catch(error);
+    return;
+  }
   if (name.startsWith("memory-")) {
     void memoryAction(name, target, render).catch(error);
     return;
@@ -234,6 +246,7 @@ document.addEventListener("click", (event) => {
   if (name === "close-panel") {
     closePersonaEditor();
     closeMemory();
+    closeSharedPublication();
     resetSkillEditor();
     closeDataOverlay();
     closePageOverlay();
@@ -330,6 +343,10 @@ document.addEventListener("submit", (event) => {
   event.preventDefault();
   if (form.id === "conversation-model-form") {
     void saveConversationModel(form, render).catch(error);
+    return;
+  }
+  if (form.id === "shared-publication-form") {
+    void submitSharedPublication(render).catch(error);
     return;
   }
   if (form.id.startsWith("memory-")) {
@@ -439,6 +456,7 @@ async function navigate() {
   if (legacyMenu) history.replaceState(history.state, "", href("S003"));
   normalizeLocation();
   const r = route();
+  closeSharedPublication();
   if (!["S021", "S122"].includes(r.id)) stopVoice();
   if (
     state.authenticated &&
@@ -610,6 +628,13 @@ document.addEventListener(
   true,
 );
 document.addEventListener("change", (event) => {
+  if (
+    event.target instanceof HTMLInputElement &&
+    event.target.closest("#shared-publication-form")
+  ) {
+    sharedPublicationConsent(event.target.checked);
+    return;
+  }
   const memoryTarget = event.target;
   if (
     memoryTarget instanceof HTMLSelectElement &&
@@ -735,6 +760,7 @@ root.innerHTML =
 void start();
 
 document.querySelector("#settings")?.addEventListener("cancel", () => {
+  closeSharedPublication();
   closeMemory();
   closeDataOverlay();
   closePageOverlay();
