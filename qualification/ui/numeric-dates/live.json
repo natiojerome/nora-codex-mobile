@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-30T12:17:50.173Z",
+  "passed": true,
+  "deployed": true,
+  "operatorIssuedQaSession": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "checks": {
+    "servedBuildAndAvatarsMatch": true,
+    "numericDatesInlineWithAuthor": true,
+    "liveConversationAndMenuFiveViewports": true,
+    "liveTwelveCharacters": true,
+    "liveProjectConversationEntryAndFilter": true,
+    "readableUrlsDirectRefreshAndDesktop": true,
+    "liveConnectedRoutesAndOverlays": true,
+    "liveSkillPackagePreviewWithoutInstall": true,
+    "livePersonaEditorWithoutSave": true,
+    "liveMemoryReadAndEditorWithoutSave": true,
+    "liveSharedPublicationReadWithoutActivation": true,
+    "liveNativeSkillsOwnerOnly": true
+  },
+  "errors": [],
+  "qaSessionRevoked": true
+}

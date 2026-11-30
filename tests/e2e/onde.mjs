@@ -345,6 +345,24 @@ try {
         mic: rect(".voice-button"),
       };
     });
+    const heads = await page.locator(".message-head").evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const name = el.querySelector("strong").getBoundingClientRect(),
+          time = el.querySelector("time").getBoundingClientRect();
+        return {
+          text: el.querySelector("time").textContent,
+          delta: Math.abs(name.y + name.height / 2 - time.y - time.height / 2),
+          fits: el.scrollWidth <= el.clientWidth + 1,
+          nameWidth: name.width,
+        };
+      }),
+    );
+    for (const head of heads) {
+      expect(head.text).toMatch(/^\d{2}\/\d{2} \d{2}:\d{2}$/);
+      expect(head.delta).toBeLessThan(1);
+      expect(head.fits).toBe(true);
+      expect(head.nameWidth).toBeGreaterThan(0);
+    }
     expect(geometry.title.x).toBe(geometry.author.x);
     expect(geometry.body.x).toBe(geometry.bubble.x + 12);
     expect(geometry.body.w).toBe(geometry.bubble.w - 24);
@@ -611,8 +629,13 @@ try {
   expect(puts.length).toBe(0);
   const readableFolder = "qualification/ui/readability-prompts";
   await mkdir(readableFolder, { recursive: true });
-  const { compactNumber } =
+  const { compactNumber, shortTimestamp } =
     await import("../../apps/web/dist/assets/format.js");
+  expect(shortTimestamp("2026-11-30T22:05:00.000Z", "Indian/Reunion")).toBe(
+    "01/12 02:05",
+  );
+  expect(shortTimestamp("2026-11-30T22:05:00.000Z", "UTC")).toBe("30/11 22:05");
+  expect(shortTimestamp("invalid", "UTC")).toBe("—");
   const normalize = (s) => s.replace(/[\s\u00a0\u202f]+/g, " ");
   for (const [value, expected] of [
     [999, "999"],
@@ -828,6 +851,7 @@ try {
   expect(missions[0].status).toBe("cancelled");
   expect(posts.length).toBe(noRetry);
   report.checks = {
+    numericDatesInlineWithAuthor: true,
     readableFullWidthBubblesAndNoFooterScroll: true,
     compactTokenThresholds: true,
     promptsModalRequiresAuthentication: true,

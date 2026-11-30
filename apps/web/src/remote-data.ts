@@ -8,7 +8,15 @@ import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
 import { route, go, href, type Route } from "./router.js";
 import { esc, notify } from "./ui.js";
-import { frame, link, input, note, empty, stamp } from "./components.js";
+import {
+  frame,
+  link,
+  input,
+  note,
+  empty,
+  stamp,
+  messageDate,
+} from "./components.js";
 import type { Screen } from "./catalog.js";
 import { icon } from "./design-kit.js";
 interface Project {
@@ -389,7 +397,7 @@ export function sharedHistory() {
   if (!state.account?.accountRequired) return "";
   if (!services.some((s) => s.id === "conversations" && s.connected)) return "";
   const id = route().shared;
-  return `<section class="card"><h2>Historique MCP · lecture seule</h2><p>Ces fils partagés sont distincts des conversations exécutées sur cette installation. Leur reprise par le moteur sera raccordée ensuite.</p>${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement…</p>' : ""}${id ? `${link("S019", "Revenir à la liste", "back")}${messages.map((m) => `<article class="data-history-message"><header><strong>${m.role === "assistant" ? "Nora" : m.role === "user" ? "Toi" : esc(m.role)}</strong><small>${esc(stamp(m.createdAt))}</small><button class="iconbutton" data-action="data-copy-message" data-message="${esc(m.id)}" aria-label="Copier le message">${icon("copy", 14)}</button></header><p class="preserve-lines">${esc(m.content)}</p></article>`).join("")}${messageNext !== null ? button("data-more-messages", "Messages suivants") : ""}` : `${threads.length ? threads.map((t) => link("S019", t.title, "book", { shared: t.id })).join("") : empty("Aucune conversation partagée", "Active une copie partagée depuis les options d’une conversation.")}${sharedNext ? button("data-more-threads", "Charger la suite") : ""}`}</section>`;
+  return `<section class="card"><h2>Conversations partagées · lecture seule</h2><p>Ces fils partagés sont distincts des conversations exécutées sur cette installation. Leur reprise par le moteur sera raccordée ensuite.</p>${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement…</p>' : ""}${id ? `${link("S019", "Revenir à la liste", "back")}${messages.map((m) => `<article class="data-history-message"><header><strong>${m.role === "assistant" ? "Nora" : m.role === "user" ? "Toi" : esc(m.role)}</strong><time datetime="${esc(m.createdAt)}" title="${esc(stamp(m.createdAt))}">${esc(messageDate(m.createdAt))}</time><button class="iconbutton" data-action="data-copy-message" data-message="${esc(m.id)}" aria-label="Copier le message">${icon("copy", 14)}</button></header><p class="preserve-lines">${esc(m.content)}</p></article>`).join("")}${messageNext !== null ? button("data-more-messages", "Messages suivants") : ""}` : `${threads.length ? threads.map((t) => link("S019", t.title, "book", { shared: t.id })).join("") : empty("Aucune conversation partagée", "Active une copie partagée depuis les options d’une conversation.")}${sharedNext ? button("data-more-threads", "Charger la suite") : ""}`}</section>`;
 }
 async function create(path: string, body: Record<string, unknown>) {
   let saved = pending();
@@ -666,7 +674,7 @@ export async function submitData(form: HTMLFormElement, render: () => void) {
       connect = false;
       servicesAt = 0;
       await prepareDataRoute(route(), render);
-      notify("Historique MCP connecté.");
+      notify("Conversations partagées connectées.");
     } else if (form.id === "data-project-form") {
       const id = form.dataset.id;
       const p = id

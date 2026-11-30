@@ -99,6 +99,24 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const dates = await page.locator(".message-head").evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const n = el.querySelector("strong").getBoundingClientRect(),
+          t = el.querySelector("time").getBoundingClientRect();
+        return {
+          text: el.querySelector("time").textContent,
+          delta: Math.abs(n.y + n.height / 2 - t.y - t.height / 2),
+          fits: el.scrollWidth <= el.clientWidth + 1,
+        };
+      }),
+    );
+    expect(dates.length).toBeGreaterThan(0);
+    for (const date of dates) {
+      expect(date.text).toMatch(/^\d{2}\/\d{2} \d{2}:\d{2}$/);
+      expect(date.delta).toBeLessThan(1);
+      expect(date.fits).toBe(true);
+    }
+    report.checks.numericDatesInlineWithAuthor = true;
     const compose = await page.locator("#prompt").boundingBox();
     expect(compose.y + compose.height).toBeLessThanOrEqual(height);
     expect(await page.locator(".compose-input button").count()).toBe(0);

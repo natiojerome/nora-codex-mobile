@@ -478,3 +478,10 @@ projet. Un fil personnel peut ensuite être associé à un projet depuis ses opt
 Historique/brouillon conservés, aucun déplacement de fichiers. Association atomique
 refusée pendant un run ou si le fil est déjà lié ailleurs ; reprise native avec
 historique borné dans le workspace cible, anciennes missions inchangées.
+
+### 30 novembre — dates numériques dans les bulles
+Date JJ/MM HH:mm sur la même ligne que le nom, même format pour les copies
+partagées ; fuseau conservé, datetime ISO accessible, date invalide rendue par un
+tiret. Historique MCP renommé Conversations partagées, accès toujours en lecture
+seule. Spec : docs/specs/DATE-COMPACTE-BULLES.md ; auto-revue :
+docs/reviews/2026-11-30-date-bulles.md. Aucun changement de stockage ou de voix.

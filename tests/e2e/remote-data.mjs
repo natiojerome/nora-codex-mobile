@@ -422,6 +422,15 @@ try {
     page.getByText("Texte <script>non exécutable</script>", { exact: true }),
   ).toBeVisible();
   await capture("shared-history");
+  await expect(
+    page.getByRole("heading", {
+      name: "Conversations partagées · lecture seule",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.locator(".data-history-message time").first()).toHaveText(
+    /^\d{2}\/\d{2} \d{2}:\d{2}$/,
+  );
   report.checks.sharedHistoryEscaped = true;
   await page.goto(origin + "/#/S122", { waitUntil: "networkidle" });
   await page

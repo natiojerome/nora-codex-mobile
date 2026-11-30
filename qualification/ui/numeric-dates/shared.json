@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-30T12:17:05.612Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "errors": [],
+  "checks": {
+    "versionConflictPreservesDraft": true,
+    "projectAndGoalWrites": true,
+    "lostCreateReplaysSameReceiptAfterReload": true,
+    "reloadPersistence": true,
+    "secondBrowserReadsServerData": true,
+    "passwordClearedAndNotStored": true,
+    "sharedHistoryEscaped": true,
+    "firstMessageCreatesServerSessionAndKeepsPromptScope": true,
+    "mobileTabletDesktop": true
+  },
+  "screens": [
+    "qualification/ui/onde-product/regression/remote-data/projects-320.png",
+    "qualification/ui/onde-product/regression/remote-data/project-320.png",
+    "qualification/ui/onde-product/regression/remote-data/connections-320.png",
+    "qualification/ui/onde-product/regression/remote-data/shared-history-320.png",
+    "qualification/ui/onde-product/regression/remote-data/first-message-320.png"
+  ]
+}

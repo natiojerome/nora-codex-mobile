@@ -736,13 +736,13 @@ summary {
 }
 .message-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "author actions" "time actions";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "author time actions";
   align-items: center;
   grid-column: 2;
   min-width: 0;
-  min-height: 44px;
-  gap: 0;
+  min-height: 40px;
+  gap: 4px;
 }
 .message-head strong {
   grid-area: author;
@@ -756,7 +756,7 @@ summary {
 .message-head time {
   grid-area: time;
   font-size: 12px;
-  white-space: normal;
+  white-space: nowrap;
   color: var(--muted);
   margin-left: 0;
 }
@@ -1570,7 +1570,7 @@ dialog[open] {
 .data-history-message header strong {
   flex: 1;
 }
-.data-history-message header small {
+.data-history-message header time {
   font-size: 12px;
   color: var(--muted);
 }
@@ -2534,4 +2534,18 @@ svg {
 }
 .thread-project-choice span {
   flex: 1;
+}
+
+.data-history-message header {
+  min-width: 0;
+}
+.data-history-message header strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.data-history-message header time {
+  white-space: nowrap;
+  font-size: 12px;
 }

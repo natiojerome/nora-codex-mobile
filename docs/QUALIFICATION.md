@@ -950,3 +950,20 @@ services sains. Audit HTTPS des 37 routes sur quatre formats, y compris créatio
 en modal sans écrire un fil. Icônes du header mesurées 40 × 40, SVG 20 × 20 et
 footer sans retour à la ligne. Assets identiques au build. Zéro écriture métier,
 préférence ou appel modèle pendant la qualification ; cookie QA révoqué.
+
+### 30 novembre — dates numériques dans les bulles
+Date JJ/MM HH:mm sur la même ligne que le nom, même format pour les copies
+partagées ; fuseau conservé, datetime ISO accessible, date invalide rendue par un
+tiret. Historique MCP renommé Conversations partagées, accès toujours en lecture
+seule. Spec : docs/specs/DATE-COMPACTE-BULLES.md ; auto-revue :
+docs/reviews/2026-11-30-date-bulles.md. Aucun changement de stockage ou de voix.
+
+Check, formatage et build réussis ; 64 tests backend passent (groupe PostgreSQL
+sauté, stockage inchangé). Suites Onde et Données distantes réussies : date
+numérique/alignement mesurés sur les formats du produit, copie partagée vérifiée,
+fuseau UTC/Réunion et passage au jour suivant testés. Capture 320 px relue.
+Preuves : qualification/ui/numeric-dates.
+
+Déployé : assets seuls. Contrôle HTTPS sur cinq formats, dates et alignement
+vérifiés sur les messages réels, assets identiques au build. Zéro appel modèle ou
+écriture métier/préférence ; session QA révoquée. Pas de test sur téléphone physique.

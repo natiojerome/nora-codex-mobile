@@ -69,3 +69,6 @@ La spec docs/specs/COMPACT-ET-PROJET-DU-FIL.md remplace le retour à la ligne de
 métadonnées par une ligne unique (modèle long en ellipse accessible). Icônes du
 header : 40 px, SVG 20 px. Composeur exclusivement dans une conversation ; choix
 projet/personnel en modal avant création, association ultérieure depuis les options.
+
+Les dates des bulles sont maintenant JJ/MM HH:mm, sur la ligne du nom et des
+commandes, selon docs/specs/DATE-COMPACTE-BULLES.md. Les dates des listes ne changent pas.
