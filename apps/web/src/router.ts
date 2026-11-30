@@ -1,6 +1,6 @@
 import { state } from "./state.js";
 import { canonicalId, liveIds, aliases } from "./catalog.js";
-import { paths, matchPath } from "./route-paths.js";
+import { paths, matchPath, promptRouteIds } from "./route-paths.js";
 export interface Route {
   id: string;
   design: boolean;
@@ -95,11 +95,22 @@ export function normalizeLocation() {
 }
 function visit(url: string) {
   if (location.pathname + location.search === url && !location.hash) return;
-  history.pushState(
-    { nora: true, noraFrom: location.pathname + location.search },
-    "",
-    url,
+  const current = location.pathname + location.search;
+  const nextIsPrompt = promptRouteIds.has(
+    matchPath(new URL(url, location.origin).pathname)?.id ?? "",
   );
+  const currentIsPrompt = promptRouteIds.has(route().id);
+  const context = nextIsPrompt
+    ? {
+        noraOverlayOrigin: currentIsPrompt
+          ? history.state?.noraOverlayOrigin
+          : current,
+        noraOverlayDepth: currentIsPrompt
+          ? (history.state?.noraOverlayDepth ?? 0) + 1
+          : 1,
+      }
+    : {};
+  history.pushState({ nora: true, noraFrom: current, ...context }, "", url);
   window.dispatchEvent(new Event("nora-routechange"));
 }
 export function go(
@@ -130,6 +141,41 @@ export function goBack(fallback: string) {
   if (safe.origin !== location.origin || !matchPath(safe.pathname)) return;
   history.replaceState({ nora: true }, "", safe.pathname + safe.search);
   window.dispatchEvent(new Event("nora-routechange"));
+}
+export function closePrompts() {
+  const r = route();
+  const fallback = href(r.session ? "S021" : "S003", { session: r.session });
+  const source = history.state?.noraOverlayOrigin;
+  const depth = history.state?.noraOverlayDepth;
+  if (
+    typeof source === "string" &&
+    Number.isSafeInteger(depth) &&
+    depth > 0 &&
+    depth < history.length
+  ) {
+    const url = new URL(source, location.origin);
+    const parent = matchPath(url.pathname);
+    if (
+      url.origin === location.origin &&
+      parent &&
+      !promptRouteIds.has(parent.id) &&
+      !url.hash
+    ) {
+      history.go(-depth);
+      return;
+    }
+  }
+  history.replaceState({ nora: true }, "", fallback);
+  window.dispatchEvent(new Event("nora-routechange"));
+}
+export function backToPrompts() {
+  const from = history.state?.noraFrom;
+  const parent =
+    typeof from === "string"
+      ? matchPath(new URL(from, location.origin).pathname)
+      : null;
+  if (parent && ["S109", "S113"].includes(parent.id)) goBack(href(parent.id));
+  else go("S109", { session: route().session ?? "" });
 }
 export function initRouter(onNavigate: () => void) {
   window.addEventListener("popstate", onNavigate);

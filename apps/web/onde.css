@@ -20,7 +20,7 @@
 :root {
   color-scheme: light;
   --ink: #173b40;
-  --muted: #687f80;
+  --muted: #526d70;
   --line: #dce8e4;
   --paper: #f2f7f6;
   --accent: #087f79;
@@ -37,7 +37,7 @@
   --radius-surface: 10px;
   --radius-overlay: 16px;
   font:
-    14px Space,
+    16px Space,
     Arial,
     sans-serif;
   color: var(--ink);
@@ -158,7 +158,7 @@ button {
   height: 34px;
 }
 .masthead > span:last-child {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 12px;
 }
@@ -180,7 +180,7 @@ button {
   align-items: center;
   gap: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 4px;
   white-space: nowrap;
   overflow: hidden;
@@ -211,7 +211,7 @@ button {
   gap: 4px;
 }
 .conversation-controls > span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-right: auto;
 }
@@ -229,7 +229,7 @@ button {
 }
 .page-tools .field > span {
   font-weight: 400;
-  font-size: 10px;
+  font-size: 12px;
   margin-bottom: 6px;
 }
 .page-tools form {
@@ -266,25 +266,25 @@ button {
   margin-top: 0;
 }
 .content h2 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.3px;
 }
 .content h3 {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   margin: 24px 0 12px;
 }
 .content p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
 }
 .content > p {
   margin-bottom: 16px;
 }
 .content > .lead {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--muted);
 }
 .card,
@@ -299,13 +299,13 @@ button {
 .card h2,
 .doc h2,
 .empty-state h2 {
-  font-size: 15px;
+  font-size: 16px;
   margin-bottom: 8px;
 }
 .card p,
 .doc p,
 .empty-state p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin: 8px 0;
 }
@@ -335,7 +335,7 @@ button {
   padding: 12px;
   background: white;
   border: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .route-row + .route-row,
@@ -379,13 +379,13 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
 }
 .mission-entry small,
 .conversation-row-copy small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   margin-top: 4px;
 }
@@ -410,7 +410,7 @@ button {
   gap: 8px;
   min-height: 44px;
   padding: 10px 12px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   border-radius: 8px;
   border: 1px solid var(--line);
@@ -448,7 +448,7 @@ button {
   border-radius: 4px;
   background: #e6f0eb;
   color: #436f65;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .badge.bad,
@@ -466,7 +466,7 @@ button {
   border-radius: 8px;
   background: #eaf2ee;
   color: #50726a;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .callout > svg {
@@ -497,16 +497,16 @@ pre {
   padding: 12px;
   background: #f2f7f6;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 code {
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 details {
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 14px;
 }
 summary {
   cursor: pointer;
@@ -520,7 +520,7 @@ summary {
 }
 .field > span {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 8px;
   font-weight: 600;
 }
@@ -545,7 +545,7 @@ summary {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   min-height: 44px;
 }
 .checkrow input,
@@ -565,7 +565,7 @@ summary {
   border: 1px solid var(--line);
   background: white;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .segment button.selected {
   background: var(--accent);
@@ -575,7 +575,7 @@ summary {
 .field-error,
 .account-error,
 .overlay-feedback {
-  font-size: 12px;
+  font-size: 14px;
   color: #9d4636;
   background: #fff0e7;
   border: 1px solid #edd5c4;
@@ -652,7 +652,7 @@ summary {
 .home-welcome p {
   margin-top: 6px;
   color: #50726a;
-  font-size: 13px;
+  font-size: 14px;
 }
 .home-summary {
   display: flex;
@@ -660,11 +660,11 @@ summary {
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .home-summary a {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--accent);
 }
 .home-resume {
@@ -690,7 +690,7 @@ summary {
 .app.has-fab:not(:has(.footer)) .creation-fab {
   bottom: 24px;
 }
-/* Conversation rows share x=72px for authors, text and header title at mobile size. */
+/* Avatar belongs to the header; message and metadata use the full bubble width. */
 .bubble {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
@@ -725,7 +725,7 @@ summary {
   background: #d2e5dc;
   color: #416761;
   border-radius: 50%;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   flex: none;
 }
@@ -735,7 +735,9 @@ summary {
   justify-self: center;
 }
 .message-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "author actions" "time actions";
   align-items: center;
   grid-column: 2;
   min-width: 0;
@@ -743,32 +745,34 @@ summary {
   gap: 0;
 }
 .message-head strong {
-  flex: 1;
+  grid-area: author;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 .message-head time {
-  font-size: 9px;
-  white-space: nowrap;
+  grid-area: time;
+  font-size: 12px;
+  white-space: normal;
   color: var(--muted);
-  margin-left: 4px;
+  margin-left: 0;
 }
 .message-head button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex: none;
   padding: 12px;
   color: var(--muted);
 }
 .message-body {
-  grid-column: 2;
-  font-size: 14px;
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  font-size: 16px;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -778,16 +782,17 @@ summary {
   color: #426963;
 }
 .message-meta {
-  grid-column: 2;
+  grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   min-width: 0;
   padding-top: 12px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
-  overflow-x: auto;
-  white-space: nowrap;
+  overflow: visible;
+  white-space: normal;
 }
 .message-meta > span + span {
   padding-left: 8px;
@@ -799,17 +804,22 @@ summary {
   min-height: 32px;
   padding: 8px;
 }
-.message-meta span[title] {
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex-shrink: 0;
+.message-meta > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.message-meta .message-model {
+  flex: 1 1 110px;
+}
+.message-meta .message-tokens {
+  white-space: nowrap;
 }
 .message-status {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 12px;
 }
@@ -819,7 +829,7 @@ summary {
 }
 .history-restored {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
   margin-bottom: 12px;
   color: var(--muted);
@@ -839,11 +849,11 @@ summary {
 }
 .chat-empty p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 8px;
 }
 .conversation-loading {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -904,7 +914,7 @@ summary {
   max-width: 48%;
   padding: 4px;
   color: var(--accent);
-  font-size: 10px;
+  font-size: 12px;
 }
 .compose-model .engine-model-label {
   overflow: hidden;
@@ -948,7 +958,7 @@ summary {
   align-items: center;
   gap: 6px;
   padding: 4px 6px;
-  font-size: 10px;
+  font-size: 12px;
   border-radius: 4px;
   background: #e6f0eb;
   max-width: 100%;
@@ -958,7 +968,7 @@ summary {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   padding: 8px 12px 0;
   color: var(--accent);
 }
@@ -1004,7 +1014,7 @@ dialog[open] {
 }
 .panel-head h2,
 .navigation-head h2 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   flex: 1;
 }
@@ -1019,7 +1029,7 @@ dialog[open] {
   overscroll-behavior: contain;
 }
 .overlay-body p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--muted);
 }
@@ -1063,12 +1073,12 @@ dialog[open] {
 }
 .quick-prompt strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .quick-prompt small {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   margin-top: 8px;
   color: var(--muted);
@@ -1078,7 +1088,7 @@ dialog[open] {
 }
 .empty-prompts {
   padding: 16px 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .attached-row {
@@ -1087,7 +1097,7 @@ dialog[open] {
   gap: 12px;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
 }
 .attached-row > span {
   flex: 1;
@@ -1096,7 +1106,7 @@ dialog[open] {
 }
 .attached-row small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -1105,7 +1115,7 @@ dialog[open] {
   gap: 16px;
 }
 .menu-groups h3 {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--muted);
   margin: 0 0 6px;
@@ -1123,7 +1133,7 @@ dialog[open] {
   padding: 6px 8px;
   border-radius: 6px;
   background: #f2f7f6;
-  font-size: 11px;
+  font-size: 12px;
 }
 .navigation-grid a > span {
   flex: 1;
@@ -1143,7 +1153,7 @@ dialog[open] {
   border-top: 1px solid var(--line);
   padding: 8px 12px;
   flex: none;
-  font-size: 11px;
+  font-size: 12px;
 }
 .account-name {
   display: flex;
@@ -1166,7 +1176,7 @@ dialog[open] {
   padding: 8px;
 }
 .character-note {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.6;
   margin: 0 0 16px;
@@ -1198,7 +1208,7 @@ dialog[open] {
   height: 64px;
 }
 .character-grid figcaption {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   margin-top: 8px;
 }
@@ -1239,7 +1249,7 @@ dialog[open] {
   margin: 12px 0;
 }
 .onboarding-copy > p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.65;
   margin: 12px 0;
@@ -1273,7 +1283,7 @@ dialog[open] {
 .account-consent,
 .account-hint,
 .account-privacy {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.6;
   margin: 12px 0;
@@ -1293,7 +1303,7 @@ dialog[open] {
   background: #e6f0eb;
   padding: 6px 8px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .account-services svg {
   width: 14px;
@@ -1305,7 +1315,7 @@ dialog[open] {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 24px;
 }
@@ -1315,7 +1325,7 @@ dialog[open] {
   gap: 8px;
   align-items: center;
   margin: 16px 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .engine-provider {
@@ -1336,11 +1346,11 @@ dialog[open] {
 }
 .engine-provider strong {
   display: block;
-  font-size: 14px;
+  font-size: 16px;
 }
 .engine-provider small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
   margin-top: 4px;
@@ -1358,7 +1368,7 @@ dialog[open] {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   margin: 8px 0;
 }
 .engine-summary p > span {
@@ -1402,7 +1412,7 @@ dialog[open] {
   flex-wrap: wrap;
 }
 .model-filters select {
-  font-size: 11px;
+  font-size: 12px;
   width: auto;
   flex: 1;
   min-width: 74px;
@@ -1414,7 +1424,7 @@ dialog[open] {
   gap: 4px;
   align-items: center;
   min-height: 36px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .model-results {
   max-height: 300px;
@@ -1446,14 +1456,14 @@ dialog[open] {
 }
 .model-option strong {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .model-option small {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 6px;
 }
@@ -1465,13 +1475,13 @@ dialog[open] {
   background: #e6f0eb;
 }
 .model-group {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   padding: 8px 12px;
   background: #f2f7f6;
 }
 #model-count {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin: 8px 0;
 }
@@ -1492,17 +1502,17 @@ dialog[open] {
   margin: 12px 0;
 }
 .project-card h2 {
-  font-size: 15px;
+  font-size: 16px;
   margin-top: 8px;
 }
 .project-card p {
   margin: 8px 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .project-card small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--accent);
   border-top: 1px solid var(--line);
   padding-top: 12px;
@@ -1544,7 +1554,7 @@ dialog[open] {
 }
 .mcp-tools small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   margin: 6px 0;
   color: var(--muted);
 }
@@ -1561,7 +1571,7 @@ dialog[open] {
   flex: 1;
 }
 .data-history-message header small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 #notice {
@@ -1577,7 +1587,7 @@ dialog[open] {
   background: var(--ink);
   color: white;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 #notice.visible,
@@ -1601,7 +1611,7 @@ dialog[open] {
   padding: 24px;
   gap: 16px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 #network-progress {
@@ -1635,10 +1645,10 @@ dialog[open] {
   }
 }
 html[data-scale="large"] {
-  font-size: 16px;
+  font-size: 18px;
 }
 html[data-scale="large"] .message-body {
-  font-size: 16px;
+  font-size: 18px;
 }
 html[data-motion="reduced"] *,
 @media-reduced-motion {
@@ -1660,7 +1670,7 @@ html[data-motion="reduced"] *,
     width: 44px;
   }
   .compose-model {
-    font-size: 9px;
+    font-size: 12px;
     gap: 2px;
   }
   .character-grid {
@@ -1701,17 +1711,17 @@ html[data-motion="reduced"] *,
 }
 .default-model-card strong {
   display: block;
-  font-size: 15px;
+  font-size: 16px;
   overflow-wrap: anywhere;
 }
 .default-model-card small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 6px;
 }
 .section-caption {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .provider-connections {
@@ -1736,17 +1746,17 @@ html[data-motion="reduced"] *,
 }
 .provider-connection strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
 }
 .provider-connection small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 6px;
 }
 .provider-connection .button {
   min-height: 36px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .model-card {
   display: block;
@@ -1770,14 +1780,14 @@ html[data-motion="reduced"] *,
   justify-content: space-between;
 }
 .model-card-heading strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .model-card > small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 4px;
   overflow-wrap: anywhere;
@@ -1787,7 +1797,7 @@ html[data-motion="reduced"] *,
   gap: 6px;
   flex-wrap: wrap;
   margin-top: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .model-facts > span + span {
@@ -1815,7 +1825,7 @@ html[data-motion="reduced"] *,
 .account-code small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .account-code strong {
   display: block;
@@ -1830,7 +1840,7 @@ html[data-motion="reduced"] *,
 }
 .panel-head small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-bottom: 4px;
 }
@@ -1843,7 +1853,7 @@ html[data-motion="reduced"] *,
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  font-size: 11px;
+  font-size: 12px;
   flex: none;
   border-bottom: 1px solid var(--line);
 }
@@ -1857,7 +1867,7 @@ html[data-motion="reduced"] *,
   border: 1px solid #d1e2dc;
   border-radius: 6px;
   min-height: 36px;
-  font-size: 13px;
+  font-size: 14px;
   padding: 8px;
 }
 .model-picker #model-catalog {
@@ -1894,13 +1904,13 @@ html[data-motion="reduced"] *,
 }
 .catalog-loading,
 .picker-connect {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   padding: 16px 0;
 }
 .engine-provider em {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 8px;
   font-style: normal;
   color: var(--accent);
@@ -1920,28 +1930,28 @@ html[data-motion="reduced"] *,
   height: 72px;
 }
 .coordinator strong {
-  font-size: 14px;
+  font-size: 16px;
 }
 .coordinator p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: #50726a;
   margin-top: 6px;
 }
 .character-grid small {
-  font-size: 8px;
+  font-size: 12px;
   margin-top: 4px;
   color: var(--muted);
 }
 html[data-scale="large"] .content p {
-  font-size: 15px;
+  font-size: 16px;
 }
 html[data-scale="large"] .button {
-  font-size: 14px;
+  font-size: 16px;
 }
 html[data-scale="large"] .rowmain strong,
 html[data-scale="large"] .conversation-row-copy strong {
-  font-size: 15px;
+  font-size: 16px;
 }
 html[data-scale="large"] .field :is(input, textarea, select) {
   font-size: 18px;
@@ -1956,12 +1966,12 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   margin-bottom: 16px;
 }
 .skills-heading > span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .skills-heading .button {
   min-height: 36px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .skill-row {
   display: flex;
@@ -1989,7 +1999,7 @@ html[data-scale="large"] .field :is(input, textarea, select) {
 }
 .skill-summary strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .skill-summary small {
@@ -1998,7 +2008,7 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   -webkit-line-clamp: 3;
   overflow: hidden;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   margin: 8px 0;
 }
@@ -2027,7 +2037,7 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 12px;
 }
@@ -2059,12 +2069,12 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   gap: 8px;
 }
 .memory-filters .field > span {
-  font-size: 11px;
+  font-size: 12px;
 }
 .memory-filters select {
   width: 100%;
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .memory-grid {
   display: grid;
@@ -2084,25 +2094,25 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   cursor: pointer;
 }
 .memory-card strong {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 .memory-card p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .memory-card small {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.7;
 }
 .memory-labels {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .memory-labels span {
   padding: 3px 7px;
@@ -2112,7 +2122,7 @@ html[data-scale="large"] .field :is(input, textarea, select) {
 .memory-metadata {
   display: grid;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   margin: 16px 0;
 }
 .memory-metadata > div {
@@ -2238,13 +2248,14 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   line-height: 1.5;
 }
 .execution-indicator {
-  font-size: 11px;
-  font-weight: 600;
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  padding: 8px;
   color: var(--accent);
-  padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  min-height: 32px;
 }
 .execution-choices {
   border: 0;
@@ -2283,11 +2294,11 @@ html[data-scale="large"] .field :is(input, textarea, select) {
 }
 .execution-choice strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
 }
 .execution-choice small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
   margin-top: 4px;
@@ -2312,7 +2323,7 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   min-height: 36px;
   padding: 4px 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .conversation-controls .page-back {
@@ -2332,7 +2343,7 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   min-height: 40px;
   padding: 8px;
   color: var(--accent);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -2346,4 +2357,58 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+.message-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.overlay-toolbar {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.overlay-toolbar .field {
+  margin-bottom: 12px;
+}
+.overlay-toolbar .segment {
+  margin: 0;
+}
+.overlay-toolbar .segment button {
+  flex: 1;
+  min-height: 40px;
+}
+#prompt-list {
+  display: grid;
+  gap: 12px;
+}
+#prompt-list .card {
+  margin: 0;
+}
+#prompt-list .card h2 {
+  font-size: 16px;
+}
+#settings[data-overlay="prompt-library"] {
+  width: min(640px, calc(100% - 32px));
+}
+html[data-scale="large"] .message-meta {
+  font-size: 14px;
+}
+
+.prompt-item .flex > h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prompt-item p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message-meta.long-model .message-model {
+  flex-basis: 100%;
+  order: 2;
+  padding-left: 0;
+  border-left: 0;
 }

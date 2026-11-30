@@ -418,9 +418,15 @@ try {
   ]) {
     const result = await page.goto(origin + path);
     expect(result.status()).toBe(200);
-    await expect(
-      page.locator('[data-screen="' + id + '"]').first(),
-    ).toBeVisible();
+    if (id === "S109") {
+      await expect(
+        page.locator('#settings[data-overlay="prompt-library"]'),
+      ).toBeVisible();
+      await expect(page.locator('[data-screen="S003"]')).toBeVisible();
+    } else
+      await expect(
+        page.locator('[data-screen="' + id + '"]').first(),
+      ).toBeVisible();
     expect(new URL(page.url()).hash).toBe("");
   }
   await page.goto(origin + "/agents");

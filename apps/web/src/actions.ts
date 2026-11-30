@@ -11,7 +11,6 @@ import {
   rememberConversation,
   createConversation,
   switchDraft,
-  lastConversation,
   readSession,
 } from "./conversations.js";
 import { resetData } from "./remote-data.js";
@@ -20,7 +19,7 @@ import { loadEngine, resetEngine } from "./engine-setup.js";
 import { resetAccountFlow, sessionState } from "./account.js";
 import { request, ApiError, type Mission, type Page } from "./api.js";
 import { state, type Capabilities, type Event } from "./state.js";
-import { go, route, goBack, href } from "./router.js";
+import { go, route, closePrompts, backToPrompts } from "./router.js";
 import {
   preferences,
   title,
@@ -498,17 +497,19 @@ export async function perform(
     case "insert-prompt": {
       const p = prompts().find((x) => x.id === el.dataset.prompt);
       if (p) {
-        if (!state.session) {
-          const id = lastConversation();
-          switchDraft(
-            id ? (await readSession(id)).id : (await createConversation()).id,
-          );
+        if (!route().session) {
+          state.globalDraft =
+            (state.globalDraft ? state.globalDraft + "\n\n" : "") + p.body;
+          sessionStorage.setItem("nora-global-draft", state.globalDraft);
+          closePanel();
+          closePrompts();
+        } else {
+          state.draft = (state.draft ? state.draft + "\n\n" : "") + p.body;
+          sessionStorage.setItem("nora-draft", state.draft);
+          sessionStorage.setItem("nora-draft:" + route().session, state.draft);
+          closePanel();
+          go("S021", { session: route().session });
         }
-        state.draft = (state.draft ? state.draft + "\n\n" : "") + p.body;
-        sessionStorage.setItem("nora-draft", state.draft);
-        if (state.session)
-          sessionStorage.setItem("nora-draft:" + state.session, state.draft);
-        go("S021", { session: state.session });
         notify("Prompt inséré. Rien n’a été envoyé.");
       }
       return;
@@ -529,7 +530,7 @@ export async function perform(
       if (el.dataset.prompt) {
         removePrompt(el.dataset.prompt);
         closePanel();
-        goBack(href("S109"));
+        backToPrompts();
         notify("Prompt supprimé sur cet appareil.");
       }
       return;
@@ -603,22 +604,29 @@ export async function submitForm(form: HTMLFormElement, render: () => void) {
     if (!name || !body) throw Error("Un nom et un contenu sont nécessaires.");
     const scope =
       data.get("scope") === "conversation" ? "conversation" : "personal";
-    if (scope === "conversation" && !state.session)
-      switchDraft((await createConversation()).id);
+    const previous = prompts().find((p) => p.id === form.dataset.prompt);
+    const scopedSession =
+      scope === "conversation"
+        ? previous?.scope === "conversation"
+          ? previous.sessionId
+          : route().session
+        : undefined;
+    if (scope === "conversation" && !scopedSession)
+      throw Error("Ouvre une conversation pour cette portée.");
     savePrompt({
       id: form.dataset.prompt || crypto.randomUUID(),
       name: name.slice(0, 120),
       body: body.slice(0, 16000),
       usage: data.get("usage") === "active" ? "active" : "insert",
       scope,
-      sessionId: scope === "conversation" ? state.session : undefined,
+      sessionId: scopedSession,
       active: data.get("usage") === "active",
       updatedAt: new Date().toISOString(),
     });
     state.promptTab = data.get("usage") === "active" ? "active" : "insert";
     notify("Prompt enregistré sur cet appareil.");
     closePanel();
-    goBack(href("S109"));
+    backToPrompts();
   } else if (form.id === "preferences-form") {
     savePreferences({
       ...preferences(),

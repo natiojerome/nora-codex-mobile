@@ -35,7 +35,7 @@ export function quickPrompts(global: boolean) {
   showOverlay(
     "quick-prompts",
     "Prompts rapides",
-    `<label class="quick-search field"><span>Rechercher</span><input id="quick-prompt-search" type="search" placeholder="Nom ou contenu du prompt" autocomplete="off"></label><div class="quick-prompts">${items.length ? items.map((p) => `<button type="button" class="quick-prompt" data-action="quick-prompt-insert" data-prompt="${p.id}"><strong>${esc(p.name)}</strong><small>${esc(p.body)}</small></button>`).join("") : '<p class="empty-prompts">Aucun prompt à insérer. Ajoute tes raccourcis dans la bibliothèque.</p>'}</div><a class="button soft" href="${href("S109")}" data-action="quick-prompt-manage">Gérer les prompts</a>`,
+    `<label class="quick-search field"><span>Rechercher</span><input id="quick-prompt-search" type="search" placeholder="Nom ou contenu du prompt" autocomplete="off"></label><div class="quick-prompts">${items.length ? items.map((p) => `<button type="button" class="quick-prompt" data-action="quick-prompt-insert" data-prompt="${p.id}"><strong>${esc(p.name)}</strong><small>${esc(p.body)}</small></button>`).join("") : '<p class="empty-prompts">Aucun prompt à insérer. Ajoute tes raccourcis dans la bibliothèque.</p>'}</div><a class="button soft" href="${href("S109")}" data-action="quick-prompt-manage" data-global="${global}">Gérer les prompts</a>`,
   );
 }
 export function filterQuickPrompts(query: string) {

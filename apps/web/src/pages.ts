@@ -1,3 +1,5 @@
+import { promptList, promptForm, applyPromptFilter } from "./prompts.js";
+import { promptRouteIds } from "./route-paths.js";
 import { executionSummary } from "./execution.js";
 import { memoryPage } from "./memory.js";
 import { personasPage } from "./personas.js";
@@ -12,7 +14,7 @@ import {
 import { dataPage, dataRoute, sharedHistory } from "./remote-data.js";
 import { type Screen } from "./catalog.js";
 import { state } from "./state.js";
-import { route, href, goBack } from "./router.js";
+import { route, href, goBack, closePrompts } from "./router.js";
 import { prompts, preferences, archived } from "./store.js";
 import { esc, statuses } from "./ui.js";
 import { icon } from "./design-kit.js";
@@ -31,41 +33,6 @@ import {
   stamp,
   busy,
 } from "./components.js";
-const localNote = () =>
-  note("Les préférences et prompts sont enregistrés sur cet appareil.");
-function promptList(currentOnly = false) {
-  const items = prompts().filter(
-    (p) =>
-      p.usage === state.promptTab &&
-      (!currentOnly ||
-        p.scope !== "conversation" ||
-        p.sessionId === state.session),
-  );
-  return (
-    localNote() +
-    `<div class="segment"><button data-action="prompt-tab" data-tab="insert" class="${state.promptTab === "insert" ? "selected" : ""}">À insérer</button><button data-action="prompt-tab" data-tab="active" class="${state.promptTab === "active" ? "selected" : ""}">Pour la conversation</button></div><label class="field"><span>Rechercher un prompt</span><input id="prompt-search" type="search"></label>` +
-    (items.length
-      ? `<div id="prompt-list">${items.map((p) => `<section class="card prompt-item" data-name="${esc(p.name.toLowerCase())}"><div class="flex between"><h2>${esc(p.name)}</h2><a class="iconbutton" aria-label="Modifier le prompt" href="${href("S111", { prompt: p.id })}">${icon("pen", 18)}</a></div><p>${esc(p.body.slice(0, 180))}</p><span class="badge">${p.usage === "insert" ? "À insérer" : "Pour la conversation"}</span><div class="actions">${p.usage === "insert" ? `<button class="button primary" data-action="insert-prompt" data-prompt="${p.id}">Insérer</button>` : `<button class="button soft" data-action="toggle-prompt" data-prompt="${p.id}">${p.active ? "Désactiver" : "Activer"}</button>`}</div></section>`).join("")}</div>`
-      : empty(
-          "Aucun prompt enregistré",
-          "Crée un prompt, puis insère-le dans le brouillon ou active-le pour une conversation.",
-        ))
-  );
-}
-function promptForm(edit: boolean) {
-  const p = edit ? prompts().find((x) => x.id === route().prompt) : undefined;
-  if (edit && !p)
-    return (
-      empty(
-        "Choisis un prompt à modifier",
-        "Ouvre la bibliothèque de prompts.",
-      ) + link("S109", "Prompts", "file")
-    );
-  return (
-    localNote() +
-    `<form id="prompt-form" data-prompt="${esc(p?.id ?? "")}">${input("name", "Nom du prompt", p?.name ?? "", "text", true)}${input("body", "Contenu du prompt", p?.body ?? "", "textarea", true)}<label class="field"><span>Usage</span><select name="usage"><option value="insert" ${p?.usage !== "active" ? "selected" : ""}>À insérer dans le brouillon</option><option value="active" ${p?.usage === "active" ? "selected" : ""}>Pour la conversation</option></select></label><label class="field"><span>Portée</span><select name="scope"><option value="personal" ${p?.scope !== "conversation" ? "selected" : ""}>Mes conversations sur cet appareil</option><option value="conversation" ${p?.scope === "conversation" ? "selected" : ""}>Cette conversation uniquement</option></select></label><button type="submit" class="button primary">Enregistrer le prompt</button>${p ? `<button type="button" class="button text" data-action="delete-prompt" data-prompt="${p.id}">Supprimer</button>` : ""}</form>`
-  );
-}
 function conversation() {
   const problem = historyErrors.get(state.session ?? "");
   if (problem)
@@ -330,17 +297,60 @@ export function actual(meta: Screen): string | null {
 
 export function closePageOverlay() {
   const id = route().id;
-  if (["S110", "S111"].includes(id)) goBack(href("S109"));
+  if (promptRouteIds.has(id)) closePrompts();
   else if (["S115", "S116", "S128"].includes(id))
     goBack(href("S021", { session: state.session }));
 }
 export function renderPageOverlay() {
   const r = route();
-  if (["S110", "S111"].includes(r.id)) {
+  if (promptRouteIds.has(r.id) && !state.authenticated) {
+    if (
+      ["prompt-library", "prompt-preview", "prompt"].includes(
+        overlayKind() ?? "",
+      )
+    )
+      closeOverlay();
+    return;
+  }
+  if (["S109", "S113"].includes(r.id)) {
+    const template = document.createElement("template");
+    template.innerHTML = promptList(r.id === "S113");
+    const search = template.content.querySelector("label:has(#prompt-search)");
+    const tabs = template.content.querySelector(".segment");
+    const toolbar = (search?.outerHTML ?? "") + (tabs?.outerHTML ?? "");
+    search?.remove();
+    tabs?.remove();
+    showOverlay("prompt-library", "Prompts", template.innerHTML, {
+      tools: `<a class="iconbutton" href="${href("S110", { session: r.session ?? "" })}" aria-label="Créer un prompt">${icon("plus", 20)}</a>`,
+      toolbar,
+    });
+    applyPromptFilter();
+  } else if (["S110", "S111"].includes(r.id)) {
     showOverlay(
       "prompt",
       r.id === "S110" ? "Nouveau prompt" : "Modifier le prompt",
       promptForm(r.id === "S111"),
+      {
+        leading: `<button class="iconbutton" data-action="prompt-library-back" aria-label="Retour aux prompts">${icon("back", 20)}</button>`,
+      },
+    );
+  } else if (r.id === "S112") {
+    const p = prompts().find((x) => x.id === r.prompt);
+    showOverlay(
+      "prompt-preview",
+      p?.name ?? "Prompt",
+      p
+        ? `<article class="doc preserve-lines">${esc(p.body)}</article>`
+        : empty(
+            "Prompt introuvable",
+            "Ouvre la bibliothèque pour choisir un prompt.",
+          ),
+      {
+        leading: `<button class="iconbutton" data-action="prompt-library-back" aria-label="Retour aux prompts">${icon("back", 20)}</button>`,
+        footer: p
+          ? `<button class="button primary" data-action="insert-prompt" data-prompt="${p.id}">Insérer dans le brouillon</button>`
+          : "",
+      },
     );
   } else if (r.id === "S115") {
     showOverlay(
@@ -356,9 +366,13 @@ export function renderPageOverlay() {
       `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Copie partagée", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages chargés", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
     );
   } else if (
-    ["prompt", "attachments", "conversation-settings"].includes(
-      overlayKind() ?? "",
-    )
+    [
+      "prompt-library",
+      "prompt-preview",
+      "prompt",
+      "attachments",
+      "conversation-settings",
+    ].includes(overlayKind() ?? "")
   )
     closeOverlay();
 }

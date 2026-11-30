@@ -14,7 +14,17 @@ export function closeOverlay() {
     dialog.className = "";
   }
 }
-export function showOverlay(kind: string, title: string, content: string) {
+export function showOverlay(
+  kind: string,
+  title: string,
+  content: string,
+  options: {
+    leading?: string;
+    tools?: string;
+    toolbar?: string;
+    footer?: string;
+  } = {},
+) {
   const dialog = document.querySelector<HTMLDialogElement>("#settings")!;
   const template = document.createElement("template");
   template.innerHTML = content;
@@ -22,13 +32,13 @@ export function showOverlay(kind: string, title: string, content: string) {
   const submit = form?.querySelector<HTMLButtonElement>(
     'button.primary:not([type="button"])',
   );
-  let footer = "";
+  let footer = options.footer ?? "";
   if (submit && form) {
     submit.setAttribute("form", form.id);
     footer = submit.outerHTML;
     submit.remove();
   }
-  const html = `<header class="panel-head"><h2>${esc(title)}</h2><button type="button" class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></header><div class="overlay-body">${template.innerHTML}</div>${footer ? `<footer class="overlay-actions">${footer}</footer>` : ""}`;
+  const html = `<header class="panel-head">${options.leading ?? ""}<h2>${esc(title)}</h2>${options.tools ?? ""}<button type="button" class="iconbutton" data-action="close-panel" aria-label="Fermer">${icon("close", 20)}</button></header>${options.toolbar ? `<div class="overlay-toolbar">${options.toolbar}</div>` : ""}<div class="overlay-body">${template.innerHTML}</div>${footer ? `<footer class="overlay-actions">${footer}</footer>` : ""}`;
   if (dialog.dataset.overlay === kind && dialog.open) applyHtml(dialog, html);
   else {
     dialog.className = "work-overlay";

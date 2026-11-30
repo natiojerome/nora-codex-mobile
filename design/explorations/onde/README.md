@@ -56,3 +56,10 @@ La référence initiale reste conservée ici. Les corrections de navigation,
 d’espacement et les contrôles d’exécution du 30 novembre sont documentés dans
 [la spec opérationnelle](../../../docs/specs/YOLO-ET-NAVIGATION.md) ; captures
 HTML/CSS dans qualification/ui/execution-navigation.
+
+### Ajustements produit — 30 novembre 2026
+Référence actuelle : docs/specs/LISIBILITE-ET-PROMPTS-MODAL.md. Conserver Onde ;
+mode du fil en pictogramme, prompts en dialog, texte principal 16 px et métadonnées
+12 px minimum. Avatar dans l’en-tête uniquement ; corps/footer pleine largeur.
+Footer repliable sans scroll, modèle long sur ligne dédiée, tokens k/m. Les
+maquettes historiques ne constituent pas un fallback du produit.

@@ -2,6 +2,7 @@ import { request } from "./api.js";
 import { details } from "./conversations.js";
 import { state } from "./state.js";
 import { showOverlay, closeOverlay } from "./overlays.js";
+import { icon } from "./design-kit.js";
 import { esc, notify } from "./ui.js";
 export type ExecutionPolicy = "read-only" | "workspace-write" | "yolo";
 interface Preferences {
@@ -35,13 +36,30 @@ export async function loadExecution(force = false) {
   document
     .querySelectorAll<HTMLElement>(".execution-indicator")
     .forEach((node) => {
-      node.textContent = executionLabel();
+      node.innerHTML = executionIcon();
+      node.setAttribute("title", executionLabel());
+      node.setAttribute("aria-label", "Mode d’exécution : " + executionLabel());
     });
 }
 export function executionLabel() {
   const policy = state.session ? details.get(state.session)?.policy : null;
   const effective = policy ?? preferences?.defaultPolicy;
   return effective ? policyLabels[effective] : "Mode à vérifier";
+}
+export function executionIcon() {
+  const policy =
+    (state.session ? details.get(state.session)?.policy : null) ??
+    preferences?.defaultPolicy;
+  return icon(
+    policy === "yolo"
+      ? "bolt"
+      : policy === "workspace-write"
+        ? "folder-write"
+        : policy === "read-only"
+          ? "eye"
+          : "shield",
+    20,
+  );
 }
 export function executionSummary() {
   return preferences

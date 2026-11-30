@@ -911,3 +911,19 @@ utilisateur modifiée par la qualification ; services sains. Voix conservée.
 Spec : [YOLO et navigation](specs/YOLO-ET-NAVIGATION.md). Auto-revue :
 [30 novembre](reviews/2026-11-30-yolo-navigation.md). Preuves et captures :
 qualification/ui/execution-navigation et qualification/native/execution-protocol.json.
+
+### 30 novembre — lisibilité et prompts en modal
+Bouton du mode d’exécution en icône accessible ; prompts en dialog sur la vue
+courante, recherche et onglets fixes, édition et insertion sans perdre le fil ni
+les brouillons. Insertion globale sans création de conversation. Typographie
+principale 16 px (18 en grands textes), métadonnées 12 px minimum. Corps/footer
+sur toute la largeur sous l’avatar ; footer sans scroll, noms longs repliables,
+tokens compacts k/m avec valeur exacte disponible.
+64 tests backend réussis ; pas de migration/stockage modifié. 14 suites navigateur
+sur la refonte puis Onde ciblée sur les derniers ajustements. Preuves dédiées :
+qualification/ui/readability-prompts. Spec : specs/LISIBILITE-ET-PROMPTS-MODAL.md ;
+auto-revue : reviews/2026-11-30-lisibilite-prompts.md. Voix et permissions conservées.
+
+Contrôle HTTPS après publication : 36 routes sur quatre largeurs, assets servis
+identiques au build, zéro écriture métier/préférence ni appel modèle ; session QA
+révoquée. Déploiement statique atomique, sans redémarrage API/worker/voix.

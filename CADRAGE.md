@@ -462,3 +462,10 @@ réglages/bibliothèques ; composeur complet dans QG/projets/conversations.
 64 backend, 18 PostgreSQL, 14 suites UI et contrôles natifs qualifiés ; 36 vues
 HTTPS sur quatre largeurs, preuves dans qualification/ui/execution-navigation.
 Voix laissée en l’état à la demande de Jérôme.
+
+### 30 novembre — lisibilité du chat et bibliothèque modale
+Mode d’exécution en icône ; prompts en overlay avec recherche/onglets fixes et
+retour au contexte d’origine. Textes agrandis, corps des bulles sur toute la largeur
+sous l’avatar, métadonnées sans scroll et tokens abrégés k/m. CRUD, portée,
+brouillons, liens directs et géométrie mobile/tablette/desktop testés. Assets seuls,
+aucun changement des permissions ni du fonctionnement vocal.

@@ -1,6 +1,9 @@
 import { icon as baseIcon, iconNames as baseNames } from "./icons.js";
 export { brand } from "./identity.js";
 const paths: Record<string, string> = {
+  "folder-write": "M3 7V5h6l2 2h10v7M3 7v12h8m3-1 5-5 2 2-5 5h-2Z",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+  bolt: "m13 2-9 12h7l-1 8 10-13h-7Z",
   back: "M19 12H5m6-6-6 6 6 6",
   shield: "m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6Zm-4 9 3 3 5-6",
   memory:

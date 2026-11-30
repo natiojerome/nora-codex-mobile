@@ -1,3 +1,4 @@
+import { executionLabel } from "./execution.js";
 import { navigation } from "./catalog.js";
 import { conversations, details, selection } from "./conversations.js";
 import { state } from "./state.js";
@@ -28,7 +29,7 @@ export function desktopNavigation() {
         `<section><h2>${name}</h2>${ids
           .map((id) => {
             const entry = navigation.find((n) => n[0] === id)!;
-            return `<a href="${href(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(entry[2], 18)}<span>${esc(id === "S055" ? "Fournisseurs et modèles" : entry[1])}</span></a>`;
+            return `<a href="${href(id, id === "S109" ? { session: route().session ?? "" } : {})}" ${id === active ? 'aria-current="page"' : ""}>${icon(entry[2], 18)}<span>${esc(id === "S055" ? "Fournisseurs et modèles" : entry[1])}</span></a>`;
           })
           .join("")}</section>`,
     )
@@ -52,5 +53,5 @@ export function desktopContext() {
         : chosen?.provider === "openrouter"
           ? "OpenRouter"
           : "Non communiqué";
-  return `<aside class="desktop-context" aria-label="Contexte de la conversation"><h2>Dans ce fil</h2>${session?.project ? `<section><h3>Projet</h3><a href="${href("S009", { project: session.project.id })}">${icon("folder", 16)}${esc(session.project.name)}</a></section>` : ""}<section><h3>Moteur</h3><dl><dt>Fournisseur</dt><dd>${provider}</dd><dt>Modèle</dt><dd>${esc(chosen?.model ?? "Non communiqué")}</dd>${chosen?.effort ? `<dt>Raisonnement</dt><dd>${esc(chosen.effort)}</dd>` : ""}</dl><button class="button soft" data-action="model-open">${icon("cpu", 16)}Changer le modèle</button></section><section><h3>Suivi</h3><p>${items.length} demande${items.length > 1 ? "s" : ""} chargée${items.length > 1 ? "s" : ""}</p>${last ? `<span class="badge">${esc(statuses[last.status] ?? last.status)}</span><a href="${href("S039", { mission: last.id, session: state.session })}">${icon("activity", 16)}Dernière demande</a>` : ""}</section><section><h3>Ressources</h3><a href="${href("S113")}">${icon("spark", 16)}Prompts du fil</a><a href="${href("S115")}">${icon("attach", 16)}Pièces jointes${state.attachments.length ? " · " + state.attachments.length : ""}</a><a href="${href("S116")}">${icon("sliders", 16)}Options de la conversation</a></section>${session ? '<p class="desktop-policy">Exécution en lecture seule.</p>' : ""}</aside>`;
+  return `<aside class="desktop-context" aria-label="Contexte de la conversation"><h2>Dans ce fil</h2>${session?.project ? `<section><h3>Projet</h3><a href="${href("S009", { project: session.project.id })}">${icon("folder", 16)}${esc(session.project.name)}</a></section>` : ""}<section><h3>Moteur</h3><dl><dt>Fournisseur</dt><dd>${provider}</dd><dt>Modèle</dt><dd>${esc(chosen?.model ?? "Non communiqué")}</dd>${chosen?.effort ? `<dt>Raisonnement</dt><dd>${esc(chosen.effort)}</dd>` : ""}</dl><button class="button soft" data-action="model-open">${icon("cpu", 16)}Changer le modèle</button></section><section><h3>Suivi</h3><p>${items.length} demande${items.length > 1 ? "s" : ""} chargée${items.length > 1 ? "s" : ""}</p>${last ? `<span class="badge">${esc(statuses[last.status] ?? last.status)}</span><a href="${href("S039", { mission: last.id, session: state.session })}">${icon("activity", 16)}Dernière demande</a>` : ""}</section><section><h3>Ressources</h3><a href="${href("S113")}">${icon("spark", 16)}Prompts du fil</a><a href="${href("S115")}">${icon("attach", 16)}Pièces jointes${state.attachments.length ? " · " + state.attachments.length : ""}</a><a href="${href("S116")}">${icon("sliders", 16)}Options de la conversation</a></section>${session ? `<p class="desktop-policy">Mode : ${esc(executionLabel())}</p>` : ""}</aside>`;
 }

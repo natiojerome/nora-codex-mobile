@@ -1,3 +1,5 @@
+import { promptRouteIds } from "./route-paths.js";
+import { filterPrompts } from "./prompts.js";
 import {
   openExecutionRecovery,
   submitExecutionRecovery,
@@ -94,6 +96,8 @@ import {
   route,
   go,
   goBack,
+  backToPrompts,
+  closePrompts,
   href,
   normalizeLocation,
   initRouter,
@@ -186,6 +190,13 @@ function renderPage() {
     applyHtml(onboarding());
     return;
   }
+  if (state.authenticated && promptRouteIds.has(r.id)) {
+    if (!root.querySelector(".app.actual")) {
+      const background = actual(screenById(r.session ? "S021" : "S003")!);
+      if (background) applyHtml(background);
+    }
+    return;
+  }
   const meta = screenById(r.id)!;
   document.title = meta.title + " · Nora";
   const oldContent = root.querySelector<HTMLElement>(".content");
@@ -229,6 +240,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name === "prompt-library-back") {
+    backToPrompts();
+    return;
+  }
   if (name === "review-effects") {
     void openExecutionRecovery(target.dataset.mission ?? "").catch(error);
     return;
@@ -271,7 +286,9 @@ document.addEventListener("click", (event) => {
   }
   if (name === "quick-prompt-manage") {
     document.querySelector<HTMLDialogElement>("#settings")?.close();
-    go("S109");
+    go("S109", {
+      session: target.dataset.global === "true" ? "" : state.session,
+    });
     return;
   }
   if (name === "menu-open") {
@@ -284,6 +301,11 @@ document.addEventListener("click", (event) => {
   }
   if (name === "conversation-retry") {
     void navigate().catch(error);
+    return;
+  }
+  if (name === "close-panel" && promptRouteIds.has(route().id)) {
+    closeOverlay();
+    closePrompts();
     return;
   }
   if (name === "close-panel") {
@@ -455,6 +477,10 @@ document.addEventListener("input", (event) => {
     skillEditorInput(el);
     return;
   }
+  if (el.id === "prompt-search") {
+    filterPrompts(el.value);
+    return;
+  }
   if (el.id === "skill-search") {
     filterSkills(el.value);
     return;
@@ -501,6 +527,8 @@ document.addEventListener("input", (event) => {
   }
 });
 let navigationGeneration = 0;
+let navigatingPrompt = false;
+let promptBackdropScroll: number | undefined;
 async function navigate() {
   const ticket = ++navigationGeneration;
   if (!catalog.length) return;
@@ -508,6 +536,13 @@ async function navigate() {
   if (legacyMenu) history.replaceState(history.state, "", href("S003"));
   normalizeLocation();
   const r = route();
+  const inPrompts = promptRouteIds.has(r.id);
+  if (inPrompts && !navigatingPrompt)
+    promptBackdropScroll = root.querySelector(".content")?.scrollTop;
+  const restoredScroll =
+    !inPrompts && navigatingPrompt ? promptBackdropScroll : undefined;
+  navigatingPrompt = inPrompts;
+  if (!inPrompts) promptBackdropScroll = undefined;
   closeSharedPublication();
   closeExecution();
   if (
@@ -602,6 +637,8 @@ async function navigate() {
   await preparePersonas(r.id, render);
   if (r.mission) state.selectedMission = r.mission;
   render();
+  if (restoredScroll !== undefined)
+    root.querySelector(".content")?.scrollTo(0, restoredScroll);
   if (
     state.authenticated &&
     ["S021", "S122"].includes(r.id) &&
@@ -616,7 +653,10 @@ async function navigate() {
         render();
         root
           .querySelector(".content")
-          ?.scrollTo(0, root.querySelector(".content")!.scrollHeight);
+          ?.scrollTo(
+            0,
+            restoredScroll ?? root.querySelector(".content")!.scrollHeight,
+          );
       }
     } catch (e) {
       error(e);

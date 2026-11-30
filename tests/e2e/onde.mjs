@@ -211,7 +211,13 @@ async function backend(r) {
     }
     return send(mission);
   }
-  if (p.endsWith("/events")) return send({ items: [], nextAfter: null });
+  if (p.endsWith("/events"))
+    return send({
+      items: [
+        { sequence: 1, kind: "engine.usage", data: { totalTokens: 1234567 } },
+      ],
+      nextAfter: null,
+    });
   return send({ error: { code: "NOT_FOUND" } }, 404);
 }
 const folder = "qualification/ui/onde-product";
@@ -339,8 +345,10 @@ try {
         mic: rect(".voice-button"),
       };
     });
-    expect(geometry.title.x).toBe(geometry.body.x);
-    expect(geometry.author.x).toBe(geometry.body.x);
+    expect(geometry.title.x).toBe(geometry.author.x);
+    expect(geometry.body.x).toBe(geometry.bubble.x + 12);
+    expect(geometry.body.w).toBe(geometry.bubble.w - 24);
+
     expect(geometry.head.x).toBe(geometry.bubble.x);
     expect(geometry.footer.x).toBe(geometry.bubble.x);
     expect(geometry.input.w).toBe(geometry.footer.w - 18);
@@ -475,16 +483,21 @@ try {
   await expect(page.locator("#settings")).not.toBeVisible();
   await expect(page.locator(".page-actions")).toContainText("YOLO");
   await page.goto(origin + "/conversations/" + session);
-  await expect(page.locator(".execution-indicator")).toHaveText("YOLO");
+  await expect(page.locator(".execution-indicator")).toHaveAttribute(
+    "title",
+    "YOLO",
+  );
   await page.locator("#prompt").fill("Brouillon conservé pendant les réglages");
   await page.locator(".execution-indicator").click();
   await page.locator('input[name="policy"][value="read-only"]').check();
   await page.getByRole("button", { name: "Appliquer", exact: true }).click();
-  await expect(page.locator(".execution-indicator")).toHaveText(
+  await expect(page.locator(".execution-indicator")).toHaveAttribute(
+    "title",
     "Lecture seule",
   );
   await page.reload();
-  await expect(page.locator(".execution-indicator")).toHaveText(
+  await expect(page.locator(".execution-indicator")).toHaveAttribute(
+    "title",
     "Lecture seule",
   );
   await expect(page.locator("#prompt")).toHaveValue(
@@ -493,7 +506,10 @@ try {
   await page.locator(".execution-indicator").click();
   await page.locator('input[name="policy"][value="inherit"]').check();
   await page.getByRole("button", { name: "Appliquer", exact: true }).click();
-  await expect(page.locator(".execution-indicator")).toHaveText("YOLO");
+  await expect(page.locator(".execution-indicator")).toHaveAttribute(
+    "title",
+    "YOLO",
+  );
   expect(updates.some((p) => p.policy === null)).toBe(true);
   expect(defaultWrites).toBe(0);
   await page
@@ -504,21 +520,19 @@ try {
     .click();
   await expect(page).toHaveURL(/\/prompts\?conversation=/);
   await expect(
-    page.getByRole("button", {
-      name: "Revenir à la conversation",
-      exact: true,
-    }),
+    page.locator('#settings[data-overlay="prompt-library"]'),
   ).toBeVisible();
+  await expect(page.locator('[data-screen="S021"]')).toBeVisible();
   await page.screenshot({ path: auditFolder + "/prompts-return-320.png" });
   await page
     .getByRole("link", { name: "Créer un prompt", exact: true })
     .click();
   await expect(page.locator("#prompt-form")).toBeVisible();
-  await page.getByRole("button", { name: "Fermer", exact: true }).click();
-  await expect(page.locator("#prompt-form")).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Revenir à la conversation", exact: true })
+    .getByRole("button", { name: "Retour aux prompts", exact: true })
     .click();
+  await expect(page.locator("#prompt-form")).toHaveCount(0);
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(page.locator("#prompt")).toHaveValue(
     "Brouillon conservé pendant les réglages",
   );
@@ -527,11 +541,23 @@ try {
   const direct = await ctx.newPage();
   await direct.goto(origin + "/prompts?conversation=" + session);
   await direct.reload();
-  await direct
-    .getByRole("button", { name: "Revenir à la conversation", exact: true })
-    .click();
+  await direct.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(direct).toHaveURL(new RegExp("/conversations/" + session));
   await direct.close();
+  const preview = await ctx.newPage();
+  await preview.goto(
+    origin +
+      "/prompts/40000000-0000-4000-8000-000000000001/inserer?conversation=" +
+      session,
+  );
+  await expect(
+    preview.locator(
+      '#settings[data-overlay="prompt-preview"] .overlay-actions [data-action="insert-prompt"]',
+    ),
+  ).toBeVisible();
+  await preview.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(preview).toHaveURL(new RegExp("/conversations/" + session));
+  await preview.close();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: width < 768 ? 568 : 900 });
     for (const path of [
@@ -588,6 +614,208 @@ try {
   }
   expect(posts.length).toBe(0);
   expect(puts.length).toBe(0);
+  const readableFolder = "qualification/ui/readability-prompts";
+  await mkdir(readableFolder, { recursive: true });
+  const { compactNumber } =
+    await import("../../apps/web/dist/assets/format.js");
+  const normalize = (s) => s.replace(/[\s\u00a0\u202f]+/g, " ");
+  for (const [value, expected] of [
+    [999, "999"],
+    [1000, "1 k"],
+    [1234, "1,2 k"],
+    [999950, "1 m"],
+    [1234567, "1,2 m"],
+    [1000000000, "1 md"],
+  ])
+    expect(normalize(compactNumber(value))).toBe(expected);
+  missions[0].engine = {
+    provider: "openrouter",
+    model:
+      "organisation/model-with-a-long-name-and-version-2026-11-30-super-large-context",
+    effort: null,
+  };
+  missions[0].result =
+    "Une réponse suffisamment longue pour vérifier la lisibilité et le retour à la ligne sans perdre les informations du modèle.\n\n".repeat(
+      20,
+    );
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: width < 768 ? 568 : 900 });
+    await page.goto(origin + "/conversations/" + session);
+    await expect(page.locator(".message-tokens")).toContainText(/1,2\s*m/);
+    const info = await page.locator(".bubble.nora").evaluate((node) => {
+      const body = node.querySelector(".message-body"),
+        footer = node.querySelector(".message-meta");
+      const b = node.getBoundingClientRect(),
+        t = body.getBoundingClientRect();
+      return {
+        left: t.x - b.x,
+        width: t.width,
+        bubbleWidth: b.width,
+        bodyFont: parseFloat(getComputedStyle(body).fontSize),
+        metaFont: parseFloat(getComputedStyle(footer).fontSize),
+        footerFits:
+          footer.scrollWidth <= footer.clientWidth + 1 &&
+          footer.scrollHeight <= footer.clientHeight + 1,
+        overflow: getComputedStyle(footer).overflowX,
+      };
+    });
+    expect(info.left).toBe(12);
+    expect(info.width).toBe(info.bubbleWidth - 24);
+    expect(info.bodyFont).toBeGreaterThanOrEqual(16);
+    expect(info.metaFont).toBeGreaterThanOrEqual(12);
+    expect(info.footerFits).toBe(true);
+    expect(["auto", "scroll"]).not.toContain(info.overflow);
+    expect(
+      (await page.locator(".execution-indicator").innerText()).trim(),
+    ).toBe("");
+    await expect(page.locator(".execution-indicator svg")).toHaveCount(1);
+    await expect(page.locator(".execution-indicator")).toHaveAttribute(
+      "aria-label",
+      /Mode d’exécution/,
+    );
+    await page
+      .locator(".content")
+      .evaluate((el) => (el.scrollTop = el.scrollHeight));
+    await page.screenshot({
+      path: readableFolder + "/conversation-" + width + ".png",
+    });
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(origin + "/conversations/" + session);
+  await page.locator("#prompt").fill("Brouillon avant gestion des prompts");
+  await page.locator(".content").evaluate((el) => (el.scrollTop = 220));
+  await page
+    .getByRole("button", { name: "Prompts rapides", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Gérer les prompts", exact: true })
+    .click();
+  await expect(
+    page.locator('#settings[data-overlay="prompt-library"]'),
+  ).toBeVisible();
+  expect(await page.locator(".content").evaluate((el) => el.scrollTop)).toBe(
+    220,
+  );
+  await page
+    .getByRole("link", { name: "Créer un prompt", exact: true })
+    .click();
+  await expect(page.locator("#prompt-form")).toBeVisible();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(page.locator("#settings")).not.toBeVisible();
+  await expect(page).toHaveURL(new RegExp("/conversations/" + session));
+  await expect
+    .poll(() => page.locator(".content").evaluate((el) => el.scrollTop))
+    .toBe(220);
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon avant gestion des prompts",
+  );
+  await page.goto(origin + "/");
+  await page.locator("#global-prompt").fill("Brouillon global");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.locator('#navigation-menu a[href^="/prompts"]').click();
+  await expect(
+    page.locator('#settings[data-overlay="prompt-library"]'),
+  ).toBeVisible();
+  await expect(page.locator('[data-screen="S003"]')).toBeVisible();
+  expect(sessionInUrl(page.url())).toBeFalsy();
+  const toolbarY = (await page.locator(".overlay-toolbar").boundingBox()).y;
+  await page
+    .locator("#settings .overlay-body")
+    .evaluate((el) => (el.scrollTop = 100));
+  expect((await page.locator(".overlay-toolbar").boundingBox()).y).toBe(
+    toolbarY,
+  );
+  await page.locator("#prompt-search").fill("Faire le point");
+  await expect(page.locator(".prompt-item:visible")).toHaveCount(1);
+  await page
+    .locator('.prompt-item:visible a[aria-label="Modifier le prompt"]')
+    .click();
+  await page
+    .locator('#prompt-form [name="name"]')
+    .fill("Faire le point détaillé");
+  await page
+    .locator('#prompt-form [name="body"]')
+    .fill("Prompt modifié depuis la bibliothèque modale.");
+  await page
+    .getByRole("button", { name: "Enregistrer le prompt", exact: true })
+    .click();
+  await expect(page.locator("#prompt-search")).toHaveValue("Faire le point");
+  await page.screenshot({ path: readableFolder + "/library-320.png" });
+  await page
+    .locator('.prompt-item:visible [data-action="insert-prompt"]')
+    .click();
+  await expect(page).toHaveURL(origin + "/");
+  await expect(page.locator("#global-prompt")).toHaveValue(
+    "Brouillon global\n\nPrompt modifié depuis la bibliothèque modale.",
+  );
+  expect(puts.length).toBe(0);
+  expect(posts.length).toBe(0);
+  await page.goto(origin + "/reglages");
+  await page
+    .locator('#preferences-form select[name="scale"]')
+    .selectOption("large");
+  await page.locator("#preferences-form .button").click();
+  await page.goto(origin + "/conversations/" + session);
+  expect(
+    await page
+      .locator(".message-body")
+      .first()
+      .evaluate((n) => parseFloat(getComputedStyle(n).fontSize)),
+  ).toBeGreaterThanOrEqual(18);
+  expect(
+    await page
+      .locator(".message-meta")
+      .first()
+      .evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
+  ).toBe(true);
+  await page.screenshot({ path: readableFolder + "/large-text-320.png" });
+  await page
+    .getByRole("button", { name: "Prompts rapides", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Gérer les prompts", exact: true })
+    .click();
+  await page.locator("#prompt-search").fill("");
+  await page
+    .getByRole("link", { name: "Créer un prompt", exact: true })
+    .click();
+  await page.locator('#prompt-form [name="name"]').fill("Actif de ce fil");
+  await page.locator('#prompt-form [name="body"]').fill("Répondre clairement.");
+  await page.locator('#prompt-form [name="usage"]').selectOption("active");
+  await page
+    .locator('#prompt-form [name="scope"]')
+    .selectOption("conversation");
+  await page
+    .getByRole("button", { name: "Enregistrer le prompt", exact: true })
+    .click();
+  await expect(page.locator(".prompt-item")).toContainText("Actif de ce fil");
+  await page.locator('[data-action="toggle-prompt"]').click();
+  await expect(page.locator('[data-action="toggle-prompt"]')).toHaveText(
+    "Activer",
+  );
+  await page.locator('.prompt-item a[aria-label="Modifier le prompt"]').click();
+  await page.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await expect(page.locator("#settings")).toContainText(
+    "Aucun prompt enregistré",
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#settings")).not.toBeVisible();
+  const guestPage = await ctx.newPage();
+  await guestPage.route("**/ui/session", (r) =>
+    r.fulfill({
+      json: { authenticated: false, accountRequired: true, configured: true },
+    }),
+  );
+  await guestPage.goto(origin + "/prompts");
+  await expect(
+    guestPage.getByRole("heading", { name: "Connexion", exact: true }),
+  ).toBeVisible();
+  await expect(
+    guestPage.getByRole("button", { name: "J’ai déjà un compte", exact: true }),
+  ).toBeVisible();
+  await expect(guestPage.locator("#settings")).not.toBeVisible();
+  expect(await guestPage.locator("#prompt-list").count()).toBe(0);
+  await guestPage.close();
   missions[0].status = "needs_reconciliation";
   missions[0].version = 2;
   await page.goto(origin + "/conversations/" + session);
@@ -608,6 +836,12 @@ try {
   expect(missions[0].status).toBe("cancelled");
   expect(posts.length).toBe(noRetry);
   report.checks = {
+    readableFullWidthBubblesAndNoFooterScroll: true,
+    compactTokenThresholds: true,
+    promptsModalRequiresAuthentication: true,
+    largeTextAndScopedPromptCrud: true,
+    promptsModalKeepsBackdropScrollAndDrafts: true,
+    globalPromptInsertCreatesNoConversation: true,
     uncertainExecutionClosedWithoutAnotherRun: true,
     executionGlobalAndConversationInheritance: true,
     contextualBackAndDirectReload: true,
