@@ -46,7 +46,10 @@ bloquant. Refus si mission en cours/en attente. Libération après fermeture nat
 y compris échec et perte SQL ; erreur d’un unlock détruit la connexion. Le script
 de déploiement refuse aussi un verrou occupé. Plafond broker 256 Mo, swap borné.
 
-Microphone ouvert après session.started, maximum 30 s ; hôte natif limité à 60 s.
+Microphone ouvert après session.started, maximum 30 s ; capture native limitée à 60 s.
+Le processus initialisé seul peut rester prêt 120 s entre captures : nouveau fil
+éphémère par capture, retraite native acquittée avant libération du verrou.
+Voir [Démarrage de la voix](DEMARRAGE-VOIX.md).
 Pas de relance automatique d’une capture par Nora. Dernières syllabes : délai de finalisation 1,5 s.
 Partiel remplacé par final sans doublon. Saisie/envoi suspendus pendant la capture,
 annulation d’ouverture disponible. Changement de fil, déconnexion, arrière-plan ou

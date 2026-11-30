@@ -1,0 +1,331 @@
+{
+  "at": "2026-11-30T06:37:49.117Z",
+  "passed": true,
+  "deployed": true,
+  "humanPublicAudio": true,
+  "silentFixture": false,
+  "nativeOffers": 1,
+  "nativeStops": 1,
+  "legacyTranscriptions": 0,
+  "physicalMicrophone": false,
+  "noraMissionWrites": 0,
+  "nativeVoiceUsesSubscription": true,
+  "separateApiKeyUsed": false,
+  "blockedWrites": 0,
+  "checks": {
+    "nativeWebRTC": true,
+    "authenticatedHttps": true,
+    "deployedCodex": true,
+    "chatgptSubscription": true,
+    "noWhisperFallback": true,
+    "fullFrenchSentence": true,
+    "silencePreservesDraft": false,
+    "draftPreserved": true,
+    "compact320": true,
+    "noMissionOrConfigurationWrite": true
+  },
+  "voiceResponses": [
+    {
+      "path": "/ui/voice/native/status",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/offer",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/ping",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/ping",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/ping",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/ping",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/ping",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/ping",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/ping",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/ping",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/stop",
+      "status": 200
+    }
+  ],
+  "offerMs": 4012,
+  "connectionMs": 5204,
+  "firstTextMs": 3064,
+  "transcriptionSeconds": 1.8,
+  "transcript": "Brouillon conserv\u00e9. Bonjour. J'avais chang\u00e9 d'adresse dans quelques semaines et je voulais savoir quelles \u00e9taient les d\u00e9marches \u00e0 faire par rapport \u00e0 ma carte bancaire, s'il y avait quelque chose \u00e0 faire ou pas",
+  "nativeEvents": [
+    {
+      "type": "session.started"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.created"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "session.usage.updated"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "output_transcript.added",
+      "itemType": "output_transcript"
+    },
+    {
+      "type": "input_transcript.added",
+      "itemType": "input_transcript"
+    },
+    {
+      "type": "output_transcript.added",
+      "itemType": "output_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "turn.done"
+    },
+    {
+      "type": "turn.created"
+    },
+    {
+      "type": "delegation.created",
+      "itemType": "delegation",
+      "target": "client"
+    },
+    {
+      "type": "output_transcript.added",
+      "itemType": "output_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "output_transcript.added",
+      "itemType": "output_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "output_transcript.added",
+      "itemType": "output_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "output_transcript.added",
+      "itemType": "output_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "output_transcript.added",
+      "itemType": "output_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "output_transcript.added",
+      "itemType": "output_transcript"
+    },
+    {
+      "type": "turn.delta"
+    },
+    {
+      "type": "output_transcript.added",
+      "itemType": "output_transcript"
+    },
+    {
+      "type": "turn.delta"
+    }
+  ],
+  "notice": "Dict\u00e9e Codex ajout\u00e9e au brouillon.",
+  "qaSessionRevoked": true
+}

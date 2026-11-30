@@ -58,13 +58,15 @@ async function main() {
     ...(config.NORA_CODEX_MODEL
       ? { legacyModel: config.NORA_CODEX_MODEL }
       : {}),
-    idle: async () =>
-      !voice?.active &&
-      !(
+    idle: async () => {
+      if (voice?.active) return false;
+      await voice?.cool();
+      return !(
         await pool.query(
           "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE status IN ('queued','running')) AS active",
         )
-      ).rows[0].active,
+      ).rows[0].active;
+    },
   });
   const skills = engine.skills(
     new LocalWorkspaces(config.NORA_WORKSPACES_ROOT),
@@ -102,6 +104,8 @@ async function main() {
     maxFrameBytes: 8388608,
     reserve: () => reserveVoice(pool),
     account: () => engine.voiceAccount(),
+    timing: (data) =>
+      console.info(JSON.stringify({ event: "native_voice_start", ...data })),
   });
   const app = buildEngineSetup(
     engine,

@@ -1,0 +1,37 @@
+{
+  "nativeCapture": {
+    "at": "2026-11-30T06:42:10.164Z",
+    "passed": true,
+    "simulatedNativePeer": true,
+    "checks": {
+      "nativeSessionAcknowledgedBeforeMicrophone": true,
+      "latePermissionReleased": true,
+      "capturesIsolated": true,
+      "streamingAndFinalWithoutDuplication": true,
+      "nativeFailureClosesCapture": true,
+      "heartbeatLossClosesCapture": true,
+      "cancellationBeforeStart": true
+    }
+  },
+  "conversations": {
+    "at": "2026-11-30T06:42:10.743Z",
+    "passed": true,
+    "fixtureOnly": true,
+    "modelCalls": 0,
+    "errors": [],
+    "checks": {
+      "focusAndPolling": true,
+      "perConversationModelsAndFilters": true,
+      "lateMicrophonePermissionCannotReplaceNewCapture": true,
+      "noSubmitDuringNativeCapture": true,
+      "microphoneCaptureAndDraft": true,
+      "inFlightNavigationKeepsConversation": true,
+      "mcpToolsAndActivation": true,
+      "largeCatalogBoundedAndSearchable": true,
+      "ondeFixedChromeAndAccessibleMenu": true,
+      "twelveApprovedAvatars": true,
+      "globalComposerCreatesDurableIsolatedThread": true,
+      "globalOpeningCannotStealNavigationOrDraft": true
+    }
+  }
+}

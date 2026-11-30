@@ -1,0 +1,56 @@
+{
+  "at": "2026-11-30T06:38:15.675Z",
+  "passed": true,
+  "deployed": true,
+  "humanPublicAudio": false,
+  "silentFixture": true,
+  "nativeOffers": 1,
+  "nativeStops": 1,
+  "legacyTranscriptions": 0,
+  "physicalMicrophone": false,
+  "noraMissionWrites": 0,
+  "nativeVoiceUsesSubscription": true,
+  "separateApiKeyUsed": false,
+  "blockedWrites": 0,
+  "checks": {
+    "nativeWebRTC": true,
+    "authenticatedHttps": true,
+    "deployedCodex": true,
+    "chatgptSubscription": true,
+    "noWhisperFallback": true,
+    "fullFrenchSentence": false,
+    "silencePreservesDraft": true,
+    "draftPreserved": true,
+    "compact320": true,
+    "noMissionOrConfigurationWrite": true
+  },
+  "voiceResponses": [
+    {
+      "path": "/ui/voice/native/status",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/offer",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/ping",
+      "status": 200
+    },
+    {
+      "path": "/ui/voice/native/stop",
+      "status": 200
+    }
+  ],
+  "offerMs": 3466,
+  "connectionMs": 4520,
+  "transcriptionSeconds": 1.7,
+  "transcript": "Brouillon conserv\u00e9.",
+  "nativeEvents": [
+    {
+      "type": "session.started"
+    }
+  ],
+  "notice": "Aucune parole re\u00e7ue. R\u00e9essaie pr\u00e8s du microphone.",
+  "qaSessionRevoked": true
+}

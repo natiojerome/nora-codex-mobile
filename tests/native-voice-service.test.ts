@@ -21,7 +21,9 @@ test("Native voice service: bounded RPC, same-operation retry, cancellation, pri
     `#!${process.execPath}
 const rl=require('node:readline').createInterface({input:process.stdin});
 const send=x=>process.stdout.write(JSON.stringify(x)+'\\n');
-rl.on('line',l=>{const m=JSON.parse(l);let result={};if(m.method==='config/read')result=${JSON.stringify({ config: { default_permissions: permissions.name, permissions: { [permissions.name]: permissions.definition }, shell_environment_policy: { inherit: "core" } } })};if(m.method==='account/read')result={account:{type:'chatgpt'}};if(m.method==='mcpServerStatus/list')result={data:[]};if(m.method==='thread/start')result={thread:{id:'qa-native-thread'}};if(m.id!==undefined)send({id:m.id,result});if(m.method==='thread/realtime/start'){setTimeout(()=>send({method:'turn/started',params:{threadId:'qa-native-thread',turn:{id:'qa-backing'}}}),10);send({method:'thread/realtime/started',params:{threadId:'qa-native-thread',version:'v3',realtimeSessionId:'qa-native-voice'}});send({method:'thread/realtime/sdp',params:{threadId:'qa-native-thread',sdp:'v=0 answer'}});}});
+let thread=0, id;
+
+rl.on('line',l=>{const m=JSON.parse(l);let result={};if(m.method==='config/read')result=${JSON.stringify({ config: { default_permissions: permissions.name, permissions: { [permissions.name]: permissions.definition }, shell_environment_policy: { inherit: "core" } } })};if(m.method==='account/read')result={account:{type:'chatgpt'}};if(m.method==='mcpServerStatus/list')result={data:[]};if(m.method==='thread/start'){id='qa-native-thread-'+(++thread);result={thread:{id}};}if(m.id!==undefined)send({id:m.id,result});if(m.method==='thread/unsubscribe')send({method:'thread/closed',params:{threadId:m.params.threadId}});if(m.method==='thread/realtime/start'){setTimeout(()=>send({method:'turn/started',params:{threadId:id,turn:{id:'qa-backing'}}}),10);send({method:'thread/realtime/started',params:{threadId:id,version:'v3',realtimeSessionId:'qa-native-voice'}});send({method:'thread/realtime/sdp',params:{threadId:id,sdp:'v=0 answer'}});}});
 `,
     { mode: 0o700 },
   );

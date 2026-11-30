@@ -89,14 +89,22 @@ try {
   const page = await context.newPage();
   qaPage = page;
   report.voiceResponses = [];
+  let offerStarted = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/ui/voice/native/offer")
+      offerStarted = Date.now();
+  });
   page.on("response", (response) => {
     const path = new URL(response.url()).pathname;
+    if (path === "/ui/voice/native/offer")
+      report.offerMs = Date.now() - offerStarted;
     if (path.startsWith("/ui/voice/"))
       report.voiceResponses.push({ path, status: response.status() });
   });
   await page.goto("https://dev.natio.re/conversations/" + input.sessionId);
   await expect(page.locator("#prompt")).toBeVisible();
   await page.locator("#prompt").fill("Brouillon conservé.");
+  const clicked = Date.now();
   await page
     .getByRole("button", { name: "Dicter une demande", exact: true })
     .click();
@@ -104,6 +112,7 @@ try {
     page.getByRole("button", { name: "Arrêter la dictée", exact: true }),
   ).toBeVisible({ timeout: 30000 });
   const listening = Date.now();
+  report.connectionMs = listening - clicked;
   if (!input.silence) {
     await page.waitForFunction(
       () => document.querySelector("#prompt").value !== "Brouillon conservé.",
@@ -183,9 +192,9 @@ try {
 } finally {
   await browser.close();
   await writeFile(
-    input.silence
-      ? "qualification/voice/native-silence-live.json"
-      : "qualification/voice/native-microphone-live.json",
+    "qualification/voice/" +
+      (input.label ? input.label + "-" : "native-") +
+      (input.silence ? "silence-live.json" : "microphone-live.json"),
     JSON.stringify(report, null, 2) + "\n",
   );
 }

@@ -442,3 +442,10 @@ et silence réels sur HTTPS réussis, aucun message Nora envoyé automatiquement
 Dernière mesure : premier texte 4,916 s, finalisation 1,7 s ; le temps verbal peut
 encore être altéré. Micro physique personnel non validé. Source/spec/auto-revue et
 preuves dédiées sous qualification/voice ; reprise inter-harness à poursuivre.
+
+### 30 novembre — réduction du délai de connexion vocale
+Codex conserve son processus initialisé deux minutes entre dictées, sans garder
+le micro, le fil ou la file occupés. Chaque capture garde un fil neuf et les
+permissions voix. Mesures réelles : 5,134 s à froid puis 3,134 s à chaud ;
+la négociation réseau reste nécessaire. Tests backend/PostgreSQL/navigateur et
+voix humaine/silence qualifiés, preuves et limites dans docs/specs/DEMARRAGE-VOIX.md.

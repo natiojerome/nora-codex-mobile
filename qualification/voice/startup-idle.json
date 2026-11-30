@@ -1,0 +1,52 @@
+{
+  "voiceQueueAvailable": true,
+  "pendingMissions": false,
+  "at": "2026-11-30T06:44:22.733979+00:00",
+  "broker": {
+    "NRestarts": "0",
+    "MemoryCurrent": "194568192",
+    "MemoryPeak": "268435456"
+  },
+  "startupTimings": [
+    {
+      "event": "native_voice_start",
+      "reused": false,
+      "preparationMs": 3373,
+      "negotiationMs": 665
+    },
+    {
+      "event": "native_voice_start",
+      "reused": true,
+      "preparationMs": 991,
+      "negotiationMs": 882
+    }
+  ],
+  "deployment": {
+    "at": "20261130T064310370051",
+    "release": "/opt/nora/engine-releases/20261130T064310370051",
+    "previous": "/opt/nora/engine-releases/20261130T053740836589",
+    "workerRestartedWhileIdle": true,
+    "apiRestarted": false,
+    "profilePreserved": true,
+    "brokerPrivateSocket": true
+  },
+  "sourceMatchesRelease": true,
+  "afterTests": {
+    "at": "2026-11-30T06:45:27.962772+00:00",
+    "broker": {
+      "NRestarts": "0",
+      "MemoryCurrent": "213594112",
+      "MemoryPeak": "268435456"
+    },
+    "memoryEvents": "low 0\nhigh 0\nmax 11\noom 0\noom_kill 0\noom_group_kill 0\n",
+    "services": {
+      "nora-api": "active",
+      "nora-web": "active",
+      "nora-worker": "active",
+      "nora-engine-setup": "active",
+      "caddy": "active"
+    }
+  },
+  "idleExpiryTestedWithSimulatedProcess": true,
+  "productionIdleExpiryNotObserved": "Une nouvelle capture a \u00e9t\u00e9 d\u00e9marr\u00e9e avant la fin de la fen\u00eatre ; ne pas interrompre son utilisation."
+}

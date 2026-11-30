@@ -875,3 +875,16 @@ Micro physique et réseau du téléphone personnel non qualifiés. Preuves :
 `qualification/voice/native-{microphone-live,silence-live,capture-regression,
 permissions,deployment}.json`. Reproduction opérateur :
 `python3 scripts/qualify-native-microphone-live.py`.
+
+### 30 novembre — démarrage de la dictée native
+Processus Codex réutilisé au maximum 120 s, sans session vocale, fil ni bail de
+queue au repos. Retrait natif acquitté avant libération ; invalidation aux mutations
+moteur et fallback destructif en cas d'échec. Spec :
+[DEMARRAGE-VOIX](specs/DEMARRAGE-VOIX.md) ;
+[auto-revue](reviews/2026-11-30-demarrage-voix.md).
+Contrôles check/format/build et backend réussis (62 pass, 1 skip) ; PostgreSQL
+isolé 16 pass ; suites navigateur dictée et conversations réussies.
+Mesures HTTPS : avant 5,204 s et 4,520 s à froid ; après 5,134 s à froid puis
+3,134 s à chaud. Voix humaine et silence transcrits sans mission envoyée ;
+révocation QA et queue libre vérifiées. Preuves : qualification/voice/startup-*.json.
+Mesures ponctuelles sur Chromium serveur, téléphone physique non mesuré.

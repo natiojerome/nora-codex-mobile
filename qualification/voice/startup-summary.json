@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-30T06:45:02.047571+00:00",
+  "passed": true,
+  "backendPassed": 62,
+  "backendSkipped": 1,
+  "postgresPassed": 16,
+  "uiSuites": [
+    "voice-capture",
+    "conversations"
+  ],
+  "idleTtlSeconds": 120,
+  "processReused": true,
+  "voiceQueueFreeWhenIdle": true,
+  "physicalPhoneTested": false,
+  "statisticalBenchmark": false,
+  "noSeparateApiKey": true,
+  "noAutomaticMission": true,
+  "measurements": {
+    "before-microphone": {
+      "connectionMs": 5204,
+      "offerMs": 4012,
+      "firstTextMs": 3064,
+      "transcriptionSeconds": 1.8
+    },
+    "before-silence": {
+      "connectionMs": 4520,
+      "offerMs": 3466,
+      "firstTextMs": null,
+      "transcriptionSeconds": 1.7
+    },
+    "after-microphone": {
+      "connectionMs": 5134,
+      "offerMs": 4241,
+      "firstTextMs": 2419,
+      "transcriptionSeconds": 1.8
+    },
+    "after-silence": {
+      "connectionMs": 3134,
+      "offerMs": 1941,
+      "firstTextMs": null,
+      "transcriptionSeconds": 1.6
+    }
+  },
+  "release": "/opt/nora/engine-releases/20261130T064310370051"
+}
