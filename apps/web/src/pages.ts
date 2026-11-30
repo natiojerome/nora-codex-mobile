@@ -1,3 +1,4 @@
+import { executionSummary } from "./execution.js";
 import { memoryPage } from "./memory.js";
 import { personasPage } from "./personas.js";
 import { skillsPage } from "./skills.js";
@@ -11,7 +12,7 @@ import {
 import { dataPage, dataRoute, sharedHistory } from "./remote-data.js";
 import { type Screen } from "./catalog.js";
 import { state } from "./state.js";
-import { route, href, go } from "./router.js";
+import { route, href, goBack } from "./router.js";
 import { prompts, preferences, archived } from "./store.js";
 import { esc, statuses } from "./ui.js";
 import { icon } from "./design-kit.js";
@@ -136,7 +137,7 @@ export function actual(meta: Screen): string | null {
       body =
         empty(
           "Ton espace est prêt à être raccordé",
-          "Le moteur natif et la session privée sont disponibles. Les connexions de données et la voix restent à configurer.",
+          "Choisis tes connexions et tes préférences pour travailler avec Nora.",
         ) +
         link("S085", "Capacités du moteur", "server") +
         link("S079", "Mes préférences", "sliders");
@@ -253,8 +254,14 @@ export function actual(meta: Screen): string | null {
         link("S021", "Revenir au message", "book");
       break;
     case "S079":
+      pageTitle = "Réglages";
       body =
-        localNote() +
+        action(
+          "execution-global",
+          "Mode d’exécution · " + executionSummary(),
+          "shield",
+        ) +
+        note("Le nom et l’affichage restent sur cet appareil.") +
         `<form id="preferences-form">${input("name", "Nom affiché", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer sur cet appareil</button></form>${link("S152", "Personnalité Nora", "persona", { session: "" })}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
       break;
     case "S083":
@@ -266,7 +273,7 @@ export function actual(meta: Screen): string | null {
       break;
     case "S116":
     case "S121":
-      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Les demandes sont exécutées en lecture seule. Le choix du fournisseur et du modèle de cette conversation ne change pas le défaut de l’installation.")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}${link("S128", "Options de cette conversation", "sliders")}`;
+      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Le mode d’exécution et le modèle de ce fil peuvent être choisis séparément du défaut global.")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}${link("S128", "Options de cette conversation", "sliders")}`;
       break;
     case "S085":
       body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p></section>${link("S055", "Fournisseurs et modèles", "cpu")}${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
@@ -323,9 +330,9 @@ export function actual(meta: Screen): string | null {
 
 export function closePageOverlay() {
   const id = route().id;
-  if (["S110", "S111"].includes(id)) go("S109");
+  if (["S110", "S111"].includes(id)) goBack(href("S109"));
   else if (["S115", "S116", "S128"].includes(id))
-    go("S021", { session: state.session });
+    goBack(href("S021", { session: state.session }));
 }
 export function renderPageOverlay() {
   const r = route();
@@ -346,7 +353,7 @@ export function renderPageOverlay() {
     showOverlay(
       "conversation-settings",
       "Cette conversation",
-      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("model-open", "Fournisseur et modèle", "cpu")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Copie partagée", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages chargés", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
+      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Copie partagée", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages chargés", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
     );
   } else if (
     ["prompt", "attachments", "conversation-settings"].includes(

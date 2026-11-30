@@ -449,3 +449,16 @@ le micro, le fil ou la file occupés. Chaque capture garde un fil neuf et les
 permissions voix. Mesures réelles : 5,134 s à froid puis 3,134 s à chaud ;
 la négociation réseau reste nécessaire. Tests backend/PostgreSQL/navigateur et
 voix humaine/silence qualifiés, preuves et limites dans docs/specs/DEMARRAGE-VOIX.md.
+
+### 30 novembre — modes d’exécution et cohérence des vues
+Livré : lecture seule/écriture du projet/YOLO, défaut global côté serveur et
+surcharge de fil avec héritage ; mêmes permissions Codex pour ChatGPT/OpenAI API/
+OpenRouter, budgets inchangés, credentials protégés. Modes figés dans les missions,
+retour au profil adapté avec historique conservé. Une interruption avec effets
+possibles expose une vérification et une clôture sans relance.
+Navigation secondaire avec retour visible, correction du scroll hérité entre
+pages, formulaires/listes/actions espacés et alignés. Accès Nora compact dans les
+réglages/bibliothèques ; composeur complet dans QG/projets/conversations.
+64 backend, 18 PostgreSQL, 14 suites UI et contrôles natifs qualifiés ; 36 vues
+HTTPS sur quatre largeurs, preuves dans qualification/ui/execution-navigation.
+Voix laissée en l’état à la demande de Jérôme.

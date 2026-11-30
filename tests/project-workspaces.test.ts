@@ -200,7 +200,7 @@ test("Project browser through Unix broker: owner/origin checks, verified MCP ide
           payload: {
             workspace: "demo",
             prompt: "x",
-            policy: "workspace-write",
+            policy: "unsupported-policy",
             maxAttempts: 1,
           },
         })

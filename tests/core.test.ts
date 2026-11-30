@@ -47,6 +47,17 @@ test("Installation policy cannot be expanded by a mission", () => {
     false,
   );
   assert.equal(mayAutomaticallyReplay(input, 1), false);
+  assert.equal(
+    mayAutomaticallyReplay({ ...input, policy: "yolo", maxAttempts: 3 }, 1),
+    false,
+  );
+  assert.throws(() =>
+    validateMission(
+      { ...input, policy: "yolo" },
+      { maxAttempts: 3, allowWorkspaceWrite: false },
+      codexCapabilities,
+    ),
+  );
 });
 test("Workspace identifiers cannot escape through traversal or a symlink", async () => {
   const folder = await mkdtemp(path.join(os.tmpdir(), "nora-workspace-test-"));

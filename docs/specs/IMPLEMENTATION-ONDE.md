@@ -40,3 +40,10 @@ Les vues du lab utilisent des données de composition qui ne doivent pas entrer 
 Agents exécutables et délégation ; skills et personnalités portables ; automatisations
 sans/avec LLM et flows événementiels ; mémoire et fichiers reliés aux données réelles ;
 quotas et contexte exposés par le moteur. Chaque lot exige son contrat et ses tests.
+
+## 30 novembre — permissions et navigation
+Conserver le thème et les avatars. Évolution opérationnelle :
+[YOLO et navigation](YOLO-ET-NAVIGATION.md), retour dans le bloc d’en-tête,
+contrôles d’exécution globaux/par fil en overlay, listes et formulaires espacés
+par leurs conteneurs. Accès assistant compact dans les réglages et bibliothèques.
+Captures du produit : qualification/ui/execution-navigation.

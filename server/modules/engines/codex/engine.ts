@@ -9,7 +9,7 @@ import type { Engine } from "../../../contracts/ports.js";
 import { CodexRpc, type RpcOptions, type RpcMessage } from "./rpc.js";
 export const codexCapabilities = {
   name: "codex",
-  policies: ["read-only", "workspace-write"],
+  policies: ["read-only", "workspace-write", "yolo"],
   sessions: true,
   interruption: true,
   nativeSubagents: false,
@@ -98,7 +98,8 @@ export class CodexEngine implements Engine {
       !!options.recoverHistory &&
       (changed ||
         input.checkpoint.recoveryPending === true ||
-        (!!permissions && !input.checkpoint.permissionProfile));
+        (!!permissions &&
+          input.checkpoint.permissionProfile !== permissions.name));
     if (
       permissions &&
       input.checkpoint &&
@@ -111,6 +112,7 @@ export class CodexEngine implements Engine {
       );
     await input.onEvent("engine.configuration", {
       provider: options.provider ?? "openai",
+      policy: mission.policy,
       model: options.model ?? null,
       effort: options.effort ?? null,
       instructionsRevision,
@@ -309,7 +311,9 @@ export class CodexEngine implements Engine {
       if (signal.aborted) throw new Error("Execution interrupted");
       await rpc.call("initialize", {
         clientInfo: { name: "nora_harness", version: "0.1.0" },
-        capabilities: { experimentalApi: !!options.tools?.length },
+        capabilities: {
+          experimentalApi: Boolean(permissions) || !!options.tools?.length,
+        },
       });
       rpc.notify("initialized");
       if (permissions)
@@ -323,7 +327,14 @@ export class CodexEngine implements Engine {
       const common = {
         cwd: directory,
         approvalPolicy: "never",
-        ...(permissions ? {} : { sandbox: mission.policy }),
+        ...(permissions
+          ? { permissions: permissions.name }
+          : {
+              sandbox:
+                mission.policy === "yolo"
+                  ? "danger-full-access"
+                  : mission.policy,
+            }),
         developerInstructions: options.instructions,
         ...(options.model ? { model: options.model } : {}),
         ...(options.provider ? { modelProvider: options.provider } : {}),
@@ -382,13 +393,15 @@ export class CodexEngine implements Engine {
       const sandboxPolicy =
         mission.policy === "read-only"
           ? { type: "readOnly", networkAccess: false }
-          : {
-              type: "workspaceWrite",
-              writableRoots: [directory],
-              networkAccess: false,
-              excludeSlashTmp: true,
-              excludeTmpdirEnvVar: true,
-            };
+          : mission.policy === "yolo"
+            ? { type: "dangerFullAccess" }
+            : {
+                type: "workspaceWrite",
+                writableRoots: [directory],
+                networkAccess: false,
+                excludeSlashTmp: true,
+                excludeTmpdirEnvVar: true,
+              };
       await eventWork;
       turnRequested = true;
       const started = await rpc.call("turn/start", {
@@ -407,7 +420,9 @@ export class CodexEngine implements Engine {
         ],
         cwd: directory,
         approvalPolicy: "never",
-        ...(permissions ? {} : { sandboxPolicy }),
+        ...(permissions
+          ? { permissions: permissions.name }
+          : { sandboxPolicy }),
         ...(options.model ? { model: options.model } : {}),
         ...(options.effort ? { effort: options.effort } : {}),
       });

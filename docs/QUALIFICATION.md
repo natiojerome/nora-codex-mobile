@@ -888,3 +888,26 @@ Mesures HTTPS : avant 5,204 s et 4,520 s à froid ; après 5,134 s à froid puis
 3,134 s à chaud. Voix humaine et silence transcrits sans mission envoyée ;
 révocation QA et queue libre vérifiées. Preuves : qualification/voice/startup-*.json.
 Mesures ponctuelles sur Chromium serveur, téléphone physique non mesuré.
+
+### 30 novembre — YOLO, navigation et espacements
+YOLO configurable globalement et par conversation, avec héritage serveur, snapshot
+par mission, idempotence et permissions identiques pour les trois fournisseurs.
+Migration additive 007 sauvegardée ; disponibilités d’écriture autorisées sur
+l’installation, défaut global conservé en lecture seule. Le profil natif conserve
+les protections des credentials, de l’UID et d’Ubuntu. Reprise après incident via
+vérification et clôture explicites, sans nouvel essai automatique.
+
+Résultats : 64 tests backend pass, 1 groupe PostgreSQL sauté par npm test ;
+18 tests PostgreSQL réellement exécutés en base isolée. 14 suites navigateur
+réussies, puis suite Onde ciblée après les dernières corrections. Commandes Codex
+réelles : écriture hors cwd/réseau autorisés en YOLO, cache privé refusé ; schéma
+et contrôle natif confirment experimentalApi requis pour les profils de permissions.
+Les trois fournisseurs sont couverts par fixtures, sans génération payante.
+
+Site HTTPS : 36 routes en 320/390/768/1440 px, contrôles sans débordement horizontal,
+retours/overlays et assets cohérents. Création de conversation couverte en fixture
+pour ne pas écrire dans les données réelles. QA révoquée, zéro mission ni préférence
+utilisateur modifiée par la qualification ; services sains. Voix conservée.
+Spec : [YOLO et navigation](specs/YOLO-ET-NAVIGATION.md). Auto-revue :
+[30 novembre](reviews/2026-11-30-yolo-navigation.md). Preuves et captures :
+qualification/ui/execution-navigation et qualification/native/execution-protocol.json.

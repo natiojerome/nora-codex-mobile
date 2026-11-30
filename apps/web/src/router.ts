@@ -95,7 +95,11 @@ export function normalizeLocation() {
 }
 function visit(url: string) {
   if (location.pathname + location.search === url && !location.hash) return;
-  history.pushState({ nora: true }, "", url);
+  history.pushState(
+    { nora: true, noraFrom: location.pathname + location.search },
+    "",
+    url,
+  );
   window.dispatchEvent(new Event("nora-routechange"));
 }
 export function go(
@@ -103,6 +107,29 @@ export function go(
   params: Record<string, string | undefined> = {},
 ) {
   visit(href(id, params));
+}
+export function goBack(fallback: string) {
+  const from = history.state?.noraFrom;
+  if (
+    typeof from === "string" &&
+    from.startsWith("/") &&
+    !from.startsWith("//") &&
+    from !== location.pathname + location.search
+  ) {
+    const previous = new URL(from, location.origin);
+    if (
+      previous.origin === location.origin &&
+      matchPath(previous.pathname) &&
+      !previous.hash
+    ) {
+      history.back();
+      return;
+    }
+  }
+  const safe = new URL(fallback, location.origin);
+  if (safe.origin !== location.origin || !matchPath(safe.pathname)) return;
+  history.replaceState({ nora: true }, "", safe.pathname + safe.search);
+  window.dispatchEvent(new Event("nora-routechange"));
 }
 export function initRouter(onNavigate: () => void) {
   window.addEventListener("popstate", onNavigate);

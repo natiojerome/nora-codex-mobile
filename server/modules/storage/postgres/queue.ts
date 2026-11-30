@@ -29,7 +29,7 @@ export class PostgresQueue {
       for (const row of expired.rows) {
         const m = missionRow(row);
         const status =
-          m.policy === "workspace-write"
+          m.policy !== "read-only"
             ? "needs_reconciliation"
             : m.cancelRequested
               ? "cancelled"
@@ -60,7 +60,7 @@ export class PostgresQueue {
       )
         return null;
       const { rows } = await db.query(
-        "SELECT m.*,s.checkpoint FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.status='queued' AND NOT m.cancel_requested AND m.available_at<=now() AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions active WHERE (active.status='running' AND (active.workspace=m.workspace OR active.session_id=m.session_id) OR active.status='needs_reconciliation' AND (active.session_id=m.session_id OR active.workspace=m.workspace AND m.policy='workspace-write'))) ORDER BY m.available_at,m.created_at,m.id LIMIT 1 FOR UPDATE OF m",
+        "SELECT m.*,s.checkpoint FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.status='queued' AND NOT m.cancel_requested AND m.available_at<=now() AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions active WHERE (active.status='running' AND (active.policy='yolo' OR m.policy='yolo' OR active.workspace=m.workspace OR active.session_id=m.session_id) OR active.status='needs_reconciliation' AND (active.policy='yolo' OR m.policy='yolo' OR active.session_id=m.session_id OR active.workspace=m.workspace AND m.policy<>'read-only'))) ORDER BY m.available_at,m.created_at,m.id LIMIT 1 FOR UPDATE OF m",
         [],
       );
       if (!rows[0]) return null;
@@ -117,7 +117,7 @@ export class PostgresQueue {
       const m = await authority(db, claim);
       const requested = m.cancelRequested;
       const initial = requested
-        ? m.policy === "workspace-write"
+        ? m.policy !== "read-only"
           ? "needs_reconciliation"
           : "cancelled"
         : outcome.status;

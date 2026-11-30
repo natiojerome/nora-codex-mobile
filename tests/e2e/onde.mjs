@@ -201,6 +201,16 @@ async function backend(r) {
     missions.push(m);
     return send(m, 201);
   }
+  const resource = /^\/ui\/missions\/([0-9a-f-]{36})(\/reconcile)?$/.exec(p);
+  if (resource) {
+    const mission = missions.find((m) => m.id === resource[1]);
+    if (resource[2]) {
+      mission.status = "cancelled";
+      mission.version++;
+      return send(mission);
+    }
+    return send(mission);
+  }
   if (p.endsWith("/events")) return send({ items: [], nextAfter: null });
   return send({ error: { code: "NOT_FOUND" } }, 404);
 }
@@ -453,7 +463,155 @@ try {
   await expect(page.locator("#global-prompt")).toHaveValue(/Demande globale/);
   expect(posts.length).toBe(0);
   expect(puts.length).toBe(0);
+  const auditFolder = "qualification/ui/execution-navigation";
+  await mkdir(auditFolder, { recursive: true });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(origin + "/reglages");
+  await page.getByRole("button", { name: /Mode d’exécution ·/ }).click();
+  await expect(page.locator("#execution-form")).toBeVisible();
+  await page.locator('input[name="policy"][value="yolo"]').check();
+  await page.screenshot({ path: auditFolder + "/global-mode-320.png" });
+  await page.getByRole("button", { name: "Appliquer", exact: true }).click();
+  await expect(page.locator("#settings")).not.toBeVisible();
+  await expect(page.locator(".page-actions")).toContainText("YOLO");
+  await page.goto(origin + "/conversations/" + session);
+  await expect(page.locator(".execution-indicator")).toHaveText("YOLO");
+  await page.locator("#prompt").fill("Brouillon conservé pendant les réglages");
+  await page.locator(".execution-indicator").click();
+  await page.locator('input[name="policy"][value="read-only"]').check();
+  await page.getByRole("button", { name: "Appliquer", exact: true }).click();
+  await expect(page.locator(".execution-indicator")).toHaveText(
+    "Lecture seule",
+  );
+  await page.reload();
+  await expect(page.locator(".execution-indicator")).toHaveText(
+    "Lecture seule",
+  );
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon conservé pendant les réglages",
+  );
+  await page.locator(".execution-indicator").click();
+  await page.locator('input[name="policy"][value="inherit"]').check();
+  await page.getByRole("button", { name: "Appliquer", exact: true }).click();
+  await expect(page.locator(".execution-indicator")).toHaveText("YOLO");
+  expect(updates.some((p) => p.policy === null)).toBe(true);
+  expect(defaultWrites).toBe(0);
+  await page
+    .getByRole("button", { name: "Prompts rapides", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Gérer les prompts", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/prompts\?conversation=/);
+  await expect(
+    page.getByRole("button", {
+      name: "Revenir à la conversation",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.screenshot({ path: auditFolder + "/prompts-return-320.png" });
+  await page
+    .getByRole("link", { name: "Créer un prompt", exact: true })
+    .click();
+  await expect(page.locator("#prompt-form")).toBeVisible();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(page.locator("#prompt-form")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Revenir à la conversation", exact: true })
+    .click();
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon conservé pendant les réglages",
+  );
+  expect(sessionInUrl(page.url())).toBe(session);
+  // Direct entry + reload must have a safe contextual fallback, without browser history.
+  const direct = await ctx.newPage();
+  await direct.goto(origin + "/prompts?conversation=" + session);
+  await direct.reload();
+  await direct
+    .getByRole("button", { name: "Revenir à la conversation", exact: true })
+    .click();
+  await expect(direct).toHaveURL(new RegExp("/conversations/" + session));
+  await direct.close();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: width < 768 ? 568 : 900 });
+    for (const path of [
+      "/reglages",
+      "/prompts?conversation=" + session,
+      "/conversations/" + session + "/reglages",
+    ]) {
+      await page.goto(origin + path);
+      await expect(page.locator(".app-head")).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      if (path.endsWith("/reglages") && path.includes("/conversations/")) {
+        await expect(page.locator("#settings")).toBeVisible();
+        const geometry = await page
+          .locator(".overlay-body > :is(.button,.route-row)")
+          .evaluateAll((nodes) =>
+            nodes.map((n) => {
+              const r = n.getBoundingClientRect();
+              return {
+                x: r.x,
+                y: r.y,
+                w: r.width,
+                h: r.height,
+                bottom: r.bottom,
+              };
+            }),
+          );
+        for (let i = 1; i < geometry.length; i++) {
+          expect(geometry[i].y - geometry[i - 1].bottom).toBeGreaterThanOrEqual(
+            11,
+          );
+          expect(geometry[i].x).toBe(geometry[0].x);
+          expect(geometry[i].w).toBe(geometry[0].w);
+        }
+      }
+      if (width === 390 || width === 1440)
+        await page.screenshot({
+          path:
+            auditFolder +
+            "/" +
+            (path.startsWith("/prompts")
+              ? "prompts"
+              : path.startsWith("/reglages")
+                ? "settings"
+                : "conversation-settings") +
+            "-" +
+            width +
+            ".png",
+        });
+    }
+  }
+  expect(posts.length).toBe(0);
+  expect(puts.length).toBe(0);
+  missions[0].status = "needs_reconciliation";
+  missions[0].version = 2;
+  await page.goto(origin + "/conversations/" + session);
+  await page
+    .getByRole("button", { name: "Vérifier les actions", exact: true })
+    .click();
+  await expect(page.locator("#execution-recovery-form")).toBeVisible();
+  const noRetry = posts.length;
+  await page
+    .getByRole("button", { name: "Clore sans relancer", exact: true })
+    .click();
+  await expect(page.locator("#execution-recovery-form")).toBeVisible();
+  await page.locator('input[name="verified"]').check();
+  await page
+    .getByRole("button", { name: "Clore sans relancer", exact: true })
+    .click();
+  await expect(page.locator("#execution-recovery-form")).toHaveCount(0);
+  expect(missions[0].status).toBe("cancelled");
+  expect(posts.length).toBe(noRetry);
   report.checks = {
+    uncertainExecutionClosedWithoutAnotherRun: true,
+    executionGlobalAndConversationInheritance: true,
+    contextualBackAndDirectReload: true,
+    alignedOverlayActionsFourFormats: true,
     realProductGeometrySixFormats: true,
     fullWidthAutogrow: true,
     scopedQuickPromptsWithoutNetworkOrSend: true,

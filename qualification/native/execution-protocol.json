@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-30T07:42:06.932Z",
+  "modelCalls": 0,
+  "isolatedHome": true,
+  "rows": [
+    {
+      "experimentalApi": false,
+      "error": {
+        "code": -32600,
+        "message": "turn/start.permissions requires experimentalApi capability"
+      }
+    },
+    {
+      "experimentalApi": true,
+      "error": {
+        "code": -32600,
+        "message": "thread not found: 00000000-0000-4000-8000-000000000001"
+      }
+    }
+  ],
+  "passed": true
+}

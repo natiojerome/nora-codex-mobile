@@ -22,6 +22,7 @@ export const conversations = {
   historyNext: new Map<string, string | null>(),
 };
 export interface Conversation {
+  policy?: import("./execution.js").ExecutionPolicy | null;
   project?: { id: string; accountId: string; name: string } | null;
   id: string;
   workspace: string;

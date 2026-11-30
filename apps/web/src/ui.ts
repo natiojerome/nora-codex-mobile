@@ -32,6 +32,13 @@ export function notify(message: string) {
     box = feedback;
   }
 
+  if (box.id === "notice") {
+    const footer = document
+      .querySelector(".app.actual > .footer")
+      ?.getBoundingClientRect();
+    box.style.bottom =
+      Math.max(16, footer ? window.innerHeight - footer.top + 8 : 16) + "px";
+  }
   box.textContent = message;
   box.classList.add("visible");
   noticeTimer = setTimeout(() => {

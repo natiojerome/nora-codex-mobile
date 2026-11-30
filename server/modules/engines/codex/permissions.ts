@@ -13,9 +13,25 @@ function normalized(value: unknown): unknown {
   return value;
 }
 export function executionPermissions(home: string, policy: ExecutionPolicy) {
-  const name = policy === "read-only" ? "nora_read_only" : "nora_workspace";
-  const parent = policy === "read-only" ? ":read-only" : ":workspace";
+  const name =
+    policy === "yolo"
+      ? "nora_yolo"
+      : policy === "read-only"
+        ? "nora_read_only"
+        : "nora_workspace";
+  const parent = policy === "workspace-write" ? ":workspace" : ":read-only";
   const filesystem: Record<string, string> = {
+    // Codex otherwise makes metadata under the broad write root read-only and
+    // bubblewrap would try creating /.git as the unprivileged engine identity.
+    ...(policy === "yolo"
+      ? {
+          "/": "write",
+          "/.git": "write",
+          "/.agents": "write",
+          "/.codex": "write",
+          "/.aws": "write",
+        }
+      : {}),
     [home]: "deny",
     ...(policy === "workspace-write"
       ? { ":slash_tmp": "read", ":tmpdir": "read" }
@@ -24,12 +40,12 @@ export function executionPermissions(home: string, policy: ExecutionPolicy) {
   const definition = {
     extends: parent,
     filesystem,
-    network: { enabled: false },
+    network: { enabled: policy === "yolo" },
   };
   const entries = Object.entries(filesystem)
     .map(([k, v]) => JSON.stringify(k) + "=" + JSON.stringify(v))
     .join(",");
-  const toml = `permissions.${name}={extends=${JSON.stringify(parent)},filesystem={${entries}},network={enabled=false}}`;
+  const toml = `permissions.${name}={extends=${JSON.stringify(parent)},filesystem={${entries}},network={enabled=${policy === "yolo"}}}`;
   return {
     name,
     definition,

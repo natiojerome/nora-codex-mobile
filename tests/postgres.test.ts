@@ -54,8 +54,11 @@ test(
       policy: "read-only" as const,
       maxAttempts: 1,
     };
-    const submit = (input: Partial<typeof defaults> = {}) =>
-      service.submit(randomUUID(), { ...defaults, ...input });
+    const submit = (
+      input: Partial<
+        import("../server/contracts/mission.js").MissionInput
+      > = {},
+    ) => service.submit(randomUUID(), { ...defaults, ...input });
     const reset = async () => {
       await admin.query(
         "TRUNCATE nora_runtime.requests,nora_runtime.events,nora_runtime.attempts,nora_runtime.missions,nora_runtime.sessions RESTART IDENTITY CASCADE",
@@ -72,9 +75,182 @@ test(
         "004_project_conversations.sql",
         "005_persona_snapshots.sql",
         "006_shared_publication.sql",
+        "007_execution_policy.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Execution policy: server defaults, conversation overrides, provider independence and idempotent snapshots",
+        async () => {
+          assert.equal(await store.executionPolicy(), "read-only");
+          const app = buildApi(service, {
+            token: "q".repeat(40),
+            bodyBytes: 100000,
+            pageSize: 100,
+            health: async () => {},
+          });
+          const headers = { authorization: "Bearer " + "q".repeat(40) };
+          const ids = [randomUUID(), randomUUID(), randomUUID()];
+          try {
+            assert.equal(
+              (
+                await app.inject({
+                  method: "PATCH",
+                  url: "/v1/execution",
+                  headers,
+                  payload: { defaultPolicy: "yolo" },
+                })
+              ).statusCode,
+              200,
+            );
+            const providers = ["chatgpt", "openai-api", "openrouter"] as const;
+            for (let i = 0; i < 3; i++) {
+              await service.createSession(
+                ids[i]!,
+                ["one", "two", "three"][i]!,
+                { provider: providers[i]!, model: "qa-model", effort: null },
+              );
+              const m = await service.submit(randomUUID(), {
+                workspace: ["one", "two", "three"][i]!,
+                prompt: "QA inherited",
+                sessionId: ids[i]!,
+                maxAttempts: 1,
+              });
+              assert.equal(m.policy, "yolo");
+              assert.equal(m.engine?.provider, providers[i]);
+            }
+            const key = randomUUID(),
+              request = {
+                workspace: "one",
+                prompt: "Stable request",
+                sessionId: ids[0]!,
+                maxAttempts: 1,
+              };
+            const first = await service.submit(key, request);
+            assert.equal(first.policy, "yolo");
+            assert.equal(
+              (
+                await app.inject({
+                  method: "PATCH",
+                  url: "/v1/sessions/" + ids[0],
+                  headers,
+                  payload: { policy: "read-only" },
+                })
+              ).statusCode,
+              200,
+            );
+            await service.setExecutionPolicy("workspace-write");
+            assert.equal((await service.submit(key, request)).id, first.id);
+            assert.equal((await service.submit(key, request)).policy, "yolo");
+            assert.equal(
+              (await service.submit(randomUUID(), request)).policy,
+              "read-only",
+            );
+            assert.equal(
+              (
+                await service.submit(randomUUID(), {
+                  ...request,
+                  workspace: "two",
+                  sessionId: ids[1]!,
+                })
+              ).policy,
+              "workspace-write",
+            );
+            await service.updateSession(ids[1]!, { policy: "yolo" });
+            await service.setExecutionPolicy("read-only");
+            assert.equal(
+              (
+                await service.submit(randomUUID(), {
+                  ...request,
+                  workspace: "two",
+                  sessionId: ids[1]!,
+                })
+              ).policy,
+              "yolo",
+            );
+            await service.updateSession(ids[1]!, { policy: null });
+            assert.equal((await service.session(ids[1]!)).policy, null);
+            assert.equal(
+              (
+                await service.submit(randomUUID(), {
+                  ...request,
+                  workspace: "two",
+                  sessionId: ids[1]!,
+                })
+              ).policy,
+              "read-only",
+            );
+            await service.setExecutionPolicy("yolo");
+            const restricted = new Missions(
+              store,
+              workspaces,
+              { maxAttempts: 3, allowWorkspaceWrite: false },
+              codexCapabilities,
+            );
+            await assert.rejects(
+              () =>
+                restricted.submit(randomUUID(), {
+                  ...request,
+                  workspace: "three",
+                  sessionId: ids[2]!,
+                }),
+              (e: unknown) => (e as { code: string }).code === "UNSUPPORTED",
+            );
+            assert.equal(
+              (await app.inject({ url: "/v1/execution" })).statusCode,
+              401,
+            );
+            assert.equal(
+              (
+                await app.inject({
+                  method: "PATCH",
+                  url: "/v1/execution",
+                  headers,
+                  payload: { defaultPolicy: "root" },
+                })
+              ).statusCode,
+              400,
+            );
+            await assert.rejects(() =>
+              pool.query("UPDATE nora_runtime.settings SET capacity=999"),
+            );
+          } finally {
+            await app.close();
+            await store.setExecutionPolicy("read-only");
+            await reset();
+          }
+        },
+      );
+      await t.test(
+        "YOLO queue: installation-wide exclusion and uncertain effects block later runs",
+        async () => {
+          try {
+            const yolo = await submit({ policy: "yolo" });
+            const c = await store.claim(randomUUID(), 2, 30);
+            assert(c);
+            assert.equal(c.mission.id, yolo.id);
+            await submit({ workspace: "two" });
+            assert.equal(await store.claim(randomUUID(), 2, 30), null);
+            await store.finish(c, {
+              status: "needs_reconciliation",
+              errorCode: "ENGINE_FAILED",
+            });
+            assert.equal(await store.claim(randomUUID(), 2, 30), null);
+            await reset();
+            await submit();
+            const read = await store.claim(randomUUID(), 2, 30);
+            assert(read);
+            await submit({ workspace: "two", policy: "yolo" });
+            assert.equal(await store.claim(randomUUID(), 2, 30), null);
+            await store.finish(read, { status: "succeeded", result: "QA" });
+            const next = await store.claim(randomUUID(), 2, 30);
+            assert.equal(next?.mission.policy, "yolo");
+          } finally {
+            await reset();
+          }
+        },
+      );
+
       await t.test(
         "Native voice gate excludes worker claims and releases capacity",
         async () => {

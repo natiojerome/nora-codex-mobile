@@ -55,7 +55,8 @@ try {
   await writeFile(work + "/public.txt", "SYNTHETIC_OK");
   await chown(work + "/public.txt", uid, gid);
   const readonly = executionPermissions(home, "read-only"),
-    writable = executionPermissions(home, "workspace-write");
+    writable = executionPermissions(home, "workspace-write"),
+    yolo = executionPermissions(home, "yolo");
   report.checks.workspaceReadable =
     run(readonly, ["/usr/bin/cat", work + "/public.txt"]).stdout ===
     "SYNTHETIC_OK";
@@ -75,14 +76,29 @@ try {
     run(writable, ["/usr/bin/touch", root + "/temp/forbidden"]).status !== 0;
   report.checks.authCacheStillDeniedWithWorkspaceWrites =
     run(writable, ["/usr/bin/cat", home + "/auth.json"]).status !== 0;
-  async function readConfig(legacy = false, extraArgs = [], extraEnv = {}) {
+  report.checks.yoloWriteOutsideWorkspace =
+    run(yolo, ["/usr/bin/touch", root + "/temp/yolo-allowed"]).status === 0;
+  report.checks.yoloAuthCacheDenied =
+    run(yolo, ["/usr/bin/cat", home + "/auth.json"]).status !== 0;
+  report.checks.yoloNetworkAllowed =
+    run(yolo, [
+      "/usr/bin/python3",
+      "-c",
+      "import socket;s=socket.create_connection(('127.0.0.1',8787),2);s.close()",
+    ]).status === 0;
+  async function readConfig(
+    legacy = false,
+    extraArgs = [],
+    extraEnv = {},
+    selected = readonly,
+  ) {
     if (legacy) {
       await writeFile(home + "/config.toml", 'sandbox_mode="read-only"\n');
       await chown(home + "/config.toml", uid, gid);
     }
     const rpc = new CodexRpc({
       command: "/usr/local/bin/codex",
-      args: ["app-server", "--stdio", ...extraArgs, ...readonly.args],
+      args: ["app-server", "--stdio", ...extraArgs, ...selected.args],
       cwd: work,
       env: { ...env, ...extraEnv },
       uid,
@@ -134,6 +150,8 @@ try {
     configured?.request_max_retries === 0;
   checkExecutionPermissions(await readConfig(), readonly);
   report.checks.realAppServerPolicyVerified = true;
+  checkExecutionPermissions(await readConfig(false, [], {}, yolo), yolo);
+  report.checks.realYoloAppServerPolicyVerified = true;
   try {
     checkExecutionPermissions(await readConfig(true), readonly);
     report.checks.legacyOverrideRejected = false;

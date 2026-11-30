@@ -106,3 +106,14 @@ Whisper small Q5_1 (181 Mio), SHA-256 vérifié, limite 30 s/concurrence 1, plaf
 qualifier.
 
 Les nouveaux fils peuvent disposer de deux outils Projets MCP en lecture, activés dans Connexions. Le paramètre est privé dans `NORA_WEB_STATE/mcp-policy.json`. Les secrets MCP ne sont jamais exposés au processus Codex. Les outils dynamiques constituent une extension expérimentale du protocole Codex 0.167.0, explicitement vérifiée lors de la qualification native.
+
+### Modes d’exécution dans Nora
+Le mode global et les surcharges de conversation sont conservés dans PostgreSQL
+(migration additive 007). Le défaut reste `read-only`. Les choix `workspace-write`
+et `yolo` ne sont proposés comme disponibles que si l’opérateur a autorisé
+`NORA_ALLOW_WORKSPACE_WRITE=true` pour l’API et le worker. Cette disponibilité
+n’active aucun mode à elle seule : l’utilisateur choisit ensuite dans Nora.
+YOLO utilise le même contrôle Codex pour ChatGPT/OpenAI API/OpenRouter, avec UID
+non-root, protections Ubuntu et credentials du moteur toujours inaccessibles aux
+commandes. Un incident aux effets inconnus exige une vérification puis une clôture
+explicite ; aucune reprise automatique avec écriture.

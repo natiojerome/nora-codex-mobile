@@ -4,8 +4,15 @@ import type {
   MissionStore,
   WorkspaceResolver,
 } from "../contracts/ports.js";
-import type { MissionInput } from "../contracts/mission.js";
-import { validateMission, type RuntimePolicy } from "../core/policy.js";
+import type {
+  MissionSubmission,
+  ExecutionPolicy,
+} from "../contracts/mission.js";
+import {
+  validateMission,
+  validateExecutionPolicy,
+  type RuntimePolicy,
+} from "../core/policy.js";
 export class Missions {
   constructor(
     private readonly store: MissionStore,
@@ -13,8 +20,12 @@ export class Missions {
     private readonly limits: RuntimePolicy,
     readonly engine: EngineCapabilities,
   ) {}
-  async submit(key: string, input: MissionInput) {
-    validateMission(input, this.limits, this.engine);
+  async submit(key: string, input: MissionSubmission) {
+    validateMission(
+      { ...input, policy: input.policy ?? "read-only" },
+      this.limits,
+      this.engine,
+    );
     await this.workspaces.resolve(input.workspace);
     const fingerprint = createHash("sha256")
       .update(
@@ -22,7 +33,7 @@ export class Missions {
           workspace: input.workspace,
           prompt: input.prompt,
           sessionId: input.sessionId ?? null,
-          policy: input.policy,
+          policy: input.policy ?? null,
           maxAttempts: input.maxAttempts,
           ...(input.engine ? { engine: input.engine } : {}),
           ...(input.displayPrompt
@@ -31,7 +42,23 @@ export class Missions {
         }),
       )
       .digest("hex");
-    return this.store.submit(key, fingerprint, input);
+    return this.store.submit(key, fingerprint, input, this.availablePolicies());
+  }
+  availablePolicies() {
+    return this.engine.policies.filter(
+      (p) => p === "read-only" || this.limits.allowWorkspaceWrite,
+    );
+  }
+  async executionPreferences() {
+    return {
+      defaultPolicy: await this.store.executionPolicy(),
+      availablePolicies: this.availablePolicies(),
+    };
+  }
+  async setExecutionPolicy(policy: ExecutionPolicy) {
+    validateExecutionPolicy(policy, this.limits, this.engine);
+    await this.store.setExecutionPolicy(policy);
+    return this.executionPreferences();
   }
   async createSession(
     id: string,
@@ -48,10 +75,13 @@ export class Missions {
   updateSession(
     id: string,
     patch: {
+      policy?: ExecutionPolicy | null;
       title?: string;
       engine?: import("../contracts/mission.js").EngineSelection;
     },
   ) {
+    if (patch.policy)
+      validateExecutionPolicy(patch.policy, this.limits, this.engine);
     return this.store.updateSession(id, patch);
   }
   get(id: string) {

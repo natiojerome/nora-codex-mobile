@@ -1,5 +1,6 @@
 import type { Selection } from "./conversations.js";
 export interface Mission {
+  version?: number;
   engine?: Selection;
   displayPrompt?: string;
   id: string;

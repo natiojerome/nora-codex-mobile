@@ -3,10 +3,12 @@ import {
   DomainError,
   type Conversation,
   type EngineSelection,
+  type ExecutionPolicy,
 } from "../../../contracts/mission.js";
 import { transaction } from "./database.js";
 function row(r: Record<string, unknown>): Conversation {
   return {
+    policy: (r.policy ?? null) as ExecutionPolicy | null,
     id: String(r.id),
     workspace: String(r.workspace),
     project: (r.project ?? null) as Conversation["project"],
@@ -18,6 +20,20 @@ function row(r: Record<string, unknown>): Conversation {
 }
 export class PostgresSessions {
   constructor(private readonly pool: Pool) {}
+  async executionPolicy(): Promise<ExecutionPolicy> {
+    return (
+      await this.pool.query(
+        "SELECT default_policy FROM nora_runtime.settings WHERE singleton",
+      )
+    ).rows[0].default_policy;
+  }
+  async setExecutionPolicy(policy: ExecutionPolicy) {
+    await this.pool.query(
+      "UPDATE nora_runtime.settings SET default_policy=$1 WHERE singleton",
+      [policy],
+    );
+    return policy;
+  }
   async create(
     id: string,
     workspace: string,
@@ -62,14 +78,20 @@ export class PostgresSessions {
   }
   async update(
     id: string,
-    patch: { title?: string; engine?: EngineSelection },
+    patch: {
+      title?: string;
+      engine?: EngineSelection;
+      policy?: ExecutionPolicy | null;
+    },
   ) {
     const { rows } = await this.pool.query(
-      "UPDATE nora_runtime.sessions SET title=COALESCE($2,title),engine=COALESCE($3::jsonb,engine),updated_at=now() WHERE id=$1 RETURNING *",
+      "UPDATE nora_runtime.sessions SET title=COALESCE($2,title),engine=COALESCE($3::jsonb,engine),policy=CASE WHEN $4 THEN $5 ELSE policy END,updated_at=now() WHERE id=$1 RETURNING *",
       [
         id,
         patch.title ?? null,
         patch.engine ? JSON.stringify(patch.engine) : null,
+        patch.policy !== undefined,
+        patch.policy ?? null,
       ],
     );
     if (!rows[0])

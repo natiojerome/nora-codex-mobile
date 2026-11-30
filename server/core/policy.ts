@@ -20,12 +20,19 @@ export function validateMission(
       "INVALID",
       "Le nombre de tentatives dépasse la configuration de l’installation.",
     );
-  if (!engine.policies.includes(input.policy))
+  validateExecutionPolicy(input.policy, limits, engine);
+}
+export function validateExecutionPolicy(
+  policy: import("../contracts/mission.js").ExecutionPolicy,
+  limits: RuntimePolicy,
+  engine: EngineCapabilities,
+): void {
+  if (!engine.policies.includes(policy))
     throw new DomainError(
       "UNSUPPORTED",
       "Ce moteur ne prend pas en charge ce périmètre.",
     );
-  if (input.policy === "workspace-write" && !limits.allowWorkspaceWrite)
+  if (policy !== "read-only" && !limits.allowWorkspaceWrite)
     throw new DomainError(
       "UNSUPPORTED",
       "L’écriture doit être activée dans la configuration de l’installation.",

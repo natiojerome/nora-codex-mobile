@@ -20,7 +20,7 @@ import { loadEngine, resetEngine } from "./engine-setup.js";
 import { resetAccountFlow, sessionState } from "./account.js";
 import { request, ApiError, type Mission, type Page } from "./api.js";
 import { state, type Capabilities, type Event } from "./state.js";
-import { go, route } from "./router.js";
+import { go, route, goBack, href } from "./router.js";
 import {
   preferences,
   title,
@@ -99,7 +99,7 @@ interface PendingSend {
   payload: {
     workspace: string;
     prompt: string;
-    policy: "read-only";
+    policy?: import("./execution.js").ExecutionPolicy;
     maxAttempts: number;
     sessionId?: string;
     engine?: NonNullable<ReturnType<typeof selection>>;
@@ -119,7 +119,10 @@ function outstanding(): PendingSend | undefined {
         typeof value.draft === "string" &&
         typeof value.payload?.workspace === "string" &&
         /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/.test(value.payload.workspace) &&
-        value.payload.policy === "read-only" &&
+        (value.payload.policy === undefined ||
+          ["read-only", "workspace-write", "yolo"].includes(
+            value.payload.policy,
+          )) &&
         value.payload.maxAttempts === 1 &&
         typeof value.payload.prompt === "string"
       )
@@ -202,7 +205,6 @@ export async function send(render: () => void, verifiedRetry = false) {
       prompt: prefix + state.draft.trim() + attached,
       displayPrompt: state.draft.trim(),
       ...(selection() ? { engine: selection()! } : {}),
-      policy: "read-only",
       maxAttempts: 1,
       ...(state.session && !isNewSession(state.session)
         ? { sessionId: state.session }
@@ -427,7 +429,6 @@ export async function perform(
               prompt: m.prompt,
               displayPrompt: m.displayPrompt ?? m.prompt,
               ...(selection() ? { engine: selection()! } : {}),
-              policy: "read-only",
               maxAttempts: 1,
               sessionId: m.sessionId,
             },
@@ -527,7 +528,8 @@ export async function perform(
     case "delete-prompt":
       if (el.dataset.prompt) {
         removePrompt(el.dataset.prompt);
-        go("S109");
+        closePanel();
+        goBack(href("S109"));
         notify("Prompt supprimé sur cet appareil.");
       }
       return;
@@ -615,7 +617,8 @@ export async function submitForm(form: HTMLFormElement, render: () => void) {
     });
     state.promptTab = data.get("usage") === "active" ? "active" : "insert";
     notify("Prompt enregistré sur cet appareil.");
-    go("S109");
+    closePanel();
+    goBack(href("S109"));
   } else if (form.id === "preferences-form") {
     savePreferences({
       ...preferences(),

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Operator-only, short-lived UI read-only verification without exposing the QA token."""
 import os
+import sys
 from pathlib import Path
 import subprocess
 
@@ -20,7 +21,8 @@ try:
     verifier = subprocess.Popen([
         "runuser", "-u", "nora", "--", "env",
         "PLAYWRIGHT_BROWSERS_PATH=/var/cache/neo-playwright",
-        "node", "tests/e2e/onde-live.mjs", "--read-only"
+        "node", "tests/e2e/onde-live.mjs", "--read-only",
+        *(["--audit-all"] if "--audit-all" in sys.argv else [])
     ], stdin=issuer.stdout, cwd=workspace)
     issuer.stdout.close()
     result = verifier.wait()

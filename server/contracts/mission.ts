@@ -6,13 +6,14 @@ export type MissionStatus =
   | "failed"
   | "cancelled"
   | "needs_reconciliation";
-export type ExecutionPolicy = "read-only" | "workspace-write";
+export type ExecutionPolicy = "read-only" | "workspace-write" | "yolo";
 export interface EngineSelection {
   provider: "chatgpt" | "openai-api" | "openrouter";
   model: string;
   effort: string | null;
 }
 export interface Conversation {
+  policy?: ExecutionPolicy | null;
   project: ProjectContext | null;
   id: string;
   workspace: string;
@@ -39,6 +40,9 @@ export interface MissionInput {
   policy: ExecutionPolicy;
   maxAttempts: number;
 }
+export type MissionSubmission = Omit<MissionInput, "policy"> & {
+  policy?: ExecutionPolicy;
+};
 export interface Mission extends MissionInput {
   persona?: import("./personas.js").PersonaSnapshot;
   id: string;

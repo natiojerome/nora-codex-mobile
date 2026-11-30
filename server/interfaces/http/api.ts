@@ -1,3 +1,4 @@
+import { executionPolicySchema } from "./execution-policy.js";
 import { registerSharedPublication } from "./shared-publication.js";
 import type { SharedConversations } from "../../contracts/shared-conversations.js";
 import { registerPersonas } from "./personas.js";
@@ -34,7 +35,7 @@ const submitSchema = z
       })
       .optional(),
     sessionId: id.optional(),
-    policy: z.enum(["read-only", "workspace-write"]).default("read-only"),
+    policy: executionPolicySchema.optional(),
     maxAttempts: z.number().int().positive().default(1),
   })
   .strict();
@@ -135,6 +136,13 @@ export function buildApi(
     await options.health();
     return { ok: true };
   });
+  app.get("/v1/execution", () => missions.executionPreferences());
+  app.patch("/v1/execution", (req) => {
+    const body = z
+      .strictObject({ defaultPolicy: executionPolicySchema })
+      .parse(req.body);
+    return missions.setExecutionPolicy(body.defaultPolicy);
+  });
   app.get("/v1/capabilities", async () => ({
     version: 1,
     engine: missions.engine,
@@ -150,7 +158,7 @@ export function buildApi(
       prompt: body.prompt,
       ...(body.engine ? { engine: body.engine } : {}),
       ...(body.displayPrompt ? { displayPrompt: body.displayPrompt } : {}),
-      policy: body.policy,
+      ...(body.policy ? { policy: body.policy } : {}),
       maxAttempts: body.maxAttempts,
       ...(body.sessionId ? { sessionId: body.sessionId } : {}),
     });
@@ -196,6 +204,7 @@ export function buildApi(
   app.patch("/v1/sessions/:id", (req) => {
     const b = z
       .strictObject({
+        policy: executionPolicySchema.nullable().optional(),
         title: z.string().trim().min(1).max(120).optional(),
         engine: engineSchema.optional(),
       })
@@ -203,6 +212,7 @@ export function buildApi(
       .parse(req.body);
     return missions.updateSession(z.object({ id }).parse(req.params).id, {
       ...(b.title !== undefined ? { title: b.title } : {}),
+      ...(b.policy !== undefined ? { policy: b.policy } : {}),
       ...(b.engine ? { engine: b.engine } : {}),
     });
   });

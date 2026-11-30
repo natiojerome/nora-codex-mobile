@@ -5,13 +5,15 @@ import type {
   ExecutionPolicy,
   Mission,
   MissionEvent,
-  MissionInput,
+  MissionSubmission,
   MissionPage,
   ConversationSummary,
   Conversation,
   EngineSelection,
 } from "./mission.js";
 export interface MissionStore {
+  executionPolicy(): Promise<ExecutionPolicy>;
+  setExecutionPolicy(policy: ExecutionPolicy): Promise<ExecutionPolicy>;
   createSession(
     id: string,
     workspace: string,
@@ -21,12 +23,17 @@ export interface MissionStore {
   session(id: string): Promise<Conversation>;
   updateSession(
     id: string,
-    patch: { title?: string; engine?: EngineSelection },
+    patch: {
+      title?: string;
+      engine?: EngineSelection;
+      policy?: ExecutionPolicy | null;
+    },
   ): Promise<Conversation>;
   submit(
     key: string,
     fingerprint: string,
-    input: MissionInput,
+    input: MissionSubmission,
+    allowedPolicies?: readonly ExecutionPolicy[],
   ): Promise<Mission>;
   get(id: string): Promise<Mission>;
   list(

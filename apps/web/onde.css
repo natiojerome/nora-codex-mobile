@@ -142,6 +142,7 @@ button {
   gap: 12px;
   min-height: 64px;
   margin: 0 -1px;
+  padding-right: 8px;
 }
 .masthead {
   display: flex;
@@ -199,7 +200,7 @@ button {
 }
 .menu-trigger {
   background: #edf5f2;
-  border-radius: 8px 0 0 8px;
+  border-radius: 6px;
 }
 .conversation-controls {
   display: flex;
@@ -1022,8 +1023,10 @@ dialog[open] {
   line-height: 1.65;
   color: var(--muted);
 }
-.overlay-body .button {
-  margin-top: 12px;
+.overlay-body > .button {
+  margin: 0;
+  width: 100%;
+  justify-content: flex-start;
 }
 .overlay-body .field {
   margin-bottom: 16px;
@@ -2149,4 +2152,198 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Shared page and overlay rhythm. Existing cards retain their internal spacing. */
+.app-header .iconbutton {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+}
+.actual:not(.conversation) > .content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.actual:not(.conversation) > .content > * {
+  flex-shrink: 0;
+}
+.actual:not(.conversation)
+  > .content
+  > :is(
+    .card,
+    .doc,
+    .empty-state,
+    .callout,
+    .lead,
+    form,
+    .route-list,
+    .page-actions
+  ) {
+  margin: 0;
+}
+.route-list {
+  min-width: 0;
+}
+.route-list .route-row {
+  min-height: 60px;
+}
+.page-actions {
+  display: grid;
+  gap: 8px;
+}
+.page-actions > .button {
+  width: 100%;
+  justify-content: flex-start;
+}
+.content > form {
+  padding-bottom: 4px;
+}
+.content > form > .button {
+  margin-top: 12px;
+}
+.content > form > .checkrow {
+  margin-bottom: 4px;
+}
+.overlay-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.overlay-body > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+.overlay-body > .overlay-caption {
+  padding: 0;
+}
+.overlay-body > .route-row {
+  min-height: 52px;
+  border-radius: 6px;
+}
+.overlay-body form > :last-child {
+  margin-bottom: 0;
+}
+.overlay-body .attached-row {
+  margin: 0;
+}
+.panel-head h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.field small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.execution-indicator {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 32px;
+}
+.execution-choices {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.execution-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.execution-choice:has(:checked) {
+  border-color: var(--accent);
+  background: #edf7f3;
+}
+.execution-choice:has(:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.execution-choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: none;
+  margin: 0;
+}
+.execution-choice span {
+  min-width: 0;
+}
+.execution-choice strong {
+  display: block;
+  font-size: 13px;
+}
+.execution-choice small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.execution-footnote {
+  margin-top: 12px;
+}
+@media (max-width: 360px) {
+  .title h1 {
+    font-size: 16px;
+  }
+}
+
+.page-return {
+  border-top: 1px solid var(--line);
+  padding: 0 12px;
+}
+.page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.conversation-controls .page-back {
+  margin-right: auto;
+}
+
+.assistant-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.assistant-shortcut > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

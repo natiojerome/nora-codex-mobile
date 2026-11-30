@@ -8,6 +8,10 @@ export function sessionFixture(
   }),
 ) {
   const records = new Map();
+  let execution = {
+    defaultPolicy: "read-only",
+    availablePolicies: ["read-only", "workspace-write", "yolo"],
+  };
   function sync() {
     for (const m of missions) {
       if (!records.has(m.sessionId))
@@ -29,6 +33,12 @@ export function sessionFixture(
       url = new URL(req.url()),
       match = /^\/ui\/sessions\/([a-f0-9-]{36})$/.exec(url.pathname),
       list = url.pathname === "/ui/sessions";
+    if (url.pathname === "/ui/execution") {
+      if (req.method() === "PATCH")
+        execution = { ...execution, ...req.postDataJSON() };
+      await route.fulfill({ json: execution });
+      return true;
+    }
     if (!match && !list) return false;
     sync();
     const send = (body, status = 200) => route.fulfill({ status, json: body });

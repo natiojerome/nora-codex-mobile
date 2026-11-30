@@ -50,3 +50,9 @@ Preuves : qualification/ui/onde/browser.json et live.json.
 
 Le produit connecté et les autres propositions restent inchangés. Les tests et
 l’auto-revue ne valent pas validation esthétique ni prise en main sur téléphone physique.
+
+### Évolutions du produit raccordé
+La référence initiale reste conservée ici. Les corrections de navigation,
+d’espacement et les contrôles d’exécution du 30 novembre sont documentés dans
+[la spec opérationnelle](../../../docs/specs/YOLO-ET-NAVIGATION.md) ; captures
+HTML/CSS dans qualification/ui/execution-navigation.

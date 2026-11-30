@@ -1,3 +1,4 @@
+import { executionPolicySchema } from "./execution-policy.js";
 import { registerNativeVoice } from "./native-voice.js";
 import type { NativeVoice } from "../../contracts/native-voice.js";
 import type { SkillPackages } from "../../contracts/skill-packages.js";
@@ -539,6 +540,7 @@ export function buildBrowser(options: {
     const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
     const body = z
       .strictObject({
+        policy: executionPolicySchema.nullable().optional(),
         title: z.string().trim().min(1).max(120).optional(),
         engine: z
           .strictObject({
@@ -561,6 +563,15 @@ export function buildBrowser(options: {
         return res.code(400).send({ error: { code: "MODEL_NOT_AVAILABLE" } });
     }
     return upstream("PATCH", "/v1/sessions/" + id, body, undefined, res);
+  });
+  app.get("/ui/execution", (_req, res) =>
+    upstream("GET", "/v1/execution", undefined, undefined, res),
+  );
+  app.patch("/ui/execution", (req, res) => {
+    const body = z
+      .strictObject({ defaultPolicy: executionPolicySchema })
+      .parse(req.body);
+    return upstream("PATCH", "/v1/execution", body, undefined, res);
   });
   app.get("/ui/sessions", (req, res) => {
     const q = z
@@ -633,7 +644,7 @@ export function buildBrowser(options: {
       .object({
         workspace: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/),
         sessionId: z.string().uuid().optional(),
-        policy: z.literal("read-only").default("read-only"),
+        policy: executionPolicySchema.optional(),
       })
       .passthrough()
       .parse(req.body);
@@ -643,6 +654,25 @@ export function buildBrowser(options: {
       "POST",
       "/v1/missions",
       req.body,
+      z.string().uuid().parse(req.headers["idempotency-key"]),
+      res,
+    );
+  });
+  app.post("/ui/missions/:id/reconcile", (req, res) => {
+    const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
+    const body = z
+      .strictObject({
+        expectedVersion: z.number().int().positive(),
+        effectsVerified: z.literal(true),
+      })
+      .parse(req.body);
+    return upstream(
+      "POST",
+      "/v1/missions/" + id + "/reconcile",
+      {
+        expectedVersion: body.expectedVersion,
+        outcome: { status: "cancelled" },
+      },
       z.string().uuid().parse(req.headers["idempotency-key"]),
       res,
     );

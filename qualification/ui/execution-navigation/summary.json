@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-30T07:45:30.282273+00:00",
+  "passed": true,
+  "backendPassed": 64,
+  "backendSkipped": 1,
+  "postgresPassed": 18,
+  "uiSuitesPassed": 14,
+  "finalTargetedUiPassed": true,
+  "realCodexPermissionsPassed": true,
+  "nativeExperimentalProtocolVerified": true,
+  "providersWithFixtureCoverage": [
+    "chatgpt",
+    "openai-api",
+    "openrouter"
+  ],
+  "liveRoutesAudited": 36,
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "newConversationCoveredInFixtureOnly": true,
+  "qaSessionRevoked": true,
+  "preferenceWritesInProductionQualification": 0,
+  "missionWritesInProductionQualification": 0,
+  "modelCalls": 0,
+  "voiceBehaviorChanged": false,
+  "physicalPhoneTested": false
+}

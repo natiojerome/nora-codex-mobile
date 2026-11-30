@@ -12,6 +12,8 @@ export function createStore(
     sessions = new PostgresSessions(pool),
     queue = new PostgresQueue(pool, retryDelayMs);
   return {
+    executionPolicy: sessions.executionPolicy.bind(sessions),
+    setExecutionPolicy: sessions.setExecutionPolicy.bind(sessions),
     submit: missions.submit.bind(missions),
     get: missions.get.bind(missions),
     list: missions.list.bind(missions),

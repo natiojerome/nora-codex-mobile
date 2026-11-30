@@ -394,6 +394,148 @@ try {
   ).toBe(401);
   await guest.close();
   report.checks.liveNativeSkillsOwnerOnly = true;
+  if (process.argv.includes("--audit-all")) {
+    const auditFolder = "qualification/ui/execution-navigation";
+    await mkdir(auditFolder, { recursive: true });
+    const { paths } = await import("../../apps/web/dist/assets/route-paths.js");
+    const firstMission = (
+      await (
+        await context.request.get(
+          origin + "/ui/missions?sessionId=" + proof.sessionId,
+        )
+      ).json()
+    ).items[0];
+    const project =
+      connectedProjects.items.find((p) => p.status !== "archived") ??
+      connectedProjects.items[0];
+    const prompt = "70000000-0000-4000-8000-000000000001";
+    await context.addInitScript(
+      ({ prompt }) =>
+        localStorage.setItem(
+          "nora-station-v1:prompts",
+          JSON.stringify([
+            {
+              id: prompt,
+              name: "Prompt de vérification",
+              body: "Faire le point sur ce projet.",
+              usage: "insert",
+              scope: "personal",
+              active: false,
+              updatedAt: "2026-11-30",
+            },
+          ]),
+        ),
+      { prompt },
+    );
+    report.routeAudit = [];
+    report.routeAuditExcluded = [
+      {
+        id: "S122",
+        reason:
+          "Crée un fil au serveur ; couvert par les fixtures de navigation, sans écriture de qualification réelle.",
+      },
+    ];
+    for (const [id, template] of Object.entries(paths)) {
+      if (id === "S122") continue;
+      const path = template
+        .replace(":session", proof.sessionId)
+        .replace(":project", project?.id ?? "selection")
+        .replace(":mission", firstMission?.id ?? "selection")
+        .replace(":prompt", prompt);
+      await page.goto(origin + path);
+      await expect(page.locator(".app-head")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const row = { id, formats: [] };
+      for (const width of [320, 390, 768, 1440]) {
+        const height = width < 768 ? 568 : 900;
+        await page.setViewportSize({ width, height });
+        await page.waitForFunction(
+          (h) =>
+            parseFloat(
+              getComputedStyle(document.documentElement).getPropertyValue(
+                "--app-height",
+              ),
+            ) === h,
+          height,
+        );
+        const geometry = await page.evaluate(() => {
+          const dialog = document.querySelector("dialog[open]");
+          const region = dialog ?? document.querySelector(".app.actual");
+          const bounds = region.getBoundingClientRect();
+          const overflow = [
+            ...region.querySelectorAll(
+              "input,textarea,select,button,a.button,a.route-row",
+            ),
+          ]
+            .filter((n) => {
+              const r = n.getBoundingClientRect();
+              return (
+                r.width > 0 &&
+                r.height > 0 &&
+                (r.left < bounds.left - 2 || r.right > bounds.right + 2)
+              );
+            })
+            .map(
+              (n) =>
+                n.getAttribute("aria-label") ??
+                n.textContent.trim().slice(0, 70),
+            );
+          return {
+            pageFits: document.documentElement.scrollWidth <= innerWidth,
+            controlsOverflow: overflow,
+          };
+        });
+        expect(geometry.pageFits).toBe(true);
+        expect(geometry.controlsOverflow).toEqual([]);
+        row.formats.push({ width, height, ...geometry });
+        if (
+          (width === 390 || width === 1440) &&
+          ["S079", "S109", "S055", "S061", "S151", "S152"].includes(id)
+        )
+          await page.screenshot({
+            path: auditFolder + "/live-" + id + "-" + width + ".png",
+          });
+      }
+      if (await page.locator("dialog[open]").count())
+        await page.keyboard.press("Escape");
+      report.routeAudit.push(row);
+    }
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(origin + "/reglages");
+    await page.getByRole("button", { name: /Mode d’exécution ·/ }).click();
+    await expect(page.locator("#execution-form input[type=radio]")).toHaveCount(
+      3,
+    );
+    await expect(page.locator('input[value="yolo"]')).toBeEnabled();
+    await page.screenshot({ path: auditFolder + "/live-global-mode-320.png" });
+    await page.keyboard.press("Escape");
+    await page.goto(origin + "/conversations/" + proof.sessionId);
+    await page.locator(".execution-indicator").click();
+    await expect(page.locator("#execution-form input[type=radio]")).toHaveCount(
+      4,
+    );
+    await page.screenshot({
+      path: auditFolder + "/live-conversation-mode-320.png",
+    });
+    await page.keyboard.press("Escape");
+    report.checks.readOnlyAllRouteGeometryAndExecutionOverlays = true;
+    await writeFile(
+      auditFolder + "/live-audit.json",
+      JSON.stringify(
+        {
+          at: report.at,
+          passed: true,
+          modelCalls: 0,
+          missionWrites: 0,
+          preferenceWrites: 0,
+          routes: report.routeAudit,
+          excluded: report.routeAuditExcluded,
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+  }
   expect(report.blockedWrites).toBe(0);
   expect(report.errors).toEqual([]);
   report.passed = true;

@@ -1,4 +1,17 @@
 import {
+  openExecutionRecovery,
+  submitExecutionRecovery,
+} from "./execution-recovery.js";
+import { closeOverlay } from "./overlays.js";
+import {
+  loadExecution,
+  openExecution,
+  closeExecution,
+  resetExecution,
+  renderExecution,
+  submitExecution,
+} from "./execution.js";
+import {
   sharedPublicationAction,
   renderSharedPublication,
   closeSharedPublication,
@@ -77,7 +90,14 @@ import {
   submitAccount,
 } from "./account.js";
 import { loadCatalog, screenById, catalog } from "./catalog.js";
-import { route, go, href, normalizeLocation, initRouter } from "./router.js";
+import {
+  route,
+  go,
+  goBack,
+  href,
+  normalizeLocation,
+  initRouter,
+} from "./router.js";
 import { state } from "./state.js";
 import { actual, renderPageOverlay, closePageOverlay } from "./pages.js";
 import {
@@ -113,8 +133,14 @@ import {
   progress,
 } from "./conversations.js";
 const root = document.querySelector<HTMLDivElement>("#app")!;
+let renderedRoute = "";
 function applyHtml(markup: string) {
+  const r = route();
+  const key = [r.id, r.session, r.project].join(":");
+  const changed = key !== renderedRoute;
   patchHtml(root, markup);
+  if (changed) root.querySelector(".content")?.scrollTo(0, 0);
+  renderedRoute = key;
 }
 
 function renderPage() {
@@ -185,6 +211,7 @@ export function render() {
   renderSharedPublication();
   syncNavigation();
   syncComposer();
+  renderExecution();
 }
 function error(e: unknown) {
   if (!state.authenticated && state.initialized) render();
@@ -202,6 +229,22 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name === "review-effects") {
+    void openExecutionRecovery(target.dataset.mission ?? "").catch(error);
+    return;
+  }
+  if (name === "navigate-back") {
+    closeOverlay();
+    goBack(target.dataset.fallback ?? "/");
+    return;
+  }
+  if (name === "execution-global" || name === "execution-conversation") {
+    void openExecution(
+      name === "execution-global" ? "global" : "conversation",
+      render,
+    ).catch(error);
+    return;
+  }
   if (name.startsWith("shared-")) {
     void sharedPublicationAction(name, render).catch(error);
     return;
@@ -244,6 +287,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (name === "close-panel") {
+    closeExecution();
     closePersonaEditor();
     closeMemory();
     closeSharedPublication();
@@ -341,6 +385,14 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
+  if (form.id === "execution-recovery-form") {
+    void submitExecutionRecovery(form, render);
+    return;
+  }
+  if (form.id === "execution-form") {
+    void submitExecution(form, render);
+    return;
+  }
   if (form.id === "conversation-model-form") {
     void saveConversationModel(form, render).catch(error);
     return;
@@ -457,6 +509,7 @@ async function navigate() {
   normalizeLocation();
   const r = route();
   closeSharedPublication();
+  closeExecution();
   if (
     !["S021", "S122"].includes(r.id) ||
     r.id === "S122" ||
@@ -536,6 +589,14 @@ async function navigate() {
       error(e);
     }
   }
+  if (state.authenticated && ["S079", "S021", "S116", "S128"].includes(r.id)) {
+    try {
+      await loadExecution();
+    } catch (e) {
+      error(e);
+    }
+  }
+  if (!state.authenticated) resetExecution();
   await prepareSkills(r.id, render);
   await prepareMemory(r.id, render);
   await preparePersonas(r.id, render);
@@ -765,6 +826,7 @@ root.innerHTML =
 void start();
 
 document.querySelector("#settings")?.addEventListener("cancel", () => {
+  closeExecution();
   closeSharedPublication();
   closeMemory();
   closeDataOverlay();

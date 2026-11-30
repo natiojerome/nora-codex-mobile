@@ -1,3 +1,4 @@
+import { executionLabel } from "./execution.js";
 import { desktopNavigation, desktopContext } from "./desktop.js";
 import { avatar } from "./avatars.js";
 import { appHeader } from "./chrome.js";
@@ -105,7 +106,7 @@ export function message(m: Mission, user: boolean) {
             : m.status === "queued"
               ? "Ta demande est en file d’attente."
               : "Je m’en occupe…"));
-  return `<article data-mission="${id}" class="bubble ${user ? "user" : "nora"}">${user ? `<span class="user-initial">${esc(preferences().name.slice(0, 1))}</span>` : avatar("nora", "message-avatar")}<header class="message-head"><strong title="${esc(user ? preferences().name : "Nora")}">${esc(user ? preferences().name : "Nora")}</strong><time datetime="${esc(user ? m.createdAt : (m.updatedAt ?? m.createdAt))}" title="${esc(state.engine?.profile?.timezone ?? "Heure locale")}">${esc(stamp(user ? m.createdAt : (m.updatedAt ?? m.createdAt)))}</time>${user ? `<button aria-label="Relancer la demande" data-action="retry" data-mission="${id}">${icon("refresh", 15)}</button>` : ""}<button aria-label="Copier le message" data-action="copy" data-mission="${id}" data-who="${user ? "user" : "nora"}">${icon("copy", 15)}</button></header><div class="message-body">${!user && progress.get(m.id)?.restored ? `<small class="history-restored">Historique restauré : ${progress.get(m.id)!.restored!.exchanges} échanges${progress.get(m.id)!.restored!.truncated ? " · historique limité" : ""}.</small>` : ""}${esc(text)}${!user && busy(m) ? `<div class="message-status">${esc(status)} ${action("cancel", "Arrêter", "stop")}</div>` : ""}</div>${!user ? `<footer class="message-meta">${m.engine ? `<span>${esc(m.engine.provider === "chatgpt" ? "ChatGPT" : m.engine.provider === "openai-api" ? "OpenAI API" : "OpenRouter")}</span><span title="${esc(m.engine.model)}">${esc(m.engine.model)}</span>` : ""}${elapsed !== null ? `<span title="Durée totale, attente comprise">${elapsed} s</span>` : ""}${progress.get(m.id)?.tokens != null ? `<span>${new Intl.NumberFormat("fr-FR").format(progress.get(m.id)!.tokens!)} tok</span>` : ""}${m.result ? `<button data-action="voice-read" data-mission="${id}" aria-label="${voice.speaking ? "Arrêter la lecture" : "Lire la réponse"}">${icon(voice.speaking ? "stop" : "speaker", 14)}</button>` : ""}</footer>` : ""}</article>`;
+  return `<article data-mission="${id}" class="bubble ${user ? "user" : "nora"}">${user ? `<span class="user-initial">${esc(preferences().name.slice(0, 1))}</span>` : avatar("nora", "message-avatar")}<header class="message-head"><strong title="${esc(user ? preferences().name : "Nora")}">${esc(user ? preferences().name : "Nora")}</strong><time datetime="${esc(user ? m.createdAt : (m.updatedAt ?? m.createdAt))}" title="${esc(state.engine?.profile?.timezone ?? "Heure locale")}">${esc(stamp(user ? m.createdAt : (m.updatedAt ?? m.createdAt)))}</time>${user ? `<button aria-label="Relancer la demande" data-action="retry" data-mission="${id}">${icon("refresh", 15)}</button>` : ""}<button aria-label="Copier le message" data-action="copy" data-mission="${id}" data-who="${user ? "user" : "nora"}">${icon("copy", 15)}</button></header><div class="message-body">${!user && progress.get(m.id)?.restored ? `<small class="history-restored">Historique restauré : ${progress.get(m.id)!.restored!.exchanges} échanges${progress.get(m.id)!.restored!.truncated ? " · historique limité" : ""}.</small>` : ""}${esc(text)}${!user && m.status === "needs_reconciliation" ? `<div class="message-status"><button class="button soft" data-action="review-effects" data-mission="${id}">Vérifier les actions</button></div>` : ""}${!user && busy(m) ? `<div class="message-status">${esc(status)} ${action("cancel", "Arrêter", "stop")}</div>` : ""}</div>${!user ? `<footer class="message-meta">${m.engine ? `<span>${esc(m.engine.provider === "chatgpt" ? "ChatGPT" : m.engine.provider === "openai-api" ? "OpenAI API" : "OpenRouter")}</span><span title="${esc(m.engine.model)}">${esc(m.engine.model)}</span>` : ""}${elapsed !== null ? `<span title="Durée totale, attente comprise">${elapsed} s</span>` : ""}${progress.get(m.id)?.tokens != null ? `<span>${new Intl.NumberFormat("fr-FR").format(progress.get(m.id)!.tokens!)} tok</span>` : ""}${m.result ? `<button data-action="voice-read" data-mission="${id}" aria-label="${voice.speaking ? "Arrêter la lecture" : "Lire la réponse"}">${icon(voice.speaking ? "stop" : "speaker", 14)}</button>` : ""}</footer>` : ""}</article>`;
 }
 export function composer(global = false) {
   if (!global && (!state.session || !details.has(state.session)))
@@ -192,13 +193,49 @@ export function frame(
         control.remove();
       }
     }
+    // Consecutive navigation rows form one list; page actions have their own rhythm.
+    for (const selector of [".route-row", ".button"]) {
+      for (const node of Array.from(template.content.children)) {
+        if (node.parentNode !== template.content || !node.matches(selector))
+          continue;
+        const group = document.createElement("div");
+        group.className =
+          selector === ".route-row" ? "route-list" : "page-actions";
+        node.before(group);
+        let next: Element | null = node;
+        while (next && next.matches(selector)) {
+          const sibling: Element | null = next.nextElementSibling;
+          group.append(next);
+          next = sibling;
+        }
+      }
+    }
     body = template.innerHTML;
   }
   const global = !locked && state.engine?.ready === true && !chat;
+  const compactAssistant =
+    global &&
+    [
+      "S079",
+      "S083",
+      "S085",
+      "S089",
+      "S055",
+      "S061",
+      "S109",
+      "S110",
+      "S111",
+      "S112",
+      "S113",
+      "S151",
+      "S152",
+      "S153",
+    ].includes(meta.id);
+  const assistantShortcut = `<footer class="footer assistant-shortcut"><button type="button" data-action="global-voice">${icon("mic", 20)}<span>Parler à Nora</span></button><a href="${href("S003")}" aria-label="Écrire à Nora">${icon("pen", 18)}<span>Écrire</span></a></footer>`;
   const extra = chat
-    ? `<div class="conversation-controls"><span>Lecture seule</span><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 16)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 16)}</button></div>`
+    ? `<div class="conversation-controls"><button class="execution-indicator" data-action="execution-conversation" aria-label="Mode d’exécution de cette conversation">${esc(executionLabel())}</button><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 16)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 16)}</button></div>`
     : "";
-  return `<div class="runtime-shell">${desktopNavigation()}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : global ? composer(true) : (options.footer ?? "")}${fab}</main>${chat && !locked ? desktopContext() : ""}</div>`;
+  return `<div class="runtime-shell">${desktopNavigation()}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : compactAssistant ? assistantShortcut : global ? composer(true) : (options.footer ?? "")}${fab}</main>${chat && !locked ? desktopContext() : ""}</div>`;
 }
 export function input(
   name: string,

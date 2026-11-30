@@ -92,7 +92,7 @@ export class Worker {
       try {
         await this.store.finish(claim, {
           status:
-            claim.mission.policy === "workspace-write"
+            claim.mission.policy !== "read-only"
               ? "needs_reconciliation"
               : cancelled
                 ? "cancelled"

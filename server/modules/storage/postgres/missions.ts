@@ -1,13 +1,22 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import { DomainError, type MissionInput } from "../../../contracts/mission.js";
+import {
+  DomainError,
+  type MissionSubmission,
+  type ExecutionPolicy,
+} from "../../../contracts/mission.js";
 import { transaction, load, event, missionRow } from "./database.js";
 export class PostgresMissions {
   constructor(
     private readonly pool: Pool,
     private readonly persona?: import("../../../contracts/personas.js").PersonaResolver,
   ) {}
-  async submit(key: string, fingerprint: string, input: MissionInput) {
+  async submit(
+    key: string,
+    fingerprint: string,
+    input: MissionSubmission,
+    allowedPolicies?: readonly ExecutionPolicy[],
+  ) {
     return transaction(this.pool, async (db) => {
       await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
         "request:" + key,
@@ -26,15 +35,17 @@ export class PostgresMissions {
       }
       const sessionId = input.sessionId ?? randomUUID();
       let effectiveEngine = input.engine;
+      let policy = input.policy;
       let project = false;
       if (input.sessionId) {
         const sessions = await db.query(
-          "SELECT workspace,engine,project FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+          "SELECT workspace,engine,project,policy FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
           [sessionId],
         );
         if (!sessions.rows[0])
           throw new DomainError("NOT_FOUND", "Session Nora introuvable.");
         effectiveEngine ??= sessions.rows[0].engine ?? undefined;
+        policy ??= sessions.rows[0].policy ?? undefined;
         project = !!sessions.rows[0].project;
         if (sessions.rows[0].workspace !== input.workspace)
           throw new DomainError(
@@ -45,6 +56,16 @@ export class PostgresMissions {
         await db.query(
           "INSERT INTO nora_runtime.sessions(id,workspace) VALUES($1,$2)",
           [sessionId, input.workspace],
+        );
+      policy ??= (
+        await db.query(
+          "SELECT default_policy FROM nora_runtime.settings WHERE singleton",
+        )
+      ).rows[0].default_policy as ExecutionPolicy;
+      if (allowedPolicies && !allowedPolicies.includes(policy))
+        throw new DomainError(
+          "UNSUPPORTED",
+          "Ce mode d’exécution n’est pas autorisé par l’installation.",
         );
       const persona = await this.persona?.({
         workspace: input.workspace,
@@ -59,7 +80,7 @@ export class PostgresMissions {
           sessionId,
           input.workspace,
           input.prompt,
-          input.policy,
+          policy,
           input.maxAttempts,
           effectiveEngine ? JSON.stringify(effectiveEngine) : null,
           input.displayPrompt ?? null,
@@ -81,7 +102,7 @@ export class PostgresMissions {
       await event(db, id, "mission.created", {
         sessionId,
         workspace: input.workspace,
-        policy: input.policy,
+        policy,
         ...(persona
           ? { personaRevision: persona.revision, personaName: persona.name }
           : {}),
