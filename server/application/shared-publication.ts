@@ -52,9 +52,11 @@ export class SharedPublication {
           ? e.code
           : e instanceof DomainError && e.message === "REMOTE_CHANGED"
             ? "REMOTE_CHANGED"
-            : e instanceof DomainError && e.code === "LEASE_LOST"
-              ? "LEASE_LOST"
-              : "DATA_OUTCOME_UNKNOWN";
+            : e instanceof DomainError && e.message === "REMOTE_ARCHIVED"
+              ? "DATA_ARCHIVED"
+              : e instanceof DomainError && e.code === "LEASE_LOST"
+                ? "LEASE_LOST"
+                : "DATA_OUTCOME_UNKNOWN";
       if (code !== "LEASE_LOST") await this.store.failed(claim, code);
     }
     return true;

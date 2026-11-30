@@ -27,15 +27,17 @@ async function main() {
       }),
       (async () => {
         while (!shutdown.signal.aborted) {
+          let published = false;
           try {
-            await data.publication.once();
+            await data.sync.once();
+            published = await data.publication.once();
           } catch {
             if (!shutdown.signal.aborted)
               console.error('{"event":"shared_publication_iteration_failed"}');
           }
-          await delay(2000, undefined, { signal: shutdown.signal }).catch(
-            () => {},
-          );
+          await delay(published ? 250 : 2000, undefined, {
+            signal: shutdown.signal,
+          }).catch(() => {});
         }
       })(),
     ]);

@@ -485,3 +485,17 @@ partagées ; fuseau conservé, datetime ISO accessible, date invalide rendue par
 tiret. Historique MCP renommé Conversations partagées, accès toujours en lecture
 seule. Spec : docs/specs/DATE-COMPACTE-BULLES.md ; auto-revue :
 docs/reviews/2026-11-30-date-bulles.md. Aucun changement de stockage ou de voix.
+
+### 30 novembre — sauvegarde automatique des conversations MCP
+Décision explicite : tous les fils du compte sont sauvegardés par défaut, y compris
+les conversations locales préexistantes à la connexion. Le worker assure le scan et
+le rattrapage sans onglet ni modèle. Outbox 008 par message avec compatibilité des
+anciennes opérations, reprise idempotente, compte vérifié, titres/projets CAS.
+Demandes échouées/en cours sauvegardées sans réponse fictive. Interface sans opt-in
+par fil, une liste dédoublonnée ; les fils uniquement MCP restent consultables,
+leur import/reprise moteur n’est pas encore livré. Connexion directe provisionne
+la clé Conversations automatiquement sans rotation d’une clé existante.
+66 backend, 20 PostgreSQL isolés, 14 suites UI puis parcours ciblés passent.
+Spec : docs/specs/SYNCHRONISATION-AUTOMATIQUE-CONVERSATIONS.md ; auto-revue :
+docs/reviews/2026-11-30-synchronisation-automatique.md. Preuves :
+qualification/conversation-sync. Voix, fournisseurs et permissions inchangés.

@@ -1,3 +1,4 @@
+import type { ConversationSynchronization } from "../../contracts/conversation-sync.js";
 import { executionPolicySchema } from "./execution-policy.js";
 import { registerSharedPublication } from "./shared-publication.js";
 import type { SharedConversations } from "../../contracts/shared-conversations.js";
@@ -45,6 +46,7 @@ export function buildApi(
   options: {
     personas?: Personas;
     shared?: SharedConversations;
+    synchronization?: ConversationSynchronization;
     token: string;
     bodyBytes: number;
     pageSize: number;
@@ -181,6 +183,12 @@ export function buildApi(
     );
     return { ...page, items: page.items.map(publicMission) };
   });
+  if (options.synchronization)
+    app.get("/v1/conversations/sync", (req) =>
+      options.synchronization!.status(
+        z.strictObject({ accountId: id }).parse(req.query).accountId,
+      ),
+    );
   app.put("/v1/sessions/:id", async (req) => {
     const session = id.parse(z.object({ id }).parse(req.params).id);
     const b = z

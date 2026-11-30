@@ -20,7 +20,9 @@ test("Direct MCP login: ephemeral portal session, inline signup, same owner, no 
   let bootstraps = 0,
     approvals = 0,
     logouts = 0,
-    registrations = 0;
+    registrations = 0,
+    conversationKeys = 0;
+  const conversationService = randomUUID();
   const endpoints: string[] = [];
   const transport: typeof fetch = async (url, init) => {
     const p = new URL(String(url)).pathname;
@@ -77,6 +79,24 @@ test("Direct MCP login: ephemeral portal session, inline signup, same owner, no 
           ]),
         ),
       };
+    } else if (p === "/api/services")
+      value = {
+        items: [
+          {
+            id: conversationService,
+            slug: "conversations",
+            route: "/conversations",
+            status: "active",
+          },
+        ],
+      };
+    else if (p === "/api/keys") {
+      conversationKeys++;
+      assert.equal(
+        JSON.parse(String(init?.body)).serviceId,
+        conversationService,
+      );
+      value = { id: randomUUID(), token: "nmc_" + "c".repeat(43) };
     } else if (p === "/api/auth/logout") logouts++;
     else throw Error("Unexpected endpoint");
     return new Response(JSON.stringify(value), { status, headers });
@@ -103,6 +123,8 @@ test("Direct MCP login: ephemeral portal session, inline signup, same owner, no 
     assert.equal(registrations, 1);
     assert.equal(bootstraps, 1);
     assert.equal(logouts, 1);
+    assert.equal(conversationKeys, 1);
+    assert(account.state().services?.includes("conversations"));
     assert(!JSON.stringify(simultaneous).includes(password));
     assert(!JSON.stringify(simultaneous).includes("nmc_"));
     const persisted = await readFile(

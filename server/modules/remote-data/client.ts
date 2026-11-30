@@ -10,6 +10,7 @@ import type {
 } from "../../contracts/remote-data.js";
 import { DataFailure } from "../../contracts/remote-data.js";
 const writes = new Set<DataMethod>([
+  "conversations_update",
   "conversations_create",
   "conversations_append",
   "conversations_turn_start",
@@ -23,6 +24,7 @@ const writes = new Set<DataMethod>([
   "projects_item_update",
 ]);
 const known = new Set<DataMethod>([
+  "conversations_update",
   "conversations_create",
   "conversations_get",
   "conversations_append",

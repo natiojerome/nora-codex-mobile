@@ -1,5 +1,7 @@
 import type { DataMethod } from "./remote-data.js";
 export interface SharedStatus {
+  automatic?: boolean;
+  publishedMessages?: number;
   enabled: boolean;
   remoteId: string | null;
   published: number;
@@ -12,6 +14,8 @@ export interface SharedClaim {
   token: string;
   job: {
     id: string;
+    part?: "exchange" | "user" | "assistant" | "metadata";
+    metadata?: { title: string; projectRef: Record<string, unknown> | null };
     method: DataMethod;
     args: Record<string, unknown>;
     answer: string | null;
@@ -26,7 +30,12 @@ export type SharedTransition =
       args: Record<string, unknown>;
       sequence?: number;
     }
-  | { kind: "published"; sequence: number };
+  | { kind: "published"; sequence: number }
+  | {
+      kind: "metadata";
+      title: string;
+      projectRef: Record<string, unknown> | null;
+    };
 export interface SharedConversations {
   read(sessionId: string, accountId: string): Promise<SharedStatus>;
   configure(

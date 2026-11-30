@@ -383,14 +383,12 @@ try {
   await page.goto(origin + "/conversations/" + proof.sessionId + "/options", {
     waitUntil: "networkidle",
   });
-  await page
-    .getByRole("button", { name: "Copie partagée", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Sauvegarde", exact: true }).click();
   await expect(page.locator("#settings")).toHaveAttribute(
     "data-overlay",
     "shared-publication",
   );
-  await expect(page.getByText(/échange.*publié/)).toBeVisible();
+  await expect(page.getByText(/messages sauvegardés/)).toBeVisible();
   await mkdir("qualification/ui/shared-publication", { recursive: true });
   await page.setViewportSize({ width: 320, height: 568 });
   await page.locator("#settings").screenshot({

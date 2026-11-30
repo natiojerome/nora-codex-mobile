@@ -967,3 +967,29 @@ Preuves : qualification/ui/numeric-dates.
 Déployé : assets seuls. Contrôle HTTPS sur cinq formats, dates et alignement
 vérifiés sur les messages réels, assets identiques au build. Zéro appel modèle ou
 écriture métier/préférence ; session QA révoquée. Pas de test sur téléphone physique.
+
+### 30 novembre — sauvegarde automatique des conversations MCP
+Décision explicite : tous les fils du compte sont sauvegardés par défaut, y compris
+les conversations locales préexistantes à la connexion. Le worker assure le scan et
+le rattrapage sans onglet ni modèle. Outbox 008 par message avec compatibilité des
+anciennes opérations, reprise idempotente, compte vérifié, titres/projets CAS.
+Demandes échouées/en cours sauvegardées sans réponse fictive. Interface sans opt-in
+par fil, une liste dédoublonnée ; les fils uniquement MCP restent consultables,
+leur import/reprise moteur n’est pas encore livré. Connexion directe provisionne
+la clé Conversations automatiquement sans rotation d’une clé existante.
+66 backend, 20 PostgreSQL isolés, 14 suites UI puis parcours ciblés passent.
+Spec : docs/specs/SYNCHRONISATION-AUTOMATIQUE-CONVERSATIONS.md ; auto-revue :
+docs/reviews/2026-11-30-synchronisation-automatique.md. Preuves :
+qualification/conversation-sync. Voix, fournisseurs et permissions inchangés.
+
+Contrôle réel après publication : 14 conversations locales rattrapées, 22 messages
+utilisateur et 22 réponses (44 messages) comparés au MCP, identiques et sans doublon.
+Tous les titres et références projet vérifiés, aucune génération modèle. Préflight :
+clé Conversations déjà valide, zéro activation/outbox avant ce lot. Migration 008
+et déploiement API/gateway/worker/assets vérifiés, sauvegarde privée préalable.
+Le contrôle a révélé une attente inutile après un fil vide : le claim scanne
+maintenant jusqu’à 32 fils inactifs avant de rendre la main ; test PG dédié passé,
+66 backend/20 PG rejoués, worker redéployé sans changer les brokers moteur/voix.
+Audit HTTPS des 37 routes sur quatre formats réussi, assets conformes, contrôle UI
+sans écriture métier et session QA révoquée. Services sains. Les essais sur petit
+écran sont des émulations Chromium, sans prétendre à un téléphone physique.

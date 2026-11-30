@@ -15,9 +15,45 @@ export function nextPublication(
     conversationId = job.args.conversationId;
   if (job.method === "conversations_create" && uuid(result.id))
     return { kind: "created", remoteId: result.id as string };
+  if (
+    job.method === "conversations_get" &&
+    job.part === "metadata" &&
+    job.metadata
+  ) {
+    if (result.status === "archived")
+      throw new DomainError("CONFLICT", "REMOTE_ARCHIVED");
+    if (
+      result.id !== job.args.id ||
+      !Number.isSafeInteger(result.version) ||
+      (result.version as number) < 1 ||
+      result.lastSequence !== job.expectedSequence
+    )
+      throw new DomainError("CONFLICT", "REMOTE_CHANGED");
+    return {
+      kind: "stage",
+      method: "conversations_update",
+      args: {
+        id: job.args.id,
+        expectedVersion: result.version,
+        operationId,
+        ...job.metadata,
+      },
+    };
+  }
+  if (
+    job.method === "conversations_update" &&
+    job.part === "metadata" &&
+    job.metadata
+  ) {
+    if (result.id !== job.args.id || result.title !== job.metadata.title)
+      throw new DomainError("INVALID", "INVALID_REMOTE_RESULT");
+    return { kind: "metadata", ...job.metadata };
+  }
   if (job.method === "conversations_append") {
     if (result.sequence !== job.expectedSequence)
       throw new DomainError("CONFLICT", "REMOTE_CHANGED");
+    if (job.part === "user")
+      return { kind: "published", sequence: job.expectedSequence };
     return {
       kind: "stage",
       sequence: job.expectedSequence,

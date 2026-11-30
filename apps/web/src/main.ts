@@ -24,8 +24,6 @@ import {
   sharedPublicationAction,
   renderSharedPublication,
   closeSharedPublication,
-  submitSharedPublication,
-  sharedPublicationConsent,
 } from "./shared-publication.js";
 import {
   prepareMemory,
@@ -76,6 +74,7 @@ import {
   dataAction,
   submitData,
   prepareDataRoute,
+  pollConversationSync,
   renderDataOverlay,
   closeDataOverlay,
 } from "./remote-data.js";
@@ -400,10 +399,6 @@ document.addEventListener("submit", (event) => {
     void saveConversationModel(form, render).catch(error);
     return;
   }
-  if (form.id === "shared-publication-form") {
-    void submitSharedPublication(render).catch(error);
-    return;
-  }
   if (form.id.startsWith("memory-")) {
     void submitMemory(form, render).catch(error);
     return;
@@ -712,13 +707,6 @@ document.addEventListener(
   true,
 );
 document.addEventListener("change", (event) => {
-  if (
-    event.target instanceof HTMLInputElement &&
-    event.target.closest("#shared-publication-form")
-  ) {
-    sharedPublicationConsent(event.target.checked);
-    return;
-  }
   const memoryTarget = event.target;
   if (
     memoryTarget instanceof HTMLSelectElement &&
@@ -770,6 +758,7 @@ document.addEventListener("change", (event) => {
 });
 setInterval(() => {
   void pollEngine(render);
+  void pollConversationSync(render);
 }, 2000);
 initNavigation();
 initViewport();

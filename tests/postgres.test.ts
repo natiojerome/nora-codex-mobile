@@ -1,3 +1,4 @@
+import { PostgresConversationSync } from "../server/modules/storage/postgres/conversation-sync.js";
 import { reserveVoice } from "../server/modules/storage/postgres/voice-lease.js";
 import { PostgresSharedConversations } from "../server/modules/storage/postgres/shared-conversations.js";
 import { SharedPublication } from "../server/application/shared-publication.js";
@@ -76,6 +77,7 @@ test(
         "005_persona_snapshots.sql",
         "006_shared_publication.sql",
         "007_execution_policy.sql",
+        "008_automatic_conversation_sync.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
@@ -408,6 +410,223 @@ test(
         },
       );
 
+      await t.test(
+        "Automatic conversations: all local backfill, failed/in-flight prompts, durable replay and exact account mappings",
+        async () => {
+          await reset();
+          const sync = new PostgresConversationSync(pool),
+            shared = new PostgresSharedConversations(pool),
+            account = randomUUID(),
+            foreign = randomUUID();
+          const ids = Array.from({ length: 35 }, () => randomUUID());
+          for (const id of ids) await service.createSession(id, "one");
+          const other = randomUUID(),
+            foreignProject = randomUUID();
+          await service.createSession(other, "one");
+          await shared.configure(other, foreign, true);
+          await shared.configure(other, foreign, false);
+          await service.createSession(foreignProject, "two", undefined, {
+            id: randomUUID(),
+            accountId: foreign,
+            name: "Foreign",
+          });
+          const retained = randomUUID();
+          await shared.configure(ids[0]!, account, true);
+          await admin.query(
+            "UPDATE nora_runtime.shared_conversations SET remote_id=$2 WHERE session_id=$1",
+            [ids[0], retained],
+          );
+          await shared.configure(ids[0]!, account, false);
+          await Promise.all([
+            sync.enroll(account, true),
+            sync.enroll(account, true),
+          ]);
+          let overview = await sync.status(account);
+          assert.equal(overview.conversations, 35);
+          assert(
+            !overview.bindings.some(
+              (b) => b.sessionId === other || b.sessionId === foreignProject,
+            ),
+          );
+          assert.equal(
+            (await shared.read(ids[0]!, account)).remoteId,
+            retained,
+          );
+          await assert.rejects(
+            () => shared.configure(ids[0]!, account, false),
+            /automatique/,
+          );
+          const pending = await service.submit(randomUUID(), {
+            ...defaults,
+            sessionId: ids[1]!,
+          });
+          const failed = await service.submit(randomUUID(), {
+            ...defaults,
+            prompt: "Failed visible request",
+            sessionId: ids[2]!,
+          });
+          await admin.query(
+            "UPDATE nora_runtime.missions SET status='failed' WHERE id=$1",
+            [failed.id],
+          );
+          const remote = new Map<
+            string,
+            {
+              id: string;
+              title: string;
+              projectRef: unknown;
+              lastSequence: number;
+              version: number;
+              messages: { role: string; content: string }[];
+            }
+          >([
+            [
+              retained,
+              {
+                id: retained,
+                title: "Nouvelle conversation",
+                projectRef: null,
+                lastSequence: 0,
+                version: 1,
+                messages: [],
+              },
+            ],
+          ]);
+          const receipts = new Map<string, Record<string, unknown>>();
+          let lost = true;
+          const publication = new SharedPublication(shared, async (id) =>
+            id === account
+              ? {
+                  status: async () => ({ services: [] }),
+                  call: async (method, args) => {
+                    const key = String(args.operationId ?? "");
+                    if (key && receipts.has(key)) return receipts.get(key)!;
+                    let response: Record<string, unknown>;
+                    if (method === "conversations_create") {
+                      const id = randomUUID();
+                      const r = {
+                        id,
+                        title: String(args.title),
+                        projectRef: args.projectRef ?? null,
+                        lastSequence: 0,
+                        version: 1,
+                        messages: [],
+                      };
+                      remote.set(id, r);
+                      response = { ...r };
+                    } else {
+                      const r = remote.get(
+                        String(args.conversationId ?? args.id),
+                      )!;
+                      assert(r);
+                      if (method === "conversations_get") return { ...r };
+                      if (method === "conversations_update") {
+                        assert.equal(args.expectedVersion, r.version);
+                        r.title = String(args.title);
+                        r.projectRef = args.projectRef;
+                        r.version++;
+                        response = { ...r };
+                      } else if (method === "conversations_turn_start")
+                        response = { id: randomUUID() };
+                      else {
+                        const m = args.message as {
+                          role: string;
+                          content: string;
+                        };
+                        r.messages.push(m);
+                        r.lastSequence++;
+                        r.version++;
+                        response =
+                          method === "conversations_append"
+                            ? { sequence: r.lastSequence }
+                            : { message: { sequence: r.lastSequence } };
+                      }
+                    }
+                    if (key) receipts.set(key, response);
+                    if (method === "conversations_append" && lost) {
+                      lost = false;
+                      throw new DataFailure("DATA_OUTCOME_UNKNOWN");
+                    }
+                    return response;
+                  },
+                }
+              : null,
+          );
+          const drain = async () => {
+            for (let i = 0; i < 240; i++) {
+              await publication.once();
+              await admin.query(
+                "UPDATE nora_runtime.shared_conversations SET next_at=now() WHERE account_id=$1 AND error='DATA_OUTCOME_UNKNOWN'",
+                [account],
+              );
+              if ((await sync.status(account)).pending === 0) break;
+            }
+            assert.equal((await sync.status(account)).pending, 0);
+          };
+          await drain();
+          assert.equal(remote.size, 35);
+          assert.equal(
+            [...remote.values()].flatMap((r) => r.messages).length,
+            2,
+          );
+          assert.equal(
+            (await shared.read(ids[1]!, account)).publishedMessages,
+            1,
+          );
+          assert.equal(
+            (await shared.read(ids[2]!, account)).publishedMessages,
+            1,
+          );
+          await admin.query(
+            "UPDATE nora_runtime.missions SET status='succeeded',result='Recovered final answer',updated_at=now() WHERE id=$1",
+            [failed.id],
+          );
+          await service.updateSession(ids[2]!, { title: "Updated title" });
+          await admin.query(
+            "UPDATE nora_runtime.shared_conversations SET next_at=now() WHERE session_id=$1",
+            [ids[2]],
+          );
+          await drain();
+          const binding = await shared.read(ids[2]!, account);
+          assert.equal(binding.publishedMessages, 2);
+          const r = remote.get(binding.remoteId!)!;
+          assert.equal(r.title, "Updated title");
+          assert.deepEqual(
+            r.messages.map((m) => m.role),
+            ["user", "assistant"],
+          );
+          await sync.enroll(account, false);
+          await drain();
+          assert.equal(r.messages.length, 2);
+          await service.submit(randomUUID(), {
+            ...defaults,
+            sessionId: ids[2]!,
+            prompt: "Ready work behind idle threads",
+          });
+          await admin.query(
+            "UPDATE nora_runtime.shared_conversations SET next_at='infinity'::timestamptz WHERE account_id=$1",
+            [account],
+          );
+          await admin.query(
+            "UPDATE nora_runtime.shared_conversations SET next_at=now()-interval '2 seconds' WHERE session_id=ANY($1::uuid[])",
+            [[ids[0], ids[1]]],
+          );
+          await admin.query(
+            "UPDATE nora_runtime.shared_conversations SET next_at=now()-interval '1 second' WHERE session_id=$1",
+            [ids[2]],
+          );
+          const ready = await shared.claim();
+          assert(ready);
+          assert.equal(ready.sessionId, ids[2]);
+          assert.equal(ready.job.part, "user");
+          assert.equal((await service.get(pending.id)).status, "queued");
+          assert.equal(
+            (await sync.status(foreign)).bindings[0]!.sessionId,
+            other,
+          );
+          await reset();
+        },
+      );
       await t.test(
         "Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn",
         async () => {

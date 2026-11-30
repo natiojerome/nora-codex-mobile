@@ -9,6 +9,8 @@ import type {
 } from "../../../contracts/shared-conversations.js";
 import { transaction } from "./database.js";
 const status = (r: Record<string, unknown> | undefined): SharedStatus => ({
+  automatic: r?.automatic === true,
+  publishedMessages: Number(r?.published_messages ?? 0),
   enabled: r?.enabled === true,
   remoteId: (r?.remote_id as string) ?? null,
   published: Number(r?.published ?? 0),
@@ -34,7 +36,7 @@ export class PostgresSharedConversations implements SharedConversations {
     return transaction(this.pool, async (db) => {
       await this.owner(db, sessionId, accountId);
       const { rows } = await db.query(
-        "SELECT * FROM nora_runtime.shared_conversations WHERE session_id=$1",
+        "SELECT b.*,(SELECT COALESCE(sum(CASE WHEN part='exchange' THEN 2 ELSE 1 END),0) FROM nora_runtime.shared_outbox o WHERE o.session_id=b.session_id AND o.done AND o.mission_id IS NOT NULL) AS published_messages FROM nora_runtime.shared_conversations b WHERE session_id=$1",
         [sessionId],
       );
       if (rows[0] && rows[0].account_id !== accountId)
@@ -58,11 +60,16 @@ export class PostgresSharedConversations implements SharedConversations {
           ],
         );
       const { rows } = await db.query(
-        "SELECT account_id FROM nora_runtime.shared_conversations WHERE session_id=$1 FOR UPDATE",
+        "SELECT account_id,automatic FROM nora_runtime.shared_conversations WHERE session_id=$1 FOR UPDATE",
         [sessionId],
       );
       if (rows[0] && rows[0].account_id !== accountId)
         throw new DomainError("CONFLICT", "Copie liée à un autre compte.");
+      if (rows[0]?.automatic && !enabled)
+        throw new DomainError(
+          "INVALID",
+          "La sauvegarde est automatique lorsque le compte Conversations est connecté.",
+        );
       await db.query(
         "UPDATE nora_runtime.shared_conversations SET enabled=$2,next_at=now(),error=NULL,failures=0 WHERE session_id=$1",
         [sessionId, enabled],
@@ -71,6 +78,14 @@ export class PostgresSharedConversations implements SharedConversations {
     return this.read(sessionId, accountId);
   }
   async claim(): Promise<SharedClaim | null> {
+    // An idle thread must not make ready work in another thread sleep for a poll interval.
+    for (let scanned = 0; scanned < 32; scanned++) {
+      const value = await this.nextClaim();
+      if (value !== "idle") return value;
+    }
+    return null;
+  }
+  private async nextClaim(): Promise<SharedClaim | "idle" | null> {
     return transaction(this.pool, async (db) => {
       await db.query("SELECT pg_advisory_xact_lock(67422006)");
       if (
@@ -102,7 +117,70 @@ export class PostgresSharedConversations implements SharedConversations {
           missionId = null,
           answer = null,
           expected = 0;
-        if (b.remote_id) {
+        let part: SharedClaim["job"]["part"] = "exchange",
+          metadata: SharedClaim["job"]["metadata"] | null = null;
+        if (b.remote_id && b.automatic) {
+          const local = await this.owner(db, b.session_id, b.account_id);
+          const projectRef = local.project
+            ? { namespace: "nora-projects", id: local.project.id }
+            : null;
+          expected = b.last_sequence;
+          if (
+            local.title !== b.title ||
+            (b.project_ref?.id ?? null) !== (projectRef?.id ?? null) ||
+            (b.project_ref?.namespace ?? null) !==
+              (projectRef?.namespace ?? null)
+          ) {
+            part = "metadata";
+            method = "conversations_get";
+            args = { id: b.remote_id };
+            metadata = { title: local.title, projectRef };
+          } else {
+            const candidates = await db.query(
+              `SELECT * FROM (
+              SELECT m.*, 'user'::text AS part, m.created_at AS message_at FROM nora_runtime.missions m WHERE m.session_id=$1
+              AND NOT EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.mission_id=m.id AND o.part IN ('exchange','user'))
+              UNION ALL
+              SELECT m.*, 'assistant'::text AS part, m.updated_at AS message_at FROM nora_runtime.missions m WHERE m.session_id=$1 AND m.status='succeeded' AND m.result IS NOT NULL
+              AND EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.mission_id=m.id AND o.part='user' AND o.done)
+              AND NOT EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.mission_id=m.id AND o.part IN ('exchange','assistant'))
+            ) messages ORDER BY message_at,created_at,id,part DESC LIMIT 1`,
+              [b.session_id],
+            );
+            const m = candidates.rows[0];
+            if (!m) {
+              await db.query(
+                "UPDATE nora_runtime.shared_conversations SET next_at=now()+interval '10 seconds' WHERE session_id=$1",
+                [b.session_id],
+              );
+              return "idle" as const;
+            }
+            part = m.part;
+            missionId = m.id;
+            expected = b.last_sequence + 1;
+            if (part === "user") {
+              method = "conversations_append";
+              args = {
+                conversationId: b.remote_id,
+                operationId: randomUUID(),
+                message: {
+                  role: "user",
+                  state: "completed",
+                  content: m.display_prompt ?? m.prompt,
+                  attachments: [],
+                },
+              };
+            } else {
+              method = "conversations_turn_start";
+              answer = m.result;
+              args = {
+                conversationId: b.remote_id,
+                operationId: randomUUID(),
+                leaseSeconds: 120,
+              };
+            }
+          }
+        } else if (b.remote_id) {
           const m = (
             await db.query(
               "SELECT * FROM nora_runtime.missions m WHERE session_id=$1 AND status='succeeded' AND result IS NOT NULL AND NOT EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.mission_id=m.id) ORDER BY created_at,id LIMIT 1",
@@ -114,7 +192,7 @@ export class PostgresSharedConversations implements SharedConversations {
               "UPDATE nora_runtime.shared_conversations SET next_at=now()+interval '10 seconds' WHERE session_id=$1",
               [b.session_id],
             );
-            return null;
+            return "idle" as const;
           }
           method = "conversations_append";
           missionId = m.id;
@@ -133,7 +211,7 @@ export class PostgresSharedConversations implements SharedConversations {
         }
         job = (
           await db.query(
-            "INSERT INTO nora_runtime.shared_outbox(id,session_id,mission_id,method,args,answer,expected_sequence) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",
+            "INSERT INTO nora_runtime.shared_outbox(id,session_id,mission_id,method,args,answer,expected_sequence,part,metadata) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *",
             [
               randomUUID(),
               b.session_id,
@@ -142,6 +220,8 @@ export class PostgresSharedConversations implements SharedConversations {
               JSON.stringify(args),
               answer,
               expected,
+              part,
+              metadata ? JSON.stringify(metadata) : null,
             ],
           )
         ).rows[0];
@@ -157,6 +237,8 @@ export class PostgresSharedConversations implements SharedConversations {
         token,
         job: {
           id: job.id,
+          part: job.part,
+          ...(job.metadata ? { metadata: job.metadata } : {}),
           method: job.method,
           args: job.args,
           answer: job.answer,
@@ -186,6 +268,19 @@ export class PostgresSharedConversations implements SharedConversations {
         await db.query(
           "UPDATE nora_runtime.shared_conversations SET remote_id=$2 WHERE session_id=$1",
           [c.sessionId, t.remoteId],
+        );
+        await db.query(
+          "UPDATE nora_runtime.shared_outbox SET done=true WHERE id=$1",
+          [c.job.id],
+        );
+      } else if (t.kind === "metadata") {
+        await db.query(
+          "UPDATE nora_runtime.shared_conversations SET title=$2,project_ref=$3::jsonb WHERE session_id=$1",
+          [
+            c.sessionId,
+            t.title,
+            t.projectRef ? JSON.stringify(t.projectRef) : null,
+          ],
         );
         await db.query(
           "UPDATE nora_runtime.shared_outbox SET done=true WHERE id=$1",

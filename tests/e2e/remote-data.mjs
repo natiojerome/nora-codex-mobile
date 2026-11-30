@@ -424,7 +424,7 @@ try {
   await capture("shared-history");
   await expect(
     page.getByRole("heading", {
-      name: "Conversations partagées · lecture seule",
+      name: "Conversation du compte · lecture seule",
       exact: true,
     }),
   ).toBeVisible();

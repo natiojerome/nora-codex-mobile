@@ -53,7 +53,9 @@ const missions = [
 const sessions = sessionFixture(missions);
 let current = {
     authorized: true,
-    enabled: false,
+    automatic: true,
+    publishedMessages: 0,
+    enabled: true,
     remoteId: null,
     published: 0,
     lastPublishedAt: null,
@@ -95,6 +97,15 @@ await ctx.route("**/ui/**", async (r) => {
     }
     return send(current);
   }
+  if (p === "/ui/conversations/sync")
+    return send({
+      automatic: true,
+      conversations: 1,
+      pending: 0,
+      errors: 0,
+      lastPublishedAt: current.lastPublishedAt,
+      bindings: [{ sessionId, remoteId: current.remoteId }],
+    });
   if (await sessions(r)) return;
   if (p === "/ui/session")
     return send({
@@ -124,7 +135,35 @@ await ctx.route("**/ui/**", async (r) => {
     return send({ version: 1, engine: { name: "codex" } });
   if (p === "/ui/missions") return send({ items: missions, nextAfter: null });
   if (p.endsWith("/events")) return send({ items: [], nextAfter: null });
-  if (p === "/ui/data/status") return send({ services: [] });
+  if (p === "/ui/data/status")
+    return send({
+      services: [
+        { id: "conversations", configured: true, connected: true, tools: 14 },
+      ],
+    });
+  if (p === "/ui/conversations/sync")
+    return send({
+      automatic: true,
+      conversations: 1,
+      pending: 0,
+      errors: 0,
+      lastPublishedAt: current.lastPublishedAt,
+      bindings: [{ sessionId, remoteId: current.remoteId }],
+    });
+  if (p === "/ui/shared-conversations")
+    return send({
+      items: current.remoteId
+        ? [
+            {
+              id: current.remoteId,
+              title: "Duplicate remote title",
+              updatedAt: missions[0].updatedAt,
+              lastSequence: 2,
+            },
+          ]
+        : [],
+      nextAfterId: null,
+    });
   return send({ error: { code: "UNEXPECTED_FIXTURE_ROUTE" } }, 404);
 });
 page.on("pageerror", (e) => report.errors.push(e.message));
@@ -133,9 +172,7 @@ async function open() {
   await page.goto(origin + "/conversations/" + sessionId + "/options", {
     waitUntil: "networkidle",
   });
-  await page
-    .getByRole("button", { name: "Copie partagée", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Sauvegarde", exact: true }).click();
   await expect(page.locator("#settings")).toHaveAttribute(
     "data-overlay",
     "shared-publication",
@@ -145,28 +182,23 @@ try {
   await mkdir(folder, { recursive: true });
   await open();
   await expect(
-    page.getByText("Ce fil est local", { exact: true }),
+    page.getByText("Sauvegarde en préparation", { exact: true }),
   ).toBeVisible();
-  expect(writes.length).toBe(0);
-  await page
-    .getByRole("button", { name: "Activer la copie partagée", exact: true })
-    .click();
-  expect(writes.length).toBe(0);
-  await page.locator('#shared-publication-form [name="consent"]').check();
-  fail = true;
-  await page
-    .getByRole("button", { name: "Activer la copie partagée", exact: true })
-    .click();
-  await expect(page.locator('#settings [role="alert"]')).toBeVisible();
   await expect(
-    page.locator('#shared-publication-form [name="consent"]'),
-  ).toBeChecked();
-  await page
-    .getByRole("button", { name: "Activer la copie partagée", exact: true })
-    .click();
-  await expect(page.getByText("Copie active", { exact: true })).toBeVisible();
-  expect(writes.at(-1)).toEqual({ enabled: true, consent: true });
-  report.checks.consentAndFailurePreserveChoice = true;
+    page.locator('#shared-publication-form,[data-action="shared-pause"]'),
+  ).toHaveCount(0);
+  expect(writes.length).toBe(0);
+  current = {
+    ...current,
+    remoteId: randomUUID(),
+    publishedMessages: 2,
+    lastPublishedAt: "2026-11-29T10:01:00Z",
+  };
+  await open();
+  await expect(
+    page.getByText("Sauvegarde automatique", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(/2 messages sauvegardés/)).toBeVisible();
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -180,53 +212,35 @@ try {
     ).toBe(true);
     await page.screenshot({ path: folder + "/active-" + width + ".png" });
   }
-  await page
-    .getByRole("button", { name: "Mettre en pause", exact: true })
-    .click();
-  await expect(page.getByText("En pause", { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Reprendre la publication", exact: true }),
-  ).toBeVisible({ timeout: 1000 });
-
-  expect(writes.at(-1)).toEqual({ enabled: false, consent: false });
-  await page.reload({ waitUntil: "networkidle" });
-  await page
-    .getByRole("button", { name: "Copie partagée", exact: true })
-    .click();
-  await expect(page.getByText("En pause", { exact: true })).toBeVisible();
-  report.checks.durableBindingPauseAndMobileOverlay = true;
   await page.keyboard.press("Escape");
-  await expect(
-    page.locator('#settings[data-overlay="shared-publication"]'),
-  ).not.toBeVisible();
-  current = { ...current, enabled: false, authorized: false };
+  await page.goto(origin + "/conversations");
+  await expect(page.locator(".conversation-entry")).toHaveCount(1);
+  await expect(page.locator(".remote-conversation")).toHaveCount(0);
+  await expect(page.locator(".conversation-sync-status")).toContainText(
+    "Sauvegarde automatique",
+  );
+  await page.goto(origin + "/conversations?partage=" + current.remoteId);
+  await expect(page).toHaveURL(new RegExp("/conversations/" + sessionId));
+  report.checks.automaticWithoutPerThreadConsentAndExactDeduplication = true;
+  current = { ...current, authorized: false };
   await open();
   await expect(
-    page.getByRole("button", { name: "Reprendre la publication", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByText(
-      "Autorise d’abord le service Conversations depuis Connexions.",
-      { exact: true },
-    ),
+    page.getByText("Connexion nécessaire", { exact: true }),
   ).toBeVisible();
-  report.checks.missingGrantAndCloseDoNotPublish = true;
-  await page.keyboard.press("Escape");
-  current = {
-    ...current,
-    enabled: true,
-    authorized: true,
-    error: "REMOTE_CHANGED",
-  };
+  current = { ...current, authorized: true, error: "DATA_UNAVAILABLE" };
   await open();
   await expect(
-    page.getByText("Publication interrompue", { exact: true }),
+    page.getByText("Synchronisation en attente", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByText(/reprendra automatiquement/)).toBeVisible();
+  report.checks.connectionAndOfflineStateWithoutMutation = true;
+  current = { ...current, error: "REMOTE_CHANGED" };
+  await open();
   await expect(
-    page.getByText(/des messages ont pu être copiés avant l’arrêt/),
+    page.getByText(/aucun contenu distant n’est écrasé/),
   ).toBeVisible();
+  expect(writes.length).toBe(0);
   report.checks.foreignWritesShownWithoutImplicitMerge = true;
-
   expect(report.errors).toEqual([]);
   report.passed = true;
 } finally {

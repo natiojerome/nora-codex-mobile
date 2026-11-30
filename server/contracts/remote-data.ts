@@ -12,6 +12,7 @@ export type DataMethod =
   | "projects_item_get"
   | "projects_item_create"
   | "projects_item_update"
+  | "conversations_update"
   | "conversations_create"
   | "conversations_get"
   | "conversations_append"

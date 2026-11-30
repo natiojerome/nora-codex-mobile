@@ -275,6 +275,22 @@ export class DeviceAccount implements AccountAccess {
       const result = await this.poll(flow.flowId, browser);
       if (result.status !== "connected") return { status: "unavailable" };
       if (result.account.id !== account.id) return { status: "unavailable" };
+      if (!this.data.services?.conversations) {
+        const key = await portal.conversationsKey(this.data.installationId);
+        const next = {
+          ...this.data,
+          services: {
+            ...this.data.services!,
+            conversations: {
+              url: this.server + "/conversations",
+              token: key.token,
+            },
+          },
+        };
+        this.validateServices(next.services);
+        await this.persist(next);
+        this.data = next;
+      }
       return result;
     } catch {
       return { status: "unavailable" };

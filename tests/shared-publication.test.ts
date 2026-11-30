@@ -214,6 +214,37 @@ test("Publication gateway derives owner, rejects spoofed consent/account and req
   const url = "/ui/sessions/" + randomUUID() + "/shared",
     headers = { cookie, origin: "https://nora.test" };
   try {
+    assert.equal(
+      (await app.inject({ method: "GET", url: "/ui/conversations/sync" }))
+        .statusCode,
+      401,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: "GET",
+          url: "/ui/conversations/sync?accountId=" + randomUUID(),
+          headers,
+        })
+      ).statusCode,
+      400,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: "GET",
+          url: "/ui/conversations/sync",
+          headers,
+        })
+      ).statusCode,
+      200,
+    );
+    assert.equal(
+      seen.at(-1)!.url,
+      "/v1/conversations/sync?accountId=" + owner.id,
+    );
+    seen.length = 0;
+
     assert.equal((await app.inject({ url })).statusCode, 401);
     const read = await app.inject({ url, headers });
     assert.equal(read.json().authorized, false);

@@ -404,6 +404,16 @@ export function buildBrowser(options: {
             accounts?.state().services?.includes("conversations") ?? false,
         }
       : result;
+  app.get("/ui/conversations/sync", (req, res) => {
+    z.strictObject({}).parse(req.query);
+    return upstream(
+      "GET",
+      "/v1/conversations/sync?accountId=" + sharedOwner(),
+      undefined,
+      undefined,
+      res,
+    );
+  });
   app.get("/ui/sessions/:id/shared", async (req, res) => {
     const id = z.object({ id: z.uuid() }).parse(req.params).id;
     z.strictObject({}).parse(req.query);

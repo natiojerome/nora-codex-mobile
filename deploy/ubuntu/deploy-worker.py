@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Deploy an idle worker without replacing the engine/voice brokers or private state."""
+from runtime_dependencies import runtime_dependencies
+from pathlib import Path
+from datetime import datetime, timezone
+import fcntl, json, os, shutil, subprocess, time, uuid
+
+def main():
+    if os.geteuid() != 0: raise SystemExit("Root required")
+    root=Path(__file__).resolve().parents[2]
+    if not (root/"dist/server/app/worker.js").is_file(): raise SystemExit("Build backend first")
+    dependencies=runtime_dependencies(root)
+    def run(*args, **kwargs): return subprocess.run(args,check=True,**kwargs)
+    with open("/run/lock/nora-runtime-deploy.lock","a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        run("systemctl","stop","nora-web")
+        link=Path("/opt/nora/worker-current")
+        dropin=Path("/etc/systemd/system/nora-worker.service.d/30-worker-release.conf")
+        before=dropin.read_bytes() if dropin.exists() else None
+        previous=str(link.resolve()) if link.exists() else None
+        stopped=False
+        def activate(target):
+            staged=link.with_name(".worker-"+uuid.uuid4().hex);staged.symlink_to(target,target_is_directory=True);os.replace(staged,link)
+        try:
+            active=run("docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc","SELECT count(*) FROM nora_runtime.missions WHERE status IN ('queued','running')",capture_output=True,text=True).stdout.strip()
+            if active!="0": raise RuntimeError("Worker must be idle")
+            run("systemctl","stop","nora-worker");stopped=True
+            stamp=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
+            release=Path("/opt/nora/worker-releases")/stamp
+            (release/"dist").mkdir(parents=True,mode=0o755)
+            shutil.copytree(root/"dist/server",release/"dist/server")
+            shutil.copy2(root/"package.json",release/"package.json")
+            (release/"node_modules").symlink_to(dependencies,target_is_directory=True)
+            for p in [release,*release.rglob("*")]:
+                if not p.is_symlink(): p.chmod(0o755 if p.is_dir() else 0o644)
+            activate(release);dropin.parent.mkdir(exist_ok=True)
+            dropin.write_text("[Service]\nWorkingDirectory=/opt/nora/worker-current\nExecStart=\nExecStart=/usr/local/bin/node /opt/nora/worker-current/dist/server/app/worker.js\n")
+            run("systemctl","daemon-reload");run("systemctl","start","nora-worker")
+            time.sleep(1)
+            run("systemctl","is-active","--quiet","nora-worker")
+            print(json.dumps({"release":str(release),"previous":previous,"workerActive":True,"brokersChanged":False}))
+        except Exception:
+            if stopped:
+                if previous: activate(previous)
+                else: link.unlink(missing_ok=True)
+                if before is None: dropin.unlink(missing_ok=True)
+                else: dropin.write_bytes(before)
+                run("systemctl","daemon-reload")
+                pending=run("docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc","SELECT count(*) FROM nora_runtime.shared_outbox WHERE NOT done AND (part<>'exchange' OR method IN ('conversations_get','conversations_update'))",capture_output=True,text=True).stdout.strip()
+                if previous or pending=="0": run("systemctl","start","nora-worker")
+                else: raise SystemExit("Worker rollback paused: new-format outbox retained; deploy a compatible worker before resuming")
+            raise SystemExit("Worker deployment failed; previous entry point restored")
+        finally: run("systemctl","start","nora-web")
+if __name__=="__main__": main()

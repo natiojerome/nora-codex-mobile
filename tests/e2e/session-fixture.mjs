@@ -33,6 +33,19 @@ export function sessionFixture(
       url = new URL(req.url()),
       match = /^\/ui\/sessions\/([a-f0-9-]{36})$/.exec(url.pathname),
       list = url.pathname === "/ui/sessions";
+    if (url.pathname === "/ui/conversations/sync") {
+      await route.fulfill({
+        json: {
+          automatic: true,
+          conversations: records.size,
+          pending: 0,
+          errors: 0,
+          lastPublishedAt: null,
+          bindings: [],
+        },
+      });
+      return true;
+    }
     if (url.pathname === "/ui/execution") {
       if (req.method() === "PATCH")
         execution = { ...execution, ...req.postDataJSON() };

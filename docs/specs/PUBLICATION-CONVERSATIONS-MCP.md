@@ -1,5 +1,9 @@
 # Publication durable des conversations MCP
 
+> Le 30 novembre, la synchronisation automatique remplace l’activation par fil.
+> Référence courante : SYNCHRONISATION-AUTOMATIQUE-CONVERSATIONS.md.
+> Les validations historiques ci-dessous restent conservées.
+
 ## Tranche et limites
 
 Première tranche de continuité : copie partagée des échanges **réussis et terminés**

@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { PostgresConversationSync } from "../modules/storage/postgres/conversation-sync.js";
+import { AutomaticConversationSync } from "../application/automatic-conversation-sync.js";
 import { PostgresSharedConversations } from "../modules/storage/postgres/shared-conversations.js";
 import { SharedPublication } from "../application/shared-publication.js";
 import type {
@@ -59,6 +62,7 @@ export function composeData(config: Config) {
     missions,
     personas: new Personas(personaFiles, store),
     shared: new PostgresSharedConversations(pool),
+    synchronization: new PostgresConversationSync(pool),
   };
 }
 export async function composeWorker(config: Config) {
@@ -146,5 +150,19 @@ export async function composeWorker(config: Config) {
       service === "conversations" ? binding.credential : null,
     );
   });
-  return { ...data, worker, publication };
+  const sync = new AutomaticConversationSync(data.synchronization, async () => {
+    const binding = await DeviceAccount.binding(
+      path.join(process.env.NORA_WEB_STATE ?? "/var/lib/nora/web", "account"),
+      "conversations",
+    );
+    return binding
+      ? {
+          accountId: binding.accountId,
+          revision: createHash("sha256")
+            .update(binding.credential.token)
+            .digest("hex"),
+        }
+      : null;
+  });
+  return { ...data, worker, publication, sync };
 }

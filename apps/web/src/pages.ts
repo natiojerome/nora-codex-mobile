@@ -12,7 +12,13 @@ import {
   historyErrors,
   lastConversation,
 } from "./conversations.js";
-import { dataPage, dataRoute, sharedHistory } from "./remote-data.js";
+import {
+  dataPage,
+  dataRoute,
+  sharedHistory,
+  conversationSyncSummary,
+  remoteConversationRows,
+} from "./remote-data.js";
 import { type Screen } from "./catalog.js";
 import { state } from "./state.js";
 import { route, href, goBack, closePrompts } from "./router.js";
@@ -145,6 +151,10 @@ export function actual(meta: Screen): string | null {
         : "";
       break;
     case "S019": {
+      if (route().shared) {
+        body = sharedHistory();
+        break;
+      }
       const ids = (
         conversations.items.length
           ? conversations.items.map((s) => s.id)
@@ -153,7 +163,7 @@ export function actual(meta: Screen): string | null {
         state.showArchived ? archived().includes(id) : !archived().includes(id),
       );
       body =
-        sharedHistory() +
+        conversationSyncSummary() +
         action(
           "show-archives",
           state.showArchived ? "Voir mes conversations" : "Voir les archives",
@@ -177,7 +187,8 @@ export function actual(meta: Screen): string | null {
           : empty("Aucune conversation", "Commence un échange avec Nora.")) +
         (conversations.next
           ? action("sessions-more", "Charger l’historique", "plus")
-          : "");
+          : "") +
+        remoteConversationRows();
       break;
     }
     case "S122":
@@ -364,7 +375,7 @@ export function renderPageOverlay() {
     showOverlay(
       "conversation-settings",
       "Cette conversation",
-      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${!details.get(state.session ?? "")?.project ? action("conversation-project", "Associer à un projet", "folder") : ""}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Copie partagée", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
+      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${!details.get(state.session ?? "")?.project ? action("conversation-project", "Associer à un projet", "folder") : ""}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Sauvegarde", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
     );
   } else if (
     [

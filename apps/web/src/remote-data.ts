@@ -62,6 +62,65 @@ interface Service {
   }[];
   error?: string;
 }
+interface SyncStatus {
+  automatic: true;
+  conversations: number;
+  pending: number;
+  errors: number;
+  lastPublishedAt: string | null;
+  bindings: { sessionId: string; remoteId: string | null }[];
+}
+let syncStatus: SyncStatus | null = null,
+  syncError = "",
+  syncAt = 0,
+  syncLoading = false;
+export async function pollConversationSync(render: () => void) {
+  if (
+    !state.authenticated ||
+    !state.account?.accountRequired ||
+    route().id !== "S019" ||
+    route().shared ||
+    syncLoading ||
+    Date.now() - syncAt < 5000
+  )
+    return;
+  syncLoading = true;
+  syncAt = Date.now();
+  try {
+    syncStatus = await request<SyncStatus>("/conversations/sync");
+    syncError = "";
+  } catch (e) {
+    syncError = (e as Error).message;
+  } finally {
+    syncLoading = false;
+    if (route().id === "S019") render();
+  }
+}
+export function conversationSyncSummary() {
+  if (!state.account?.accountRequired) return "";
+  const connected = services.some(
+    (s) => s.id === "conversations" && s.configured,
+  );
+  return `<p class="conversation-sync-status" role="status">${icon(connected ? "check" : "clock", 16)}<span>${!connected ? "Sauvegarde automatique dès connexion du compte Conversations." : syncError ? "État de sauvegarde indisponible. Tes messages restent sur Nora." : syncStatus?.errors ? `${syncStatus.errors} conversation${syncStatus.errors > 1 ? "s" : ""} à vérifier · sauvegarde en attente` : syncStatus?.pending ? `Sauvegarde automatique · ${syncStatus.pending} en attente` : "Sauvegarde automatique sur ton compte"}</span><a href="${href("S061")}" aria-label="Vérifier la connexion Conversations">${icon("chevron", 16)}</a></p>`;
+}
+export function remoteConversationRows() {
+  if (state.showArchived) return "";
+  const mapped = new Set(
+    syncStatus?.bindings.map((b) => b.remoteId).filter(Boolean) ?? [],
+  );
+  return (
+    threads
+      .filter((t) => !mapped.has(t.id))
+      .map(
+        (t) =>
+          `<a class="route-row conversation-entry remote-conversation" href="${href("S019", { shared: t.id })}"><span class="rowicon">${icon("book", 18)}</span><span class="conversation-row-copy"><strong>${esc(t.title)}</strong><small>Sur ton compte · ${esc(stamp(t.updatedAt))}</small></span>${icon("chevron", 16)}</a>`,
+      )
+      .join("") +
+    (sharedNext
+      ? button("data-more-threads", "Charger la suite du compte")
+      : "")
+  );
+}
 interface SharedThread {
   id: string;
   title: string;
@@ -168,6 +227,9 @@ function pending() {
   }
 }
 export function resetData() {
+  syncStatus = null;
+  syncError = "";
+  syncAt = 0;
   projects = [];
   next = null;
   overview = null;
@@ -230,6 +292,20 @@ export async function prepareDataRoute(r: Route, render: () => void) {
         if (token === generation) threadsError = (e as Error).message;
       }
     }
+    if (r.id === "S019") {
+      try {
+        syncStatus = await request<SyncStatus>("/conversations/sync");
+        syncError = "";
+        syncAt = Date.now();
+      } catch (e) {
+        syncError = (e as Error).message;
+      }
+      const linked = syncStatus?.bindings.find((b) => b.remoteId === r.shared);
+      if (linked) {
+        go("S021", { session: linked.sessionId });
+        return;
+      }
+    }
     if (r.id === "S061" || r.id === "S019") {
       const p =
         servicesAt > Date.now() - 30000
@@ -267,7 +343,7 @@ export async function prepareDataRoute(r: Route, render: () => void) {
             items: SharedThread[];
             nextAfterId?: string | null;
             nextAfter?: string | null;
-          }>("/shared-conversations?limit=30");
+          }>("/shared-conversations?limit=30&status=active");
           if (token === generation) {
             threads = p.items;
             sharedNext = p.nextAfterId ?? p.nextAfter ?? null;
@@ -322,7 +398,7 @@ function connections() {
     memory: "Mémoire",
     vault: "Coffre",
   };
-  return `<p class="lead">Connexions MCP</p><p>Serveur de données · mcps.natio.re</p><section class="card mcp-engine"><div class="flex between"><div><h2>Outils Projets pour Nora</h2><p>Recherche et lecture de fiches dans les nouvelles conversations. Aucune modification de projet par le modèle. Maximum 12 appels par demande.</p></div><button class="mcp-toggle ${projectTools ? "enabled" : ""}" role="switch" aria-checked="${projectTools}" aria-label="Outils Projets pour les nouvelles conversations" data-action="data-toggle-project-tools" ${busy ? "disabled" : ""}><span></span></button></div><small>${projectTools ? "Activés pour les nouvelles conversations" : "Désactivés pour le moteur"}</small></section>${`<section class="card mcp-engine"><div class="flex between"><div><h2>Lecture mémoire pour Nora</h2><p>Recherche et lecture des souvenirs du compte, toutes portées. Sources et contextes inclus. Aucune modification par le modèle.</p></div><button class="mcp-toggle ${memoryTools ? "enabled" : ""}" role="switch" aria-checked="${memoryTools}" aria-label="Lecture mémoire pour Nora" data-action="data-toggle-memory-tools" ${busy ? "disabled" : ""}><span></span></button></div><small>${memoryTools ? "Activée au prochain envoi" : "Désactivée pour le moteur"}</small></section>`}${services.map((s) => `<section class="card mcp-service"><div class="flex between"><h2>${esc(names[s.id] ?? s.id)}</h2><span class="badge ${s.connected ? "" : "warn"}">${s.connected ? "Connecté" : s.configured ? "Accès à rétablir" : "À autoriser"}</span></div><p>${s.id === "projects" ? "Projets et objectifs dans l’interface. Deux outils de lecture peuvent être activés pour Nora." : s.id === "conversations" ? "Historique partagé et copie des échanges terminés, activable dans les options de chaque fil. Les originaux restent sur cette installation." : s.id === "memory" ? "Souvenirs partagés, provenance, révisions et gestion depuis Nora. Deux outils de lecture peuvent être activés pour le modèle." : "Connexion reconnue. Aucun secret de ce coffre n’est transmis au modèle."}</p>${s.toolDetails?.length ? `<details class="mcp-tools"><summary>${s.tools} outils découverts</summary>${s.toolDetails.map((t) => `<div><code>${esc(t.name)}</code><small>${t.readOnly === true ? "Lecture" : t.readOnly === false ? "Peut modifier des données" : "Droits non précisés"}</small><p>${esc(t.description)}</p></div>`).join("")}</details>` : ""}${s.id === "projects" && s.connected ? link("S007", "Ouvrir mes projets", "folder") : s.id === "memory" && s.connected ? link("S153", "Ouvrir la mémoire", "memory") : s.id === "conversations" && s.connected ? link("S019", "Voir les conversations", "book") : s.id === "conversations" && (!s.configured || s.error === "DATA_AUTH_REQUIRED") ? button("data-connect-history", s.configured ? "Rétablir l’historique" : "Connecter l’historique", true) : ""}</section>`).join("")}`;
+  return `<p class="lead">Connexions MCP</p><p>Serveur de données · mcps.natio.re</p><section class="card mcp-engine"><div class="flex between"><div><h2>Outils Projets pour Nora</h2><p>Recherche et lecture de fiches dans les nouvelles conversations. Aucune modification de projet par le modèle. Maximum 12 appels par demande.</p></div><button class="mcp-toggle ${projectTools ? "enabled" : ""}" role="switch" aria-checked="${projectTools}" aria-label="Outils Projets pour les nouvelles conversations" data-action="data-toggle-project-tools" ${busy ? "disabled" : ""}><span></span></button></div><small>${projectTools ? "Activés pour les nouvelles conversations" : "Désactivés pour le moteur"}</small></section>${`<section class="card mcp-engine"><div class="flex between"><div><h2>Lecture mémoire pour Nora</h2><p>Recherche et lecture des souvenirs du compte, toutes portées. Sources et contextes inclus. Aucune modification par le modèle.</p></div><button class="mcp-toggle ${memoryTools ? "enabled" : ""}" role="switch" aria-checked="${memoryTools}" aria-label="Lecture mémoire pour Nora" data-action="data-toggle-memory-tools" ${busy ? "disabled" : ""}><span></span></button></div><small>${memoryTools ? "Activée au prochain envoi" : "Désactivée pour le moteur"}</small></section>`}${services.map((s) => `<section class="card mcp-service"><div class="flex between"><h2>${esc(names[s.id] ?? s.id)}</h2><span class="badge ${s.connected ? "" : "warn"}">${s.connected ? "Connecté" : s.configured ? "Accès à rétablir" : "À autoriser"}</span></div><p>${s.id === "projects" ? "Projets et objectifs dans l’interface. Deux outils de lecture peuvent être activés pour Nora." : s.id === "conversations" ? "Sauvegarde automatique de toutes tes conversations, avec rattrapage des fils déjà présents. Les messages restent disponibles sur Nora pendant une coupure." : s.id === "memory" ? "Souvenirs partagés, provenance, révisions et gestion depuis Nora. Deux outils de lecture peuvent être activés pour le modèle." : "Connexion reconnue. Aucun secret de ce coffre n’est transmis au modèle."}</p>${s.toolDetails?.length ? `<details class="mcp-tools"><summary>${s.tools} outils découverts</summary>${s.toolDetails.map((t) => `<div><code>${esc(t.name)}</code><small>${t.readOnly === true ? "Lecture" : t.readOnly === false ? "Peut modifier des données" : "Droits non précisés"}</small><p>${esc(t.description)}</p></div>`).join("")}</details>` : ""}${s.id === "projects" && s.connected ? link("S007", "Ouvrir mes projets", "folder") : s.id === "memory" && s.connected ? link("S153", "Ouvrir la mémoire", "memory") : s.id === "conversations" && s.connected ? link("S019", "Voir les conversations", "book") : s.id === "conversations" && (!s.configured || s.error === "DATA_AUTH_REQUIRED") ? button("data-connect-history", s.configured ? "Rétablir l’historique" : "Connecter l’historique", true) : ""}</section>`).join("")}`;
 }
 function historyForm() {
   return `<section class="card"><h2>Autoriser Conversations</h2><p>Confirme le compte MCP ${esc(state.account?.account?.email ?? "")}. Une clé du service Conversations sera créée pour cette installation. Nora l’utilise pour lire l’historique. La copie des échanges terminés exige ensuite une activation explicite dans chaque fil. Les accès existants sont conservés.</p><form id="data-history-form" class="data-form"><label class="field"><span>Mot de passe du compte MCP</span><input name="password" type="password" autocomplete="current-password" maxlength="1024" required></label><label class="check-row"><input type="checkbox" name="consent" required><span>Autoriser Conversations pour cette installation.</span></label><button class="button primary" ${busy ? "disabled" : ""}>Autoriser Conversations</button></form>${button("data-close-editor", "Annuler")}</section>`;
@@ -397,7 +473,8 @@ export function sharedHistory() {
   if (!state.account?.accountRequired) return "";
   if (!services.some((s) => s.id === "conversations" && s.connected)) return "";
   const id = route().shared;
-  return `<section class="card"><h2>Conversations partagées · lecture seule</h2><p>Ces fils partagés sont distincts des conversations exécutées sur cette installation. Leur reprise par le moteur sera raccordée ensuite.</p>${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement…</p>' : ""}${id ? `${link("S019", "Revenir à la liste", "back")}${messages.map((m) => `<article class="data-history-message"><header><strong>${m.role === "assistant" ? "Nora" : m.role === "user" ? "Toi" : esc(m.role)}</strong><time datetime="${esc(m.createdAt)}" title="${esc(stamp(m.createdAt))}">${esc(messageDate(m.createdAt))}</time><button class="iconbutton" data-action="data-copy-message" data-message="${esc(m.id)}" aria-label="Copier le message">${icon("copy", 14)}</button></header><p class="preserve-lines">${esc(m.content)}</p></article>`).join("")}${messageNext !== null ? button("data-more-messages", "Messages suivants") : ""}` : `${threads.length ? threads.map((t) => link("S019", t.title, "book", { shared: t.id })).join("") : empty("Aucune conversation partagée", "Active une copie partagée depuis les options d’une conversation.")}${sharedNext ? button("data-more-threads", "Charger la suite") : ""}`}</section>`;
+  if (!id) return "";
+  return `<section class="card"><h2>Conversation du compte · lecture seule</h2><p>Cette conversation vient d’une autre installation. Tu peux la consulter ici ; sa reprise dans le moteur reste à raccorder.</p>${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement…</p>' : ""}${id ? `${link("S019", "Revenir à la liste", "back")}${messages.map((m) => `<article class="data-history-message"><header><strong>${m.role === "assistant" ? "Nora" : m.role === "user" ? "Toi" : esc(m.role)}</strong><time datetime="${esc(m.createdAt)}" title="${esc(stamp(m.createdAt))}">${esc(messageDate(m.createdAt))}</time><button class="iconbutton" data-action="data-copy-message" data-message="${esc(m.id)}" aria-label="Copier le message">${icon("copy", 14)}</button></header><p class="preserve-lines">${esc(m.content)}</p></article>`).join("")}${messageNext !== null ? button("data-more-messages", "Messages suivants") : ""}` : `${threads.length ? threads.map((t) => link("S019", t.title, "book", { shared: t.id })).join("") : empty("Aucune conversation partagée", "Les nouvelles conversations sont sauvegardées automatiquement.")}${sharedNext ? button("data-more-threads", "Charger la suite") : ""}`}</section>`;
 }
 async function create(path: string, body: Record<string, unknown>) {
   let saved = pending();
@@ -573,7 +650,7 @@ export async function dataAction(
         items: SharedThread[];
         nextAfterId?: string | null;
         nextAfter?: string | null;
-      }>("/shared-conversations?limit=30&afterId=" + sharedNext);
+      }>("/shared-conversations?limit=30&status=active&afterId=" + sharedNext);
       threads = [...threads, ...p.items];
       sharedNext = p.nextAfterId ?? p.nextAfter ?? null;
     }

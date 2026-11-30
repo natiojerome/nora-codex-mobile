@@ -117,3 +117,13 @@ YOLO utilise le même contrôle Codex pour ChatGPT/OpenAI API/OpenRouter, avec U
 non-root, protections Ubuntu et credentials du moteur toujours inaccessibles aux
 commandes. Un incident aux effets inconnus exige une vérification puis une clôture
 explicite ; aucune reprise automatique avec écriture.
+
+## Sauvegarde automatique des conversations
+La migration 008 et les nouveaux modules activent la sauvegarde de tous les fils
+lorsque Conversations est connecté. Après build et qualification, utiliser les
+déploiements runtime/gateway/worker/web : deploy-worker.py ne remplace pas les
+brokers moteur/voix. Le déploiement runtime crée une sauvegarde SQL privée ; les
+opérations MCP déjà reçues ne sont pas annulées par un rollback local.
+Vérification réelle sans nouvelle écriture ni LLM : scripts/qualify-automatic-sync.py,
+à exécuter en opérateur root. Il compare tous les messages locaux aux fils MCP
+liés et ne publie ni credentials ni contenu dans son rapport.

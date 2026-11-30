@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-30T12:43:50.198Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "automaticWithoutPerThreadConsentAndExactDeduplication": true,
+    "connectionAndOfflineStateWithoutMutation": true,
+    "foreignWritesShownWithoutImplicitMerge": true
+  },
+  "errors": []
+}

@@ -1,5 +1,9 @@
 # Qualification réelle après autorisation Conversations
 
+> Le 30 novembre, la synchronisation automatique remplace l’activation par fil.
+> Référence courante : SYNCHRONISATION-AUTOMATIQUE-CONVERSATIONS.md.
+> Les validations historiques ci-dessous restent conservées.
+
 Demande : « connexions faites, teste tout ». Contrôle réel des connexions et du
 parcours de publication, puis non-régression backend/PostgreSQL/UI. Aucune
 conversation utilisateur modifiée, aucune génération de modèle payant/abonné.
