@@ -21,6 +21,17 @@ function row(r: Record<string, unknown>): Conversation {
 export class PostgresSessions {
   constructor(private readonly pool: Pool) {}
   async executionPolicy(): Promise<ExecutionPolicy> {
+    const scoped = await this.pool.query(
+      "SELECT nullif(current_setting('nora.profile',true),'') AS id",
+    );
+    if (scoped.rows[0].id) {
+      const result = await this.pool.query(
+        "SELECT COALESCE((SELECT default_policy FROM nora_runtime.profile_settings WHERE account_id=$1),CASE WHEN $1=(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton) THEN (SELECT default_policy FROM nora_runtime.settings WHERE singleton) ELSE 'read-only' END) AS policy",
+        [scoped.rows[0].id],
+      );
+      return result.rows[0].policy;
+    }
+
     return (
       await this.pool.query(
         "SELECT default_policy FROM nora_runtime.settings WHERE singleton",
@@ -28,6 +39,17 @@ export class PostgresSessions {
     ).rows[0].default_policy;
   }
   async setExecutionPolicy(policy: ExecutionPolicy) {
+    const scoped = await this.pool.query(
+      "SELECT nullif(current_setting('nora.profile',true),'') AS id",
+    );
+    if (scoped.rows[0].id) {
+      await this.pool.query(
+        "INSERT INTO nora_runtime.profile_settings(account_id,default_policy) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET default_policy=$2",
+        [scoped.rows[0].id, policy],
+      );
+      return policy;
+    }
+
     await this.pool.query(
       "UPDATE nora_runtime.settings SET default_policy=$1 WHERE singleton",
       [policy],
@@ -54,7 +76,7 @@ export class PostgresSessions {
         "SELECT * FROM nora_runtime.sessions WHERE id=$1",
         [id],
       );
-      if (result.rows[0].deleted_at)
+      if (!result.rows[0] || result.rows[0].deleted_at)
         throw new DomainError("NOT_FOUND", "Conversation supprimée.");
       if (
         result.rows[0].workspace !== workspace ||

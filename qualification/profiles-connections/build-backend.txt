@@ -1,0 +1,8 @@
+
+> nora-codex-mobile@0.1.0 build:backend
+> npm run build:modules && tsc && node scripts/copy-assets.mjs
+
+
+> nora-codex-mobile@0.1.0 build:modules
+> tsc -b packages/admin-core mcps/firewall mcps/reverse-proxy
+

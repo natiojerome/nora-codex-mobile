@@ -46,6 +46,10 @@ def main():
             except Exception: pass
             time.sleep(.3)
         if not healthy:
+            profiles=pathlib.Path("/var/lib/nora/web/account/profiles")
+            if profiles.exists() and any(profiles.iterdir()) and not (pathlib.Path(previous)/"dist/server/modules/accounts/profiles.js").is_file():
+                subprocess.run(["systemctl","stop","nora-web"],check=True)
+                raise SystemExit("Gateway rollback blocked: previous release cannot isolate Nora profiles")
             activate(previous)
             if before is None: dropin.unlink()
             else: dropin.write_bytes(before)

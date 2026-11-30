@@ -66,7 +66,7 @@ export class PostgresMissions {
         );
       policy ??= (
         await db.query(
-          "SELECT default_policy FROM nora_runtime.settings WHERE singleton",
+          "SELECT COALESCE((SELECT default_policy FROM nora_runtime.profile_settings WHERE account_id=nullif(current_setting('nora.profile',true),'')::uuid),CASE WHEN nullif(current_setting('nora.profile',true),'') IS NULL OR nullif(current_setting('nora.profile',true),'')::uuid=(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton) THEN (SELECT default_policy FROM nora_runtime.settings WHERE singleton) ELSE 'read-only' END) AS default_policy",
         )
       ).rows[0].default_policy as ExecutionPolicy;
       if (allowedPolicies && !allowedPolicies.includes(policy))

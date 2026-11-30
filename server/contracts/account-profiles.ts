@@ -1,0 +1,18 @@
+import type { AccountAccess, AccountIdentity } from "./account.js";
+export type McpService = "projects" | "memory" | "conversations" | "vault";
+export interface AccountProfiles extends AccountAccess {
+  list(): Promise<{ active: string; items: AccountIdentity[] }>;
+  change(
+    email: string,
+    password: string,
+    commit: (activate: () => Promise<void>) => Promise<void>,
+  ): Promise<{ status: string }>;
+  disconnectService(name: McpService): Promise<{ status: string }>;
+  reconnectService(
+    name: McpService,
+    password: string,
+  ): Promise<{ status: string }>;
+  personalWorkspace(): Promise<string>;
+  policyFolder(): string;
+  legacyAccount(): string | undefined;
+}

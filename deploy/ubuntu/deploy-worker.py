@@ -46,6 +46,10 @@ def main():
                 if before is None: dropin.unlink(missing_ok=True)
                 else: dropin.write_bytes(before)
                 run("systemctl","daemon-reload")
+                profiles=Path("/var/lib/nora/web/account/profiles")
+                if profiles.exists() and any(profiles.iterdir()) and not (Path(previous)/"dist/server/modules/storage/postgres/migrations/010_profiles.sql").is_file():
+                    run("systemctl","stop","nora-worker")
+                    raise SystemExit("Worker rollback blocked: previous release cannot isolate Nora profiles")
                 pending=run("docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc","SELECT count(*) FROM nora_runtime.shared_outbox WHERE NOT done AND (part<>'exchange' OR method IN ('conversations_get','conversations_update'))",capture_output=True,text=True).stdout.strip()
                 pending_lifecycle=run("docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc","SELECT count(*) FROM nora_runtime.shared_outbox WHERE NOT done AND part='lifecycle'",capture_output=True,text=True).stdout.strip()
                 supports_lifecycle=previous and (Path(previous)/"dist/server/modules/storage/postgres/migrations/009_conversation_trash.sql").is_file()

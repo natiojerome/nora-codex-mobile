@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "serviceCardsAndScopedReadControls": true,
+    "confirmationCancelNoWrite": true,
+    "failedRenewalPreservesAccessAndClearsPassword": true,
+    "disconnectReloadReconnect": true,
+    "profilesABA": true,
+    "fourFormats": true
+  },
+  "errors": []
+}

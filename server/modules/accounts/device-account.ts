@@ -23,11 +23,14 @@ const saved = z.strictObject({
   installationId: z.string().uuid(),
   server: z.string().url(),
   account: identity.optional(),
+  disconnected: z
+    .array(z.enum(["memory", "projects", "vault", "conversations"]))
+    .optional(),
   services: z
     .object({
-      memory: service,
-      projects: service,
-      vault: service,
+      memory: service.optional(),
+      projects: service.optional(),
+      vault: service.optional(),
       conversations: service.optional(),
     })
     .optional(),
@@ -100,16 +103,138 @@ export class DeviceAccount implements AccountAccess {
       await this.persist(this.data);
     }
   }
+  static async activeFolder(folder: string) {
+    try {
+      const file = path.join(folder, "active-profile.json"),
+        info = await lstat(file);
+      if (!info.isFile() || info.isSymbolicLink() || info.mode & 0o077)
+        throw Error("Private profile pointer required");
+      const value = JSON.parse(await readFile(file, "utf8"));
+      if (value.primary === true) return folder;
+      const id = z.uuid().parse(value.id);
+      return path.join(folder, "profiles", id);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return folder;
+      throw e;
+    }
+  }
+  async disconnectService(
+    name: "projects" | "memory" | "conversations" | "vault",
+  ) {
+    if (this.connecting || this.binding || !this.data.services)
+      return { status: "unavailable" };
+    this.connecting = true;
+    try {
+      const services = { ...this.data.services };
+      delete services[name];
+      const next = {
+        ...this.data,
+        services,
+        disconnected: [...new Set([...(this.data.disconnected ?? []), name])],
+      };
+      await this.persist(next);
+      this.data = next;
+      return { status: "disconnected" };
+    } finally {
+      this.connecting = false;
+    }
+  }
+  async reconnectService(
+    name: "projects" | "memory" | "conversations" | "vault",
+    password: string,
+  ) {
+    if (
+      this.connecting ||
+      this.binding ||
+      !this.data.account ||
+      !this.data.services
+    )
+      return { status: "unavailable" };
+    this.connecting = true;
+    const portal = new PortalSession(this.server, this.transport);
+    try {
+      const rejected = await portal.authenticate({
+        intent: "login",
+        email: this.data.account.email,
+        password,
+      });
+      if (rejected) return rejected;
+      if ((await portal.identity()).id !== this.data.account.id)
+        return { status: "wrong_account" };
+      const key = await portal.serviceKey(name, this.data.installationId);
+      const next = {
+        ...this.data,
+        services: {
+          ...this.data.services,
+          [name]: { url: this.server + "/" + name, token: key.token },
+        },
+        disconnected: (this.data.disconnected ?? []).filter((s) => s !== name),
+      };
+      this.validateServices(next.services);
+      await this.persist(next);
+      this.data = next;
+      return { status: "connected" };
+    } catch {
+      return { status: "unavailable" };
+    } finally {
+      await portal.close();
+      this.connecting = false;
+    }
+  }
   static async service(
     folder: string,
     name: "projects" | "conversations" | "memory",
   ) {
     return (await this.binding(folder, name))?.credential ?? null;
   }
+  static async profileFolder(
+    folder: string,
+    accountId: string,
+  ): Promise<string | null> {
+    z.uuid().parse(accountId);
+    const primary = saved.parse(
+      JSON.parse(
+        await readFile(path.join(folder, "installation.json"), "utf8"),
+      ),
+    );
+    const target =
+      primary.account?.id === accountId
+        ? folder
+        : path.join(folder, "profiles", accountId);
+    try {
+      const info = await lstat(target),
+        file = await lstat(path.join(target, "installation.json"));
+      if (
+        !info.isDirectory() ||
+        info.isSymbolicLink() ||
+        info.mode & 0o077 ||
+        !file.isFile() ||
+        file.isSymbolicLink() ||
+        file.mode & 0o077 ||
+        file.uid !== info.uid
+      )
+        throw Error("Private profile required");
+      const value = saved.parse(
+        JSON.parse(
+          await readFile(path.join(target, "installation.json"), "utf8"),
+        ),
+      );
+      return value.account?.id === accountId ? target : null;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw e;
+    }
+  }
   static async binding(
     folder: string,
     name: "projects" | "conversations" | "memory",
+    accountId?: string,
   ) {
+    const selected = accountId
+      ? await DeviceAccount.profileFolder(folder, accountId)
+      : await DeviceAccount.activeFolder(folder);
+    if (!selected) return null;
+    folder = selected;
     const dir = await lstat(folder),
       file = path.join(folder, "installation.json"),
       info = await lstat(file);
@@ -275,7 +400,10 @@ export class DeviceAccount implements AccountAccess {
       const result = await this.poll(flow.flowId, browser);
       if (result.status !== "connected") return { status: "unavailable" };
       if (result.account.id !== account.id) return { status: "unavailable" };
-      if (!this.data.services?.conversations) {
+      if (
+        !this.data.services?.conversations &&
+        !this.data.disconnected?.includes("conversations")
+      ) {
         const key = await portal.conversationsKey(this.data.installationId);
         const next = {
           ...this.data,

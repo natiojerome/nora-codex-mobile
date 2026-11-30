@@ -101,6 +101,7 @@ try {
         authenticated: true,
         accountRequired: true,
         configured: true,
+        profileManagement: true,
         account: { id: ownerId, email: "fixture@example.test" },
         services: ["memory", "projects", "vault"],
       });
@@ -162,7 +163,7 @@ try {
           },
         ],
       });
-    if (p === "/ui/data/conversations/connect") {
+    if (p === "/ui/data/conversations/reconnect") {
       if (body.password === "wrong") return ok({ status: "auth_failed" });
       connected = true;
       return ok({ status: "connected" });
@@ -380,15 +381,13 @@ try {
 
   await page.goto(origin + "/#/S061", { waitUntil: "networkidle" });
   await page
-    .getByRole("button", { name: "Connecter l’historique", exact: true })
+    .locator('.connection-service[data-service="conversations"]')
+    .getByRole("button", { name: "Reconnecter", exact: true })
     .click();
   await page
     .getByLabel("Mot de passe du compte MCP", { exact: true })
     .fill("wrong");
-  await page.locator('[name="consent"]').check();
-  await page
-    .getByRole("button", { name: "Autoriser Conversations", exact: true })
-    .click();
+  await page.locator('button[form="connection-form"]').click();
   await expect(page.getByRole("alert")).toContainText("incorrect");
   await expect(
     page.getByLabel("Mot de passe du compte MCP", { exact: true }),
@@ -397,10 +396,7 @@ try {
   await page
     .getByLabel("Mot de passe du compte MCP", { exact: true })
     .fill("synthetic-password-fixture");
-  await page.locator('[name="consent"]').check();
-  await page
-    .getByRole("button", { name: "Autoriser Conversations", exact: true })
-    .click();
+  await page.locator('button[form="connection-form"]').click();
   await expect(
     page.getByRole("link", { name: "Voir les conversations", exact: false }),
   ).toBeVisible();

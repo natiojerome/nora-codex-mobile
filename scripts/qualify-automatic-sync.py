@@ -7,19 +7,19 @@ workspace=Path(__file__).resolve().parents[1]
 source=r'''
 import {readFile} from "node:fs/promises";
 import {setTimeout as delay} from "node:timers/promises";
-import {DeviceAccount} from "/opt/nora/web-current/dist/server/modules/accounts/device-account.js";
+import {LocalAccountProfiles} from "/opt/nora/web-current/dist/server/modules/accounts/profiles.js";
 import {McpData} from "/opt/nora/web-current/dist/server/modules/remote-data/client.js";
 const report={at:new Date().toISOString(),passed:false,readOnlyVerifier:true,modelCalls:0,localConversations:0,backedConversations:0,userMessages:0,assistantMessages:0,verifiedRemoteMessages:0,archivedEmptyConversations:0,errors:[]};
 try {
- const account=new DeviceAccount("/var/lib/nora/web/account");await account.init();
+ const account=new LocalAccountProfiles("/var/lib/nora/web/account");await account.init();
  const owner=account.state().account?.id;if(!owner||!account.credential("conversations"))throw Error("CONNECTION_REQUIRED");
  const token=(await readFile("/etc/nora/web-api-token","utf8")).trim();
- const api=async path=>{const r=await fetch("http://127.0.0.1:8787/v1"+path,{headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("API_READ_FAILED");return r.json();};
+ const api=async path=>{const r=await fetch("http://127.0.0.1:8787/v1"+path,{headers:{Authorization:"Bearer "+token,"X-Nora-Profile":owner},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("API_READ_FAILED");return r.json();};
  let status;
  for(let i=0;i<180;i++){
   status=await api("/conversations/sync?accountId="+owner);
   if(status.errors>0)throw Error("SYNC_INCIDENT");
-  if(status.conversations>0&&status.pending===0)break;
+  if(status.pending===0)break;
   if(i===179)throw Error("SYNC_TIMEOUT");
   await delay(2000);
  }

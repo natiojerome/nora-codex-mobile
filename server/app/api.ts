@@ -9,6 +9,8 @@ async function main() {
     shared: data.shared,
     synchronization: data.synchronization,
     lifecycle: data.lifecycle,
+    profileScope: data.profiles,
+    profileQuery: (sql, values) => data.pool.query(sql, values),
     token: await readPrivate(config.NORA_API_TOKEN_FILE),
     bodyBytes: config.NORA_API_BODY_BYTES,
     pageSize: config.NORA_PAGE_SIZE,

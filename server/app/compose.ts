@@ -18,6 +18,10 @@ import { memoryReadTools } from "../modules/remote-data/memory-tools.js";
 import { projectReadTools } from "../modules/remote-data/tools.js";
 import path from "node:path";
 import { Pool } from "pg";
+import {
+  RequestProfile,
+  profilePool,
+} from "../modules/storage/postgres/profile-scope.js";
 import { Missions } from "../application/missions.js";
 import { Worker } from "../application/worker.js";
 import { LocalWorkspaces } from "../modules/storage/workspaces.js";
@@ -28,18 +32,40 @@ import {
 } from "../modules/engines/codex/engine.js";
 import { engineOptions, type Config } from "./config.js";
 export function composeData(config: Config) {
-  const pool = new Pool({
+  const profiles = new RequestProfile();
+  const rawPool = new Pool({
     connectionString: config.NORA_DATABASE_URL,
     max: config.NORA_DB_POOL_SIZE,
     connectionTimeoutMillis: 5000,
     statement_timeout: 10000,
     application_name: "nora-harness",
   });
+  const pool = profilePool(rawPool, profiles);
   pool.on("error", () => console.error('{"event":"database_pool_error"}'));
-  const personaFiles = new FilePersonas(
+  const rootPersonas = new FilePersonas(
     config.NORA_PERSONAS_ROOT,
     config.NORA_INSTRUCTIONS_FILE,
   );
+  const personaRepository = async () => {
+    const id = profiles.current();
+    if (!id) return rootPersonas;
+    const legacy = await pool.query(
+      "SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton",
+    );
+    return legacy.rows[0]?.account_id === id
+      ? rootPersonas
+      : new FilePersonas(
+          path.join(config.NORA_PERSONAS_ROOT, "profile-" + id),
+          config.NORA_INSTRUCTIONS_FILE,
+        );
+  };
+  const personaFiles = {
+    base: () => rootPersonas.base(),
+    read: async (context: import("../contracts/personas.js").PersonaContext) =>
+      (await personaRepository()).read(context),
+    write: async (...args: Parameters<FilePersonas["write"]>) =>
+      (await personaRepository()).write(...args),
+  };
   const store = createStore(pool, config.NORA_RETRY_DELAY_MS, async (context) =>
       resolvePersona(
         await personaFiles.base(),
@@ -58,6 +84,7 @@ export function composeData(config: Config) {
   );
   return {
     pool,
+    profiles,
     store,
     workspaces,
     missions,
@@ -110,21 +137,36 @@ export async function composeWorker(config: Config) {
           };
         },
       };
-      const folder = process.env.NORA_WEB_STATE ?? "/var/lib/nora/web";
-      const policy = await new LocalMcpPolicy(
-        path.join(folder, "mcp-policy.json"),
-      ).status();
+      const folder = process.env.NORA_WEB_STATE ?? "/var/lib/nora/web",
+        accountRoot = path.join(folder, "account");
+      const owner = await data.pool.query(
+        "SELECT COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS id FROM nora_runtime.sessions s WHERE s.id=$1",
+        [mission.sessionId],
+      );
+      const accountId = owner.rows[0]?.id as string | undefined;
+      const accountFolder = accountId
+        ? await DeviceAccount.profileFolder(accountRoot, accountId)
+        : null;
+      const policy = accountFolder
+        ? await new LocalMcpPolicy(
+            path.join(
+              accountFolder === accountRoot ? folder : accountFolder,
+              "mcp-policy.json",
+            ),
+          ).status()
+        : { projectTools: false, memoryTools: false };
       const credentials = new Map<DataService, ServiceCredential>();
       for (const [name, enabled] of [
         ["projects", policy.projectTools],
         ["memory", policy.memoryTools],
       ] as const) {
-        if (enabled) {
-          const credential = await DeviceAccount.service(
-            path.join(folder, "account"),
+        if (enabled && accountId) {
+          const binding = await DeviceAccount.binding(
+            accountRoot,
             name,
+            accountId,
           );
-          if (credential) credentials.set(name, credential);
+          if (binding) credentials.set(name, binding.credential);
         }
       }
       const remoteData = new McpData(

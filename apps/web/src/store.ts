@@ -13,7 +13,38 @@ export interface Preferences {
   scale: "normal" | "large";
   reduceMotion: boolean;
 }
-const prefix = "nora-station-v1:";
+let prefix = "nora-station-v1:";
+export function setStoreProfile(id: string, legacy?: string) {
+  prefix =
+    legacy && id !== legacy
+      ? "nora-station-v1:profile:" + id + ":"
+      : "nora-station-v1:";
+  const previous = sessionStorage.getItem("nora-browser-profile");
+  if (previous && previous !== id) {
+    const entries = Object.entries(sessionStorage).filter(
+      ([k]) =>
+        k.startsWith("nora-") &&
+        !k.startsWith("nora-profile-cache:") &&
+        k !== "nora-browser-profile",
+    );
+    sessionStorage.setItem(
+      "nora-profile-cache:" + previous,
+      JSON.stringify(entries),
+    );
+    for (const [k] of entries) sessionStorage.removeItem(k);
+    try {
+      for (const [k, v] of JSON.parse(
+        sessionStorage.getItem("nora-profile-cache:" + id) ?? "[]",
+      ))
+        sessionStorage.setItem(k, v);
+    } catch {
+      /* corrupt tab draft */
+    }
+  }
+  sessionStorage.setItem("nora-browser-profile", id);
+  return !!previous && previous !== id;
+}
+
 function read<T>(name: string, fallback: T): T {
   try {
     return (
@@ -58,7 +89,12 @@ export function removePrompt(id: string) {
 export function preferences(): Preferences {
   const p = read<Partial<Preferences>>("preferences", {});
   return {
-    name: typeof p?.name === "string" ? p.name.slice(0, 70) : "Jérôme",
+    name:
+      typeof p?.name === "string"
+        ? p.name.slice(0, 70)
+        : prefix === "nora-station-v1:"
+          ? "Jérôme"
+          : "Toi",
     scale: p?.scale === "large" ? "large" : "normal",
     reduceMotion: p?.reduceMotion === true,
   };

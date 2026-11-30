@@ -12,7 +12,7 @@ export class PostgresConversationSync implements ConversationSynchronization {
       await db.query(
         `INSERT INTO nora_runtime.shared_conversations(session_id,account_id,enabled,automatic,title,project_ref)
         SELECT s.id,$1::uuid,true,true,s.title,CASE WHEN s.project IS NULL THEN NULL ELSE jsonb_build_object('namespace','nora-projects','id',s.project->>'id') END
-        FROM nora_runtime.sessions s WHERE s.deleted_at IS NULL AND EXISTS(SELECT 1 FROM nora_runtime.missions m WHERE m.session_id=s.id) AND (s.project IS NULL OR s.project->>'accountId'=$1::uuid::text)
+        FROM nora_runtime.sessions s WHERE COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton),$1::uuid)=$1::uuid AND s.deleted_at IS NULL AND EXISTS(SELECT 1 FROM nora_runtime.missions m WHERE m.session_id=s.id) AND (s.project IS NULL OR s.project->>'accountId'=$1::uuid::text)
         ON CONFLICT(session_id) DO UPDATE SET automatic=true,enabled=true,next_at=now()
         WHERE shared_conversations.account_id=$1 AND NOT shared_conversations.automatic`,
         [accountId],

@@ -49,6 +49,12 @@ export function buildApi(
     shared?: SharedConversations;
     synchronization?: ConversationSynchronization;
     lifecycle?: ConversationLifecycle;
+    profileScope?: import("../../contracts/profile-scope.js").ProfileScope;
+    profileQuery?: (
+      sql: string,
+      values?: unknown[],
+    ) => Promise<{ rows: Record<string, unknown>[] }>;
+
     token: string;
     bodyBytes: number;
     pageSize: number;
@@ -62,6 +68,12 @@ export function buildApi(
     bodyLimit: options.bodyBytes,
     requestTimeout: 30000,
   });
+  if (options.profileScope)
+    app.addHook("onRequest", (req, _res, done) => {
+      const value = req.headers["x-nora-profile"];
+      const id = value === undefined ? undefined : z.uuid().parse(value);
+      options.profileScope!.run(id, done);
+    });
   const expected = hash(options.token);
   app.addHook("onRequest", async (req, res) => {
     res
@@ -326,5 +338,23 @@ export function buildApi(
       .reconcile(mission, body.expectedVersion, key, body.outcome)
       .then(publicMission);
   });
+  if (options.profileQuery) {
+    app.post("/v1/profiles/legacy", async (req) => {
+      const { accountId } = z
+        .strictObject({ accountId: z.uuid() })
+        .parse(req.body);
+      await options.profileQuery!(
+        "INSERT INTO nora_runtime.profile_legacy(singleton,account_id) VALUES(true,$1) ON CONFLICT DO NOTHING",
+        [accountId],
+      );
+      return { ok: true };
+    });
+    app.get("/v1/profiles/idle", async () => {
+      const value = await options.profileQuery!(
+        "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE status IN ('queued','running','needs_reconciliation')) AS busy",
+      );
+      return { idle: !value.rows[0]?.busy };
+    });
+  }
   return app;
 }

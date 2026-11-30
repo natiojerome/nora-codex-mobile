@@ -1,0 +1,268 @@
+import http from "node:http";
+import { BrowserAuth } from "../server/interfaces/http/browser-auth.js";
+import { buildBrowser } from "../server/interfaces/http/browser.js";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, rm, readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import os from "node:os";
+import { randomUUID } from "node:crypto";
+import { LocalAccountProfiles } from "../server/modules/accounts/profiles.js";
+import { DeviceAccount } from "../server/modules/accounts/device-account.js";
+test("Profiles: private A/B/A persistence, credentials isolated, intentional disconnect survives login, failed renewal preserves access", async () => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), "nora-profiles-"));
+  const a = { id: randomUUID(), email: "alice@example.test" },
+    b = { id: randomUUID(), email: "bob@example.test" };
+  let user = a,
+    keys = 0;
+  const ids = Object.fromEntries(
+    ["memory", "projects", "vault", "conversations"].map((n) => [
+      n,
+      randomUUID(),
+    ]),
+  );
+  const transport: typeof fetch = async (url, init) => {
+    const p = new URL(String(url)).pathname;
+    let value: unknown = { ok: true },
+      status = 200,
+      headers: Record<string, string> = {};
+    if (p === "/api/auth/login") {
+      const body = JSON.parse(String(init?.body));
+      user = body.email === b.email ? b : a;
+      if (body.password !== "synthetic-private-password") status = 401;
+      else
+        headers["set-cookie"] =
+          "__Host-nora_session=" +
+          "s".repeat(43) +
+          "; Path=/; Secure; HttpOnly; SameSite=Strict";
+    } else if (p === "/api/me") value = { user_id: user.id, email: user.email };
+    else if (p === "/oauth/device_authorization")
+      value = {
+        device_code: "d".repeat(43),
+        user_code: "ABCDEF0123",
+        verification_uri_complete:
+          "https://mcps.natio.re/connect?user_code=ABCDEF0123",
+        expires_in: 600,
+        interval: 5,
+      };
+    else if (p === "/oauth/token")
+      value = { access_token: "a".repeat(43), account: user };
+    else if (p === "/api/heart/bootstrap")
+      value = {
+        account: user,
+        services: Object.fromEntries(
+          ["memory", "projects", "vault"].map((n) => [
+            n,
+            {
+              url: "https://mcps.natio.re/" + n,
+              token: "nmc_" + (user === a ? "a" : "b").repeat(43),
+            },
+          ]),
+        ),
+      };
+    else if (p === "/api/services")
+      value = {
+        items: Object.entries(ids).map(([slug, id]) => ({
+          slug,
+          id,
+          route: "/" + slug,
+          status: "active",
+        })),
+      };
+    else if (p === "/api/keys") {
+      keys++;
+      value = {
+        id: randomUUID(),
+        token: "nmc_" + String(keys).padStart(43, "x"),
+      };
+    } else if (!["/api/heart/device", "/api/auth/logout"].includes(p))
+      throw Error("Unexpected fixture route");
+    return new Response(JSON.stringify(value), { status, headers });
+  };
+  const password = "synthetic-private-password";
+  try {
+    const profiles = new LocalAccountProfiles(folder, transport);
+    await profiles.init();
+    assert.equal(
+      (await profiles.connect({ intent: "login", email: a.email, password }))
+        .status,
+      "connected",
+    );
+    const projects = profiles.credential("projects");
+    assert.equal(
+      (await profiles.disconnectService("memory")).status,
+      "disconnected",
+    );
+    assert.equal(profiles.credential("memory"), null);
+    assert.deepEqual(profiles.credential("projects"), projects);
+    assert.equal(
+      (await profiles.reconnectService("projects", "wrong")).status,
+      "auth_failed",
+    );
+    assert.deepEqual(profiles.credential("projects"), projects);
+    assert.equal(
+      (await profiles.reconnectService("memory", password)).status,
+      "connected",
+    );
+    await profiles.disconnectService("conversations");
+    const issued = keys;
+    await profiles.connect({ intent: "login", email: a.email, password });
+    assert.equal(keys, issued);
+    assert.equal(profiles.credential("conversations"), null);
+    const commit = async (activate: () => Promise<void>) => activate();
+    assert.equal(
+      (await profiles.change(b.email, password, commit)).status,
+      "connected",
+    );
+    assert.equal(profiles.state().account?.id, b.id);
+    assert.equal((await profiles.list()).items.length, 2);
+    assert.equal(
+      (await DeviceAccount.binding(folder, "memory"))?.accountId,
+      b.id,
+    );
+    const restarted = new LocalAccountProfiles(folder, transport);
+    await restarted.init();
+    assert.equal(restarted.state().account?.id, b.id);
+    assert.equal(
+      (await restarted.change(a.email, password, commit)).status,
+      "connected",
+    );
+    assert.equal(restarted.state().account?.id, a.id);
+    assert.equal(restarted.credential("conversations"), null);
+    assert.equal(
+      (await DeviceAccount.binding(folder, "memory"))?.accountId,
+      a.id,
+    );
+    assert.equal(
+      (await restarted.change(b.email, "wrong", commit)).status,
+      "auth_failed",
+    );
+    assert.equal(restarted.state().account?.id, a.id);
+    assert.equal(
+      (await restarted.connect({ intent: "login", email: b.email, password }))
+        .status,
+      "wrong_account",
+    );
+    assert.equal(
+      (await DeviceAccount.binding(folder, "memory", b.id))?.accountId,
+      b.id,
+    );
+    assert.equal(
+      (await DeviceAccount.binding(folder, "memory", a.id))?.accountId,
+      a.id,
+    );
+    assert.equal(
+      await DeviceAccount.binding(folder, "memory", randomUUID()),
+      null,
+    );
+    assert.equal(await DeviceAccount.profileFolder(folder, a.id), folder);
+    const authFolder = await mkdtemp(
+      path.join(os.tmpdir(), "nora-profiles-auth-"),
+    );
+    const auth = new BrowserAuth(authFolder);
+    await auth.init();
+    let busy = false;
+    const seen: string[] = [];
+    const upstream = http.createServer((req, res) => {
+      seen.push(String(req.headers["x-nora-profile"]));
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify(
+          req.url?.includes("/profiles/idle")
+            ? { idle: !busy }
+            : { items: [], nextAfter: null },
+        ),
+      );
+    });
+    await new Promise<void>((resolve) =>
+      upstream.listen(0, "127.0.0.1", resolve),
+    );
+    const address = upstream.address();
+    assert(address && typeof address !== "string");
+    const app = buildBrowser({
+      origin: "https://nora.example",
+      auth,
+      accounts: restarted,
+      profiles: restarted,
+      apiToken: "x".repeat(40),
+      apiOrigin: "http://127.0.0.1:" + address.port,
+    });
+    try {
+      const cookie = auth.cookie(await auth.issue(a.id)),
+        headers = { cookie, origin: "https://nora.example" };
+      assert.equal((await app.inject({ url: "/ui/profiles" })).statusCode, 401);
+      assert.equal(
+        (
+          await app.inject({
+            method: "POST",
+            url: "/ui/data/memory/disconnect",
+            headers: { cookie },
+            payload: { confirm: true },
+          })
+        ).statusCode,
+        403,
+      );
+      assert.equal(
+        (
+          await app.inject({
+            method: "POST",
+            url: "/ui/data/memory/disconnect",
+            headers,
+            payload: { confirm: true, accountId: b.id },
+          })
+        ).statusCode,
+        400,
+      );
+      await app.inject({ url: "/ui/missions", headers });
+      assert.equal(seen.at(-1), a.id);
+      busy = true;
+      const body = { email: b.email, password, consent: true };
+      const blocked = await app.inject({
+        method: "POST",
+        url: "/ui/profiles/connect",
+        headers,
+        payload: body,
+      });
+      assert.equal(blocked.json().status, "unavailable");
+      assert.equal(restarted.state().account?.id, a.id);
+      busy = false;
+      const switched = await app.inject({
+        method: "POST",
+        url: "/ui/profiles/connect",
+        headers,
+        payload: body,
+      });
+      assert.equal(switched.json().status, "connected");
+      assert.equal(
+        (await app.inject({ url: "/ui/missions", headers })).statusCode,
+        401,
+      );
+      const nextCookie = String(switched.headers["set-cookie"]);
+      assert.equal(
+        (
+          await app.inject({
+            url: "/ui/missions",
+            headers: { cookie: nextCookie },
+          })
+        ).statusCode,
+        200,
+      );
+      assert.equal(seen.at(-1), b.id);
+    } finally {
+      await app.close();
+      await new Promise<void>((resolve) => upstream.close(() => resolve()));
+      await rm(authFolder, { recursive: true, force: true });
+    }
+    const scan = async (dir: string): Promise<void> => {
+      for (const f of await readdir(dir, { withFileTypes: true })) {
+        const n = path.join(dir, f.name);
+        if (f.isDirectory()) await scan(n);
+        else
+          assert.equal((await readFile(n, "utf8")).includes(password), false);
+      }
+    };
+    await scan(folder);
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});

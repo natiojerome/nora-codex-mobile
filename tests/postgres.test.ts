@@ -1,3 +1,7 @@
+import {
+  RequestProfile,
+  profilePool,
+} from "../server/modules/storage/postgres/profile-scope.js";
 import { PostgresConversationLifecycle } from "../server/modules/storage/postgres/conversation-lifecycle.js";
 import { PostgresConversationSync } from "../server/modules/storage/postgres/conversation-sync.js";
 import { reserveVoice } from "../server/modules/storage/postgres/voice-lease.js";
@@ -80,9 +84,187 @@ test(
         "007_execution_policy.sql",
         "008_automatic_conversation_sync.sql",
         "009_conversation_trash.sql",
+        "010_profiles.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Profiles: RLS isolates history, direct IDs, trash, receipts, settings and automatic backup across concurrent pooled requests",
+        async () => {
+          const a = randomUUID(),
+            b = randomUUID(),
+            scope = new RequestProfile(),
+            scoped = profilePool(pool, scope);
+          const scopedStore = createStore(scoped, 1);
+          const runtime = new Missions(
+            scopedStore,
+            workspaces,
+            { maxAttempts: 3, allowWorkspaceWrite: true },
+            codexCapabilities,
+          );
+          const run = <T>(id: string, work: () => Promise<T>) =>
+            new Promise<T>((resolve, reject) =>
+              scope.run(id, () => {
+                void work().then(resolve, reject);
+              }),
+            );
+          await admin.query(
+            "INSERT INTO nora_runtime.profile_legacy(singleton,account_id) VALUES(true,$1)",
+            [a],
+          );
+          try {
+            const legacy = randomUUID();
+            await service.createSession(legacy, "one");
+            assert.equal(
+              (await run(a, () => runtime.session(legacy))).id,
+              legacy,
+            );
+            await assert.rejects(() => run(b, () => runtime.session(legacy)));
+            const alpha = randomUUID(),
+              beta = randomUUID(),
+              key = randomUUID();
+            await run(a, () => runtime.createSession(alpha, "one"));
+            const ma = await run(a, () =>
+              runtime.submit(key, { ...defaults, sessionId: alpha }),
+            );
+            await admin.query(
+              "UPDATE nora_runtime.missions SET status='failed' WHERE id=$1",
+              [ma.id],
+            );
+            assert.equal(
+              (await run(b, () => runtime.sessions(undefined, 100))).items
+                .length,
+              0,
+            );
+            await assert.rejects(() => run(b, () => runtime.get(ma.id)));
+            await assert.rejects(() =>
+              run(b, () =>
+                runtime.submit(key, { ...defaults, sessionId: alpha }),
+              ),
+            );
+            await assert.rejects(() =>
+              run(b, () => runtime.createSession(alpha, "one")),
+            );
+            await run(b, () => runtime.createSession(beta, "one"));
+            const mb = await run(b, () =>
+              runtime.submit(randomUUID(), { ...defaults, sessionId: beta }),
+            );
+            await admin.query(
+              "UPDATE nora_runtime.missions SET status='failed' WHERE id=$1",
+              [mb.id],
+            );
+            await Promise.all(
+              Array.from({ length: 20 }, (_, i) =>
+                run(i % 2 ? a : b, async () => {
+                  const page = await runtime.sessions(undefined, 100);
+                  assert.deepEqual(
+                    page.items.map((v) => v.id),
+                    [i % 2 ? alpha : beta],
+                  );
+                  assert.deepEqual(
+                    (await runtime.list(undefined, 100)).items.map((v) => v.id),
+                    [i % 2 ? ma.id : mb.id],
+                  );
+                }),
+              ),
+            );
+            const life = new PostgresConversationLifecycle(scoped);
+            await assert.rejects(() =>
+              run(b, () => life.change(alpha, b, true)),
+            );
+            await run(a, () => life.change(alpha, a, true));
+            assert.equal(
+              (
+                await run(a, () =>
+                  runtime.sessions(undefined, 100, undefined, true),
+                )
+              ).items.length,
+              1,
+            );
+            assert.equal(
+              (
+                await run(b, () =>
+                  runtime.sessions(undefined, 100, undefined, true),
+                )
+              ).items.length,
+              0,
+            );
+            await run(a, () => life.change(alpha, a, false));
+            await run(b, () => runtime.setExecutionPolicy("yolo"));
+            assert.equal(
+              (await run(b, () => runtime.executionPreferences()))
+                .defaultPolicy,
+              "yolo",
+            );
+            assert.equal(
+              (await run(a, () => runtime.executionPreferences()))
+                .defaultPolicy,
+              "read-only",
+            );
+            const sync = new PostgresConversationSync(pool);
+            await sync.enroll(a, false);
+            await sync.enroll(b, false);
+            assert.deepEqual(
+              (await sync.status(a)).bindings.map((v) => v.sessionId),
+              [alpha],
+            );
+            assert.deepEqual(
+              (await sync.status(b)).bindings.map((v) => v.sessionId),
+              [beta],
+            );
+            const api = buildApi(runtime, {
+              profileScope: scope,
+              token: "x".repeat(40),
+              bodyBytes: 65536,
+              pageSize: 100,
+              health: async () => {},
+            });
+            try {
+              const headers = (id: string) => ({
+                authorization: "Bearer " + "x".repeat(40),
+                "x-nora-profile": id,
+              });
+              const [pa, pb] = await Promise.all([
+                api.inject({ url: "/v1/sessions", headers: headers(a) }),
+                api.inject({ url: "/v1/sessions", headers: headers(b) }),
+              ]);
+              assert.deepEqual(
+                pa.json().items.map((v: { id: string }) => v.id),
+                [alpha],
+              );
+              assert.deepEqual(
+                pb.json().items.map((v: { id: string }) => v.id),
+                [beta],
+              );
+              assert.equal(
+                (
+                  await api.inject({
+                    url: "/v1/sessions/" + alpha,
+                    headers: headers(b),
+                  })
+                ).statusCode,
+                404,
+              );
+              assert.equal(
+                (
+                  await api.inject({
+                    url: "/v1/missions/" + ma.id + "/events",
+                    headers: headers(b),
+                  })
+                ).statusCode,
+                404,
+              );
+            } finally {
+              await api.close();
+            }
+          } finally {
+            await reset();
+            await admin.query(
+              "TRUNCATE nora_runtime.profile_legacy,nora_runtime.profile_settings",
+            );
+          }
+        },
+      );
       await t.test(
         "Personal conversation association: idempotence, running guards, checkpoint recovery and immutable history",
         async () => {

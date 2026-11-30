@@ -86,3 +86,22 @@ Les demandes en cours ou à réconcilier bloquent sa suppression.
 Spec : docs/specs/BROUILLONS-ET-SUPPRESSION-CONVERSATIONS.md ; auto-revue :
 docs/reviews/2026-11-30-brouillons-corbeille.md ; preuves :
 qualification/ui/conversation-trash. Migration 009 additive, outbox durable CAS.
+
+
+### 30 novembre — profils Nora séparés et connexions
+Choix explicite : profils séparés plutôt que comptes différents par service. Le
+profil actif est commun à cette installation ; changer demande le mot de passe
+du compte cible et invalide l'accès des anciens cookies. Nouveau profil sans
+historique ni adoption des copies d'un autre compte, workspace personnel distinct.
+Sessions/missions/corbeille/événements/reçus et outbox cloisonnés par PostgreSQL RLS ;
+le gateway dérive la portée du compte authentifié, sans accepter celle du navigateur.
+Profil historique conservé ; personnalité, mode par défaut et accès outils par
+profil ; prompts et brouillons navigateur séparés. Fournisseurs et skills natifs
+restent communs et sont indiqués comme tels. Ce ne sont pas des tenants système :
+un mode YOLO reste une permission administrateur sur la machine.
+Connexions réorganisées par service, lecture Nora intégrée aux cartes Projets et
+Mémoire ; déconnexion locale et reconnexion/renouvellement de clé par modal. Les
+données distantes et les clés des autres applications ne sont pas supprimées.
+La sauvegarde des profils inactifs attend leur réactivation.
+Spec : docs/specs/PROFILS-ET-CONNEXIONS.md ; auto-revue :
+docs/reviews/2026-11-30-profils-connexions.md.

@@ -61,6 +61,10 @@ def main():
    print(json.dumps({"release":str(release),"previous":previous,"backup":str(archive),"migration":"additive"}))
   except Exception:
    if stopped:
+    profiles=Path("/var/lib/nora/web/account/profiles")
+    if profiles.exists() and any(profiles.iterdir()) and not (Path(previous)/"dist/server/modules/storage/postgres/migrations/010_profiles.sql").is_file():
+     run("systemctl","stop","nora-api")
+     raise SystemExit("API rollback blocked: previous release cannot isolate Nora profiles")
     activate(previous)
     if before is None:dropin.unlink(missing_ok=True)
     else:dropin.write_bytes(before)

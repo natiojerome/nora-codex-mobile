@@ -1,0 +1,9 @@
+
+> nora-codex-mobile@0.1.0 build:web
+> npm run build --workspace @nora/web
+
+
+> @nora/web@0.1.0 build
+> node clean.mjs && tsc -p tsconfig.json && node build.mjs
+
+Nora: 37 product routes; no preview bundle

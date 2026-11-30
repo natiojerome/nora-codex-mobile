@@ -1021,3 +1021,38 @@ Quatre copies MCP vides archivées ; dix conversations actives et 44 messages
 métier/modèle pendant le contrôle et session QA révoquée. Preuves :
 qualification/conversation-lifecycle. Aucun fil réel contenant des messages
 supprimé pour les essais. L'import/reprise exécutable MCP reste à livrer.
+
+
+### 30 novembre — profils Nora séparés et connexions
+Choix explicite : profils séparés plutôt que comptes différents par service. Le
+profil actif est commun à cette installation ; changer demande le mot de passe
+du compte cible et invalide l'accès des anciens cookies. Nouveau profil sans
+historique ni adoption des copies d'un autre compte, workspace personnel distinct.
+Sessions/missions/corbeille/événements/reçus et outbox cloisonnés par PostgreSQL RLS ;
+le gateway dérive la portée du compte authentifié, sans accepter celle du navigateur.
+Profil historique conservé ; personnalité, mode par défaut et accès outils par
+profil ; prompts et brouillons navigateur séparés. Fournisseurs et skills natifs
+restent communs et sont indiqués comme tels. Ce ne sont pas des tenants système :
+un mode YOLO reste une permission administrateur sur la machine.
+Connexions réorganisées par service, lecture Nora intégrée aux cartes Projets et
+Mémoire ; déconnexion locale et reconnexion/renouvellement de clé par modal. Les
+données distantes et les clés des autres applications ne sont pas supprimées.
+La sauvegarde des profils inactifs attend leur réactivation.
+Spec : docs/specs/PROFILS-ET-CONNEXIONS.md ; auto-revue :
+docs/reviews/2026-11-30-profils-connexions.md.
+
+
+Validation finale : 68 tests backend, 22 tests PostgreSQL isolés et 16 suites
+navigateur réussis ; check, format et builds validés. A/B/A, mauvais mot de passe,
+reconnexion refusée, persistance des déconnexions, cookies et origine, isolation
+des URLs/corbeille/reçus et requêtes concurrentes par pool testés sans modèle.
+Captures et preuves : qualification/profiles-connections et
+qualification/ui/connections-profiles. Revue des deux captures 320 px effectuée.
+
+Déploiement : sauvegarde SQL privée préalable, migration 010 et API/gateway/worker/
+assets publiés. Contrôle HTTPS 37 routes × quatre formats, aucun débordement,
+assets conformes, QA révoquée, zéro appel modèle ni modification des vrais accès.
+Dix conversations et 44 messages toujours identiques au MCP ; quatre anciennes
+copies vides restent archivées. Dernière correction du worker redéployée après
+nouveaux tests backend ; sauvegarde réelle revérifiée. Services sains, brokers
+moteur/voix inchangés. Pas de validation sur téléphone physique.

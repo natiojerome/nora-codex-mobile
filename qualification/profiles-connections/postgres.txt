@@ -1,0 +1,31 @@
+▶ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth
+  ✔ Profiles: RLS isolates history, direct IDs, trash, receipts, settings and automatic backup across concurrent pooled requests (563.197402ms)
+  ✔ Personal conversation association: idempotence, running guards, checkpoint recovery and immutable history (129.32072ms)
+  ✔ Execution policy: server defaults, conversation overrides, provider independence and idempotent snapshots (136.383856ms)
+  ✔ YOLO queue: installation-wide exclusion and uncertain effects block later runs (69.980088ms)
+  ✔ Native voice gate excludes worker claims and releases capacity (60.707037ms)
+  ✔ Draft visibility, trash, offline archive receipts and a first message during empty-copy cleanup (249.639708ms)
+  ✔ Automatic conversations: all local backfill, failed/in-flight prompts, durable replay and exact account mappings (2226.736338ms)
+  ✔ Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn (290.285104ms)
+  ✔ Project conversations are durable, immutable and paginated by project; worker uses bound directory (234.50528ms)
+  ✔ Persona snapshots freeze after idempotence and remain unchanged across retries; browser never receives raw instructions (238.054539ms)
+  ✔ Runtime role has no migration, role or event update authority (100.883989ms)
+  ✔ Concurrent idempotent creation and session/workspace invariants (79.026888ms)
+  ✔ Conversation history is isolated, indexed independently and preserves immutable model snapshots (54.540531ms)
+  ✔ Draft metadata persists without appearing in conversations; first message saves the same identity (37.812986ms)
+  ✔ Global capacity and exclusive workspace survive multiple workers (112.804944ms)
+  ✔ Expired writer is fenced and requires explicit reconciliation (73.323477ms)
+  ✔ Unknown workspace effects block further writes until reconciliation (70.338817ms)
+  ✔ Read-only retries stop at their limit and pending cancellation never executes (80.088574ms)
+  ✔ Events and checkpoints persist when a repository is recreated (70.3608ms)
+  ✔ Worker honors cancellation and does not publish an aborted answer (57.85004ms)
+  ✔ HTTP authentication, schema, idempotency and error redaction (55.033723ms)
+✔ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth (5297.12875ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5966.528212

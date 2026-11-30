@@ -79,7 +79,13 @@ export class PortalSession {
     });
     if (!res.ok) throw Error("Account authorization failed");
   }
-  async conversationsKey(installationId: string) {
+  conversationsKey(installationId: string) {
+    return this.serviceKey("conversations", installationId);
+  }
+  async serviceKey(
+    name: "projects" | "memory" | "vault" | "conversations",
+    installationId: string,
+  ) {
     const listed = await this.call("/api/services", "GET");
     const catalog = z
       .object({
@@ -95,15 +101,12 @@ export class PortalSession {
       .parse(listed.value);
     if (!listed.res.ok) throw Error("Service catalog unavailable");
     const service = catalog.items.find(
-      (v) =>
-        v.slug === "conversations" &&
-        v.route === "/conversations" &&
-        v.status === "active",
+      (v) => v.slug === name && v.route === "/" + name && v.status === "active",
     );
     if (!service) throw Error("Conversations unavailable");
     const issued = await this.call("/api/keys", "POST", {
       serviceId: service.id,
-      label: "Nora conversations " + installationId,
+      label: "Nora " + name + " " + installationId,
     });
     if (!issued.res.ok) throw Error("Service authorization failed");
     return z

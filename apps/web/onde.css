@@ -2607,3 +2607,83 @@ svg {
   border-color: #ad3333;
   color: white;
 }
+
+.connection-profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.connection-profile > div {
+  min-width: 0;
+}
+.connection-profile h2 {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+  margin: 4px 0;
+}
+.connection-profile p,
+.connection-service > p {
+  margin: 8px 0 16px;
+}
+.connection-services {
+  display: grid;
+  gap: 16px;
+}
+.connection-service {
+  margin: 0;
+  min-width: 0;
+}
+.connection-service-heading,
+.connection-permission {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.connection-service-heading h2 {
+  margin: 0;
+}
+.connection-service-heading .badge {
+  white-space: nowrap;
+}
+.connection-permission {
+  border-top: 1px solid var(--line, #d4e3e1);
+  border-bottom: 1px solid var(--line, #d4e3e1);
+  padding: 14px 0;
+  margin: 14px 0;
+}
+.connection-permission > div {
+  min-width: 0;
+}
+.connection-permission small {
+  display: block;
+  margin-top: 4px;
+}
+.connection-permission .mcp-toggle {
+  flex-shrink: 0;
+}
+.connection-service-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.connection-profile-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.connection-profile-list button {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.connection-shared {
+  margin-top: 20px;
+}
+@media (min-width: 900px) {
+  .connection-services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

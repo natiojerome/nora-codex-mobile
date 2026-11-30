@@ -1,3 +1,4 @@
+import { setStoreProfile } from "./store.js";
 import { avatar } from "./avatars.js";
 import { appHeader } from "./chrome.js";
 import { request } from "./api.js";
@@ -13,6 +14,8 @@ export interface SessionState {
   server?: string;
   account?: { id: string; email: string };
   services?: string[];
+  profileManagement?: boolean;
+  legacyAccountId?: string;
 }
 type Outcome = { status: string; passwordMin?: number };
 let mode: "login" | "register" | null = null;
@@ -23,6 +26,22 @@ let busy = false,
 sessionStorage.removeItem("nora-account-flow");
 export async function sessionState() {
   const session = await request<SessionState>("/session");
+  if (session.authenticated && session.account) {
+    if (setStoreProfile(session.account.id, session.legacyAccountId)) {
+      state.draft = sessionStorage.getItem("nora-draft") ?? "";
+      state.globalDraft = sessionStorage.getItem("nora-global-draft") ?? "";
+    }
+  }
+  if (
+    session.authenticated &&
+    state.account?.account &&
+    session.account &&
+    state.account.account.id !== session.account.id
+  ) {
+    location.replace("/connexions");
+    // Never render another profile using caches from the previous login.
+    return new Promise<SessionState>(() => {});
+  }
   state.account = session;
   state.authenticated = session.authenticated;
   return session;

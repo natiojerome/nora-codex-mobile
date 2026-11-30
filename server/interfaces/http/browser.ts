@@ -29,6 +29,7 @@ export function buildBrowser(options: {
   apiOrigin: string;
   bodyBytes?: number;
   accounts?: AccountAccess;
+  profiles?: import("../../contracts/account-profiles.js").AccountProfiles;
   nativeVoice?: NativeVoice;
   voice?: import("../../contracts/voice.js").VoiceTranscriber;
   mcpPolicy?: import("../../contracts/mcp-policy.js").McpPolicy;
@@ -47,6 +48,21 @@ export function buildBrowser(options: {
     bodyLimit: options.bodyBytes ?? 1048576,
   });
   const accounts = options.accounts;
+  let changingProfile = false,
+    requests = 0;
+  const counted = new WeakSet<object>();
+  app.addHook("onRequest", (req, res, done) => {
+    if (changingProfile) {
+      res.code(409).send({ error: { code: "PROFILE_CHANGING" } });
+      return;
+    }
+    counted.add(req);
+    requests++;
+    done();
+  });
+  app.addHook("onResponse", async (req) => {
+    if (counted.has(req)) requests = Math.max(0, requests - 1);
+  });
   const loginBrowser = (cookie?: string) =>
     /(?:^|;\s*)__Host-nora-login=([a-f0-9]{64})(?:;|$)/.exec(cookie ?? "")?.[1];
   const authenticated = async (cookie?: string) => {
@@ -180,7 +196,12 @@ export function buildBrowser(options: {
                 options.auth.token(req.headers.cookie),
               )),
             ...(connected
-              ? { account: account.account, services: account.services }
+              ? {
+                  account: account.account,
+                  services: account.services,
+                  legacyAccountId: options.profiles?.legacyAccount(),
+                  profileManagement: !!options.profiles,
+                }
               : {}),
           }
         : {}),
@@ -216,6 +237,14 @@ export function buildBrowser(options: {
         ...(input.name === undefined ? {} : { name: input.name }),
       });
       if (result.status === "connected") {
+        if (options.profiles?.legacyAccount() === result.account.id)
+          await upstream(
+            "POST",
+            "/v1/profiles/legacy",
+            { accountId: result.account.id },
+            undefined,
+            { code: () => {} },
+          );
         const session = await options.auth.issue(result.account.id);
         await options.auth.logout(options.auth.token(req.headers.cookie));
         res.header("Set-Cookie", options.auth.cookie(session));
@@ -288,6 +317,75 @@ export function buildBrowser(options: {
       return result;
     });
   }
+  if (options.profiles) {
+    const profiles = options.profiles;
+    app.get("/ui/profiles", () => profiles.list());
+    app.post("/ui/profiles/connect", { bodyLimit: 8192 }, async (req, res) => {
+      const body = z
+        .strictObject({
+          email: z.string().trim().email().max(254),
+          password: z.string().min(1).max(1024),
+          consent: z.literal(true),
+        })
+        .parse(req.body);
+      const result = await profiles.change(
+        body.email,
+        body.password,
+        async (activate) => {
+          changingProfile = true;
+          try {
+            const deadline = Date.now() + 5000;
+            while (requests > 1 && Date.now() < deadline)
+              await new Promise((resolve) => setTimeout(resolve, 25));
+            if (requests > 1) throw Error("Requests still active");
+            const idle = await upstream(
+              "GET",
+              "/v1/profiles/idle",
+              undefined,
+              undefined,
+              { code: () => {} },
+            );
+            if (
+              !idle ||
+              typeof idle !== "object" ||
+              !("idle" in idle) ||
+              idle.idle !== true
+            )
+              throw Error("Runs still active");
+            await activate();
+          } finally {
+            changingProfile = false;
+          }
+        },
+      );
+      if (result.status === "connected") {
+        const session = await options.auth.issue(profiles.state().account!.id);
+        await options.auth.logout(options.auth.token(req.headers.cookie));
+        res.header("Set-Cookie", options.auth.cookie(session));
+      }
+      return result;
+    });
+    const service = z.enum(["projects", "memory", "conversations", "vault"]);
+    app.post("/ui/data/:service/disconnect", async (req) => {
+      const name = z.object({ service }).parse(req.params).service;
+      z.strictObject({ confirm: z.literal(true) }).parse(req.body);
+      return profiles.disconnectService(name);
+    });
+    app.post(
+      "/ui/data/:service/reconnect",
+      { bodyLimit: 4096 },
+      async (req) => {
+        const name = z.object({ service }).parse(req.params).service;
+        const body = z
+          .strictObject({
+            password: z.string().min(1).max(1024),
+            consent: z.literal(true),
+          })
+          .parse(req.body);
+        return profiles.reconnectService(name, body.password);
+      },
+    );
+  }
   app.post("/ui/session", async (req, res) => {
     const { ticket } = z
       .strictObject({ ticket: z.string().regex(/^[a-f0-9]{64}$/) })
@@ -324,6 +422,9 @@ export function buildBrowser(options: {
   ) {
     const headers: Record<string, string> = {
       Authorization: "Bearer " + options.apiToken,
+      ...(options.profiles && accounts?.state().account
+        ? { "X-Nora-Profile": accounts.state().account!.id }
+        : {}),
     };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (key) headers["Idempotency-Key"] = key;
@@ -529,7 +630,10 @@ export function buildBrowser(options: {
         z.strictObject({ projectId: z.string().uuid() }),
       ])
       .parse(req.body);
-    const body =
+    let body: {
+      workspace: string;
+      project?: import("../../contracts/project-workspaces.js").ProjectContext;
+    } =
       "projectId" in input
         ? await projectConversation(
             input.projectId,
@@ -538,6 +642,20 @@ export function buildBrowser(options: {
             options.projectWorkspaces,
           )
         : input;
+    if (
+      "workspace" in input &&
+      options.profiles &&
+      (await options.profiles.personalWorkspace()) !== "demo"
+    ) {
+      const account = accounts!.state().account!;
+      if (!options.projectWorkspaces) throw new DataFailure("DATA_UNAVAILABLE");
+      body = await options.projectWorkspaces.prepare({
+        id: account.id,
+        accountId: account.id,
+        name: "Espace personnel",
+        objective: "Espace personnel isolé de ce profil Nora.",
+      });
+    }
     const profile = setup ? (await setup.status()).profile : null;
     return upstream(
       "PUT",

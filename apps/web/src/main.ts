@@ -1,4 +1,10 @@
 import {
+  connectionAction,
+  submitConnection,
+  renderConnections,
+  closeConnections,
+} from "./connections.js";
+import {
   openConversationTrash,
   closeConversationTrash,
   renderConversationTrash,
@@ -80,6 +86,7 @@ import {
 } from "./navigation.js";
 import {
   dataAction,
+  resetData,
   submitData,
   prepareDataRoute,
   pollConversationSync,
@@ -140,6 +147,7 @@ import { toggleVoice, readMessage, stopVoice } from "./voice.js";
 import {
   conversations,
   historyErrors,
+  details,
   switchDraft,
   loadHistory,
   loadSessions,
@@ -234,6 +242,7 @@ export function render() {
     return;
   }
   renderDataOverlay();
+  renderConnections();
   renderMemoryDialog();
   if (route().id === "S152") renderPersonaEditor();
   if (route().id === "S151") renderSkillEditor();
@@ -370,6 +379,7 @@ document.addEventListener("click", (event) => {
     closeSharedPublication();
     resetSkillEditor();
     closeDataOverlay();
+    closeConnections();
     closePageOverlay();
     closeProviderOverlay();
   }
@@ -391,6 +401,10 @@ document.addEventListener("click", (event) => {
   }
   if (name === "reload") {
     location.reload();
+    return;
+  }
+  if (name.startsWith("connection-")) {
+    void connectionAction(name, target).catch(error);
     return;
   }
   if (name.startsWith("data-")) {
@@ -438,6 +452,12 @@ document.addEventListener("submit", (event) => {
   }
   if (form.id.startsWith("memory-")) {
     void submitMemory(form, render).catch(error);
+    return;
+  }
+  if (form.id === "connection-form") {
+    void submitConnection(form, render, () =>
+      dataAction("data-refresh", form, render),
+    ).catch(error);
     return;
   }
   if (form.id.startsWith("data-")) {
@@ -866,6 +886,23 @@ document.addEventListener("nora-network", (event) => {
     .querySelector("#network-progress")
     ?.setAttribute("aria-hidden", String(network === 0));
 });
+document.addEventListener("nora-auth-expired", () => {
+  state.authenticated = false;
+  state.missions = [];
+  state.events = [];
+  state.capabilities = null;
+  resetData();
+  details.clear();
+  historyErrors.clear();
+  progress.clear();
+  closeConnections();
+  closeDataOverlay();
+  closePageOverlay();
+  closeProviderOverlay();
+  closeOverlay();
+  stopVoice();
+  render();
+});
 // Show the empty native shell before any authenticated data arrives.
 root.innerHTML =
   '<div class="initial-loading" role="status">Nora · Chargement de ton espace…</div>';
@@ -877,6 +914,7 @@ document.querySelector("#settings")?.addEventListener("cancel", () => {
   closeSharedPublication();
   closeMemory();
   closeDataOverlay();
+  closeConnections();
   closePageOverlay();
   closeProviderOverlay();
 });

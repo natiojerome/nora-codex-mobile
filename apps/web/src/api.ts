@@ -51,6 +51,8 @@ export async function request<T>(
         error?: { code?: string; issues?: unknown };
       };
       const code = body.error?.code ?? "";
+      if (res.status === 401 && code === "UNAUTHENTICATED")
+        document.dispatchEvent(new Event("nora-auth-expired"));
       const message: Record<string, string> = {
         VOICE_BUSY:
           "La reconnaissance vocale est occupée. Réessaie dans quelques instants.",
