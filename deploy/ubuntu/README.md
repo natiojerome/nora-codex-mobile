@@ -89,6 +89,20 @@ met également à jour web-current. Voir [onboarding](../../docs/ONBOARDING.md).
 ## Mise à jour du runtime et dictée locale
 Après construction et qualification, `sudo python3 deploy/ubuntu/deploy-runtime.py` applique les migrations additives et met à jour l’API. La passerelle est brièvement arrêtée, le worker doit être inactif, une sauvegarde PostgreSQL privée est produite. Un échec restaure le code API précédent sans supprimer les nouvelles colonnes. Déployer ensuite moteur et passerelle avec leurs scripts dédiés, puis le web. Ne pas lancer une migration destructive avec ce script.
 
-La dictée indépendante du fournisseur utilise un service Unix `nora-voice`, sans accès aux identifiants, 1 transcription, 30 secondes audio, CPU 80 %, RAM 512 Mo. Installation facultative : `sudo bash deploy/ubuntu/install-voice-assets.sh`, puis après déploiement de la passerelle, `sudo python3 deploy/ubuntu/deploy-voice.py`. Le modèle Whisper base multilingue (142 Mio) est vérifié par SHA-256. La compilation ne nécessite pas de conteneur ni de GPU. Le déploiement dev réutilise les binaires de la qualification précédente et consigne leur empreinte ; la compilation complète sur une installation vierge reste à qualifier.
+Le micro produit utilise désormais le backend vocal natif Codex 0.167.0 via WebRTC
+(AVAS v3), avec la connexion ChatGPT existante. Le broker privé négocie le SDP ;
+l’audio circule entre navigateur et Codex. Pas de paquet vocal, modèle Whisper ou
+clé API séparée à installer pour ce parcours. La saisie reste un brouillon avant
+envoi. Les tours internes de voix sont contenus dans une réservation de la file,
+un cwd temporaire privé et un profil interdisant les fichiers des projets/outils.
+Plafond mémoire du broker : 256 Mo. Source et réception :
+[VOIX-NATIVE-CODEX](../../docs/specs/VOIX-NATIVE-CODEX.md).
+
+L’ancien service Unix `nora-voice` est désactivé sur dev et ne sert plus le bouton
+micro. Les scripts `install-voice-assets.sh` / `deploy-voice.py` restent optionnels
+pour diagnostic/rollback ; les exécuter ne rebranche pas l’interface. Ils utilisent
+Whisper small Q5_1 (181 Mio), SHA-256 vérifié, limite 30 s/concurrence 1, plafond
+640 Mo et CPU 80 %. La compilation complète sur une installation vierge reste à
+qualifier.
 
 Les nouveaux fils peuvent disposer de deux outils Projets MCP en lecture, activés dans Connexions. Le paramètre est privé dans `NORA_WEB_STATE/mcp-policy.json`. Les secrets MCP ne sont jamais exposés au processus Codex. Les outils dynamiques constituent une extension expérimentale du protocole Codex 0.167.0, explicitement vérifiée lors de la qualification native.

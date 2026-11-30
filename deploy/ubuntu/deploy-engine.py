@@ -18,7 +18,7 @@ def main():
                 key,value=line.split("=",1);parts=shlex.split(value)
                 if len(parts)!=1:raise SystemExit("Invalid private environment")
                 environment[key]=parts[0]
-        check="""import {Pool} from 'pg';let raw='';for await(const part of process.stdin)raw+=part;const c=JSON.parse(raw);const pool=new Pool({connectionString:c.database,max:1,connectionTimeoutMillis:5000});try{const r=await pool.query("SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE status IN ('queued','running')) AS active");process.exitCode=r.rows[0].active?3:0;}catch{process.exitCode=4;}finally{await pool.end();}"""
+        check="""import {Pool} from 'pg';let raw='';for await(const part of process.stdin)raw+=part;const c=JSON.parse(raw);const pool=new Pool({connectionString:c.database,max:1,connectionTimeoutMillis:5000});try{const db=await pool.connect();try{await db.query('BEGIN');const gate=await db.query("SELECT pg_try_advisory_xact_lock(hashtextextended('nora-runtime-queue-v1',0)) AS locked");const r=await db.query("SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE status IN ('queued','running')) AS active");process.exitCode=!gate.rows[0].locked||r.rows[0].active?3:0;await db.query('ROLLBACK');}finally{db.release();}}catch{process.exitCode=4;}finally{await pool.end();}"""
         checked=subprocess.run(["/usr/local/bin/node","--input-type=module","-e",check],input=json.dumps({"database":environment["NORA_DATABASE_URL"]}),text=True,cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         if checked.returncode:raise SystemExit("Worker must be idle and its database reachable before deployment")
         state=Path("/etc/nora/engine")
@@ -71,7 +71,7 @@ PrivateTmp=true
 ProtectProc=invisible
 ReadWritePaths=/tmp /var/lib/nora/codex /etc/nora/engine /run/nora-engine-setup /srv/nora/projects
 CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL CAP_DAC_READ_SEARCH CAP_DAC_OVERRIDE CAP_CHOWN
-MemoryMax=192M
+MemoryMax=256M
 MemorySwapMax=512M
 TasksMax=128
 [Install]

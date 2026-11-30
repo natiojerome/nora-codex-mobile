@@ -1,5 +1,5 @@
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
-import { stopVoice } from "./voice.js";
+import { stopVoice, voice } from "./voice.js";
 import {
   selection,
   bindSelection,
@@ -135,7 +135,14 @@ export function pendingSession() {
   return pending?.localSession ?? pending?.payload.sessionId;
 }
 export async function send(render: () => void, verifiedRetry = false) {
-  if (state.pending || route().design) return;
+  if (
+    state.pending ||
+    route().design ||
+    voice.opening ||
+    voice.listening ||
+    voice.processing
+  )
+    return;
   if (!state.authenticated) {
     panel(
       "Connexion",
@@ -382,6 +389,8 @@ export async function perform(
       return;
     case "retry":
       if (!m) return;
+      stopVoice();
+      render();
       if (["running", "queued", "needs_reconciliation"].includes(m.status)) {
         notify(
           m.status === "needs_reconciliation"

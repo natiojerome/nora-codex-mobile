@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T05:30:26.799Z",
+  "passed": true,
+  "isolatedHome": true,
+  "modelCalls": 0,
+  "checks": {
+    "namedPolicyValidated": true,
+    "sandboxPositiveControl": true,
+    "privateReadDenied": true,
+    "writeDenied": true,
+    "noModelRequest": true
+  }
+}

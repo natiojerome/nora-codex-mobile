@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-30T05:50:46.193432+00:00",
+  "services": {
+    "nora-api": "active",
+    "nora-web": "active",
+    "nora-worker": "active",
+    "nora-engine-setup": "active",
+    "caddy": "active"
+  },
+  "whisperState": "inactive",
+  "whisperEnabled": "disabled",
+  "broker": {
+    "NRestarts": "0",
+    "MemoryCurrent": "93360128",
+    "MemoryPeak": "268435456"
+  },
+  "memoryEvents": "low 0\nhigh 0\nmax 40\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "qaContainers": []
+}

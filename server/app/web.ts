@@ -1,6 +1,6 @@
 import { LocalProjectWorkspaceClient } from "../modules/engine-setup/workspaces-client.js";
 import { LocalSkills } from "../modules/engine-setup/skills-client.js";
-import { LocalVoiceClient } from "../modules/voice/client.js";
+import { LocalNativeVoice } from "../modules/engine-setup/voice-client.js";
 import { LocalMcpPolicy } from "../modules/remote-data/policy.js";
 import { McpData } from "../modules/remote-data/client.js";
 import path from "node:path";
@@ -22,7 +22,7 @@ async function main() {
     origin,
     auth,
     accounts,
-    voice: new LocalVoiceClient(),
+    nativeVoice: new LocalNativeVoice(),
     mcpPolicy: new LocalMcpPolicy(path.join(folder, "mcp-policy.json")),
     remoteData: new McpData((name) => accounts.credential(name)),
     connectHistory: (password, replace) =>

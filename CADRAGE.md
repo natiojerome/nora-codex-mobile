@@ -428,3 +428,17 @@ réussis, sans mission LLM ni modification des messages existants. Le résultat 
 meilleur sur cet extrait mais altère encore un temps verbal ; la latence mesurée
 est 23,9 s après arrêt sur ce petit serveur. Micro physique et accent personnel
 restent à vérifier. Specs, auto-revue et preuves sous `qualification/voice`.
+
+## Voix native Codex raccordée — 30 novembre, matin UTC
+
+Le bouton micro passe désormais par Codex AVAS/WebRTC avec ChatGPT, sans clé API
+séparée ni Whisper en secours. Texte reçu en direct dans le brouillon, puis envoi
+volontaire avec le LLM du fil. La conversation vocale bidirectionnelle complète
+reste distincte. Service Whisper désactivé. File partagée, concurrence bornée,
+profil voix sans accès aux projets/credentials/outils, fermeture sur arrière-plan
+ou perte de l’hôte. Tests : 54 backend, 16 PostgreSQL isolés, 14 suites UI et reprise
+ciblée. Contrôle de permissions natif avec témoin positif ; voix humaine publique
+et silence réels sur HTTPS réussis, aucun message Nora envoyé automatiquement.
+Dernière mesure : premier texte 4,916 s, finalisation 1,7 s ; le temps verbal peut
+encore être altéré. Micro physique personnel non validé. Source/spec/auto-revue et
+preuves dédiées sous qualification/voice ; reprise inter-harness à poursuivre.

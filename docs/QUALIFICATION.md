@@ -832,3 +832,46 @@ Microphone physique, Bluetooth et voix/accent du propriétaire non éprouvés.
 Preuves : `qualification/voice/{summary,microphone-live,browser-real,
 capture-regression,model-comparison,ui-regression,ui-suites,resources-after,deployment}.json`.
 Reproduction opérateur : `python3 scripts/qualify-microphone-live.py` sur nora-dev.
+
+## Micro raccordé à la voix native Codex — 30 novembre 2026
+
+Spec `docs/specs/VOIX-NATIVE-CODEX.md`, auto-revue
+`docs/reviews/2026-11-30-voix-native-codex.md`. Codex 0.167.0 : WebSocket réclame une
+clé API, WebRTC v3 AVAS fonctionne avec ChatGPT Pro. Le micro utilise maintenant
+ce backend natif et remplit le brouillon en direct. Aucun repli Whisper/Web Speech,
+aucune clé API séparée. L’ancien service nora-voice est arrêté/désactivé sur dev.
+L’interface reste une dictée avec envoi volontaire, pas la conversation orale
+bidirectionnelle complète de `/voice`. Le LLM choisi dans le fil reste inchangé.
+
+54 tests backend réussis, un groupe PostgreSQL ignoré dans la passe ordinaire ;
+16 tests PostgreSQL isolés réussis, incluant exclusion de la file, déconnexion et
+récupération du détenteur du verrou. Quatorze suites UI réussies, puis reprise
+ciblée sur les derniers changements de composeur (requestSubmit ne peut envoyer
+pendant la capture). Saisie/Prompts/pièces jointes protégés pendant la dictée,
+annulation/permission tardive/changement de fil et perte heartbeat testés. Pas de
+nouvelle dépendance. Check/format/build/test et vérification unités réussis.
+
+Un profil voix distinct interdit `/`, HOME, réseau outils et écritures ; seul cwd
+temporaire vide lisible. Contrôle natif : une commande témoin réussit puis la
+lecture du canari privé et l’écriture sont refusées sous profil voix, sans LLM.
+Le service garde les tours internes nécessaires à Codex dans la réservation de
+file. Un acquittement `delegation:null` ne les supprimait pas ; cette hypothèse
+n’est plus utilisée. Outils/commandes natifs interdits, échec fermé si item outil.
+
+Produit HTTPS : vraie voix publique MINDS-14 et silence via vrai WebRTC, native
+Codex et compte ChatGPT existant. Dernier essai humain : premier texte 4,916 s
+(après début d’écoute, variable selon parole/réseau), finalisation 1,7 s ; phrase
+reçue avec mots clés et brouillon préservé, aucun message/mission Nora envoyé.
+Le temps verbal reste parfois altéré : pas de transcription parfaite prétendue.
+Silence : aucune parole ajoutée au brouillon, finalisation 1,7 s. Aucun appel à
+l’ancienne transcription locale ; cookies QA révoqués. Les appels modèles voix
+et leurs tours internes utilisent l’abonnement, ce ne sont pas des tests « zéro LLM ».
+
+Session close, arrêt micro/PeerConnection, arrière-plan et heartbeat privé 2 s
+(timeout 5 s, sans chevauchement) évitent un flux persistant après perte de l’hôte.
+Le SDK détache son sideband sans posséder la session WebRTC : sa fermeture frontend
+est explicite. Le profil, les données utilisateur et les conversations sont préservés.
+Micro physique et réseau du téléphone personnel non qualifiés. Preuves :
+`qualification/voice/native-{microphone-live,silence-live,capture-regression,
+permissions,deployment}.json`. Reproduction opérateur :
+`python3 scripts/qualify-native-microphone-live.py`.

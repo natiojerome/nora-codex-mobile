@@ -1,148 +1,164 @@
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile, writeFile } from "node:fs/promises";
-const source = await readFile("apps/web/dist/assets/voice-capture.js");
-const server = createServer((req, res) => {
-  if (req.url === "/capture.js") {
+import { nativeVoiceFixture } from "./native-voice-fixture.mjs";
+const stops = [];
+const server = createServer(async (req, res) => {
+  if (req.url === "/capture.js" || req.url === "/api.js") {
     res.setHeader("Content-Type", "text/javascript");
-    res.end(source);
-  } else res.end("<!doctype html><title>Capture QA</title>");
+    res.end(
+      await readFile(
+        "apps/web/dist/assets/" +
+          (req.url === "/capture.js" ? "native-dictation.js" : "api.js"),
+      ),
+    );
+    return;
+  }
+  if (req.url?.startsWith("/ui/")) {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    res.setHeader("Content-Type", "application/json");
+    if (req.url.endsWith("/ping")) {
+      res.end('{"active":true}');
+      return;
+    }
+    if (req.url.endsWith("/stop")) {
+      stops.push(JSON.parse(raw).id);
+      res.end('{"stopped":true}');
+    } else if (req.url.endsWith("/offer")) res.end('{"sdp":"v=0 QA answer"}');
+    else res.end('{"available":true}');
+    return;
+  }
+  res.end("<!doctype html><title>Native capture QA</title>");
 });
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({ headless: true });
 try {
-  const page = await browser.newPage();
+  const context = await browser.newContext();
+  await nativeVoiceFixture(context);
+  await context.addInitScript(() =>
+    Object.defineProperty(AbortSignal, "timeout", {
+      value: undefined,
+      configurable: true,
+    }),
+  );
+  const page = await context.newPage();
   await page.goto("http://127.0.0.1:" + server.address().port);
   const checks = await page.evaluate(async () => {
-    const { MicrophoneCapture } = await import("/capture.js");
-    let pending,
-      device,
-      options,
-      stops = 0,
+    const { NativeDictation } = await import("/capture.js");
+    const pending = [];
+    let stopped = 0,
       ready = 0,
+      done = 0,
       errors = 0;
-    const audio = [];
-    const stream = () => ({
-      getTracks: () => [
-        {
-          stop: () => {
-            stops++;
-          },
-        },
-      ],
-    });
+    const texts = [];
     Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-      value: (constraints) => {
-        options = constraints;
-        return new Promise((resolve) => {
-          pending = resolve;
-        });
-      },
+      value: () => new Promise((resolve) => pending.push(resolve)),
     });
-    window.MediaRecorder = class {
-      static isTypeSupported() {
-        return true;
-      }
-      state = "inactive";
-      mimeType = "audio/webm;codecs=opus";
-      constructor(s, config) {
-        this.config = config;
-        device = this;
-      }
-      start() {
-        this.state = "recording";
-      }
-      stop() {
-        this.state = "inactive";
-        // The final chunk arrives after stop() but before onstop.
-        queueMicrotask(() => {
-          this.ondataavailable({ data: new Blob(["final"]) });
-          this.onstop();
-        });
-      }
+    const stream = () => {
+      const track = {
+        stop() {
+          stopped++;
+        },
+      };
+      return { getTracks: () => [track], getAudioTracks: () => [track] };
     };
     const callbacks = {
       ready: () => {
         ready++;
       },
+      done: () => {
+        done++;
+      },
       error: () => {
         errors++;
       },
-      limit: () => {},
-      audio: (blob) => {
-        audio.push(blob);
-      },
+      text: (text) => texts.push(text),
     };
-    const first = new MicrophoneCapture(callbacks);
-    const opening = first.start();
-    first.cancel();
-    pending(stream());
-    await opening;
-    if (ready !== 0 || stops !== 1 || audio.length)
-      throw Error("late permission leaked");
-    const capture = new MicrophoneCapture(callbacks);
-    const start = capture.start();
-    pending(stream());
-    await start;
-    if (
-      device.config.audioBitsPerSecond !== 64000 ||
-      !options.audio.autoGainControl
-    )
-      throw Error("capture quality");
-    device.ondataavailable({ data: new Blob(["first"]) });
-    capture.stop();
-    await new Promise((r) => setTimeout(r, 0));
-    if (
-      audio.length !== 1 ||
-      (await audio[0].text()) !== "firstfinal" ||
-      stops !== 2
-    )
-      throw Error("final chunk lost");
-    const failed = new MicrophoneCapture(callbacks);
-    const failStart = failed.start();
-    pending(stream());
-    await failStart;
-    device.ondataavailable({ data: new Blob(["partial"]) });
-    device.onerror();
-    await new Promise((r) => setTimeout(r, 0));
-    if (errors !== 1 || audio.length !== 1)
-      throw Error("partial submitted after failure");
-    const old = new MicrophoneCapture(callbacks);
-    const oldStart = old.start();
-    pending(stream());
-    await oldStart;
+    const until = async (fn) => {
+      for (let i = 0; i < 400; i++) {
+        if (fn()) return;
+        await new Promise((r) => setTimeout(r, 10));
+      }
+      throw Error("condition not reached");
+    };
+    const old = new NativeDictation(callbacks),
+      opening = old.start();
+    await until(() => pending.length === 1);
     old.cancel();
-    const fresh = new MicrophoneCapture(callbacks);
-    const freshStart = fresh.start();
-    pending(stream());
-    await freshStart;
-    const before = stops;
-    await new Promise((r) => setTimeout(r, 0));
-    if (stops !== before || audio.length !== 1)
-      throw Error("old callback stopped new microphone");
-    fresh.cancel();
-    await new Promise((r) => setTimeout(r, 0));
+    const fresh = new NativeDictation(callbacks),
+      starting = fresh.start();
+    await until(() => pending.length === 2);
+    pending[0](stream());
+    await opening;
+    if (stopped !== 1 || ready !== 0) throw Error("late permission leaked");
+    pending[1](stream());
+    await starting;
+    await until(() => texts.length > 0);
+    if (
+      ready !== 1 ||
+      stopped !== 1 ||
+      texts.at(-1) !== "Voici ma demande dictée."
+    )
+      throw Error("native transcript duplicated or old capture stopped fresh");
+    await fresh.stop();
+    if (stopped !== 2 || done !== 1) throw Error("capture not released");
+    const bad = new NativeDictation(callbacks),
+      badStart = bad.start();
+    await until(() => pending.length === 3);
+    pending[2](stream());
+    await badStart;
+    window.nativeVoicePeers.at(-1).channel.onmessage({
+      data: JSON.stringify({ type: "error", error: { code: "QA" } }),
+    });
+    if (errors !== 1 || stopped !== 3)
+      throw Error("native failure not fail-closed");
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = (url, options) =>
+      String(url).endsWith("/voice/native/ping")
+        ? Promise.resolve(
+            new Response(JSON.stringify({ active: false }), {
+              headers: { "Content-Type": "application/json" },
+            }),
+          )
+        : originalFetch(url, options);
+    const lost = new NativeDictation(callbacks),
+      lostStart = lost.start();
+    await until(() => pending.length === 4);
+    pending[3](stream());
+    await lostStart;
+    await until(() => errors === 2);
+    if (stopped !== 4) throw Error("lost server lease left microphone open");
+    window.fetch = originalFetch;
+    const cancelled = new NativeDictation(callbacks);
+    cancelled.cancel();
+    await cancelled.start();
+    if (pending.length !== 4)
+      throw Error("cancelled capture opened microphone");
     return {
-      permissionCancellation: true,
-      lastChunkPreserved: true,
-      captureQuality: true,
-      failedAudioDiscarded: true,
-      streamsIsolated: true,
+      nativeSessionAcknowledgedBeforeMicrophone: true,
+      latePermissionReleased: true,
+      capturesIsolated: true,
+      streamingAndFinalWithoutDuplication: true,
+      nativeFailureClosesCapture: true,
+      heartbeatLossClosesCapture: true,
+      cancellationBeforeStart: true,
     };
   });
   expect(Object.values(checks).every(Boolean)).toBe(true);
+  await expect.poll(() => stops.length).toBeGreaterThanOrEqual(3);
   const report = {
     at: new Date().toISOString(),
     passed: true,
-    simulatedRecorder: true,
+    simulatedNativePeer: true,
     checks,
   };
   await writeFile(
-    "qualification/voice/capture-regression.json",
+    "qualification/voice/native-capture-regression.json",
     JSON.stringify(report, null, 2) + "\n",
   );
   console.log(JSON.stringify(report));
 } finally {
   await browser.close();
-  await new Promise((resolve) => server.close(resolve));
+  await new Promise((r) => server.close(r));
 }

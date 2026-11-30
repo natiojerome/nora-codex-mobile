@@ -1,40 +1,10 @@
 import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
-import { LocalWhisper } from "../../dist/server/modules/voice/local.js";
-import { execFileSync } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
+import { nativeVoiceFixture } from "./native-voice-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-const realVoice = process.argv.includes("--real-voice");
-const voiceFolder = realVoice
-  ? await mkdtemp(path.join(os.tmpdir(), "nora-browser-voice-"))
-  : undefined;
-const microphoneFile = voiceFolder && path.join(voiceFolder, "microphone.wav");
-if (microphoneFile)
-  execFileSync("ffmpeg", [
-    "-v",
-    "error",
-    "-i",
-    "tests/fixtures/voice/minds14-fr-2.wav",
-    "-af",
-    "apad",
-    "-t",
-    "30",
-    "-ar",
-    "48000",
-    "-ac",
-    "1",
-    microphoneFile,
-  ]);
-const transcriber = realVoice
-  ? new LocalWhisper(
-      "/opt/nora/voice/bin/whisper-cli",
-      "/opt/nora/voice/models/ggml-small-q5_1.bin",
-    )
-  : undefined;
 const dist = path.resolve("apps/web/dist");
 const server = createServer(async (req, res) => {
   try {
@@ -67,9 +37,6 @@ const browser = await chromium.launch({
   args: [
     "--use-fake-ui-for-media-stream",
     "--use-fake-device-for-media-stream",
-    ...(microphoneFile
-      ? ["--use-file-for-fake-audio-capture=" + microphoneFile]
-      : []),
   ],
 });
 const first = "10000000-0000-4000-8000-000000000001",
@@ -111,8 +78,7 @@ let delaySession = false;
 const report = {
   at: new Date().toISOString(),
   passed: false,
-  fixtureOnly: !realVoice,
-  realVoice,
+  fixtureOnly: true,
   modelCalls: 0,
   errors: [],
   checks: {},
@@ -122,6 +88,7 @@ try {
     viewport: { width: 320, height: 568 },
     permissions: ["microphone"],
   });
+  await nativeVoiceFixture(context);
   const sessions = sessionFixture(missions, () => ({
     provider: "chatgpt",
     model: "small",
@@ -333,18 +300,19 @@ try {
         projectTools = req.postDataJSON().projectTools;
       return send({ projectTools });
     }
-    if (p === "/ui/voice/status")
-      return send({ available: true, engine: "Whisper local", maxSeconds: 30 });
-    if (p === "/ui/voice/transcribe") {
+    if (p === "/ui/voice/native/status")
+      return send({
+        available: true,
+        engine: "Voix Codex · ChatGPT",
+        maxSeconds: 30,
+      });
+    if (p === "/ui/voice/native/offer") {
       voicePosts++;
-      expect(req.postDataJSON().audio.length).toBeGreaterThan(100);
-      if (transcriber) {
-        const { audio, mime } = req.postDataJSON();
-        return send(await transcriber.transcribe(audio, mime));
-      }
-      await new Promise((r) => setTimeout(r, 200));
-      return send({ text: "Voici ma demande dictée." });
+      expect(req.postDataJSON().sdp).toMatch(/^v=0/);
+      return send({ sdp: "v=0\r\nQA answer" });
     }
+    if (p === "/ui/voice/native/ping") return send({ active: true });
+    if (p === "/ui/voice/native/stop") return send({ stopped: true });
     return send({ error: { code: "NOT_FOUND" } }, 404);
   });
   const page = await context.newPage();
@@ -424,7 +392,7 @@ try {
   expect(posts[1].engine.provider).toBe("openrouter");
   expect(posts[1].sessionId).toBe(second);
   report.checks.perConversationModelsAndFilters = true;
-  if (!realVoice) {
+  {
     await page.evaluate(() => {
       const original = navigator.mediaDevices.getUserMedia.bind(
         navigator.mediaDevices,
@@ -468,23 +436,28 @@ try {
       location.hash = "/S021?session=" + id;
     }, second);
     await expect(page.locator(".engine-model-label")).toHaveText("free");
-    expect(voicePosts).toBe(0);
+    expect(posts.length).toBe(2);
+    voicePosts = 0;
+    await page.locator("#prompt").fill("");
     report.checks.lateMicrophonePermissionCannotReplaceNewCapture = true;
   }
   await page.locator('[data-action="voice-toggle"]').click();
   await expect(
     page.getByRole("button", { name: "Arrêter la dictée" }),
   ).toBeVisible();
-  await page.waitForTimeout(realVoice ? 16000 : 1200);
+  await page.waitForTimeout(1200);
+  await page.locator("#composer").evaluate((form) => form.requestSubmit());
+  await page.waitForTimeout(100);
+  expect(posts.length).toBe(2);
+  await expect(
+    page.getByRole("button", { name: "Prompts rapides", exact: true }),
+  ).toBeDisabled();
+  report.checks.noSubmitDuringNativeCapture = true;
   await page.getByRole("button", { name: "Arrêter la dictée" }).click();
   await expect(page.locator("#prompt")).toHaveValue(
-    realVoice
-      ? /chang(?:er|é) d.adresse.*quelques semaines.*démarches.*carte bancaire/is
-      : "Voici ma demande dictée.",
-    { timeout: realVoice ? 100000 : 10000 },
+    "Voici ma demande dictée.",
+    { timeout: 10000 },
   );
-  if (realVoice)
-    report.voiceTranscript = await page.locator("#prompt").inputValue();
   expect(voicePosts).toBe(1);
   expect(posts.length).toBe(2);
   report.checks.microphoneCaptureAndDraft = true;
@@ -701,15 +674,12 @@ try {
   report.passed = true;
 } finally {
   await browser.close();
-  if (voiceFolder) await rm(voiceFolder, { recursive: true, force: true });
   await new Promise((r) => server.close(r));
   await mkdir("qualification/ui/onde-product/regression/conversations", {
     recursive: true,
   });
   await writeFile(
-    realVoice
-      ? "qualification/voice/browser-real.json"
-      : "qualification/ui/onde-product/regression/conversations/browser.json",
+    "qualification/ui/onde-product/regression/conversations/browser.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 }

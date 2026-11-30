@@ -1,3 +1,5 @@
+import { registerNativeVoice } from "./native-voice.js";
+import type { NativeVoice } from "../../contracts/native-voice.js";
 import type { SkillPackages } from "../../contracts/skill-packages.js";
 import { projectConversation } from "./project-conversations.js";
 import {
@@ -26,6 +28,7 @@ export function buildBrowser(options: {
   apiOrigin: string;
   bodyBytes?: number;
   accounts?: AccountAccess;
+  nativeVoice?: NativeVoice;
   voice?: import("../../contracts/voice.js").VoiceTranscriber;
   mcpPolicy?: import("../../contracts/mcp-policy.js").McpPolicy;
   engineSetup?: EngineSetup;
@@ -350,6 +353,8 @@ export function buildBrowser(options: {
       return options.mcpPolicy!.save(policy.projectTools, policy.memoryTools);
     });
   }
+  if (options.nativeVoice)
+    registerNativeVoice(app, options.nativeVoice, "/ui/voice/native");
   if (options.voice) {
     app.get("/ui/voice/status", () => options.voice!.status());
     app.post(
@@ -455,7 +460,11 @@ export function buildBrowser(options: {
     if (!capabilities || typeof capabilities !== "object") return capabilities;
     return {
       ...capabilities,
-      voice: options.voice ? (await options.voice.status()).available : false,
+      voice: options.nativeVoice
+        ? (await options.nativeVoice.status()).available
+        : options.voice
+          ? (await options.voice.status()).available
+          : false,
       remoteDataConnections: !!options.remoteData,
     };
   });

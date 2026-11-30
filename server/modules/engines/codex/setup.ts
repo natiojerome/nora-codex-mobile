@@ -123,6 +123,22 @@ export class CodexSetup implements EngineSetup {
       })
     ).account;
   }
+  async voiceAccount() {
+    const [account, profile] = await Promise.all([
+      this.account(),
+      readProfile(this.options.profileFile),
+    ]);
+    const connected = account?.type === "chatgpt";
+    return {
+      connected,
+      busy: this.changing || Boolean(this.loginId),
+      model: connected
+        ? profile?.provider === "chatgpt"
+          ? profile.model
+          : ((await this.models("chatgpt"))[0]?.id ?? "")
+        : "",
+    };
+  }
   private keyFile(provider: "openai-api" | "openrouter") {
     return path.join(
       path.dirname(this.options.profileFile),

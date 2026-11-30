@@ -1,3 +1,5 @@
+import { registerNativeVoice } from "./native-voice.js";
+import type { NativeVoice } from "../../contracts/native-voice.js";
 import type { SkillPackages } from "../../contracts/skill-packages.js";
 import type { ProjectWorkspaces } from "../../contracts/project-workspaces.js";
 import { DomainError } from "../../contracts/mission.js";
@@ -14,6 +16,7 @@ export function buildEngineSetup(
   skills?: NativeSkills,
   workspaces?: ProjectWorkspaces,
   packages?: SkillPackages,
+  voice?: NativeVoice,
 ) {
   const app = Fastify({ logger: false, bodyLimit: 16384 });
   app.addHook("onRequest", async (req, res) => {
@@ -64,6 +67,7 @@ export function buildEngineSetup(
         throw e;
       }
     });
+  if (voice) registerNativeVoice(app, voice, "/voice/native");
   app.get("/status", () => engine.status());
   app.get("/models", (req) =>
     engine.models(

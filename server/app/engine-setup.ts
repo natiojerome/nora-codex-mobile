@@ -1,3 +1,7 @@
+import { CodexVoice } from "../modules/engines/codex/voice.js";
+import { reserveVoice } from "../modules/storage/postgres/voice-lease.js";
+import { mkdtemp, chown, chmod as setMode, rm } from "node:fs/promises";
+import os from "node:os";
 import { LocalSkillPackages } from "../modules/skills/packages.js";
 import { LocalProjectWorkspaces } from "../modules/storage/project-workspaces.js";
 import { LocalWorkspaces } from "../modules/storage/workspaces.js";
@@ -28,11 +32,12 @@ async function main() {
     throw Error("Private runtime directory required");
   const pool = new Pool({
     connectionString: config.NORA_DATABASE_URL,
-    max: 1,
+    max: 2,
     connectionTimeoutMillis: 5000,
     statement_timeout: 5000,
   });
   pool.on("error", () => {});
+  let voice: CodexVoice | undefined;
   const engine = new CodexSetup({
     command: config.NORA_CODEX_BIN,
     cwd: config.NORA_CODEX_HOME,
@@ -54,6 +59,7 @@ async function main() {
       ? { legacyModel: config.NORA_CODEX_MODEL }
       : {}),
     idle: async () =>
+      !voice?.active &&
       !(
         await pool.query(
           "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE status IN ('queued','running')) AS active",
@@ -76,6 +82,27 @@ async function main() {
     group: config.NORA_CODEX_GID,
     mutate: (work) => engine.skillMutation(work),
   });
+  const voiceDirectory = await mkdtemp(
+    path.join(os.tmpdir(), "nora-native-voice-"),
+  );
+  await chown(voiceDirectory, 0, config.NORA_CODEX_GID);
+  await setMode(voiceDirectory, 0o750);
+  voice = new CodexVoice({
+    command: config.NORA_CODEX_BIN,
+    cwd: voiceDirectory,
+    env: {
+      PATH: process.env.PATH,
+      HOME: path.dirname(config.NORA_CODEX_HOME),
+      CODEX_HOME: config.NORA_CODEX_HOME,
+      LANG: "C.UTF-8",
+    },
+    uid: config.NORA_CODEX_UID,
+    gid: config.NORA_CODEX_GID,
+    timeoutMs: 20000,
+    maxFrameBytes: 8388608,
+    reserve: () => reserveVoice(pool),
+    account: () => engine.voiceAccount(),
+  });
   const app = buildEngineSetup(
     engine,
     skills,
@@ -84,13 +111,16 @@ async function main() {
       config.NORA_CODEX_GID,
     ),
     packages,
+    voice,
   );
   await app.listen({ path: socket });
   await chmod(socket, 0o660);
   for (const signal of ["SIGINT", "SIGTERM"])
     process.once(signal, () => {
       void app.close().finally(async () => {
+        await voice?.close();
         await engine.close();
+        await rm(voiceDirectory, { recursive: true, force: true });
         await pool.end();
       });
     });

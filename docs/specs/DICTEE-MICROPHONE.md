@@ -1,5 +1,8 @@
 # Dictée microphone — 30 novembre 2026
 
+**Historique :** le parcours produit décrit ici est remplacé par
+[VOIX-NATIVE-CODEX.md](VOIX-NATIVE-CODEX.md). Whisper reste un adaptateur de diagnostic/rollback.
+
 ## Constat et plan
 L’utilisateur signale un texte systématiquement déformé sur téléphone. Les anciennes
 preuves WAV Piper et réponses simulées ne suffisent pas. Aucune voix de

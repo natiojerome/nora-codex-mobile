@@ -1,3 +1,4 @@
+import { reserveVoice } from "../server/modules/storage/postgres/voice-lease.js";
 import { PostgresSharedConversations } from "../server/modules/storage/postgres/shared-conversations.js";
 import { SharedPublication } from "../server/application/shared-publication.js";
 import { DataFailure } from "../server/contracts/remote-data.js";
@@ -74,6 +75,45 @@ test(
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Native voice gate excludes worker claims and releases capacity",
+        async () => {
+          const lease = await reserveVoice(pool);
+          try {
+            await submit();
+            assert.equal(await store.claim(randomUUID(), 2, 30), null);
+          } finally {
+            await lease.release();
+          }
+          const claim = await store.claim(randomUUID(), 2, 30);
+          assert(claim);
+          await assert.rejects(() => reserveVoice(pool));
+          await store.finish(claim, { status: "succeeded", result: "QA" });
+          await reset();
+          const again = await reserveVoice(pool);
+          await again.release();
+          await again.release();
+          const disconnected = await reserveVoice(pool);
+          const held = await admin.query(
+            "SELECT l.pid FROM pg_locks l JOIN pg_stat_activity a USING(pid) WHERE l.locktype='advisory' AND l.granted AND a.datname=current_database() AND a.usename='nora_app'",
+          );
+          assert.equal(held.rows.length, 1);
+          await admin.query("SELECT pg_terminate_backend($1)", [
+            held.rows[0].pid,
+          ]);
+          for (let i = 0; i < 100 && !disconnected.lost.aborted; i++)
+            await delay(10);
+          assert.equal(disconnected.lost.aborted, true);
+          await disconnected.release();
+          const recovered = await reserveVoice(pool);
+          await recovered.release();
+
+          await submit();
+          await assert.rejects(() => reserveVoice(pool));
+          await reset();
+        },
+      );
+
       await t.test(
         "Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn",
         async () => {

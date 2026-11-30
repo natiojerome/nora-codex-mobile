@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-30T05:47:44.483Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "errors": [],
+  "checks": {
+    "focusAndPolling": true,
+    "perConversationModelsAndFilters": true,
+    "lateMicrophonePermissionCannotReplaceNewCapture": true,
+    "noSubmitDuringNativeCapture": true,
+    "microphoneCaptureAndDraft": true,
+    "inFlightNavigationKeepsConversation": true,
+    "mcpToolsAndActivation": true,
+    "largeCatalogBoundedAndSearchable": true,
+    "ondeFixedChromeAndAccessibleMenu": true,
+    "twelveApprovedAvatars": true,
+    "globalComposerCreatesDurableIsolatedThread": true,
+    "globalOpeningCannotStealNavigationOrDraft": true
+  }
+}

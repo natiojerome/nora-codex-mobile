@@ -19,9 +19,10 @@ export class PostgresQueue {
   ): Promise<Claim | null> {
     return transaction(this.pool, async (db) => {
       // A short installation-wide gate makes capacity and workspace checks atomic across workers.
-      await db.query(
-        "SELECT pg_advisory_xact_lock(hashtextextended('nora-runtime-queue-v1',0))",
+      const gate = await db.query(
+        "SELECT pg_try_advisory_xact_lock(hashtextextended('nora-runtime-queue-v1',0)) AS locked",
       );
+      if (!gate.rows[0].locked) return null;
       const expired = await db.query(
         "SELECT * FROM nora_runtime.missions WHERE status='running' AND lease_until<=now() FOR UPDATE",
       );
