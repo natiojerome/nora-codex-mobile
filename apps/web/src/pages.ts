@@ -155,20 +155,33 @@ export function actual(meta: Screen): string | null {
         body = sharedHistory();
         break;
       }
-      const ids = (
-        conversations.items.length
-          ? conversations.items.map((s) => s.id)
-          : [...new Set(state.missions.map((m) => m.sessionId))].reverse()
-      ).filter((id) =>
-        state.showArchived ? archived().includes(id) : !archived().includes(id),
-      );
+      const ids = conversations.items
+        .map((s) => s.id)
+        .filter(
+          (id) =>
+            conversations.trash ||
+            (state.showArchived
+              ? archived().includes(id)
+              : !archived().includes(id)),
+        );
       body =
-        conversationSyncSummary() +
+        (conversations.trash
+          ? '<h2>Corbeille</h2><p class="hint">Les copies sur ton compte sont archivées. Restaurer réactive la sauvegarde.</p>'
+          : conversationSyncSummary()) +
         action(
-          "show-archives",
-          state.showArchived ? "Voir mes conversations" : "Voir les archives",
-          "folder",
+          "conversation-trash",
+          conversations.trash ? "Mes conversations" : "Corbeille",
+          "trash",
         ) +
+        (conversations.trash
+          ? ""
+          : action(
+              "show-archives",
+              state.showArchived
+                ? "Voir mes conversations"
+                : "Voir les archives",
+              "folder",
+            )) +
         (ids.length
           ? ids
               .map(
@@ -177,14 +190,21 @@ export function actual(meta: Screen): string | null {
                     const summary = conversations.items.find(
                       (s) => s.id === id,
                     );
-                    return `<a class="route-row conversation-entry" href="${href("S021", { session: id })}"><span class="rowicon">${icon("book", 18)}</span><span class="conversation-row-copy"><strong>${esc(sessionTitle(id))}</strong><small>${summary?.project ? esc(summary.project.name) + " · " : ""}${summary ? esc(stamp(summary.updatedAt)) : ""}${summary?.engine ? " · " + esc(summary.engine.model) : ""}</small></span>${icon("chevron", 16)}</a>`;
+                    if (conversations.trash)
+                      return `<section class="card conversation-trash-item"><strong>${esc(summary?.title ?? "Conversation")}</strong><button class="button soft" data-action="conversation-restore" data-session="${id}">Restaurer</button></section>`;
+                    return `<div class="conversation-list-item"><a class="route-row conversation-entry" href="${href("S021", { session: id })}"><span class="rowicon">${icon("book", 18)}</span><span class="conversation-row-copy"><strong>${esc(sessionTitle(id))}</strong><small>${summary?.project ? esc(summary.project.name) + " · " : ""}${summary ? esc(stamp(summary.updatedAt)) : ""}${summary?.engine ? " · " + esc(summary.engine.model) : ""}</small></span>${icon("chevron", 16)}</a><button class="iconbutton conversation-delete-trigger" data-action="conversation-delete" data-session="${id}" aria-label="Supprimer la conversation ${esc(sessionTitle(id))}">${icon("trash", 20)}</button></div>`;
                   })() +
                   (state.showArchived
                     ? `<button class="button text" data-action="restore-conversation" data-session="${id}">Restaurer sur cet appareil</button>`
                     : ""),
               )
               .join("")
-          : empty("Aucune conversation", "Commence un échange avec Nora.")) +
+          : empty(
+              conversations.trash ? "Corbeille vide" : "Aucune conversation",
+              conversations.trash
+                ? "Les conversations supprimées apparaîtront ici."
+                : "Commence un échange avec Nora.",
+            )) +
         (conversations.next
           ? action("sessions-more", "Charger l’historique", "plus")
           : "") +
@@ -375,7 +395,7 @@ export function renderPageOverlay() {
     showOverlay(
       "conversation-settings",
       "Cette conversation",
-      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${!details.get(state.session ?? "")?.project ? action("conversation-project", "Associer à un projet", "folder") : ""}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Sauvegarde", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages", "download")}${action("archive", "Archiver sur cet appareil", "folder")}`,
+      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${!details.get(state.session ?? "")?.project ? action("conversation-project", "Associer à un projet", "folder") : ""}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Sauvegarde", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages", "download")}${action("archive", "Archiver sur cet appareil", "folder")}${action("conversation-delete", "Supprimer la conversation", "trash")}`,
     );
   } else if (
     [

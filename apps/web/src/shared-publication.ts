@@ -5,6 +5,7 @@ import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { esc } from "./ui.js";
 import { stamp } from "./components.js";
 interface Status {
+  draft?: boolean;
   authorized: boolean;
   automatic?: boolean;
   enabled: boolean;
@@ -53,7 +54,7 @@ export function renderSharedPublication() {
   showOverlay(
     "shared-publication",
     "Sauvegarde",
-    `${d.error ? `<p role="alert" class="account-error">${esc(d.error)}</p>` : ""}${!s ? '<p role="status">Chargement…</p>' : `<section class="card"><strong>${!s.authorized ? "Connexion nécessaire" : s.error ? "Synchronisation en attente" : s.enabled && s.remoteId ? "Sauvegarde automatique" : "Sauvegarde en préparation"}</strong><p>${s.publishedMessages ?? s.published * 2} messages sauvegardés${s.lastPublishedAt ? ` · ${esc(stamp(s.lastPublishedAt))}` : ""}</p>${s.error ? `<p role="status">${esc(errors[s.error] ?? "Synchronisation en attente. Les messages restent sur Nora.")}</p>` : ""}</section><p class="hint">Toutes tes conversations sont sauvegardées automatiquement dès que le compte Conversations est connecté, y compris les fils déjà présents.</p><p class="hint">Une coupure ne bloque pas le chat. Les envois reprennent depuis la file enregistrée sur Nora.</p>${!s.authorized ? '<p class="account-hint">Connecte le service Conversations dans Connexions.</p>' : ""}<a class="route-row" href="${href("S061")}">Vérifier la connexion</a>`}`,
+    `${d.error ? `<p role="alert" class="account-error">${esc(d.error)}</p>` : ""}${!s ? '<p role="status">Chargement…</p>' : `<section class="card"><strong>${s.draft ? "Brouillon non sauvegardé" : !s.authorized ? "Connexion nécessaire" : s.error ? "Synchronisation en attente" : s.enabled && s.remoteId ? "Sauvegarde automatique" : "Sauvegarde en préparation"}</strong><p>${s.publishedMessages ?? s.published * 2} messages sauvegardés${s.lastPublishedAt ? ` · ${esc(stamp(s.lastPublishedAt))}` : ""}</p>${s.error ? `<p role="status">${esc(errors[s.error] ?? "Synchronisation en attente. Les messages restent sur Nora.")}</p>` : ""}</section><p class="hint">${s.draft ? "La conversation sera enregistrée et sauvegardée au premier message envoyé." : "Tes conversations sont sauvegardées automatiquement dès que le compte Conversations est connecté."}</p><p class="hint">Une coupure ne bloque pas le chat. Les envois reprennent depuis la file enregistrée sur Nora.</p>${!s.authorized ? '<p class="account-hint">Connecte le service Conversations dans Connexions.</p>' : ""}<a class="route-row" href="${href("S061")}">Vérifier la connexion</a>`}`,
   );
 }
 async function load(d: NonNullable<typeof dialog>, render: () => void) {

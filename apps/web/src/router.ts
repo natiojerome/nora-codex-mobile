@@ -2,6 +2,7 @@ import { state } from "./state.js";
 import { canonicalId, liveIds, aliases } from "./catalog.js";
 import { paths, matchPath, promptRouteIds } from "./route-paths.js";
 export interface Route {
+  trash: boolean;
   id: string;
   design: boolean;
   mission: string | undefined;
@@ -21,6 +22,7 @@ const queryNames: Record<string, string> = {
   project: "projet",
   prompt: "prompt",
   shared: "partage",
+  trash: "corbeille",
 };
 export function route(): Route {
   const legacy = /^#\/?S\d{3}(?:\?|$)/.test(location.hash);
@@ -39,6 +41,7 @@ export function route(): Route {
     project: uuid(get("project")),
     prompt: uuid(get("prompt")),
     shared: uuid(get("shared")),
+    trash: q.get("corbeille") === "true",
   };
 }
 export function href(
@@ -89,6 +92,7 @@ export function normalizeLocation() {
       project: r.project,
       prompt: r.prompt,
       shared: r.shared,
+      trash: r.trash ? "true" : "",
     });
   if (location.pathname + location.search + location.hash !== url)
     history.replaceState(history.state, "", url);

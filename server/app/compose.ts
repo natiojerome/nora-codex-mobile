@@ -1,3 +1,4 @@
+import { PostgresConversationLifecycle } from "../modules/storage/postgres/conversation-lifecycle.js";
 import { createHash } from "node:crypto";
 import { PostgresConversationSync } from "../modules/storage/postgres/conversation-sync.js";
 import { AutomaticConversationSync } from "../application/automatic-conversation-sync.js";
@@ -63,6 +64,7 @@ export function composeData(config: Config) {
     personas: new Personas(personaFiles, store),
     shared: new PostgresSharedConversations(pool),
     synchronization: new PostgresConversationSync(pool),
+    lifecycle: new PostgresConversationLifecycle(pool),
   };
 }
 export async function composeWorker(config: Config) {

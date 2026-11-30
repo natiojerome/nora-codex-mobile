@@ -32,7 +32,8 @@ export function sessionFixture(
     const req = route.request(),
       url = new URL(req.url()),
       match = /^\/ui\/sessions\/([a-f0-9-]{36})$/.exec(url.pathname),
-      list = url.pathname === "/ui/sessions";
+      list = url.pathname === "/ui/sessions",
+      restore = /^\/ui\/sessions\/([a-f0-9-]{36})\/restore$/.exec(url.pathname);
     if (url.pathname === "/ui/conversations/sync") {
       await route.fulfill({
         json: {
@@ -52,17 +53,23 @@ export function sessionFixture(
       await route.fulfill({ json: execution });
       return true;
     }
-    if (!match && !list) return false;
+    if (!match && !list && !restore) return false;
     sync();
     const send = (body, status = 200) => route.fulfill({ status, json: body });
     if (list) {
       await send({
-        items: [...records.values()].map((s) => ({ ...s, prompt: s.title })),
+        items: [...records.values()]
+          .filter((s) =>
+            url.searchParams.get("trash") === "true"
+              ? !!s.deletedAt
+              : !s.deletedAt && missions.some((m) => m.sessionId === s.id),
+          )
+          .map((s) => ({ ...s, prompt: s.title })),
         nextAfter: null,
       });
       return true;
     }
-    const id = match[1],
+    const id = (match ?? restore)[1],
       method = req.method(),
       body = method === "GET" ? null : req.postDataJSON();
     if (method === "PUT" && !records.has(id))
@@ -74,7 +81,17 @@ export function sessionFixture(
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       });
-    if (!records.has(id)) {
+    if (restore && records.has(id)) {
+      records.get(id).deletedAt = null;
+      await send({ id, deletedAt: null });
+      return true;
+    }
+    if (req.method() === "DELETE" && records.has(id)) {
+      records.get(id).deletedAt = new Date().toISOString();
+      await send({ id, deletedAt: records.get(id).deletedAt });
+      return true;
+    }
+    if (!records.has(id) || records.get(id).deletedAt) {
       await send({ error: { code: "NOT_FOUND" } }, 404);
       return true;
     }

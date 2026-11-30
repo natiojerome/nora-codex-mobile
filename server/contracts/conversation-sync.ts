@@ -4,7 +4,12 @@ export interface ConversationSyncStatus {
   pending: number;
   errors: number;
   lastPublishedAt: string | null;
-  bindings: { sessionId: string; remoteId: string | null }[];
+  bindings: {
+    sessionId: string;
+    remoteId: string | null;
+    draft?: boolean;
+    deleted?: boolean;
+  }[];
 }
 export interface ConversationSynchronization {
   enroll(accountId: string, reconnect: boolean): Promise<void>;

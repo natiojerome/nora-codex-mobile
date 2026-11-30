@@ -499,6 +499,28 @@ export function buildBrowser(options: {
       res,
     );
   });
+  app.delete("/ui/sessions/:id", (req, res) => {
+    z.strictObject({}).parse(req.body ?? {});
+    const id = z.object({ id: z.uuid() }).parse(req.params).id;
+    return upstream(
+      "DELETE",
+      "/v1/sessions/" + id,
+      { accountId: sharedOwner() },
+      undefined,
+      res,
+    );
+  });
+  app.post("/ui/sessions/:id/restore", (req, res) => {
+    z.strictObject({}).parse(req.body ?? {});
+    const id = z.object({ id: z.uuid() }).parse(req.params).id;
+    return upstream(
+      "POST",
+      "/v1/sessions/" + id + "/restore",
+      { accountId: sharedOwner() },
+      undefined,
+      res,
+    );
+  });
   app.put("/ui/sessions/:id", async (req, res) => {
     const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
     const input = z
@@ -601,6 +623,7 @@ export function buildBrowser(options: {
       .strictObject({
         after: z.string().uuid().optional(),
         projectId: z.string().uuid().optional(),
+        trash: z.enum(["true", "false"]).optional(),
       })
       .parse(req.query);
     return upstream(

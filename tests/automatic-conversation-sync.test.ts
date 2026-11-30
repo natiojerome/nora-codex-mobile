@@ -108,3 +108,56 @@ test("Message outbox: user without assistant, versioned metadata and no overwrit
     projectRef: null,
   });
 });
+
+test("Lifecycle: archive/restore CAS, idempotent status and refusal to archive a formerly empty remote with new messages", () => {
+  const id = randomUUID(),
+    op = randomUUID();
+  const claim: SharedClaim = {
+    sessionId: randomUUID(),
+    accountId: randomUUID(),
+    token: randomUUID(),
+    job: {
+      id: randomUUID(),
+      part: "lifecycle",
+      metadata: {
+        title: "Draft",
+        projectRef: null,
+        status: "archived",
+        emptyOnly: true,
+      },
+      method: "conversations_get",
+      args: { id },
+      answer: null,
+      expectedSequence: 0,
+    },
+  };
+  assert.throws(
+    () =>
+      nextPublication(
+        claim,
+        { id, version: 2, lastSequence: 1, status: "active" },
+        op,
+      ),
+    /REMOTE_CHANGED/,
+  );
+  assert.deepEqual(
+    nextPublication(
+      claim,
+      { id, version: 1, lastSequence: 0, status: "active" },
+      op,
+    ),
+    {
+      kind: "stage",
+      method: "conversations_update",
+      args: { id, expectedVersion: 1, status: "archived", operationId: op },
+    },
+  );
+  assert.deepEqual(
+    nextPublication(
+      claim,
+      { id, version: 2, lastSequence: 0, status: "archived" },
+      op,
+    ),
+    { kind: "lifecycle", archived: true },
+  );
+});

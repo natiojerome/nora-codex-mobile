@@ -72,3 +72,17 @@ projet/personnel en modal avant création, association ultérieure depuis les op
 
 Les dates des bulles sont maintenant JJ/MM HH:mm, sur la ligne du nom et des
 commandes, selon docs/specs/DATE-COMPACTE-BULLES.md. Les dates des listes ne changent pas.
+
+
+### 30 novembre — brouillons et corbeille des conversations
+Un fil sans message envoyé reste un brouillon réservé pour conserver son ID et ses
+réglages ; il est absent des listes et de la sauvegarde MCP. Premier envoi : le même
+fil devient visible et synchronisé. Les copies MCP déjà liées mais toujours vides
+sont archivées avec contrôle de version et vérification de lastSequence=0.
+Suppression confirmée depuis la liste ou les options, corbeille serveur et
+restauration. Aucun fichier projet effacé ; le MCP propose un archivage, pas un
+effacement définitif. Envoi/retry/ancien lien ne ressuscitent pas un fil supprimé.
+Les demandes en cours ou à réconcilier bloquent sa suppression.
+Spec : docs/specs/BROUILLONS-ET-SUPPRESSION-CONVERSATIONS.md ; auto-revue :
+docs/reviews/2026-11-30-brouillons-corbeille.md ; preuves :
+qualification/ui/conversation-trash. Migration 009 additive, outbox durable CAS.

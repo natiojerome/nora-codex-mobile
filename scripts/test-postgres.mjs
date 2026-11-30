@@ -46,7 +46,17 @@ try {
   let ready = false;
   for (let i = 0; i < 80; i++) {
     try {
-      docker(["exec", name, "pg_isready", "-U", "postgres", "-d", "nora_test"]);
+      docker([
+        "exec",
+        name,
+        "pg_isready",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-d",
+        "nora_test",
+      ]);
       ready = true;
       break;
     } catch {

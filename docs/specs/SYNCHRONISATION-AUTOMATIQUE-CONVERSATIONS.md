@@ -48,3 +48,8 @@ Bibliothèque sans double ligne locale/MCP et sans bouton d’activation. État 
 sur petit écran. Tests PG en base isolée, essais réseau réels sans génération LLM.
 Aucune suppression de données utilisateur pour qualifier. Rapporter les comptes
 synchronisés et les incidents, pas seulement l’existence d’une file.
+
+
+Évolution du 30 novembre : la spec BROUILLONS-ET-SUPPRESSION-CONVERSATIONS.md
+remplace la publication des fils sans message par un brouillon invisible/non publié.
+Les règles de sauvegarde automatique restent applicables dès le premier envoi.

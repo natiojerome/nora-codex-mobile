@@ -57,7 +57,16 @@ export async function refresh() {
   const missions = result[0],
     caps = result[1];
   if (missions.status === "fulfilled") {
-    const map = new Map(state.missions.map((m) => [m.id, m]));
+    const current = result[2];
+    const gone =
+      current.status === "rejected" &&
+      current.reason instanceof ApiError &&
+      current.reason.status === 404;
+    const map = new Map(
+      (missions.value.nextAfter ? state.missions : [])
+        .filter((m) => !gone || m.sessionId !== state.session)
+        .map((m) => [m.id, m]),
+    );
     for (const m of missions.value.items) map.set(m.id, m);
     if (result[2].status === "fulfilled" && result[2].value)
       for (const m of result[2].value.items) map.set(m.id, m);
@@ -344,7 +353,7 @@ export async function perform(
       }
       return;
     case "sessions-more":
-      await loadSessions(true);
+      await loadSessions(true, route().trash);
       render();
       return;
     case "load-more":

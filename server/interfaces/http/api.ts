@@ -1,3 +1,4 @@
+import type { ConversationLifecycle } from "../../contracts/conversation-lifecycle.js";
 import type { ConversationSynchronization } from "../../contracts/conversation-sync.js";
 import { executionPolicySchema } from "./execution-policy.js";
 import { registerSharedPublication } from "./shared-publication.js";
@@ -47,6 +48,7 @@ export function buildApi(
     personas?: Personas;
     shared?: SharedConversations;
     synchronization?: ConversationSynchronization;
+    lifecycle?: ConversationLifecycle;
     token: string;
     bodyBytes: number;
     pageSize: number;
@@ -189,6 +191,22 @@ export function buildApi(
         z.strictObject({ accountId: id }).parse(req.query).accountId,
       ),
     );
+  if (options.lifecycle) {
+    app.delete("/v1/sessions/:id", (req) =>
+      options.lifecycle!.change(
+        z.object({ id }).parse(req.params).id,
+        z.strictObject({ accountId: id }).parse(req.body).accountId,
+        true,
+      ),
+    );
+    app.post("/v1/sessions/:id/restore", (req) =>
+      options.lifecycle!.change(
+        z.object({ id }).parse(req.params).id,
+        z.strictObject({ accountId: id }).parse(req.body).accountId,
+        false,
+      ),
+    );
+  }
   app.put("/v1/sessions/:id", async (req) => {
     const session = id.parse(z.object({ id }).parse(req.params).id);
     const b = z
@@ -241,12 +259,14 @@ export function buildApi(
         after: id.optional(),
         limit: positive.optional(),
         projectId: id.optional(),
+        trash: z.enum(["true", "false"]).optional(),
       })
       .parse(req.query);
     return missions.sessions(
       q.after,
       Math.min(q.limit ?? options.pageSize, options.pageSize),
       q.projectId,
+      q.trash === "true",
     );
   });
   app.get("/v1/missions/:id", async (req) =>

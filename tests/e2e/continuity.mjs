@@ -263,8 +263,8 @@ try {
   await page.goto(origin + "/#/S019");
   await expect(
     page.locator(`.route-row[href*="/conversations/${second}"]`),
-  ).toBeVisible();
-  report.checks.emptyConversationListed = true;
+  ).toHaveCount(0);
+  report.checks.emptyDraftHiddenUntilFirstMessage = true;
   const other = await browser.newContext({
     viewport: { width: 320, height: 568 },
   });

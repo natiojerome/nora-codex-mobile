@@ -54,6 +54,8 @@ export class PostgresSessions {
         "SELECT * FROM nora_runtime.sessions WHERE id=$1",
         [id],
       );
+      if (result.rows[0].deleted_at)
+        throw new DomainError("NOT_FOUND", "Conversation supprimée.");
       if (
         result.rows[0].workspace !== workspace ||
         (result.rows[0].project?.id ?? null) !== (project?.id ?? null) ||
@@ -69,7 +71,7 @@ export class PostgresSessions {
   }
   async get(id: string) {
     const { rows } = await this.pool.query(
-      "SELECT * FROM nora_runtime.sessions WHERE id=$1",
+      "SELECT * FROM nora_runtime.sessions WHERE id=$1 AND deleted_at IS NULL",
       [id],
     );
     if (!rows[0])
@@ -95,7 +97,7 @@ export class PostgresSessions {
           [id],
         );
         const current = rows[0];
-        if (!current)
+        if (!current || current.deleted_at)
           throw new DomainError("NOT_FOUND", "Conversation introuvable.");
         const { workspace, project } = patch.binding!;
         if (
@@ -119,13 +121,13 @@ export class PostgresSessions {
             "Termine ou vérifie la demande en cours avant d’associer ce fil.",
           );
         const saved = await db.query(
-          "UPDATE nora_runtime.sessions SET workspace=$2,project=$3::jsonb,checkpoint=CASE WHEN checkpoint IS NULL THEN NULL ELSE checkpoint || '{\"recoveryPending\":true}'::jsonb END,updated_at=now() WHERE id=$1 RETURNING *",
+          "UPDATE nora_runtime.sessions SET workspace=$2,project=$3::jsonb,checkpoint=CASE WHEN checkpoint IS NULL THEN NULL ELSE checkpoint || '{\"recoveryPending\":true}'::jsonb END,updated_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *",
           [id, workspace, JSON.stringify(project)],
         );
         return row(saved.rows[0]);
       });
     const { rows } = await this.pool.query(
-      "UPDATE nora_runtime.sessions SET title=COALESCE($2,title),engine=COALESCE($3::jsonb,engine),policy=CASE WHEN $4 THEN $5 ELSE policy END,updated_at=now() WHERE id=$1 RETURNING *",
+      "UPDATE nora_runtime.sessions SET title=COALESCE($2,title),engine=COALESCE($3::jsonb,engine),policy=CASE WHEN $4 THEN $5 ELSE policy END,updated_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *",
       [
         id,
         patch.title ?? null,
@@ -138,7 +140,12 @@ export class PostgresSessions {
       throw new DomainError("NOT_FOUND", "Conversation introuvable.");
     return row(rows[0]);
   }
-  async list(after: string | undefined, limit: number, projectId?: string) {
+  async list(
+    after: string | undefined,
+    limit: number,
+    projectId?: string,
+    trash = false,
+  ) {
     if (after && projectId) {
       const cursor = await this.get(after);
       if (cursor.project?.id !== projectId)
@@ -148,12 +155,13 @@ export class PostgresSessions {
         );
     }
     const { rows } = await this.pool.query(
-      `SELECT s.*,COALESCE(m.display_prompt,m.prompt,s.title) AS prompt FROM nora_runtime.sessions s LEFT JOIN LATERAL(SELECT display_prompt,prompt FROM nora_runtime.missions WHERE session_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1)m ON true WHERE ($3::uuid IS NULL OR s.project->>'id'=$3::text) AND ($1::uuid IS NULL OR (s.updated_at,s.id)<(SELECT updated_at,id FROM nora_runtime.sessions WHERE id=$1)) ORDER BY s.updated_at DESC,s.id DESC LIMIT $2`,
-      [after ?? null, limit + 1, projectId ?? null],
+      `SELECT s.*,COALESCE(m.display_prompt,m.prompt,s.title) AS prompt FROM nora_runtime.sessions s LEFT JOIN LATERAL(SELECT id,display_prompt,prompt FROM nora_runtime.missions WHERE session_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1)m ON true WHERE (($4::boolean AND s.deleted_at IS NOT NULL) OR (NOT $4::boolean AND s.deleted_at IS NULL AND m.id IS NOT NULL)) AND ($3::uuid IS NULL OR s.project->>'id'=$3::text) AND ($1::uuid IS NULL OR (s.updated_at,s.id)<(SELECT updated_at,id FROM nora_runtime.sessions WHERE id=$1)) ORDER BY s.updated_at DESC,s.id DESC LIMIT $2`,
+      [after ?? null, limit + 1, projectId ?? null, trash],
     );
     return {
       items: rows.slice(0, limit).map((r) => ({
         id: String(r.id),
+        deletedAt: r.deleted_at ? new Date(r.deleted_at).toISOString() : null,
         workspace: String(r.workspace),
         project: (r.project ?? null) as Conversation["project"],
         title: String(r.title),

@@ -9,7 +9,7 @@ import {readFile} from "node:fs/promises";
 import {setTimeout as delay} from "node:timers/promises";
 import {DeviceAccount} from "/opt/nora/web-current/dist/server/modules/accounts/device-account.js";
 import {McpData} from "/opt/nora/web-current/dist/server/modules/remote-data/client.js";
-const report={at:new Date().toISOString(),passed:false,readOnlyVerifier:true,modelCalls:0,localConversations:0,backedConversations:0,userMessages:0,assistantMessages:0,verifiedRemoteMessages:0,errors:[]};
+const report={at:new Date().toISOString(),passed:false,readOnlyVerifier:true,modelCalls:0,localConversations:0,backedConversations:0,userMessages:0,assistantMessages:0,verifiedRemoteMessages:0,archivedEmptyConversations:0,errors:[]};
 try {
  const account=new DeviceAccount("/var/lib/nora/web/account");await account.init();
  const owner=account.state().account?.id;if(!owner||!account.credential("conversations"))throw Error("CONNECTION_REQUIRED");
@@ -44,6 +44,9 @@ try {
   const local=frequencies(expected),remote=frequencies(messages);
   if(expected.length!==messages.length||Object.keys(local).some(k=>local[k]!==remote[k]))throw Error("MESSAGES_MISSING_OR_DUPLICATED");
   report.verifiedRemoteMessages+=messages.length;report.backedConversations++;
+ }
+ for(const binding of status.bindings.filter(b=>b.draft&&!b.deleted&&b.remoteId)){
+  const r=await data.call("conversations_get",{id:binding.remoteId});if(r.status!=="archived"||r.lastSequence!==0)throw Error("EMPTY_COPY_NOT_ARCHIVED");report.archivedEmptyConversations++;
  }
  if(report.backedConversations!==status.conversations)throw Error("CONVERSATION_COUNT_CHANGED");
  report.passed=true;

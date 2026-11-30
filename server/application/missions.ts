@@ -89,19 +89,28 @@ export class Missions {
       validateExecutionPolicy(patch.policy, this.limits, this.engine);
     return this.store.updateSession(id, patch);
   }
-  get(id: string) {
-    return this.store.get(id);
+  async get(id: string) {
+    const value = await this.store.get(id);
+    await this.store.session(value.sessionId);
+    return value;
   }
   list(after: string | undefined, limit: number, sessionId?: string) {
     return this.store.list(after, limit, sessionId);
   }
-  sessions(after: string | undefined, limit: number, projectId?: string) {
-    return this.store.sessions(after, limit, projectId);
+  sessions(
+    after: string | undefined,
+    limit: number,
+    projectId?: string,
+    trash = false,
+  ) {
+    return this.store.sessions(after, limit, projectId, trash);
   }
-  events(id: string, after: number, limit: number) {
+  async events(id: string, after: number, limit: number) {
+    await this.get(id);
     return this.store.events(id, after, limit);
   }
-  cancel(id: string) {
+  async cancel(id: string) {
+    await this.get(id);
     return this.store.requestCancellation(id);
   }
   retry(

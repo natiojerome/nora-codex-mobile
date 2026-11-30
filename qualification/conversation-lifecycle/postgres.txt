@@ -1,0 +1,34 @@
+
+> nora-codex-mobile@0.1.0 test:postgres
+> node scripts/test-postgres.mjs --no-build
+
+▶ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth
+  ✔ Personal conversation association: idempotence, running guards, checkpoint recovery and immutable history (84.914346ms)
+  ✔ Execution policy: server defaults, conversation overrides, provider independence and idempotent snapshots (129.577324ms)
+  ✔ YOLO queue: installation-wide exclusion and uncertain effects block later runs (53.417912ms)
+  ✔ Native voice gate excludes worker claims and releases capacity (44.312321ms)
+  ✔ Draft visibility, trash, offline archive receipts and a first message during empty-copy cleanup (117.146349ms)
+  ✔ Automatic conversations: all local backfill, failed/in-flight prompts, durable replay and exact account mappings (871.676118ms)
+  ✔ Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn (126.259473ms)
+  ✔ Project conversations are durable, immutable and paginated by project; worker uses bound directory (60.914122ms)
+  ✔ Persona snapshots freeze after idempotence and remain unchanged across retries; browser never receives raw instructions (79.653741ms)
+  ✔ Runtime role has no migration, role or event update authority (23.9312ms)
+  ✔ Concurrent idempotent creation and session/workspace invariants (39.087318ms)
+  ✔ Conversation history is isolated, indexed independently and preserves immutable model snapshots (27.265098ms)
+  ✔ Draft metadata persists without appearing in conversations; first message saves the same identity (18.593359ms)
+  ✔ Global capacity and exclusive workspace survive multiple workers (79.062191ms)
+  ✔ Expired writer is fenced and requires explicit reconciliation (65.613984ms)
+  ✔ Unknown workspace effects block further writes until reconciliation (52.442013ms)
+  ✔ Read-only retries stop at their limit and pending cancellation never executes (50.81157ms)
+  ✔ Events and checkpoints persist when a repository is recreated (28.670052ms)
+  ✔ Worker honors cancellation and does not publish an aborted answer (39.177864ms)
+  ✔ HTTP authentication, schema, idempotency and error redaction (25.948937ms)
+✔ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth (2120.241539ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2378.237484

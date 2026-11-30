@@ -8,6 +8,7 @@ async function main() {
     personas: data.personas,
     shared: data.shared,
     synchronization: data.synchronization,
+    lifecycle: data.lifecycle,
     token: await readPrivate(config.NORA_API_TOKEN_FILE),
     bodyBytes: config.NORA_API_BODY_BYTES,
     pageSize: config.NORA_PAGE_SIZE,

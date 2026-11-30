@@ -1,3 +1,4 @@
+import { PostgresConversationLifecycle } from "../server/modules/storage/postgres/conversation-lifecycle.js";
 import { PostgresConversationSync } from "../server/modules/storage/postgres/conversation-sync.js";
 import { reserveVoice } from "../server/modules/storage/postgres/voice-lease.js";
 import { PostgresSharedConversations } from "../server/modules/storage/postgres/shared-conversations.js";
@@ -78,6 +79,7 @@ test(
         "006_shared_publication.sql",
         "007_execution_policy.sql",
         "008_automatic_conversation_sync.sql",
+        "009_conversation_trash.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
@@ -411,6 +413,185 @@ test(
       );
 
       await t.test(
+        "Draft visibility, trash, offline archive receipts and a first message during empty-copy cleanup",
+        async () => {
+          await reset();
+          try {
+            const id = randomUUID(),
+              account = randomUUID(),
+              remoteId = randomUUID();
+            const lifecycle = new PostgresConversationLifecycle(pool),
+              sync = new PostgresConversationSync(pool),
+              shared = new PostgresSharedConversations(pool);
+            await service.createSession(id, "one");
+            await service.updateSession(id, {
+              engine: {
+                provider: "chatgpt",
+                model: "draft-model",
+                effort: null,
+              },
+            });
+            await sync.enroll(account, true);
+            assert.equal((await sync.status(account)).bindings.length, 0);
+            assert.equal(
+              (await service.sessions(undefined, 100)).items.length,
+              0,
+            );
+            assert.equal(
+              (await service.session(id)).engine?.model,
+              "draft-model",
+            );
+            // A copy left by the previous release must be archived, not duplicated/deleted.
+            await shared.configure(id, account, true);
+            await admin.query(
+              "UPDATE nora_runtime.shared_conversations SET remote_id=$2 WHERE session_id=$1",
+              [id, remoteId],
+            );
+            const remote = {
+              id: remoteId,
+              title: "Nouvelle conversation",
+              status: "active",
+              version: 1,
+              lastSequence: 0,
+              projectRef: null as unknown,
+            };
+            const receipts = new Map<string, Record<string, unknown>>(),
+              messages: string[] = [],
+              changes: string[] = [];
+            let lose = true;
+            const publisher = new SharedPublication(shared, async (owner) =>
+              owner === account
+                ? {
+                    status: async () => ({ services: [] }),
+                    call: async (method, args) => {
+                      if (
+                        args.operationId &&
+                        receipts.has(String(args.operationId))
+                      )
+                        return receipts.get(String(args.operationId))!;
+                      if (method === "conversations_get") return { ...remote };
+                      let result: Record<string, unknown>;
+                      if (method === "conversations_update") {
+                        assert.equal(args.expectedVersion, remote.version);
+                        if (args.status) {
+                          remote.status = String(args.status);
+                          changes.push(remote.status);
+                        }
+                        if (args.title) remote.title = String(args.title);
+                        if ("projectRef" in args)
+                          remote.projectRef = args.projectRef;
+                        remote.version++;
+                        result = { ...remote };
+                      } else if (method === "conversations_append") {
+                        messages.push(
+                          String((args.message as { content: string }).content),
+                        );
+                        remote.lastSequence++;
+                        remote.version++;
+                        result = { sequence: remote.lastSequence };
+                      } else throw Error("Unexpected operation");
+                      receipts.set(String(args.operationId), result);
+                      if (args.status === "archived" && lose) {
+                        lose = false;
+                        throw new DataFailure("DATA_OUTCOME_UNKNOWN");
+                      }
+                      return result;
+                    },
+                  }
+                : null,
+            );
+            await publisher.once(); // Read empty remote copy and persist archive operation.
+            const first = await service.submit(randomUUID(), {
+              ...defaults,
+              sessionId: id,
+              prompt: "First visible message",
+            });
+            await sync.enroll(account, true);
+            await publisher.once();
+            assert.equal(
+              (await shared.read(id, account)).error,
+              "DATA_OUTCOME_UNKNOWN",
+            );
+            await admin.query(
+              "UPDATE nora_runtime.shared_conversations SET next_at=now() WHERE session_id=$1",
+              [id],
+            );
+            for (let i = 0; i < 20; i++) {
+              await publisher.once();
+              if ((await sync.status(account)).pending === 0) break;
+            }
+            assert.equal(remote.status, "active");
+            assert.deepEqual(changes, ["archived", "active"]);
+            assert.equal(messages.length, 1);
+            assert.equal((await shared.read(id, account)).remoteId, remoteId);
+            assert.equal(
+              (await service.sessions(undefined, 100)).items[0]!.id,
+              id,
+            );
+            await assert.rejects(
+              () => lifecycle.change(id, account, true),
+              /en cours/,
+            );
+            await admin.query(
+              "UPDATE nora_runtime.missions SET status='needs_reconciliation' WHERE id=$1",
+              [first.id],
+            );
+            await assert.rejects(
+              () => lifecycle.change(id, account, true),
+              /en cours/,
+            );
+            await admin.query(
+              "UPDATE nora_runtime.missions SET status='failed' WHERE id=$1",
+              [first.id],
+            );
+            await assert.rejects(
+              () => lifecycle.change(id, randomUUID(), true),
+              /autre compte/,
+            );
+            const removed = await lifecycle.change(id, account, true);
+            assert(removed.deletedAt);
+            assert.equal(
+              (await lifecycle.change(id, account, true)).deletedAt,
+              removed.deletedAt,
+            );
+            await assert.rejects(() => service.session(id), /introuvable/);
+            await assert.rejects(
+              () => service.createSession(id, "one"),
+              /supprimée/,
+            );
+            await assert.rejects(
+              () =>
+                service.submit(randomUUID(), { ...defaults, sessionId: id }),
+              /introuvable/,
+            );
+            assert.equal(
+              (await service.sessions(undefined, 100)).items.length,
+              0,
+            );
+            assert.equal(
+              (await service.sessions(undefined, 100, undefined, true))
+                .items[0]!.id,
+              id,
+            );
+            await publisher.once();
+            await publisher.once();
+            assert.equal(remote.status, "archived");
+            await lifecycle.change(id, account, false);
+            await publisher.once();
+            await publisher.once();
+            assert.equal(remote.status, "active");
+            assert.equal(
+              (await service.sessions(undefined, 100)).items[0]!.id,
+              id,
+            );
+            assert.equal(messages.length, 1);
+            assert.equal((await shared.read(id, account)).remoteId, remoteId);
+          } finally {
+            await reset();
+          }
+        },
+      );
+      await t.test(
         "Automatic conversations: all local backfill, failed/in-flight prompts, durable replay and exact account mappings",
         async () => {
           await reset();
@@ -430,6 +611,17 @@ test(
             accountId: foreign,
             name: "Foreign",
           });
+          for (const id of ids.filter((_, i) => i !== 1 && i !== 2)) {
+            const seed = await service.submit(randomUUID(), {
+              ...defaults,
+              sessionId: id,
+              prompt: "Existing local message",
+            });
+            await admin.query(
+              "UPDATE nora_runtime.missions SET status='failed' WHERE id=$1",
+              [seed.id],
+            );
+          }
           const retained = randomUUID();
           await shared.configure(ids[0]!, account, true);
           await admin.query(
@@ -437,6 +629,19 @@ test(
             [ids[0], retained],
           );
           await shared.configure(ids[0]!, account, false);
+          const pending = await service.submit(randomUUID(), {
+            ...defaults,
+            sessionId: ids[1]!,
+          });
+          const failed = await service.submit(randomUUID(), {
+            ...defaults,
+            prompt: "Failed visible request",
+            sessionId: ids[2]!,
+          });
+          await admin.query(
+            "UPDATE nora_runtime.missions SET status='failed' WHERE id=$1",
+            [failed.id],
+          );
           await Promise.all([
             sync.enroll(account, true),
             sync.enroll(account, true),
@@ -456,19 +661,6 @@ test(
             () => shared.configure(ids[0]!, account, false),
             /automatique/,
           );
-          const pending = await service.submit(randomUUID(), {
-            ...defaults,
-            sessionId: ids[1]!,
-          });
-          const failed = await service.submit(randomUUID(), {
-            ...defaults,
-            prompt: "Failed visible request",
-            sessionId: ids[2]!,
-          });
-          await admin.query(
-            "UPDATE nora_runtime.missions SET status='failed' WHERE id=$1",
-            [failed.id],
-          );
           const remote = new Map<
             string,
             {
@@ -484,7 +676,7 @@ test(
               retained,
               {
                 id: retained,
-                title: "Nouvelle conversation",
+                title: "Existing local message",
                 projectRef: null,
                 lastSequence: 0,
                 version: 1,
@@ -567,7 +759,7 @@ test(
           assert.equal(remote.size, 35);
           assert.equal(
             [...remote.values()].flatMap((r) => r.messages).length,
-            2,
+            35,
           );
           assert.equal(
             (await shared.read(ids[1]!, account)).publishedMessages,
@@ -635,6 +827,16 @@ test(
             sessionId = randomUUID();
           await store.createSession(sessionId, "one");
           try {
+            const seed = await service.submit(randomUUID(), {
+              ...defaults,
+              sessionId,
+              prompt: "Legacy failed message",
+            });
+            await admin.query(
+              "UPDATE nora_runtime.missions SET status='failed' WHERE id=$1",
+              [seed.id],
+            );
+
             assert.equal(
               (await shared.read(sessionId, account)).remoteId,
               null,
@@ -861,6 +1063,22 @@ test(
             () => service.createSession(id, "one", engine),
             /workspace/,
           );
+          for (const [sessionId, workspace] of [
+            [id, "one"],
+            [second, "one"],
+            [foreign, "two"],
+          ]) {
+            const seed = await service.submit(randomUUID(), {
+              ...defaults,
+              sessionId: sessionId!,
+              workspace: workspace!,
+              prompt: "Pagination message",
+            });
+            await admin.query(
+              "UPDATE nora_runtime.missions SET status='failed' WHERE id=$1",
+              [seed.id],
+            );
+          }
           const page = await service.sessions(undefined, 1, project.id);
           assert.equal(page.items.length, 1);
           assert(page.nextAfter);
@@ -1191,7 +1409,7 @@ test(
         },
       );
       await t.test(
-        "Empty conversations and their title/model persist independently of missions and defaults",
+        "Draft metadata persists without appearing in conversations; first message saves the same identity",
         async () => {
           const id = randomUUID(),
             engine = {
@@ -1204,10 +1422,7 @@ test(
             ...engine,
             model: "must-not-replace",
           });
-          assert.equal(
-            (await service.sessions(undefined, 10)).items[0]?.id,
-            id,
-          );
+          assert.equal((await service.sessions(undefined, 10)).items.length, 0);
           assert.equal((await service.session(id)).engine?.model, "one");
           await service.updateSession(id, {
             title: "Fil durable",

@@ -23,6 +23,20 @@ export class SharedPublication {
       try {
         result = await data.call(claim.job.method, claim.job.args);
       } catch (e) {
+        if (
+          e instanceof DataFailure &&
+          e.code === "DATA_CONFLICT" &&
+          claim.job.part === "lifecycle" &&
+          claim.job.method === "conversations_update"
+        ) {
+          await this.store.advance(claim, {
+            kind: "stage",
+            method: "conversations_get",
+            args: { id: claim.job.args.id },
+            delaySeconds: 10,
+          });
+          return true;
+        }
         // A definitive lease refusal has no successful receipt. Never change UUID on timeout.
         if (
           e instanceof DataFailure &&

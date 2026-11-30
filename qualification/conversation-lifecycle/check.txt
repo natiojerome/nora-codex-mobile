@@ -1,0 +1,10 @@
+
+> nora-codex-mobile@0.1.0 check
+> npm run build:modules && tsc --noEmit && node scripts/check-boundaries.mjs && tsc -p apps/web/tsconfig.json --noEmit
+
+
+> nora-codex-mobile@0.1.0 build:modules
+> tsc -b packages/admin-core mcps/firewall mcps/reverse-proxy
+
+312 dependency boundaries verified
+Workspace dependency boundaries verified

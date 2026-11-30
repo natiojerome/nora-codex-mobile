@@ -1,3 +1,4 @@
+import { route } from "./router.js";
 import { state } from "./state.js";
 import { ApiError, request, type Mission, type Page } from "./api.js";
 import { isNewSession, bindNewSession } from "./store.js";
@@ -7,6 +8,7 @@ export interface Selection {
   effort: string | null;
 }
 export interface Summary {
+  deletedAt?: string | null;
   project?: { id: string; accountId: string; name: string } | null;
   workspace?: string;
   id: string;
@@ -16,6 +18,7 @@ export interface Summary {
   updatedAt: string;
 }
 export const conversations = {
+  trash: false,
   items: [] as Summary[],
   next: null as string | null,
   loading: false,
@@ -138,11 +141,30 @@ export function merge(items: Mission[]) {
     a.createdAt.localeCompare(b.createdAt),
   );
 }
-export async function loadSessions(more = false) {
+let sessionListGeneration = 0;
+export function selectConversationList(trash: boolean) {
+  if (conversations.trash !== trash) {
+    ++sessionListGeneration;
+    conversations.trash = trash;
+    conversations.items = [];
+    conversations.next = null;
+  }
+}
+export async function loadSessions(more = false, trash = conversations.trash) {
+  const ticket = ++sessionListGeneration;
   const page = await request<{ items: Summary[]; nextAfter: string | null }>(
-    "/sessions" +
-      (more && conversations.next ? "?after=" + conversations.next : ""),
+    "/sessions?" +
+      new URLSearchParams({
+        ...(trash ? { trash: "true" } : {}),
+        ...(more && conversations.next ? { after: conversations.next } : {}),
+      }),
   );
+  if (
+    ticket !== sessionListGeneration ||
+    (route().id === "S019" && route().trash !== trash)
+  )
+    return;
+  conversations.trash = trash;
   conversations.items = more
     ? [
         ...new Map(

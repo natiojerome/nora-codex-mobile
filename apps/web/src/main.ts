@@ -1,4 +1,12 @@
 import {
+  openConversationTrash,
+  closeConversationTrash,
+  renderConversationTrash,
+  submitConversationTrash,
+  toggleConversationTrash,
+  restoreConversation,
+} from "./conversation-trash.js";
+import {
   openConversationProject,
   searchConversationProjects,
   selectConversationProject,
@@ -138,6 +146,7 @@ import {
   loadProgress,
   readSession,
   createConversation,
+  selectConversationList,
   lastConversation,
   rememberConversation,
   progress,
@@ -229,6 +238,7 @@ export function render() {
   if (route().id === "S152") renderPersonaEditor();
   if (route().id === "S151") renderSkillEditor();
   renderPageOverlay();
+  renderConversationTrash();
   renderProviderOverlay();
   renderSharedPublication();
   syncNavigation();
@@ -251,6 +261,28 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name === "conversation-delete") {
+    try {
+      openConversationTrash(target.dataset.session ?? route().session ?? "");
+    } catch (e) {
+      error(e);
+    }
+    return;
+  }
+  if (name === "delete-cancel") {
+    closeConversationTrash();
+    render();
+    return;
+  }
+  if (name === "conversation-trash") {
+    void toggleConversationTrash(render).catch(error);
+    return;
+  }
+  if (name === "conversation-restore") {
+    void restoreConversation(target.dataset.session ?? "", render).catch(error);
+    return;
+  }
+
   if (name === "new-chat" || name === "conversation-project") {
     void openConversationProject(
       name === "new-chat" ? "create" : "attach",
@@ -331,6 +363,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (name === "close-panel") {
+    closeConversationTrash();
     closeExecution();
     closePersonaEditor();
     closeMemory();
@@ -387,6 +420,10 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
+  if (form.id === "conversation-delete-form") {
+    void submitConversationTrash(render).catch(error);
+    return;
+  }
   if (form.id === "execution-recovery-form") {
     void submitExecutionRecovery(form, render);
     return;
@@ -514,6 +551,7 @@ let navigationGeneration = 0;
 let navigatingPrompt = false;
 let promptBackdropScroll: number | undefined;
 async function navigate() {
+  closeConversationTrash();
   if (overlayKind() === "conversation-project") closeOverlay();
   const ticket = ++navigationGeneration;
   if (!catalog.length) return;
@@ -521,6 +559,7 @@ async function navigate() {
   if (legacyMenu) history.replaceState(history.state, "", href("S003"));
   normalizeLocation();
   const r = route();
+  if (r.id === "S019") selectConversationList(r.trash);
   const inPrompts = promptRouteIds.has(r.id);
   if (inPrompts && !navigatingPrompt)
     promptBackdropScroll = root.querySelector(".content")?.scrollTop;
@@ -637,7 +676,7 @@ async function navigate() {
     }
   } else if (state.authenticated && r.id === "S019") {
     try {
-      await loadSessions();
+      await loadSessions(false, r.trash);
       if (route().id === "S019") render();
     } catch (e) {
       error(e);
@@ -833,6 +872,7 @@ root.innerHTML =
 void start();
 
 document.querySelector("#settings")?.addEventListener("cancel", () => {
+  closeConversationTrash();
   closeExecution();
   closeSharedPublication();
   closeMemory();

@@ -105,8 +105,9 @@ async function backend(r) {
   if (p === "/ui/sessions") {
     const items = [...threads.values()].filter(
       (t) =>
-        !u.searchParams.has("projectId") ||
-        t.project?.id === u.searchParams.get("projectId"),
+        (!u.searchParams.has("projectId") ||
+          t.project?.id === u.searchParams.get("projectId")) &&
+        missions.some((m) => m.sessionId === t.id),
     );
     return send({ items, nextAfter: null });
   }

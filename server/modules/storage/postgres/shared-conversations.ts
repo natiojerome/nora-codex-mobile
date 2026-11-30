@@ -41,7 +41,11 @@ export class PostgresSharedConversations implements SharedConversations {
       );
       if (rows[0] && rows[0].account_id !== accountId)
         throw new DomainError("CONFLICT", "Copie liée à un autre compte.");
-      return status(rows[0]);
+      const content = await db.query(
+        "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE session_id=$1) AS present",
+        [sessionId],
+      );
+      return { ...status(rows[0]), draft: !content.rows[0].present };
     });
   }
   async configure(sessionId: string, accountId: string, enabled: boolean) {
@@ -119,8 +123,33 @@ export class PostgresSharedConversations implements SharedConversations {
           expected = 0;
         let part: SharedClaim["job"]["part"] = "exchange",
           metadata: SharedClaim["job"]["metadata"] | null = null;
-        if (b.remote_id && b.automatic) {
-          const local = await this.owner(db, b.session_id, b.account_id);
+        const local = await this.owner(db, b.session_id, b.account_id);
+        const content = await db.query(
+          "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE session_id=$1) AS present",
+          [b.session_id],
+        );
+        const shouldArchive =
+          Boolean(local.deleted_at) || !content.rows[0].present;
+        if (b.remote_id && shouldArchive !== b.locally_archived) {
+          part = "lifecycle";
+          method = "conversations_get";
+          args = { id: b.remote_id };
+          expected = b.last_sequence;
+          metadata = {
+            title: local.title,
+            projectRef: local.project
+              ? { namespace: "nora-projects", id: local.project.id }
+              : null,
+            emptyOnly: !local.deleted_at && !content.rows[0].present,
+            status: shouldArchive ? "archived" : "active",
+          };
+        } else if (shouldArchive) {
+          await db.query(
+            "UPDATE nora_runtime.shared_conversations SET next_at=now()+interval '10 seconds' WHERE session_id=$1",
+            [b.session_id],
+          );
+          return "idle" as const;
+        } else if (b.remote_id && b.automatic) {
           const projectRef = local.project
             ? { namespace: "nora-projects", id: local.project.id }
             : null;
@@ -273,6 +302,15 @@ export class PostgresSharedConversations implements SharedConversations {
           "UPDATE nora_runtime.shared_outbox SET done=true WHERE id=$1",
           [c.job.id],
         );
+      } else if (t.kind === "lifecycle") {
+        await db.query(
+          "UPDATE nora_runtime.shared_conversations SET locally_archived=$2 WHERE session_id=$1",
+          [c.sessionId, t.archived],
+        );
+        await db.query(
+          "UPDATE nora_runtime.shared_outbox SET done=true WHERE id=$1",
+          [c.job.id],
+        );
       } else if (t.kind === "metadata") {
         await db.query(
           "UPDATE nora_runtime.shared_conversations SET title=$2,project_ref=$3::jsonb WHERE session_id=$1",
@@ -309,8 +347,8 @@ export class PostgresSharedConversations implements SharedConversations {
         );
       }
       await db.query(
-        "UPDATE nora_runtime.shared_conversations SET lease_token=NULL,lease_until=NULL,error=NULL,failures=0,next_at=now() WHERE session_id=$1",
-        [c.sessionId],
+        "UPDATE nora_runtime.shared_conversations SET lease_token=NULL,lease_until=NULL,error=NULL,failures=0,next_at=now()+$2*interval '1 second' WHERE session_id=$1",
+        [c.sessionId, t.kind === "stage" ? (t.delaySeconds ?? 0) : 0],
       );
     });
   }

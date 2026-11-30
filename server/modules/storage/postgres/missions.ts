@@ -31,7 +31,14 @@ export class PostgresMissions {
             "CONFLICT",
             "La clé d’idempotence désigne une autre demande.",
           );
-        return load(db, receipt.rows[0].mission_id);
+        const saved = await load(db, receipt.rows[0].mission_id);
+        const parent = await db.query(
+          "SELECT deleted_at FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+          [saved.sessionId],
+        );
+        if (parent.rows[0]?.deleted_at)
+          throw new DomainError("NOT_FOUND", "Conversation supprimée.");
+        return saved;
       }
       const sessionId = input.sessionId ?? randomUUID();
       let effectiveEngine = input.engine;
@@ -39,10 +46,10 @@ export class PostgresMissions {
       let project = false;
       if (input.sessionId) {
         const sessions = await db.query(
-          "SELECT workspace,engine,project,policy FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+          "SELECT workspace,engine,project,policy,deleted_at FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
           [sessionId],
         );
-        if (!sessions.rows[0])
+        if (!sessions.rows[0] || sessions.rows[0].deleted_at)
           throw new DomainError("NOT_FOUND", "Session Nora introuvable.");
         effectiveEngine ??= sessions.rows[0].engine ?? undefined;
         policy ??= sessions.rows[0].policy ?? undefined;
@@ -125,14 +132,14 @@ export class PostgresMissions {
       }
       if (sessionId) {
         const session = await db.query(
-          "SELECT id FROM nora_runtime.sessions WHERE id=$1",
+          "SELECT id FROM nora_runtime.sessions WHERE id=$1 AND deleted_at IS NULL",
           [sessionId],
         );
         if (!session.rows[0])
           throw new DomainError("NOT_FOUND", "Conversation introuvable.");
       }
       const { rows } = await db.query(
-        "SELECT * FROM nora_runtime.missions WHERE ($3::uuid IS NULL OR session_id=$3) AND ($1::uuid IS NULL OR (created_at,id)<(SELECT created_at,id FROM nora_runtime.missions WHERE id=$1)) ORDER BY created_at DESC,id DESC LIMIT $2",
+        "SELECT m.* FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE s.deleted_at IS NULL AND ($3::uuid IS NULL OR m.session_id=$3) AND ($1::uuid IS NULL OR (m.created_at,m.id)<(SELECT old.created_at,old.id FROM nora_runtime.missions old WHERE old.id=$1)) ORDER BY m.created_at DESC,m.id DESC LIMIT $2",
         [after ?? null, limit + 1, sessionId ?? null],
       );
       return {
@@ -197,10 +204,13 @@ export class PostgresMissions {
       }
       const m = await load(db, id, true);
       const session = await db.query(
-        "SELECT workspace FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+        "SELECT workspace,deleted_at FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
         [m.sessionId],
       );
-      if (session.rows[0]?.workspace !== m.workspace)
+      if (
+        session.rows[0]?.deleted_at ||
+        session.rows[0]?.workspace !== m.workspace
+      )
         throw new DomainError(
           "CONFLICT",
           "Le fil a été associé à un projet. Envoie une nouvelle demande dans ce fil.",

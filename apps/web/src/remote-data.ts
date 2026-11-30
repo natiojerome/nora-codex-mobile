@@ -1,4 +1,5 @@
 import {
+  conversations,
   createConversation,
   switchDraft,
   type Summary,
@@ -68,7 +69,12 @@ interface SyncStatus {
   pending: number;
   errors: number;
   lastPublishedAt: string | null;
-  bindings: { sessionId: string; remoteId: string | null }[];
+  bindings: {
+    sessionId: string;
+    remoteId: string | null;
+    draft?: boolean;
+    deleted?: boolean;
+  }[];
 }
 let syncStatus: SyncStatus | null = null,
   syncError = "",
@@ -104,13 +110,16 @@ export function conversationSyncSummary() {
   return `<p class="conversation-sync-status" role="status">${icon(connected ? "check" : "clock", 16)}<span>${!connected ? "Sauvegarde automatique dès connexion du compte Conversations." : syncError ? "État de sauvegarde indisponible. Tes messages restent sur Nora." : syncStatus?.errors ? `${syncStatus.errors} conversation${syncStatus.errors > 1 ? "s" : ""} à vérifier · sauvegarde en attente` : syncStatus?.pending ? `Sauvegarde automatique · ${syncStatus.pending} en attente` : "Sauvegarde automatique sur ton compte"}</span><a href="${href("S061")}" aria-label="Vérifier la connexion Conversations">${icon("chevron", 16)}</a></p>`;
 }
 export function remoteConversationRows() {
-  if (state.showArchived) return "";
+  if (state.showArchived || conversations.trash) return "";
   const mapped = new Set(
-    syncStatus?.bindings.map((b) => b.remoteId).filter(Boolean) ?? [],
+    syncStatus?.bindings
+      .filter((b) => !b.draft || b.deleted)
+      .map((b) => b.remoteId)
+      .filter(Boolean) ?? [],
   );
   return (
     threads
-      .filter((t) => !mapped.has(t.id))
+      .filter((t) => t.lastSequence > 0 && !mapped.has(t.id))
       .map(
         (t) =>
           `<a class="route-row conversation-entry remote-conversation" href="${href("S019", { shared: t.id })}"><span class="rowicon">${icon("book", 18)}</span><span class="conversation-row-copy"><strong>${esc(t.title)}</strong><small>Sur ton compte · ${esc(stamp(t.updatedAt))}</small></span>${icon("chevron", 16)}</a>`,
@@ -300,7 +309,9 @@ export async function prepareDataRoute(r: Route, render: () => void) {
       } catch (e) {
         syncError = (e as Error).message;
       }
-      const linked = syncStatus?.bindings.find((b) => b.remoteId === r.shared);
+      const linked = syncStatus?.bindings.find(
+        (b) => b.remoteId === r.shared && !b.draft && !b.deleted,
+      );
       if (linked) {
         go("S021", { session: linked.sessionId });
         return;

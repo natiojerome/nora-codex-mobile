@@ -15,6 +15,39 @@ export function nextPublication(
     conversationId = job.args.conversationId;
   if (job.method === "conversations_create" && uuid(result.id))
     return { kind: "created", remoteId: result.id as string };
+  if (job.part === "lifecycle" && job.metadata?.status) {
+    if (job.method === "conversations_get") {
+      if (result.id !== job.args.id || !Number.isSafeInteger(result.version))
+        throw new DomainError("INVALID", "INVALID_REMOTE_RESULT");
+      if (job.metadata.emptyOnly && result.lastSequence !== 0)
+        throw new DomainError("CONFLICT", "REMOTE_CHANGED");
+      if (result.status === job.metadata.status)
+        return {
+          kind: "lifecycle",
+          archived: job.metadata.status === "archived",
+        };
+      return {
+        kind: "stage",
+        method: "conversations_update",
+        args: {
+          id: job.args.id,
+          expectedVersion: result.version,
+          status: job.metadata.status,
+          operationId,
+        },
+      };
+    }
+    if (
+      job.method === "conversations_update" &&
+      result.id === job.args.id &&
+      result.status === job.metadata.status
+    )
+      return {
+        kind: "lifecycle",
+        archived: job.metadata.status === "archived",
+      };
+    throw new DomainError("INVALID", "INVALID_REMOTE_RESULT");
+  }
   if (
     job.method === "conversations_get" &&
     job.part === "metadata" &&

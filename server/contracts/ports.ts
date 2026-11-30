@@ -49,6 +49,7 @@ export interface MissionStore {
     after: string | undefined,
     limit: number,
     projectId?: string,
+    trash?: boolean,
   ): Promise<{ items: ConversationSummary[]; nextAfter: string | null }>;
   events(
     id: string,

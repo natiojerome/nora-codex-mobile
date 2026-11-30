@@ -993,3 +993,31 @@ maintenant jusqu’à 32 fils inactifs avant de rendre la main ; test PG dédié
 Audit HTTPS des 37 routes sur quatre formats réussi, assets conformes, contrôle UI
 sans écriture métier et session QA révoquée. Services sains. Les essais sur petit
 écran sont des émulations Chromium, sans prétendre à un téléphone physique.
+
+
+### 30 novembre — brouillons et corbeille des conversations
+Un fil sans message envoyé reste un brouillon réservé pour conserver son ID et ses
+réglages ; il est absent des listes et de la sauvegarde MCP. Premier envoi : le même
+fil devient visible et synchronisé. Les copies MCP déjà liées mais toujours vides
+sont archivées avec contrôle de version et vérification de lastSequence=0.
+Suppression confirmée depuis la liste ou les options, corbeille serveur et
+restauration. Aucun fichier projet effacé ; le MCP propose un archivage, pas un
+effacement définitif. Envoi/retry/ancien lien ne ressuscitent pas un fil supprimé.
+Les demandes en cours ou à réconcilier bloquent sa suppression.
+Spec : docs/specs/BROUILLONS-ET-SUPPRESSION-CONVERSATIONS.md ; auto-revue :
+docs/reviews/2026-11-30-brouillons-corbeille.md ; preuves :
+qualification/ui/conversation-trash. Migration 009 additive, outbox durable CAS.
+
+Validation avant publication : check, formatage et build réussis ; 67 tests backend
+et 21 tests PostgreSQL isolés passent, ainsi que les 15 suites navigateur.
+Capture confirmation et corbeille 320 px relues. Reprise réseau et Back/Forward
+vérifiés dans le parcours dédié, zéro appel modèle. Pas de téléphone physique.
+
+Contrôle après déploiement : migration 009, API/gateway/worker/assets publiés avec
+sauvegarde SQL privée préalable. Services sains et brokers voix/moteur préservés.
+Quatre copies MCP vides archivées ; dix conversations actives et 44 messages
+(22 demandes/22 réponses) comparés au MCP, sans perte ni doublon. Audit HTTPS des
+37 routes sur quatre formats réussi, assets identiques au build, zéro écriture
+métier/modèle pendant le contrôle et session QA révoquée. Preuves :
+qualification/conversation-lifecycle. Aucun fil réel contenant des messages
+supprimé pour les essais. L'import/reprise exécutable MCP reste à livrer.

@@ -2569,3 +2569,41 @@ svg {
   height: 32px;
   flex: none;
 }
+
+.conversation-list-item {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.conversation-list-item .route-row {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+}
+.conversation-delete-trigger {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.conversation-trash-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.conversation-trash-item strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.button.danger {
+  background: #ad3333;
+  border-color: #ad3333;
+  color: white;
+}
