@@ -457,7 +457,12 @@ async function navigate() {
   normalizeLocation();
   const r = route();
   closeSharedPublication();
-  if (!["S021", "S122"].includes(r.id)) stopVoice();
+  if (
+    !["S021", "S122"].includes(r.id) ||
+    r.id === "S122" ||
+    r.session !== state.session
+  )
+    stopVoice();
   if (
     state.authenticated &&
     !r.design &&

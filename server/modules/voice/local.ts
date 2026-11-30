@@ -4,6 +4,7 @@ import { mkdtemp, writeFile, readFile, rm, access } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { VoiceFailure, type VoiceTranscriber } from "../../contracts/voice.js";
+import { hasAudioSignal } from "./audio-signal.js";
 const run = promisify(execFile);
 export class LocalWhisper implements VoiceTranscriber {
   private busy = false;
@@ -83,6 +84,8 @@ export class LocalWhisper implements VoiceTranscriber {
         ],
         { ...limits, timeout: 15000 },
       );
+      if (!hasAudioSignal(await readFile(wav)))
+        throw new VoiceFailure("VOICE_NO_SPEECH");
       await run(
         this.binary,
         [

@@ -1,0 +1,50 @@
+[
+  {
+    "sample": "human-0.wav",
+    "reference": "je souhaite changer mon adresse",
+    "model": "ggml-base.bin",
+    "seconds": 2.85,
+    "text": "Je souhaite changer mon adresse.",
+    "ok": true
+  },
+  {
+    "sample": "human-0.wav",
+    "reference": "je souhaite changer mon adresse",
+    "model": "ggml-small-q5_1.bin",
+    "seconds": 12.65,
+    "text": "Je souhaite changer mon adresse",
+    "ok": true
+  },
+  {
+    "sample": "human-1.wav",
+    "reference": "Bonjour je voudrais changer d'adresse",
+    "model": "ggml-base.bin",
+    "seconds": 2.97,
+    "text": "Bonjour, je voudrais changer d'adresse.",
+    "ok": true
+  },
+  {
+    "sample": "human-1.wav",
+    "reference": "Bonjour je voudrais changer d'adresse",
+    "model": "ggml-small-q5_1.bin",
+    "seconds": 12.63,
+    "text": "Bonjour, je voudrais changer d'adresse.",
+    "ok": true
+  },
+  {
+    "sample": "human-2.wav",
+    "reference": "bonjour ok je vais changer d'adresse et je voulais savoir quelles étaient les démarches à faire quelque chose à faire ou pas",
+    "model": "ggml-base.bin",
+    "seconds": 4.56,
+    "text": "Bonjour donc je vais changer d'adresse donc quelques semaines et donc je vais savoir qu'il y avait été les démarches à faire. Par rapport à ma cas de banque, si il y avait quelque chose à faire ou pas.",
+    "ok": true
+  },
+  {
+    "sample": "human-2.wav",
+    "reference": "bonjour ok je vais changer d'adresse et je voulais savoir quelles étaient les démarches à faire quelque chose à faire ou pas",
+    "model": "ggml-small-q5_1.bin",
+    "seconds": 16.19,
+    "text": "Bonjour, je vais changer d'adresse dans quelques semaines et je vais savoir quelles étaient les démarches à faire par rapport à ma carte bancaire si il y avait quelque chose à faire ou pas.",
+    "ok": true
+  }
+]

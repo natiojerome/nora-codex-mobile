@@ -6,7 +6,7 @@ import os,pwd,subprocess,json,hashlib
 def main():
  if os.geteuid()!=0:raise SystemExit("Root required")
  assets=Path("/opt/nora/voice")
- files=[assets/"bin/whisper-cli",assets/"models/ggml-base.bin",Path("/usr/bin/ffmpeg"),Path("/opt/nora/web-current/dist/server/app/voice.js")]
+ files=[assets/"bin/whisper-cli",assets/"models/ggml-small-q5_1.bin",Path("/usr/bin/ffmpeg"),Path("/opt/nora/web-current/dist/server/app/voice.js")]
  if not all(f.is_file() for f in files):raise SystemExit("Install voice assets and deploy the gateway first")
  for file in files[:2]:
   info=file.stat()
@@ -38,7 +38,7 @@ ProtectProc=invisible
 InaccessiblePaths=-/etc/nora -/var/lib/nora -/srv/nora/projects
 RestrictAddressFamilies=AF_UNIX
 CapabilityBoundingSet=
-MemoryMax=512M
+MemoryMax=640M
 MemorySwapMax=512M
 CPUQuota=80%
 TasksMax=32

@@ -13,3 +13,15 @@ ni le micro physique du téléphone, ni une voix humaine en environnement bruyan
 
 Le WebM/Opus est encodé en mémoire par ffmpeg à partir du même WAV ; aucune
 génération vocale ni fichier temporaire supplémentaire n’est nécessaire.
+
+## Voix humaine française
+
+`minds14-fr-2.wav` : PolyAI, MINDS-14, sous-ensemble fr-FR, train,
+ligne 2, chemin original `fr-FR~ADDRESS/response_16.wav`. Source publique sous CC BY 4.0 :
+https://huggingface.co/datasets/PolyAI/minds14
+Révision des assets : `40ce77cb32a384e4d50a568e1ec39ac804019d33`.
+SHA256 : `c868f1cee9559c8b0f3e1924a38839d578cbab747f9d8d51eafcf88c33d1dd24`.
+Audio non modifié. La phrase porte sur un changement d’adresse et les démarches
+auprès de la banque. L’annotation du dataset est partielle : on contrôle les mots
+clés effectivement prononcés, sans prétendre calculer un taux d’erreur global.
+Ce fichier public ne contient pas la voix du propriétaire de Nora.

@@ -1,0 +1,175 @@
+{
+  "passed": true,
+  "suites": [
+    {
+      "passed": true,
+      "checks": {},
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {},
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "versionConflictPreservesDraft": true,
+        "projectAndGoalWrites": true,
+        "lostCreateReplaysSameReceiptAfterReload": true,
+        "reloadPersistence": true,
+        "secondBrowserReadsServerData": true,
+        "passwordClearedAndNotStored": true,
+        "sharedHistoryEscaped": true,
+        "firstMessageCreatesServerSessionAndKeepsPromptScope": true,
+        "mobileTabletDesktop": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "pagination": true,
+        "provenanceHistoryAndEscaping": true,
+        "conflictRereadAndMetadataPreserved": true,
+        "explicitForget": true,
+        "creationRetryWithoutDuplicateOrBrowserStorage": true,
+        "reloadRequiresSearchAfterUncertainCreation": true,
+        "mobileTabletDesktop": true,
+        "closeDuringWriteCannotStartAnotherMutation": true,
+        "independentPermission": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "consentAndFailurePreserveChoice": true,
+        "durableBindingPauseAndMobileOverlay": true,
+        "missingGrantAndCloseDoNotPublish": true,
+        "foreignWritesShownWithoutImplicitMerge": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "resumeReloadAndPromptReturn": true,
+        "defaultIsSeparateFromConversation": true,
+        "emptyConversationListed": true,
+        "secondBrowserAndSecondMessage": true,
+        "providerOverlayAndVisibleError": true,
+        "renamePersistsAndRecoversFromFailure": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "focusAndPolling": true,
+        "perConversationModelsAndFilters": true,
+        "microphoneCaptureAndDraft": true,
+        "inFlightNavigationKeepsConversation": true,
+        "mcpToolsAndActivation": true,
+        "largeCatalogBoundedAndSearchable": true,
+        "ondeFixedChromeAndAccessibleMenu": true,
+        "twelveApprovedAvatars": true,
+        "globalComposerCreatesDurableIsolatedThread": true,
+        "globalOpeningCannotStealNavigationOrDraft": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "permissionCancellation": true,
+        "lastChunkPreserved": true,
+        "captureQuality": true,
+        "failedAudioDiscarded": true,
+        "streamsIsolated": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "realProductGeometrySixFormats": true,
+        "fullWidthAutogrow": true,
+        "scopedQuickPromptsWithoutNetworkOrSend": true,
+        "fixedHeaderAndMenuFocus": true,
+        "attachmentsOverlayAndSessionRetained": true,
+        "connectedRoutesResponsive": true,
+        "globalPromptDoesNotCreateConversation": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "allRoutePatternsAndMalformedPaths": true,
+        "desktopFourWidths": true,
+        "semanticPathsAndDirectRefresh": true,
+        "legacyBookmarksPreserveIdentity": true,
+        "historyBackForwardWithoutReload": true,
+        "overlayUrlsRetainConversation": true,
+        "mobileUnchanged": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "realRouteAndLoadedState": true,
+        "searchFiltersAndEscaping": true,
+        "desiredStateAndNoPathsInMutation": true,
+        "reloadPersistence": true,
+        "conflictReloadWithoutOverwrite": true,
+        "unknownOutcomeNoAutomaticReplay": true,
+        "detailsOverlay": true,
+        "conversationWorkspaceAndDraftSurviveReload": true,
+        "mobileDesktopAndFixedHeader": true,
+        "unavailableDistinctFromEmpty": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "installationPersistsOnServer": true,
+        "scopeInheritanceAndBaseReset": true,
+        "conflictRequiresReviewAndPreservesDraft": true,
+        "unknownWriteConfirmedWithoutReplay": true,
+        "portableMarkdownExport": true,
+        "cleanBrowserAndConversationDraftPreserved": true,
+        "mobileDesktopOverlay": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "createPreviewBeforeInstallAndNativeRefresh": true,
+        "importValidationEscapingAndPreservedFiles": true,
+        "unknownInstallSurvivesReloadSameOperation": true,
+        "overlayGeometryMobileDesktop": true,
+        "existingNamePreservedAndOverlayClosedOnNavigation": true,
+        "projectScopeAndFolderImportPreserveRelativePaths": true
+      },
+      "errors": []
+    },
+    {
+      "passed": true,
+      "checks": {
+        "verifiedProjectCreationAndUnknownRetrySameUuid": true,
+        "refreshDraftAndSendBoundToProject": true,
+        "unknownSendReconciledSameProjectWithoutDuplicate": true,
+        "resumeFromProjectAndCleanBrowser": true,
+        "mobileDesktopAndLongProjectName": true,
+        "projectGlobalComposerKeepsScope": true,
+        "personalComposerDoesNotInheritLastProject": true,
+        "deniedProjectDoesNotCreatePersonalFallback": true
+      },
+      "errors": []
+    }
+  ]
+}

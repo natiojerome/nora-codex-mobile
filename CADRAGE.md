@@ -417,3 +417,14 @@ natives Codex réussis. Voix Whisper éprouvée via HTTPS avec audio synthétiqu
 Mémoire/projets/personnalité et isolation des sources revérifiés. Aucun appel LLM,
 aucune conversation utilisateur existante modifiée ; QA local nettoyé et deux
 copies QA distantes archivées. Reprise inter-harness encore à implémenter.
+
+## Correction de la dictée — 30 novembre 2026
+
+Après signalement de transcription déformée : capture microphone isolée et
+interruptions corrigées, silence rejeté avant Whisper, modèle local small quantifié
+éprouvé avec une voix humaine publique passée par le vrai navigateur. 50 tests
+backend, quatorze suites UI, reprise ciblée permissions et essai HTTPS déployé
+réussis, sans mission LLM ni modification des messages existants. Le résultat est
+meilleur sur cet extrait mais altère encore un temps verbal ; la latence mesurée
+est 23,9 s après arrêt sur ce petit serveur. Micro physique et accent personnel
+restent à vérifier. Specs, auto-revue et preuves sous `qualification/voice`.

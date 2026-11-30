@@ -806,3 +806,29 @@ MCP dans le moteur local reste un chantier distinct.
 Preuves : qualification/shared-publication/{summary,live,protocol-live,
 connections-live,voice-live}.json ; qualification/ui/shared-publication/live-*.json ;
 qualification/memory/mcp.json ; qualification/native et rapport HTTPS général.
+
+## Dictée microphone — 30 novembre 2026
+
+Signalement utilisateur de texte déformé : spec `docs/specs/DICTEE-MICROPHONE.md`,
+auto-revue `docs/reviews/2026-11-30-dictee-microphone.md`. Capture isolée par
+stream/génération, erreur partielle invalidée, lecture Nora interrompue avant
+capture, demande mono/AGC/64 kbit/s. Small Q5_1 remplace base, révision et SHA
+épinglés ; plafond vocal 640 Mo. Le silence numérique produisait une fausse phrase
+de sous-titres : contrôle PCM conservateur avant inférence, désormais rejeté.
+Ce filtre n’est pas un VAD général et ne distingue pas tous les bruits de la parole.
+
+50 tests backend réussis, un groupe PostgreSQL ignoré (pas de changement de
+stockage/API). Quatorze suites UI réussies, puis reprise ciblée permission tardive,
+changement de fil et capture après auto-revue. Contrôles check/format/build/test
+réussis. Publication passerelle, service vocal et web ; API/moteur inchangés.
+Essai public MINDS-14 (CC BY 4.0) via véritable MediaRecorder, vraie passerelle HTTPS
+et Whisper déployé : phrase complète et mots clés présents, brouillon préservé,
+23,9 s après arrêt. Silence de 3 s rejeté, aucun message modèle envoyé, cookie QA
+révoqué. Services actifs, zéro redémarrage vocal, pic cgroup ~470 Mio.
+
+Le verbe est encore altéré dans l’essai (« je vais changer » / « j’avais changé »).
+Pas de prétention de transcription parfaite ou d’évaluation générale du modèle.
+Microphone physique, Bluetooth et voix/accent du propriétaire non éprouvés.
+Preuves : `qualification/voice/{summary,microphone-live,browser-real,
+capture-regression,model-comparison,ui-regression,ui-suites,resources-after,deployment}.json`.
+Reproduction opérateur : `python3 scripts/qualify-microphone-live.py` sur nora-dev.

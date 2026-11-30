@@ -1,4 +1,5 @@
 import test from "node:test";
+import { hasAudioSignal } from "../server/modules/voice/audio-signal.js";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, stat, chmod, rm } from "node:fs/promises";
 import path from "node:path";
@@ -17,7 +18,7 @@ test("Local voice: bounded private Unix contract, validation, concurrency and no
     await writeFile(
       converter,
       `#!${process.execPath}
-const fs=require('node:fs');if(!process.argv.includes('file,pipe'))process.exit(1);fs.writeFileSync(process.argv.at(-1),'fixture');`,
+const fs=require('node:fs');if(!process.argv.includes('file,pipe'))process.exit(1);const silent=fs.readFileSync(process.argv[process.argv.indexOf('-i')+1],'utf8')==='silence';const wav=Buffer.alloc(44+640);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(640,40);if(!silent)for(let i=44;i<wav.length;i+=2)wav.writeInt16LE(256,i);fs.writeFileSync(process.argv.at(-1),wav);`,
       { mode: 0o700 },
     );
     await writeFile(
@@ -48,6 +49,15 @@ const fs=require('node:fs');if(process.argv[process.argv.indexOf('-t')+1]!=='1')
         (e) => e instanceof VoiceFailure && e.code === "VOICE_BUSY",
       );
       assert.equal((await pending).text, "Bonjour Nora, voici une demande.");
+      await assert.rejects(
+        () =>
+          client.transcribe(
+            Buffer.from("silence").toString("base64"),
+            "audio/webm",
+          ),
+        (error) =>
+          error instanceof VoiceFailure && error.code === "VOICE_NO_SPEECH",
+      );
       assert.equal(
         (
           await app.inject({
@@ -75,4 +85,26 @@ const fs=require('node:fs');if(process.argv[process.argv.indexOf('-t')+1]!=='1')
   } finally {
     await rm(folder, { recursive: true, force: true });
   }
+});
+
+test("Decoded PCM signal gate rejects invalid audio, ignores metadata and keeps quiet signal", () => {
+  assert.throws(() => hasAudioSignal(Buffer.from("not wav")), VoiceFailure);
+  const wav = Buffer.alloc(44 + 640);
+  wav.write("RIFF");
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(16000, 24);
+  wav.writeUInt32LE(32000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(640, 40);
+  assert.equal(hasAudioSignal(wav), false);
+  for (let i = 44; i < wav.length; i += 2) wav.writeInt16LE(64, i);
+  assert.equal(hasAudioSignal(wav), true);
+  wav.writeUInt32LE(100000, 40);
+  assert.throws(() => hasAudioSignal(wav), VoiceFailure);
 });

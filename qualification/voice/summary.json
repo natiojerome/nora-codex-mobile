@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-30T03:58:25.151830+00:00",
+  "passed": true,
+  "backendPassed": 50,
+  "backendSkipped": 1,
+  "uiSuitesPassed": 14,
+  "targetedPermissionRegressionPassed": true,
+  "deployedBrowserHumanVoicePassed": true,
+  "silenceRejected": true,
+  "transcriptionSeconds": 23.9,
+  "physicalPhoneTested": false,
+  "llmCalls": 0,
+  "qaSessionRevoked": true,
+  "spec": "docs/specs/DICTEE-MICROPHONE.md",
+  "review": "docs/reviews/2026-11-30-dictee-microphone.md",
+  "limitations": [
+    "Public fixture through browser microphone source, not owner physical microphone",
+    "One verb tense altered; no general word-error-rate claim",
+    "Single local CPU transcription, maximum 30 seconds, no streaming"
+  ]
+}

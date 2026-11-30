@@ -3,6 +3,7 @@ import { request } from "./api.js";
 import { state } from "./state.js";
 import { notify } from "./ui.js";
 import { icon } from "./design-kit.js";
+import { MicrophoneCapture } from "./voice-capture.js";
 interface Recognition {
   lang: string;
   continuous: boolean;
@@ -45,122 +46,89 @@ let recognition: Recognition | undefined, activeSession: string | undefined;
 export function voiceButton() {
   return `<button type="button" class="iconbutton voice-button ${voice.listening ? "listening" : ""}" data-action="voice-toggle" aria-label="${voice.listening ? "Arrêter la dictée" : "Dicter une demande"}" aria-pressed="${voice.listening}" ${voice.processing || voice.opening ? "disabled" : ""}>${icon(voice.listening ? "stop" : "mic", 20)}</button>`;
 }
-let recorder: MediaRecorder | undefined,
-  stream: MediaStream | undefined,
-  recordTimer: ReturnType<typeof setTimeout> | undefined,
+let capture: MicrophoneCapture | undefined,
   recordGeneration = 0;
-async function recordVoice(render: () => void) {
-  const generation = ++recordGeneration;
+async function recordVoice(render: () => void, generation: number) {
   const session = state.session;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true },
-      video: false,
-    });
-    if (generation !== recordGeneration) {
-      stream.getTracks().forEach((t) => t.stop());
-      return;
-    }
-    const mime = [
-      "audio/webm;codecs=opus",
-      "audio/ogg;codecs=opus",
-      "audio/mp4",
-    ].find((t) => MediaRecorder.isTypeSupported(t));
-    if (!mime)
-      throw Error("Format microphone non pris en charge par ce navigateur.");
-    const chunks: BlobPart[] = [];
-    let bytes = 0,
-      tooLarge = false;
-    const current = new MediaRecorder(stream, {
-      mimeType: mime,
-      audioBitsPerSecond: 24000,
-    });
-    recorder = current;
-    current.ondataavailable = (e) => {
-      bytes += e.data.size;
-      if (bytes > 500000) {
-        tooLarge = true;
-        if (current.state !== "inactive") current.stop();
-      } else if (e.data.size) chunks.push(e.data);
-    };
-    current.onerror = () => {
-      notify("L’enregistrement s’est interrompu. Réessaie.");
-    };
-    current.onstop = () => {
-      clearTimeout(recordTimer);
-      stream?.getTracks().forEach((t) => t.stop());
-      recorder = undefined;
-      stream = undefined;
+  const active = () =>
+    generation === recordGeneration && state.session === session;
+  const current = new MicrophoneCapture({
+    ready() {
+      if (!active()) {
+        current.cancel();
+        return;
+      }
+      voice.listening = true;
+      voice.speaking = false;
+      voice.interim = "30 s maximum";
+      render();
+    },
+    limit() {
+      if (active())
+        notify("Limite de 30 secondes atteinte. Transcription en cours…");
+    },
+    error(error) {
+      if (!active()) return;
+      capture = undefined;
       voice.listening = false;
-      if (generation !== recordGeneration) {
-        render();
-        return;
-      }
-      if (tooLarge) {
-        notify(
-          "Enregistrement trop volumineux. Réessaie avec une phrase plus courte.",
-        );
-        render();
-        return;
-      }
+      notify(
+        error.name === "NotAllowedError"
+          ? "Microphone refusé. Autorise le micro dans les réglages du navigateur."
+          : error.message,
+      );
+      render();
+    },
+    audio(blob) {
+      if (!active()) return;
+      capture = undefined;
+      voice.listening = false;
       voice.processing = true;
       render();
       void (async () => {
-        const buffer = new Uint8Array(
-          await new Blob(chunks, { type: mime }).arrayBuffer(),
-        );
+        const buffer = new Uint8Array(await blob.arrayBuffer());
+        if (!active()) return;
         let binary = "";
         for (const byte of buffer) binary += String.fromCharCode(byte);
         const result = await request<{ text: string }>(
           "/voice/transcribe",
           "POST",
-          { audio: btoa(binary), mime: mime.split(";")[0] },
+          {
+            audio: btoa(binary),
+            mime: blob.type.split(";")[0],
+          },
         );
-        if (generation !== recordGeneration || state.session !== session)
-          return;
+        if (!active()) return;
         state.draft += (state.draft ? " " : "") + result.text;
         sessionStorage.setItem("nora-draft", state.draft);
         if (session)
           sessionStorage.setItem("nora-draft:" + session, state.draft);
         const input = document.querySelector<HTMLTextAreaElement>("#prompt");
-        if (input) input.value = state.draft;
+        if (input) {
+          input.value = state.draft;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
         notify(
           "Dictée ajoutée au brouillon. Tu peux la corriger puis l’envoyer.",
         );
       })()
         .catch((e) => {
-          if (generation === recordGeneration) notify((e as Error).message);
+          if (active()) notify((e as Error).message);
         })
         .finally(() => {
-          if (generation === recordGeneration) {
+          if (active()) {
             voice.processing = false;
             render();
           }
         });
-    };
-    current.start(1000);
-    voice.listening = true;
-    voice.interim = "";
-    render();
-    recordTimer = setTimeout(() => {
-      if (current.state !== "inactive") current.stop();
-    }, 30000);
-  } catch (e) {
-    stream?.getTracks().forEach((t) => t.stop());
-    stream = undefined;
-    voice.listening = false;
-    notify(
-      (e as Error).name === "NotAllowedError"
-        ? "Microphone refusé. Autorise le micro dans les réglages du navigateur."
-        : (e as Error).message,
-    );
-    render();
-  }
+    },
+  });
+  capture = current;
+  await current.start();
 }
 export async function toggleVoice(render: () => void) {
   if (voice.processing || voice.opening) return;
-  if (recorder?.state === "recording") {
-    recorder.stop();
+  if (capture && voice.listening) {
+    capture.stop();
     return;
   }
   if (
@@ -168,7 +136,7 @@ export async function toggleVoice(render: () => void) {
     navigator.mediaDevices &&
     typeof MediaRecorder !== "undefined"
   ) {
-    const generation = recordGeneration;
+    const generation = ++recordGeneration;
     voice.opening = true;
     render();
     try {
@@ -181,12 +149,14 @@ export async function toggleVoice(render: () => void) {
       )
         return;
       if (service.available) {
-        await recordVoice(render);
+        await recordVoice(render, generation);
         return;
       }
     } finally {
-      voice.opening = false;
-      render();
+      if (generation === recordGeneration) {
+        voice.opening = false;
+        render();
+      }
     }
   }
 
@@ -271,11 +241,8 @@ export async function toggleVoice(render: () => void) {
 }
 export function stopVoice() {
   recordGeneration++;
-  clearTimeout(recordTimer);
-  if (recorder && recorder.state !== "inactive") recorder.stop();
-  stream?.getTracks().forEach((t) => t.stop());
-  stream = undefined;
-  recorder = undefined;
+  capture?.cancel();
+  capture = undefined;
   voice.processing = false;
   voice.opening = false;
   recognition?.abort();

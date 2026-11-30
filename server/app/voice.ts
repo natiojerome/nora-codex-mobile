@@ -16,7 +16,8 @@ async function main() {
     throw Error("Private voice runtime required");
   const voice = new LocalWhisper(
     process.env.NORA_WHISPER_BIN ?? "/opt/nora/voice/bin/whisper-cli",
-    process.env.NORA_WHISPER_MODEL ?? "/opt/nora/voice/models/ggml-base.bin",
+    process.env.NORA_WHISPER_MODEL ??
+      "/opt/nora/voice/models/ggml-small-q5_1.bin",
   );
   if (!(await voice.status()).available) throw Error("Voice assets missing");
   const app = buildVoice(voice);

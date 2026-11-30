@@ -1,9 +1,40 @@
 import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
+import { LocalWhisper } from "../../dist/server/modules/voice/local.js";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
 import { sessionFixture } from "./session-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+const realVoice = process.argv.includes("--real-voice");
+const voiceFolder = realVoice
+  ? await mkdtemp(path.join(os.tmpdir(), "nora-browser-voice-"))
+  : undefined;
+const microphoneFile = voiceFolder && path.join(voiceFolder, "microphone.wav");
+if (microphoneFile)
+  execFileSync("ffmpeg", [
+    "-v",
+    "error",
+    "-i",
+    "tests/fixtures/voice/minds14-fr-2.wav",
+    "-af",
+    "apad",
+    "-t",
+    "30",
+    "-ar",
+    "48000",
+    "-ac",
+    "1",
+    microphoneFile,
+  ]);
+const transcriber = realVoice
+  ? new LocalWhisper(
+      "/opt/nora/voice/bin/whisper-cli",
+      "/opt/nora/voice/models/ggml-small-q5_1.bin",
+    )
+  : undefined;
 const dist = path.resolve("apps/web/dist");
 const server = createServer(async (req, res) => {
   try {
@@ -36,6 +67,9 @@ const browser = await chromium.launch({
   args: [
     "--use-fake-ui-for-media-stream",
     "--use-fake-device-for-media-stream",
+    ...(microphoneFile
+      ? ["--use-file-for-fake-audio-capture=" + microphoneFile]
+      : []),
   ],
 });
 const first = "10000000-0000-4000-8000-000000000001",
@@ -77,7 +111,8 @@ let delaySession = false;
 const report = {
   at: new Date().toISOString(),
   passed: false,
-  fixtureOnly: true,
+  fixtureOnly: !realVoice,
+  realVoice,
   modelCalls: 0,
   errors: [],
   checks: {},
@@ -303,6 +338,10 @@ try {
     if (p === "/ui/voice/transcribe") {
       voicePosts++;
       expect(req.postDataJSON().audio.length).toBeGreaterThan(100);
+      if (transcriber) {
+        const { audio, mime } = req.postDataJSON();
+        return send(await transcriber.transcribe(audio, mime));
+      }
       await new Promise((r) => setTimeout(r, 200));
       return send({ text: "Voici ma demande dictée." });
     }
@@ -385,16 +424,67 @@ try {
   expect(posts[1].engine.provider).toBe("openrouter");
   expect(posts[1].sessionId).toBe(second);
   report.checks.perConversationModelsAndFilters = true;
+  if (!realVoice) {
+    await page.evaluate(() => {
+      const original = navigator.mediaDevices.getUserMedia.bind(
+        navigator.mediaDevices,
+      );
+      let delayed = true;
+      navigator.mediaDevices.getUserMedia = (constraints) => {
+        if (!delayed) return original(constraints);
+        delayed = false;
+        return new Promise((resolve, reject) => {
+          window.releaseMicrophonePermission = () =>
+            original(constraints).then(resolve, reject);
+        });
+      };
+    });
+    await page.locator('[data-action="voice-toggle"]').click();
+    await page.waitForFunction(
+      () => typeof window.releaseMicrophonePermission === "function",
+    );
+    await page.evaluate((id) => {
+      location.hash = "/S021?session=" + id;
+    }, first);
+    await expect(page.locator(".engine-model-label")).toHaveText("large");
+    await page.evaluate((id) => {
+      location.hash = "/S021?session=" + id;
+    }, second);
+    await expect(page.locator(".engine-model-label")).toHaveText("free");
+    await page.locator('[data-action="voice-toggle"]').click();
+    await expect(
+      page.getByRole("button", { name: "Arrêter la dictée", exact: true }),
+    ).toBeEnabled();
+    await page.evaluate(() => window.releaseMicrophonePermission());
+    await page.waitForTimeout(200);
+    await expect(
+      page.getByRole("button", { name: "Arrêter la dictée", exact: true }),
+    ).toBeEnabled();
+    await page.evaluate((id) => {
+      location.hash = "/S021?session=" + id;
+    }, first);
+    await expect(page.locator(".engine-model-label")).toHaveText("large");
+    await page.evaluate((id) => {
+      location.hash = "/S021?session=" + id;
+    }, second);
+    await expect(page.locator(".engine-model-label")).toHaveText("free");
+    expect(voicePosts).toBe(0);
+    report.checks.lateMicrophonePermissionCannotReplaceNewCapture = true;
+  }
   await page.locator('[data-action="voice-toggle"]').click();
   await expect(
     page.getByRole("button", { name: "Arrêter la dictée" }),
   ).toBeVisible();
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(realVoice ? 16000 : 1200);
   await page.getByRole("button", { name: "Arrêter la dictée" }).click();
   await expect(page.locator("#prompt")).toHaveValue(
-    "Voici ma demande dictée.",
-    { timeout: 10000 },
+    realVoice
+      ? /chang(?:er|é) d.adresse.*quelques semaines.*démarches.*carte bancaire/is
+      : "Voici ma demande dictée.",
+    { timeout: realVoice ? 100000 : 10000 },
   );
+  if (realVoice)
+    report.voiceTranscript = await page.locator("#prompt").inputValue();
   expect(voicePosts).toBe(1);
   expect(posts.length).toBe(2);
   report.checks.microphoneCaptureAndDraft = true;
@@ -611,12 +701,15 @@ try {
   report.passed = true;
 } finally {
   await browser.close();
+  if (voiceFolder) await rm(voiceFolder, { recursive: true, force: true });
   await new Promise((r) => server.close(r));
   await mkdir("qualification/ui/onde-product/regression/conversations", {
     recursive: true,
   });
   await writeFile(
-    "qualification/ui/onde-product/regression/conversations/browser.json",
+    realVoice
+      ? "qualification/voice/browser-real.json"
+      : "qualification/ui/onde-product/regression/conversations/browser.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 }

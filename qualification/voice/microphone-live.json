@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-30T03:56:38.053Z",
+  "passed": true,
+  "deployed": true,
+  "humanPublicAudio": true,
+  "physicalMicrophone": false,
+  "llmCalls": 0,
+  "blockedWrites": 0,
+  "checks": {
+    "realMediaRecorder": true,
+    "authenticatedHttps": true,
+    "deployedWhisper": true,
+    "fullFrenchSentence": true,
+    "draftPreserved": true,
+    "compact320": true,
+    "noMissionOrConfigurationWrite": true,
+    "silenceRejectedWithoutHallucination": true
+  },
+  "transcriptionSeconds": 23.9,
+  "transcript": "Brouillon conserv\u00e9. Bonjour. J'avais chang\u00e9 d'adresse quelques semaines et je voulais savoir quelles \u00e9taient les d\u00e9marches \u00e0 faire par rapport \u00e0 ma carte bancaire s'il y avait quelque chose \u00e0 faire ou pas.",
+  "qaSessionRevoked": true
+}
