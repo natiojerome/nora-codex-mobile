@@ -1,10 +1,17 @@
+import {
+  openConversationProject,
+  searchConversationProjects,
+  selectConversationProject,
+  conversationProjectAction,
+  submitConversationProject,
+} from "./conversation-project.js";
 import { promptRouteIds } from "./route-paths.js";
 import { filterPrompts } from "./prompts.js";
 import {
   openExecutionRecovery,
   submitExecutionRecovery,
 } from "./execution-recovery.js";
-import { closeOverlay } from "./overlays.js";
+import { closeOverlay, overlayKind } from "./overlays.js";
 import {
   loadExecution,
   openExecution,
@@ -213,6 +220,11 @@ function renderPage() {
 }
 export function render() {
   renderPage();
+  if (overlayKind() === "conversation-project" && state.authenticated) {
+    syncNavigation();
+    syncComposer();
+    return;
+  }
   renderDataOverlay();
   renderMemoryDialog();
   if (route().id === "S152") renderPersonaEditor();
@@ -240,6 +252,17 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name === "new-chat" || name === "conversation-project") {
+    void openConversationProject(
+      name === "new-chat" ? "create" : "attach",
+    ).catch(error);
+    return;
+  }
+  if (name.startsWith("thread-project-")) {
+    void conversationProjectAction(name).catch(error);
+    return;
+  }
+
   if (name === "prompt-library-back") {
     backToPrompts();
     return;
@@ -326,10 +349,6 @@ document.addEventListener("click", (event) => {
     void modelAction(name, target, render).catch(error);
     return;
   }
-  if (name === "global-voice" || name === "global-attach") {
-    void startGlobal(name === "global-voice" ? "voice" : "attach").catch(error);
-    return;
-  }
   if (name === "voice-toggle") {
     void toggleVoice(render).catch(error);
     return;
@@ -365,44 +384,6 @@ document.addEventListener("keydown", (event) => {
     (event.target as HTMLElement).click();
   }
 });
-let openingGlobal = false;
-async function startGlobal(mode: "send" | "voice" | "attach") {
-  if (openingGlobal || state.pending) return;
-  if (mode === "send" && !state.globalDraft.trim()) return;
-  openingGlobal = true;
-  const originUrl = location.href;
-  const draft = state.globalDraft;
-  try {
-    const session = await createConversation(undefined, route().project);
-    if (location.href !== originUrl) {
-      await loadSessions();
-      notify("Conversation créée. Le brouillon global est conservé.");
-      return;
-    }
-    switchDraft(session.id);
-    state.draft = draft;
-    sessionStorage.setItem("nora-draft:" + session.id, state.draft);
-    state.selectedMission = undefined;
-    history.pushState(
-      { nora: true },
-      "",
-      href("S021", { session: session.id }),
-    );
-    await navigate();
-    if (state.session !== session.id || !["S021", "S122"].includes(route().id))
-      return;
-    if (state.globalDraft === draft) {
-      state.globalDraft = "";
-      sessionStorage.removeItem("nora-global-draft");
-    }
-    if (mode === "voice") await toggleVoice(render);
-    else if (mode === "attach") go("S115");
-    else await send(render);
-  } finally {
-    openingGlobal = false;
-  }
-}
-
 document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
@@ -447,8 +428,8 @@ document.addEventListener("submit", (event) => {
     void submitPersona(render).catch(error);
     return;
   }
-  if (form.id === "global-composer") {
-    void startGlobal("send").catch(error);
+  if (form.id === "conversation-project-form") {
+    void submitConversationProject(render).catch(error);
     return;
   }
   if (form.id === "composer") {
@@ -475,6 +456,14 @@ document.addEventListener("input", (event) => {
   }
   if (el.closest("#skill-package-form")) {
     skillEditorInput(el);
+    return;
+  }
+  if (el.id === "thread-project-search") {
+    searchConversationProjects(el.value);
+    return;
+  }
+  if (el.matches('#conversation-project-form [name="projectId"]')) {
+    selectConversationProject(el.value);
     return;
   }
   if (el.id === "prompt-search") {
@@ -530,6 +519,7 @@ let navigationGeneration = 0;
 let navigatingPrompt = false;
 let promptBackdropScroll: number | undefined;
 async function navigate() {
+  if (overlayKind() === "conversation-project") closeOverlay();
   const ticket = ++navigationGeneration;
   if (!catalog.length) return;
   const legacyMenu = route().id === "S006";
@@ -560,40 +550,28 @@ async function navigate() {
   await prepareDataRoute(r, render);
   if (ticket !== navigationGeneration) return;
   if (r.id === "S113") state.promptTab = "active";
+  if (r.id === "S122" && state.authenticated) {
+    history.replaceState({ nora: true }, "", href("S019", { session: "" }));
+    await navigate();
+    await openConversationProject("create");
+    return;
+  }
   const chat = ["S021", "S122"].includes(r.id);
   if (chat && state.authenticated) {
     let id = r.session;
-    if (r.id === "S122") {
-      id ??= crypto.randomUUID();
-      history.replaceState({ nora: true }, "", href("S122", { session: id }));
-      switchDraft(id);
-      conversations.loading = true;
-      render();
-      try {
-        await createConversation(id);
-      } catch (e) {
-        conversations.loading = false;
-        historyErrors.set(id, {
-          missing: false,
-          message: (e as Error).message,
-        });
-        error(e);
-        render();
-        return;
-      }
-    } else {
-      id ??= state.session ?? pendingSession() ?? lastConversation();
-      if (!id) {
-        await loadSessions();
-        id = conversations.items[0]?.id;
-      }
-      if (!id) {
-        id = crypto.randomUUID();
-        await createConversation(id);
-      }
-      if (isNewSession(id)) await createConversation(id);
-      switchDraft(id);
+    id ??= state.session ?? pendingSession() ?? lastConversation();
+    if (!id) {
+      await loadSessions();
+      id = conversations.items[0]?.id;
     }
+    if (!id) {
+      history.replaceState({ nora: true }, "", href("S019", { session: "" }));
+      await navigate();
+      await openConversationProject("create");
+      return;
+    }
+    if (isNewSession(id)) await createConversation(id);
+    switchDraft(id);
     if (ticket !== navigationGeneration) return;
     history.replaceState(
       { nora: true },

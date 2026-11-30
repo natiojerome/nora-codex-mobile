@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "verifiedProjectCreationAndUnknownRetrySameUuid": true,
+    "refreshDraftAndSendBoundToProject": true,
+    "unknownSendReconciledSameProjectWithoutDuplicate": true,
+    "resumeFromProjectAndCleanBrowser": true,
+    "mobileDesktopAndLongProjectName": true,
+    "projectComposerOnlyInConversation": true,
+    "chooseProjectBeforeCreationAndCancelWithoutWrite": true,
+    "associateExistingThreadWithErrorAndUnknownResponseRecovery": true,
+    "promptFromLibraryChoosesProjectBeforeCreatingAndNeverSends": true,
+    "deniedProjectDoesNotCreatePersonalFallback": true
+  },
+  "errors": []
+}

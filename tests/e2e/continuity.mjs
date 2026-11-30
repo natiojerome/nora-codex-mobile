@@ -175,6 +175,9 @@ try {
     .getByRole("button", { name: "Nouvelle conversation", exact: true })
     .last()
     .click();
+  await page
+    .getByRole("button", { name: "Créer la conversation", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/conversations\/[0-9a-f-]{36}/);
   const first = sessionInUrl(page.url());
   await page.reload();
@@ -249,6 +252,9 @@ try {
   await page.locator('#navigation-menu a[href^="/conversations"]').click();
   await page
     .getByRole("button", { name: "Nouvelle conversation", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Créer la conversation", exact: true })
     .click();
   await expect(page).toHaveURL(/\/conversations\/[0-9a-f-]{36}/);
   const second = sessionInUrl(page.url());

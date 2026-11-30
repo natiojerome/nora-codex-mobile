@@ -9,8 +9,6 @@ import {
   renameConversation,
   details,
   rememberConversation,
-  createConversation,
-  switchDraft,
   readSession,
 } from "./conversations.js";
 import { resetData } from "./remote-data.js";
@@ -19,7 +17,7 @@ import { loadEngine, resetEngine } from "./engine-setup.js";
 import { resetAccountFlow, sessionState } from "./account.js";
 import { request, ApiError, type Mission, type Page } from "./api.js";
 import { state, type Capabilities, type Event } from "./state.js";
-import { go, route, closePrompts, backToPrompts } from "./router.js";
+import { go, route, backToPrompts } from "./router.js";
 import {
   preferences,
   title,
@@ -334,25 +332,6 @@ export async function perform(
         "<p>Ouvre ton lien personnel d’accès dans ce navigateur. La page de connexion ne donne pas accès aux données privées.</p><p>Le lien est temporaire et à usage unique. Une session ouverte reste privée.</p>",
       );
       return;
-    case "new-chat":
-      stopVoice();
-      const openingFrom = location.href;
-      const nextThread = await createConversation(
-        undefined,
-        route().project ??
-          (["S021", "S122"].includes(route().id) && state.session
-            ? details.get(state.session)?.project?.id
-            : undefined),
-      );
-      if (location.href !== openingFrom) {
-        await loadSessions();
-        notify("Conversation créée. Ta navigation est conservée.");
-        return;
-      }
-      state.selectedMission = undefined;
-      switchDraft(nextThread.id);
-      go("S021", { session: nextThread.id });
-      return;
     case "refresh":
       await refresh();
       notify("État actualisé.");
@@ -502,7 +481,7 @@ export async function perform(
             (state.globalDraft ? state.globalDraft + "\n\n" : "") + p.body;
           sessionStorage.setItem("nora-global-draft", state.globalDraft);
           closePanel();
-          closePrompts();
+          go("S122", { session: "" });
         } else {
           state.draft = (state.draft ? state.draft + "\n\n" : "") + p.body;
           sessionStorage.setItem("nora-draft", state.draft);

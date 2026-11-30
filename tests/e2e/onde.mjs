@@ -461,14 +461,9 @@ try {
     }
   }
   await page.goto(origin + "/#/S003");
-  await expect(page.locator("#global-prompt")).toBeVisible();
-  await page.locator("#global-prompt").fill("Demande globale");
-  await page
-    .getByRole("button", { name: "Prompts rapides", exact: true })
-    .click();
-  await expect(page.locator(".quick-prompt")).toHaveCount(1);
-  await page.locator(".quick-prompt").click();
-  await expect(page.locator("#global-prompt")).toHaveValue(/Demande globale/);
+  await expect(
+    page.locator("#global-prompt,.assistant-shortcut,#global-composer"),
+  ).toHaveCount(0);
   expect(posts.length).toBe(0);
   expect(puts.length).toBe(0);
   const auditFolder = "qualification/ui/execution-navigation";
@@ -710,7 +705,9 @@ try {
     "Brouillon avant gestion des prompts",
   );
   await page.goto(origin + "/");
-  await page.locator("#global-prompt").fill("Brouillon global");
+  await expect(page.locator("#global-prompt,.assistant-shortcut")).toHaveCount(
+    0,
+  );
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.locator('#navigation-menu a[href^="/prompts"]').click();
   await expect(
@@ -741,13 +738,8 @@ try {
     .click();
   await expect(page.locator("#prompt-search")).toHaveValue("Faire le point");
   await page.screenshot({ path: readableFolder + "/library-320.png" });
-  await page
-    .locator('.prompt-item:visible [data-action="insert-prompt"]')
-    .click();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(page).toHaveURL(origin + "/");
-  await expect(page.locator("#global-prompt")).toHaveValue(
-    "Brouillon global\n\nPrompt modifié depuis la bibliothèque modale.",
-  );
   expect(puts.length).toBe(0);
   expect(posts.length).toBe(0);
   await page.goto(origin + "/reglages");
@@ -841,7 +833,7 @@ try {
     promptsModalRequiresAuthentication: true,
     largeTextAndScopedPromptCrud: true,
     promptsModalKeepsBackdropScrollAndDrafts: true,
-    globalPromptInsertCreatesNoConversation: true,
+    promptLibraryWithoutGlobalComposer: true,
     uncertainExecutionClosedWithoutAnotherRun: true,
     executionGlobalAndConversationInheritance: true,
     contextualBackAndDirectReload: true,
@@ -852,7 +844,7 @@ try {
     fixedHeaderAndMenuFocus: true,
     attachmentsOverlayAndSessionRetained: true,
     connectedRoutesResponsive: true,
-    globalPromptDoesNotCreateConversation: true,
+    nonConversationPagesHaveNoComposer: true,
   };
   expect(report.errors).toEqual([]);
   report.passed = true;

@@ -629,47 +629,16 @@ try {
     path: "qualification/ui/onde-product/regression/aurore/characters-390.png",
   });
   report.checks.twelveApprovedAvatars = true;
-  await page.goto(origin + "/#/S003");
-  await expect(page.locator("#global-prompt")).toBeVisible();
-  await page.locator("#global-prompt").fill("Demande globale indépendante");
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#global-prompt")).toHaveValue(
-    "Demande globale indépendante",
-  );
-  const previousPosts = posts.length;
-  await page.locator('#global-composer [type="submit"]').click();
-  await expect.poll(() => posts.length).toBe(previousPosts + 1);
-  const globalId = posts.at(-1).sessionId;
-  expect(globalId).not.toBe(first);
-  expect(globalId).not.toBe(second);
-  expect(posts.at(-1).displayPrompt).toBe("Demande globale indépendante");
-  await expect(page).toHaveURL(new RegExp(globalId));
-  await page.goto(origin + "/#/S021?session=" + first);
-  await expect(page.locator("#prompt")).toHaveValue(
-    "Brouillon du fil à conserver",
-  );
-  await expect(page.locator(".engine-model-label")).toHaveText("large");
-  report.checks.globalComposerCreatesDurableIsolatedThread = true;
-
-  delaySession = true;
-  await page.goto(origin + "/#/S003");
-  await page
-    .locator("#global-prompt")
-    .fill("Brouillon pendant changement de page");
-  const beforeAbandonedSend = posts.length;
-  await page.locator('#global-composer [type="submit"]').click();
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await page.locator('#navigation-menu a[href^="/agents"]').click();
-  await expect(page.locator(".character-grid")).toBeVisible();
-  await page.waitForTimeout(1400);
-  await expect(page).toHaveURL(/\/agents/);
-  await expect(page.locator("#global-prompt")).toHaveValue(
-    "Brouillon pendant changement de page",
-  );
-  expect(posts.length).toBe(beforeAbandonedSend);
-  report.checks.globalOpeningCannotStealNavigationOrDraft = true;
-
+  for (const url of ["/", "/agents", "/reglages", "/conversations"]) {
+    await page.goto(origin + url);
+    await expect(page.locator(".app-head")).toBeVisible();
+    await expect(
+      page.locator(
+        "#global-prompt,#global-composer,.assistant-shortcut,#composer",
+      ),
+    ).toHaveCount(0);
+  }
+  report.checks.noComposerOutsideConversation = true;
   expect(report.errors).toEqual([]);
   report.passed = true;
 } finally {

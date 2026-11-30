@@ -72,14 +72,19 @@ export class Missions {
   session(id: string) {
     return this.store.session(id);
   }
-  updateSession(
+  async updateSession(
     id: string,
     patch: {
       policy?: ExecutionPolicy | null;
+      binding?: {
+        workspace: string;
+        project: import("../contracts/project-workspaces.js").ProjectContext;
+      };
       title?: string;
       engine?: import("../contracts/mission.js").EngineSelection;
     },
   ) {
+    if (patch.binding) await this.workspaces.resolve(patch.binding.workspace);
     if (patch.policy)
       validateExecutionPolicy(patch.policy, this.limits, this.engine);
     return this.store.updateSession(id, patch);

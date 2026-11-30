@@ -27,6 +27,10 @@ export interface MissionStore {
       title?: string;
       engine?: EngineSelection;
       policy?: ExecutionPolicy | null;
+      binding?: {
+        workspace: string;
+        project: import("./project-workspaces.js").ProjectContext;
+      };
     },
   ): Promise<Conversation>;
   submit(

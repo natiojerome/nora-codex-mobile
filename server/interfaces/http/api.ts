@@ -204,6 +204,16 @@ export function buildApi(
   app.patch("/v1/sessions/:id", (req) => {
     const b = z
       .strictObject({
+        binding: z
+          .strictObject({
+            workspace: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/),
+            project: z.strictObject({
+              id,
+              accountId: id,
+              name: z.string().trim().min(1).max(200),
+            }),
+          })
+          .optional(),
         policy: executionPolicySchema.nullable().optional(),
         title: z.string().trim().min(1).max(120).optional(),
         engine: engineSchema.optional(),
@@ -211,6 +221,7 @@ export function buildApi(
       .refine((v) => Object.keys(v).length > 0)
       .parse(req.body);
     return missions.updateSession(z.object({ id }).parse(req.params).id, {
+      ...(b.binding ? { binding: b.binding } : {}),
       ...(b.title !== undefined ? { title: b.title } : {}),
       ...(b.policy !== undefined ? { policy: b.policy } : {}),
       ...(b.engine ? { engine: b.engine } : {}),

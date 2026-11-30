@@ -536,6 +536,19 @@ export function buildBrowser(options: {
       res,
     ),
   );
+  app.post("/ui/sessions/:id/project", async (req, res) => {
+    const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
+    const { projectId } = z
+      .strictObject({ projectId: z.string().uuid() })
+      .parse(req.body);
+    const binding = await projectConversation(
+      projectId,
+      accounts?.state().account?.id,
+      options.remoteData,
+      options.projectWorkspaces,
+    );
+    return upstream("PATCH", "/v1/sessions/" + id, { binding }, undefined, res);
+  });
   app.patch("/ui/sessions/:id", async (req, res) => {
     const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
     const body = z

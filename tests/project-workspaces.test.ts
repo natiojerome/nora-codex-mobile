@@ -132,6 +132,10 @@ test("Project browser through Unix broker: owner/origin checks, verified MCP ide
     upstreamCalls++;
     return { id: (req.params as { id: string }).id, ...(req.body as object) };
   });
+  api.patch("/v1/sessions/:id", async (req) => ({
+    id: (req.params as { id: string }).id,
+    ...(req.body as object),
+  }));
   await api.listen({ host: "127.0.0.1", port: 0 });
   const app = buildBrowser({
     origin: "https://dev.natio.re",
@@ -230,6 +234,32 @@ test("Project browser through Unix broker: owner/origin checks, verified MCP ide
       await readFile(path.join(root, value.workspace, "AGENTS.md"), "utf8"),
       /Useful goal/,
     );
+    const attach = (payload: object, h: Record<string, string> = headers) =>
+      app.inject({
+        method: "POST",
+        url: "/ui/sessions/" + id + "/project",
+        headers: h,
+        payload,
+      });
+    assert.equal((await attach({ projectId }, {})).statusCode, 403);
+    assert.equal(
+      (await attach({ projectId }, { origin: headers.origin })).statusCode,
+      401,
+    );
+    assert.equal(
+      (await attach({ projectId, workspace: "demo" })).statusCode,
+      400,
+    );
+    mode = "denied";
+    assert.equal((await attach({ projectId })).statusCode, 404);
+    mode = "ok";
+    const associated = await attach({ projectId });
+    assert.equal(associated.statusCode, 200);
+    assert.deepEqual(associated.json().binding, {
+      workspace: value.workspace,
+      project: value.project,
+    });
+    prepares--; // Exclude the separately tested association prepare from legacy creation assertions.
     mode = "long";
     assert.equal((await put({ projectId })).json().workspace, value.workspace);
     assert.equal(prepares, 2);

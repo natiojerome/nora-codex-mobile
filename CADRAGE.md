@@ -469,3 +469,12 @@ retour au contexte d’origine. Textes agrandis, corps des bulles sur toute la l
 sous l’avatar, métadonnées sans scroll et tokens abrégés k/m. CRUD, portée,
 brouillons, liens directs et géométrie mobile/tablette/desktop testés. Assets seuls,
 aucun changement des permissions ni du fonctionnement vocal.
+
+### 30 novembre — composition compacte et projet d’une conversation
+Polices/contraste conservés ; commandes du header uniformes, icônes carrées et
+libellés courts, métadonnées sur une ligne sans scroll (modèle long en ellipse).
+Composeur limité au fil ; nouvelle conversation en modal avec choix personnel ou
+projet. Un fil personnel peut ensuite être associé à un projet depuis ses options.
+Historique/brouillon conservés, aucun déplacement de fichiers. Association atomique
+refusée pendant un run ou si le fil est déjà lié ailleurs ; reprise native avec
+historique borné dans le workspace cible, anciennes missions inchangées.

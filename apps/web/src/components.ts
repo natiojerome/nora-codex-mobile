@@ -20,14 +20,14 @@ import { route, href } from "./router.js";
 import type { Screen } from "./catalog.js";
 export const busy = (m: Mission) => ["queued", "running"].includes(m.status);
 export const action = (id: string, label: string, ico = "", type = "soft") =>
-  `<button class="button ${type}" data-action="${id}">${ico ? icon(ico, 18) : ""}${esc(label)}</button>`;
+  `<button class="button ${type}" data-action="${id}" title="${esc(label)}">${ico ? icon(ico, 18) : ""}<span class="action-label">${esc(label)}</span></button>`;
 export const link = (
   id: string,
   label: string,
   ico = "file",
   params: Record<string, string | undefined> = {},
 ) =>
-  `<a class="route-row" href="${href(id, params)}"><span class="rowicon">${icon(ico, 20)}</span><span>${esc(label)}</span>${icon("chevron", 16)}</a>`;
+  `<a class="route-row" href="${href(id, params)}"><span class="rowicon">${icon(ico, 20)}</span><span title="${esc(label)}">${esc(label)}</span>${icon("chevron", 16)}</a>`;
 export const note = (text: string) =>
   `<div class="callout">${icon("info", 18)}<span>${esc(text)}</span></div>`;
 export const empty = (heading: string, text: string) =>
@@ -213,30 +213,10 @@ export function frame(
     }
     body = template.innerHTML;
   }
-  const global = !locked && state.engine?.ready === true && !chat;
-  const compactAssistant =
-    global &&
-    [
-      "S079",
-      "S083",
-      "S085",
-      "S089",
-      "S055",
-      "S061",
-      "S109",
-      "S110",
-      "S111",
-      "S112",
-      "S113",
-      "S151",
-      "S152",
-      "S153",
-    ].includes(meta.id);
-  const assistantShortcut = `<footer class="footer assistant-shortcut"><button type="button" data-action="global-voice">${icon("mic", 20)}<span>Parler à Nora</span></button><a href="${href("S003")}" aria-label="Écrire à Nora">${icon("pen", 18)}<span>Écrire</span></a></footer>`;
   const extra = chat
-    ? `<div class="conversation-controls"><button class="execution-indicator" aria-haspopup="dialog" data-action="execution-conversation" aria-label="Mode d’exécution : ${esc(executionLabel())}" title="${esc(executionLabel())}">${executionIcon()}</button><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 16)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 16)}</button></div>`
+    ? `<div class="conversation-controls"><button class="iconbutton execution-indicator" aria-haspopup="dialog" data-action="execution-conversation" aria-label="Mode d’exécution : ${esc(executionLabel())}" title="${esc(executionLabel())}">${executionIcon()}</button><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 20)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 20)}</button></div>`
     : "";
-  return `<div class="runtime-shell">${desktopNavigation()}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : compactAssistant ? assistantShortcut : global ? composer(true) : (options.footer ?? "")}${fab}</main>${chat && !locked ? desktopContext() : ""}</div>`;
+  return `<div class="runtime-shell">${desktopNavigation()}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${fab}</main>${chat && !locked ? desktopContext() : ""}</div>`;
 }
 export function input(
   name: string,

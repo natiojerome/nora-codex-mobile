@@ -57,7 +57,9 @@ const profile = {
 };
 let loseCreation = true,
   deny = false,
-  loseSend = false;
+  loseSend = false,
+  refuseAssociation = false,
+  loseAssociation = false;
 async function backend(r) {
   const req = r.request(),
     u = new URL(req.url()),
@@ -108,6 +110,20 @@ async function backend(r) {
     );
     return send({ items, nextAfter: null });
   }
+  if (p.endsWith("/project") && p.startsWith("/ui/sessions/")) {
+    if (refuseAssociation) return send({ error: { code: "CONFLICT" } }, 409);
+    const id = p.split("/").at(-2);
+    const thread = threads.get(id);
+    Object.assign(thread, {
+      workspace,
+      project: { id: project.id, accountId: owner, name: project.name },
+    });
+    if (loseAssociation) {
+      loseAssociation = false;
+      return send({ error: { code: "UNAVAILABLE" } }, 503);
+    }
+    return send(thread);
+  }
   if (p.startsWith("/ui/sessions/")) {
     const id = p.split("/").at(-1);
     if (method === "PUT") {
@@ -137,7 +153,17 @@ async function backend(r) {
     if (method === "PATCH") Object.assign(threads.get(id), req.postDataJSON());
     return send(threads.get(id));
   }
-  if (p === "/ui/projects") return send({ items: [project], nextCursor: null });
+  if (p === "/ui/projects")
+    return send({
+      items:
+        !u.searchParams.get("query") ||
+        project.name
+          .toLowerCase()
+          .includes(u.searchParams.get("query").toLowerCase())
+          ? [project]
+          : [],
+      nextCursor: null,
+    });
   if (p.startsWith("/ui/projects/"))
     return send({ project, items: [], statistics: [], nextCursor: null });
   if (p === "/ui/missions" && method === "GET")
@@ -169,7 +195,9 @@ async function backend(r) {
       threads.get(input.sessionId).title = input.displayPrompt ?? input.prompt;
     }
     if (loseSend) {
-      loseSend = false;
+      ((loseSend = false),
+        (refuseAssociation = false),
+        (loseAssociation = false));
       return send({ error: { code: "UNAVAILABLE" } }, 503);
     }
     return send(value, 201);
@@ -291,19 +319,170 @@ try {
   }
   report.checks.mobileDesktopAndLongProjectName = true;
   await page.goto(projectUrl);
-  await page.locator("#global-prompt").fill("Autre demande du projet");
+  await expect(
+    page.locator("#global-prompt,#composer,.assistant-shortcut"),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", {
+      name: "Nouvelle conversation dans ce projet",
+      exact: true,
+    })
+    .click();
+  await expect(page.locator("#prompt")).toBeVisible();
+  await page.locator("#prompt").fill("Autre demande du projet");
   await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(page.locator(".bubble.nora").first()).toBeVisible();
   expect(posts.at(-1).workspace).toBe(workspace);
-  expect(posts.at(-1).sessionId).not.toBe(firstId);
   expect(threads.size).toBe(2);
-  report.checks.projectGlobalComposerKeepsScope = true;
+  report.checks.projectComposerOnlyInConversation = true;
+  const compactFolder = "qualification/ui/compact-project";
+  await mkdir(compactFolder, { recursive: true });
+  await page.goto(origin + "/conversations");
+  const beforeChoice = threads.size;
+  await page
+    .getByRole("button", { name: "Nouvelle conversation", exact: true })
+    .click();
+  await expect(page.locator("#conversation-project-form")).toBeVisible();
+  expect(threads.size).toBe(beforeChoice);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: width < 768 ? 568 : 900 });
+    await expect(
+      page.getByRole("button", { name: "Créer la conversation", exact: true }),
+    ).toBeVisible();
+    expect(
+      await page
+        .locator("#settings .overlay-body")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+    const choices = await page
+      .locator(".thread-project-choice")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => ({
+          left: n.getBoundingClientRect().left,
+          right: n.getBoundingClientRect().right,
+        })),
+      );
+    for (const choice of choices) {
+      expect(choice.left).toBeGreaterThanOrEqual(16);
+      expect(choice.right).toBeLessThanOrEqual(width - 16);
+    }
+    await page.screenshot({ path: compactFolder + "/new-" + width + ".png" });
+  }
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  expect(threads.size).toBe(beforeChoice);
+  await page
+    .getByRole("button", { name: "Nouvelle conversation", exact: true })
+    .click();
+  await page
+    .locator('#conversation-project-form input[value="' + project.id + '"]')
+    .check();
+  await page
+    .getByRole("button", { name: "Créer la conversation", exact: true })
+    .click();
+  await expect(page.locator("#prompt")).toBeVisible();
+  const chosenId = new URL(page.url()).pathname.split("/").at(-1);
+  expect(threads.get(chosenId).project.id).toBe(project.id);
+  report.checks.chooseProjectBeforeCreationAndCancelWithoutWrite = true;
   await page.goto(origin + "/");
-  await page.locator("#global-prompt").fill("Question personnelle");
-  await page.getByRole("button", { name: "Envoyer", exact: true }).click();
-  await expect(page.locator(".bubble.nora").first()).toBeVisible();
-  expect(posts.at(-1).workspace).toBe("demo");
-  report.checks.personalComposerDoesNotInheritLastProject = true;
+  await page
+    .getByRole("button", { name: "Nouvelle conversation", exact: true })
+    .click();
+  await page.locator('#conversation-project-form input[value=""]').check();
+  await page
+    .getByRole("button", { name: "Créer la conversation", exact: true })
+    .click();
+  await expect(page.locator("#prompt")).toBeVisible();
+  const personalId = new URL(page.url()).pathname.split("/").at(-1);
+  expect(threads.get(personalId).project).toBeNull();
+  await page.locator("#prompt").fill("Brouillon conservé après association");
+  await page
+    .getByRole("button", { name: "Réglages de la conversation", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Associer à un projet", exact: true })
+    .click();
+  await page
+    .locator('#conversation-project-form input[value="' + project.id + '"]')
+    .check();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: width < 768 ? 568 : 900 });
+    await page.screenshot({
+      path: compactFolder + "/associate-" + width + ".png",
+    });
+  }
+  refuseAssociation = true;
+  await page
+    .getByRole("button", { name: "Associer au projet", exact: true })
+    .click();
+  await expect(page.locator('#settings [role="alert"]')).toContainText(
+    "Association impossible",
+  );
+  expect(threads.get(personalId).project).toBeNull();
+  refuseAssociation = false;
+  loseAssociation = true;
+  await page
+    .getByRole("button", { name: "Associer au projet", exact: true })
+    .click();
+  await expect(page.locator("#settings")).not.toBeVisible();
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon conservé après association",
+  );
+  await expect(page.locator(".context")).toContainText(project.name);
+  await page.reload();
+  await expect(page.locator(".context")).toContainText(project.name);
+  expect(threads.get(personalId).workspace).toBe(workspace);
+  report.checks.associateExistingThreadWithErrorAndUnknownResponseRecovery = true;
+  await page.goto(origin + "/");
+  const promptId = "70000000-0000-4000-8000-000000000077";
+  await page.evaluate(
+    (id) =>
+      localStorage.setItem(
+        "nora-station-v1:prompts",
+        JSON.stringify([
+          {
+            id,
+            name: "Résumer",
+            body: "Prompt placé dans le futur fil",
+            usage: "insert",
+            scope: "personal",
+            active: false,
+            updatedAt: new Date().toISOString(),
+          },
+        ]),
+      ),
+    promptId,
+  );
+  await page.goto(origin + "/prompts");
+  const beforePrompt = threads.size,
+    beforeSends = posts.length;
+  await page
+    .locator('[data-action="insert-prompt"][data-prompt="' + promptId + '"]')
+    .click();
+  await expect(page.locator("#conversation-project-form")).toBeVisible();
+  expect(threads.size).toBe(beforePrompt);
+  expect(posts.length).toBe(beforeSends);
+  await page.locator("#thread-project-search").fill("aucune-correspondance");
+  await expect(
+    page.getByText("Aucun projet trouvé.", { exact: true }),
+  ).toBeVisible();
+  await page.locator("#thread-project-search").fill("Nora");
+  await expect(
+    page
+      .locator('.thread-project-choice input[value="' + project.id + '"]')
+      .locator(".."),
+  ).toBeVisible();
+  await page
+    .locator('.thread-project-choice input[value="' + project.id + '"]')
+    .check();
+  await page
+    .getByRole("button", { name: "Créer la conversation", exact: true })
+    .click();
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Prompt placé dans le futur fil",
+  );
+  expect(posts.length).toBe(beforeSends);
+  report.checks.promptFromLibraryChoosesProjectBeforeCreatingAndNeverSends = true;
+  const countBeforeDenied = threads.size;
   deny = true;
   await page.goto(projectUrl);
   await page
@@ -315,7 +494,7 @@ try {
   await expect(page.locator(".account-error").first()).toContainText(
     "inaccessible",
   );
-  expect(threads.size).toBe(3);
+  expect(threads.size).toBe(countBeforeDenied);
   report.checks.deniedProjectDoesNotCreatePersonalFallback = true;
   expect(report.errors).toEqual([]);
   report.passed = true;

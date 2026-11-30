@@ -82,8 +82,48 @@ export class PostgresSessions {
       title?: string;
       engine?: EngineSelection;
       policy?: ExecutionPolicy | null;
+      binding?: {
+        workspace: string;
+        project: import("../../../contracts/project-workspaces.js").ProjectContext;
+      };
     },
   ) {
+    if (patch.binding)
+      return transaction(this.pool, async (db) => {
+        const { rows } = await db.query(
+          "SELECT * FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+          [id],
+        );
+        const current = rows[0];
+        if (!current)
+          throw new DomainError("NOT_FOUND", "Conversation introuvable.");
+        const { workspace, project } = patch.binding!;
+        if (
+          current.project?.id === project.id &&
+          current.project?.accountId === project.accountId &&
+          current.workspace === workspace
+        )
+          return row(current);
+        if (current.project)
+          throw new DomainError(
+            "CONFLICT",
+            "Cette conversation appartient déjà à un projet.",
+          );
+        const active = await db.query(
+          "SELECT 1 FROM nora_runtime.missions WHERE session_id=$1 AND status IN ('queued','running','needs_reconciliation') LIMIT 1",
+          [id],
+        );
+        if (active.rowCount)
+          throw new DomainError(
+            "CONFLICT",
+            "Termine ou vérifie la demande en cours avant d’associer ce fil.",
+          );
+        const saved = await db.query(
+          "UPDATE nora_runtime.sessions SET workspace=$2,project=$3::jsonb,checkpoint=CASE WHEN checkpoint IS NULL THEN NULL ELSE checkpoint || '{\"recoveryPending\":true}'::jsonb END,updated_at=now() WHERE id=$1 RETURNING *",
+          [id, workspace, JSON.stringify(project)],
+        );
+        return row(saved.rows[0]);
+      });
     const { rows } = await this.pool.query(
       "UPDATE nora_runtime.sessions SET title=COALESCE($2,title),engine=COALESCE($3::jsonb,engine),policy=CASE WHEN $4 THEN $5 ELSE policy END,updated_at=now() WHERE id=$1 RETURNING *",
       [

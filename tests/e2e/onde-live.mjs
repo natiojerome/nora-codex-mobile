@@ -428,21 +428,16 @@ try {
       { prompt },
     );
     report.routeAudit = [];
-    report.routeAuditExcluded = [
-      {
-        id: "S122",
-        reason:
-          "Crée un fil au serveur ; couvert par les fixtures de navigation, sans écriture de qualification réelle.",
-      },
-    ];
+    report.routeAuditExcluded = [];
     for (const [id, template] of Object.entries(paths)) {
-      if (id === "S122") continue;
       const path = template
         .replace(":session", proof.sessionId)
         .replace(":project", project?.id ?? "selection")
         .replace(":mission", firstMission?.id ?? "selection")
         .replace(":prompt", prompt);
       await page.goto(origin + path);
+      if (id === "S122")
+        await expect(page.locator("#conversation-project-form")).toBeVisible();
       await expect(page.locator(".app-head")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const row = { id, formats: [] };
@@ -485,12 +480,16 @@ try {
             controlsOverflow: overflow,
           };
         });
+        if (!["S021", "S115", "S116", "S121", "S128"].includes(id))
+          await expect(
+            page.locator("#composer,#global-composer,.assistant-shortcut"),
+          ).toHaveCount(0);
         expect(geometry.pageFits).toBe(true);
         expect(geometry.controlsOverflow).toEqual([]);
         row.formats.push({ width, height, ...geometry });
         if (
           (width === 390 || width === 1440) &&
-          ["S079", "S109", "S055", "S061", "S151", "S152"].includes(id)
+          ["S079", "S109", "S055", "S061", "S151", "S152", "S122"].includes(id)
         )
           await page.screenshot({
             path: auditFolder + "/live-" + id + "-" + width + ".png",
@@ -510,6 +509,28 @@ try {
     await page.screenshot({ path: auditFolder + "/live-global-mode-320.png" });
     await page.keyboard.press("Escape");
     await page.goto(origin + "/conversations/" + proof.sessionId);
+    await expect(page.locator(".execution-indicator")).toBeVisible();
+    const controls = await page
+      .locator(".conversation-controls .iconbutton")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => {
+          const b = n.getBoundingClientRect(),
+            svg = n.querySelector("svg").getBoundingClientRect();
+          return { w: b.width, h: b.height, sw: svg.width, sh: svg.height };
+        }),
+      );
+    expect(controls).toHaveLength(3);
+    for (const control of controls)
+      expect(control).toEqual({ w: 40, h: 40, sw: 20, sh: 20 });
+    const metadata = await page
+      .locator(".message-meta")
+      .first()
+      .evaluate((el) => ({
+        wrap: getComputedStyle(el).flexWrap,
+        fits: el.scrollWidth <= el.clientWidth + 1,
+      }));
+    expect(metadata).toEqual({ wrap: "nowrap", fits: true });
+    report.checks.compactConsistentHeaderAndSingleLineMetadata = true;
     await page.locator(".execution-indicator").click();
     await expect(page.locator("#execution-form input[type=radio]")).toHaveCount(
       4,

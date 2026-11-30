@@ -1,6 +1,10 @@
 import { icon as baseIcon, iconNames as baseNames } from "./icons.js";
 export { brand } from "./identity.js";
 const paths: Record<string, string> = {
+  settings:
+    "M9.5 2h5l.6 2.4 2.1 1.2 2.4-.7 2.5 4.2-1.8 1.7v2.4l1.8 1.7-2.5 4.2-2.4-.7-2.1 1.2-.6 2.4h-5l-.6-2.4-2.1-1.2-2.4.7-2.5-4.2 1.8-1.7v-2.4L1.9 9l2.5-4.2 2.4.7 2.1-1.2ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+  sliders: "M4 6h16M4 12h16M4 18h16M9 3v6M15 9v6M9 15v6",
+
   "folder-write": "M3 7V5h6l2 2h10v7M3 7v12h8m3-1 5-5 2 2-5 5h-2Z",
   eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
   bolt: "m13 2-9 12h7l-1 8 10-13h-7Z",

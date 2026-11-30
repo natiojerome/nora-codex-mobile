@@ -2248,14 +2248,7 @@ html[data-scale="large"] .field :is(input, textarea, select) {
   line-height: 1.5;
 }
 .execution-indicator {
-  width: 40px;
-  height: 40px;
-  display: inline-grid;
-  place-items: center;
-  padding: 8px;
   color: var(--accent);
-  border: 1px solid var(--line);
-  border-radius: 6px;
 }
 .execution-choices {
   border: 0;
@@ -2406,9 +2399,139 @@ html[data-scale="large"] .message-meta {
   white-space: pre-wrap;
 }
 
-.message-meta.long-model .message-model {
-  flex-basis: 100%;
-  order: 2;
-  padding-left: 0;
-  border-left: 0;
+/* Preserve readable type without letting controls or metadata reflow the chrome. */
+.conversation-controls .iconbutton {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+}
+.iconbutton > svg {
+  width: 20px;
+  height: 20px;
+  max-width: none;
+  flex-shrink: 0;
+}
+svg {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.message-meta {
+  flex-wrap: nowrap;
+  gap: 6px;
+  white-space: nowrap;
+}
+.message-meta > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  flex-shrink: 0;
+}
+.message-meta > span + span {
+  padding-left: 6px;
+}
+.message-meta .message-model {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.message-meta button {
+  flex: 0 0 32px;
+  margin-left: 0;
+}
+.navigation-grid a {
+  min-width: 0;
+}
+.navigation-grid a > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.navigation-grid a {
+  gap: 6px;
+}
+.navigation-account {
+  gap: 8px;
+}
+.navigation-account > a {
+  white-space: nowrap;
+}
+.route-row > span:nth-child(2) > strong,
+.route-row > .rowmain > strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.button {
+  min-width: 0;
+}
+.thread-project-choices {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.thread-project-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.thread-project-choice:has(:checked) {
+  border-color: var(--accent);
+  background: #edf6f2;
+}
+.thread-project-choice input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.thread-project-choice span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+}
+#conversation-project-form > .account-error {
+  margin-top: 16px;
+}
+#settings[data-overlay="conversation-project"] {
+  width: min(560px, calc(100% - 32px));
+}
+
+.button,
+.route-row {
+  overflow-wrap: normal;
+}
+.action-label,
+.route-row > span:nth-child(2):not(:has(strong)) {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.iconbutton > svg {
+  stroke-width: 1.7;
+}
+
+.thread-project-choices {
+  min-inline-size: 0;
+  min-width: 0;
+  width: 100%;
+}
+.thread-project-choice {
+  min-width: 0;
+  max-width: 100%;
+}
+.thread-project-choice span {
+  flex: 1;
 }

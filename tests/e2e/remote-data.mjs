@@ -424,6 +424,10 @@ try {
   await capture("shared-history");
   report.checks.sharedHistoryEscaped = true;
   await page.goto(origin + "/#/S122", { waitUntil: "networkidle" });
+  await page
+    .getByRole("button", { name: "Créer la conversation", exact: true })
+    .click();
+  await expect(page.locator("#prompt")).toBeVisible();
   const temporary = await page.evaluate(
     () => /^\/conversations\/([0-9a-f-]{36})/.exec(location.pathname)?.[1],
   );

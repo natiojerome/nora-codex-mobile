@@ -63,3 +63,9 @@ mode du fil en pictogramme, prompts en dialog, texte principal 16 px et métadon
 12 px minimum. Avatar dans l’en-tête uniquement ; corps/footer pleine largeur.
 Footer repliable sans scroll, modèle long sur ligne dédiée, tokens k/m. Les
 maquettes historiques ne constituent pas un fallback du produit.
+
+### Composition compacte et contexte projet
+La spec docs/specs/COMPACT-ET-PROJET-DU-FIL.md remplace le retour à la ligne des
+métadonnées par une ligne unique (modèle long en ellipse accessible). Icônes du
+header : 40 px, SVG 20 px. Composeur exclusivement dans une conversation ; choix
+projet/personnel en modal avant création, association ultérieure depuis les options.

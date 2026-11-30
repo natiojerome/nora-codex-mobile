@@ -80,6 +80,124 @@ test(
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
       await t.test(
+        "Personal conversation association: idempotence, running guards, checkpoint recovery and immutable history",
+        async () => {
+          await reset();
+          const id = randomUUID(),
+            project = {
+              id: randomUUID(),
+              accountId: randomUUID(),
+              name: "Project",
+            };
+          await service.createSession(id, "one", {
+            provider: "chatgpt",
+            model: "qa",
+            effort: null,
+          });
+          await service.updateSession(id, {
+            title: "Retained title",
+            policy: "read-only",
+          });
+          const old = await submit({ sessionId: id });
+          await assert.rejects(
+            () =>
+              service.updateSession(id, {
+                binding: { workspace: "two", project },
+              }),
+            /en cours/,
+          );
+          const claim = await store.claim("qa", 1, 30);
+          assert(claim);
+          await assert.rejects(
+            () =>
+              service.updateSession(id, {
+                binding: { workspace: "two", project },
+              }),
+            /en cours/,
+          );
+          await store.checkpoint(claim, {
+            threadId: "old-thread",
+            turnId: "old-turn",
+            provider: "chatgpt",
+          });
+          await store.finish(claim, {
+            status: "failed",
+            errorCode: "QA",
+          });
+          const results = await Promise.all(
+            Array.from({ length: 3 }, () =>
+              service.updateSession(id, {
+                binding: { workspace: "two", project },
+              }),
+            ),
+          );
+          assert(
+            results.every(
+              (r) => r.workspace === "two" && r.project?.id === project.id,
+            ),
+          );
+          assert.equal(results[0]!.title, "Retained title");
+          assert.equal(results[0]!.engine?.model, "qa");
+          assert.equal(results[0]!.policy, "read-only");
+          const cp = await admin.query(
+            "SELECT checkpoint FROM nora_runtime.sessions WHERE id=$1",
+            [id],
+          );
+          assert.equal(cp.rows[0].checkpoint.recoveryPending, true);
+          assert.equal(cp.rows[0].checkpoint.threadId, "old-thread");
+          assert.equal((await service.get(old.id)).workspace, "one");
+          const failed = await service.get(old.id);
+          await assert.rejects(
+            () =>
+              service.retry(
+                old.id,
+                failed.version,
+                randomUUID(),
+                "safe-replay",
+              ),
+            /associé/,
+          );
+          await assert.rejects(
+            () => service.submit(randomUUID(), { ...defaults, sessionId: id }),
+            /workspace/,
+          );
+          await assert.rejects(
+            () =>
+              service.updateSession(id, {
+                binding: {
+                  workspace: "three",
+                  project: { ...project, id: randomUUID() },
+                },
+              }),
+            /déjà/,
+          );
+          const next = await service.submit(randomUUID(), {
+            ...defaults,
+            workspace: "two",
+            sessionId: id,
+          });
+          assert.equal(next.workspace, "two");
+          const second = randomUUID();
+          await service.createSession(second, "one");
+          const choices = await Promise.allSettled([
+            service.updateSession(second, {
+              binding: { workspace: "two", project },
+            }),
+            service.updateSession(second, {
+              binding: {
+                workspace: "three",
+                project: { ...project, id: randomUUID() },
+              },
+            }),
+          ]);
+          assert.equal(
+            choices.filter((r) => r.status === "fulfilled").length,
+            1,
+          );
+          await reset();
+        },
+      );
+      await t.test(
         "Execution policy: server defaults, conversation overrides, provider independence and idempotent snapshots",
         async () => {
           assert.equal(await store.executionPolicy(), "read-only");

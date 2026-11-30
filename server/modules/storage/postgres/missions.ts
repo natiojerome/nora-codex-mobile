@@ -196,6 +196,16 @@ export class PostgresMissions {
         return load(db, id);
       }
       const m = await load(db, id, true);
+      const session = await db.query(
+        "SELECT workspace FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+        [m.sessionId],
+      );
+      if (session.rows[0]?.workspace !== m.workspace)
+        throw new DomainError(
+          "CONFLICT",
+          "Le fil a été associé à un projet. Envoie une nouvelle demande dans ce fil.",
+        );
+
       if (m.version !== version)
         throw new DomainError(
           "CONFLICT",

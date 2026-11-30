@@ -927,3 +927,26 @@ auto-revue : reviews/2026-11-30-lisibilite-prompts.md. Voix et permissions conse
 Contrôle HTTPS après publication : 36 routes sur quatre largeurs, assets servis
 identiques au build, zéro écriture métier/préférence ni appel modèle ; session QA
 révoquée. Déploiement statique atomique, sans redémarrage API/worker/voix.
+
+### 30 novembre — compacité et choix du projet
+Spec : [Composition et projet](specs/COMPACT-ET-PROJET-DU-FIL.md).
+Auto-revue : [30 novembre](reviews/2026-11-30-compact-projet.md).
+Conservation des polices/contraste, header homogène, footer de bulle sur une ligne,
+aucun composeur hors fil. Création avec choix projet/personnel et association d’un
+fil personnel. API propriétaire/origine, identité MCP vérifiée, workspace résolu
+côté serveur ; verrou de session, idempotence et refus des missions actives.
+Checkpoint marqué pour restauration bornée ; relance d’un ancien workspace refusée.
+Preuves du lot : qualification/ui/compact-project. Voix et modes inchangés.
+
+Validation : check/format/build réussis, 64 tests backend (1 groupe PostgreSQL
+sauté dans npm test), puis 19 tests PostgreSQL réellement exécutés en base isolée.
+Les 14 suites UI passent, puis Onde et Projet rejouées sur les derniers ajustements.
+Recherche du sélecteur et insertion d’un prompt vers un nouveau fil couvertes sans
+envoi ; captures à 320/390/768/1440. Débordement natif du fieldset corrigé par
+min-inline-size:0 et contrôlé par assertions géométriques, sans cacher le défaut.
+
+Publication vérifiée : API/gateway/assets déployés avec sauvegarde privée préalable,
+services sains. Audit HTTPS des 37 routes sur quatre formats, y compris création
+en modal sans écrire un fil. Icônes du header mesurées 40 × 40, SVG 20 × 20 et
+footer sans retour à la ligne. Assets identiques au build. Zéro écriture métier,
+préférence ou appel modèle pendant la qualification ; cookie QA révoqué.
