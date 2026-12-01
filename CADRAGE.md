@@ -4,8 +4,8 @@
 isolés, fournisseurs, conversations et sauvegarde MCP, file, projets, dictée native,
 skills, personnalités, mémoire et préférences serveur raccordés.
 Le [bilan actuel](docs/BILAN-2026-12-01.md) distingue les fonctions livrées de leurs
-limites. La délégation, le routage automatique et les automatisations restent à
-implémenter ; la voix continue et la parité complète Codex ne sont pas livrées.
+limites. La délégation durable et le routage par spécialiste sont raccordés ;
+les automatisations, la voix continue et la parité complète Codex restent à livrer.
 Les états datés des anciennes maquettes sont historiques.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 
@@ -592,3 +592,12 @@ déploiement et audit HTTPS37routes×4formats. Catalogue réel vérifié, QA ré
 les 10 conversations/44 messages existants restent identiques au MCP.
 Spec : docs/specs/DELEGATION-EQUIPE-DEV.md ; revue :
 docs/reviews/2026-12-01-equipe-delegation.md. Routage/budgets/télémétrie ensuite.
+
+## 1 décembre 2026 — routage et télémétrie
+
+Modèle hérité, explicite ou gratuit strict par spécialiste ; aucun fallback payant.
+Quotas fournis par Codex et dernier contexte transmis en overlay compact. Limites
+par profil en départs de runs API/jour UTC, réservations transactionnelles,
+tentatives lecture seule bornées et pauses fournisseur sur erreurs structurées.
+Ce compteur ne garantit pas un budget monétaire. Spec :
+docs/specs/ROUTAGE-QUOTAS-BUDGETS.md. Les routines et événements restent futurs.

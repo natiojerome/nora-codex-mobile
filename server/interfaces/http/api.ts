@@ -1,3 +1,4 @@
+import { registerRoutingLimits } from "./routing-limits.js";
 import { registerDevTeam } from "./dev-team.js";
 import { registerConversationImports } from "./conversation-imports.js";
 import { ImportFailure } from "../../contracts/conversation-import.js";
@@ -49,6 +50,7 @@ const hash = (value: string) => createHash("sha256").update(value).digest();
 export function buildApi(
   missions: Missions,
   options: {
+    routingLimits?: Parameters<typeof registerRoutingLimits>[1];
     team?: Parameters<typeof registerDevTeam>[1];
     delegation?: Pick<
       import("../../contracts/delegation.js").Delegation,
@@ -85,6 +87,8 @@ export function buildApi(
       const id = value === undefined ? undefined : z.uuid().parse(value);
       options.profileScope!.run(id, done);
     });
+  if (options.routingLimits && options.profileScope)
+    registerRoutingLimits(app, options.routingLimits, options.profileScope);
   if (options.team && options.profileScope)
     registerDevTeam(app, options.team, options.profileScope);
   if (options.delegation)

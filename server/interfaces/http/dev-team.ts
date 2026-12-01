@@ -32,6 +32,20 @@ export function registerDevTeam(
         enabled: z.boolean(),
         personality: z.string().trim().min(1).max(5000),
         skills: z.array(z.string().max(64)).max(12),
+        routing: z
+          .discriminatedUnion("mode", [
+            z.strictObject({ mode: z.literal("inherit") }),
+            z.strictObject({ mode: z.literal("free") }),
+            z.strictObject({
+              mode: z.literal("fixed"),
+              engine: z.strictObject({
+                provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+                model: z.string().regex(/^[A-Za-z0-9._:/-]{1,200}$/),
+                effort: z.string().max(30).nullable(),
+              }),
+            }),
+          ])
+          .optional(),
       })
       .parse(req.body);
     return team.write(owner(), id, expectedVersion, value);

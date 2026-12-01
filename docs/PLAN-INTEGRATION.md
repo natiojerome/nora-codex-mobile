@@ -11,13 +11,13 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
 |---|---|---|
 | Interface | Onde, 37 routes produit, overlays, mobile/desktop et URLs lisibles | Conserver ce socle, qualifier les nouveaux parcours sans maquettes de secours |
 | Comptes | Onboarding MCP/fournisseur, profils simultanés et accès privés | Administration/récupération d'accès à cadrer seulement si nécessaire |
-| Conversations | Fils, titres, modèle/mode par fil, historique, reprise, corbeille | Reprise MCP livrée ; délégation à construire |
+| Conversations | Fils, titres, modèle/mode par fil, historique, reprise, corbeille | Reprise MCP et délégation durable livrées |
 | Sauvegarde MCP | Automatique dès connexion et rattrapage des fils locaux, outbox/reçus, exactitude vérifiée | Snapshot borné et contrôle des changements livrés ; pas de fusion automatique |
 | Projets | CRUD MCP versionné, workspaces et fils associés | Pilotage/delegation ; clonage et adoption de dossiers à qualifier séparément |
 | Skills/personnalités | Catalogue/activation, création/import, portées et snapshots | Sélection/création automatique et dépendances qualifiées |
 | Mémoire | Gestion sourcée et outils lecture opt-in | Étendre les capacités utiles sans exposer le coffre au modèle |
 | File/permissions | PostgreSQL, baux, tentatives bornées, annulation/réconciliation, modes réels | Sous-runs comptabilisés, capacités/budgets par fournisseur et exécuteurs non LLM |
-| Modèles | ChatGPT, OpenAI API, OpenRouter, recherche/filtres/tarifs et choix par fil | Routage, budgets, quotas et politique de repli explicites |
+| Modèles | ChatGPT, OpenAI API, OpenRouter, recherche/filtres/tarifs et choix par fil | Routage par spécialiste et quotas raccordés ; coûts consolidés et capacités élargies à qualifier |
 | Voix | Dictée native Codex/ChatGPT vers le brouillon, synthèse navigateur | Téléphone réel, voix continue/interruption ; pas de parité complète /voice aujourd'hui |
 | Agents | 7 spécialistes configurables sur les 12 identités, dont designer ; délégation durable du harness | DAG et corrections en plusieurs lots ; sous-agents natifs toujours désactivés |
 | Automatisations | Architecture définie, pas de service exécutable | Horaires et occurrences, puis événements ; scripts sans LLM possibles |
@@ -43,9 +43,11 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
    réglages par compte, lot de quatre demandes indépendantes, synthèse Nora et
    suivi/clôture humaine d’effets incertains. [Spec](specs/DELEGATION-EQUIPE-DEV.md).
    Dépendance parent/enfants seulement ; DAG arbitraire et multi-lots restent futurs.
-3. **Routage, quotas et budgets.** Télémétrie réellement exposée (contexte, limites,
-   resets), capacités qualifiées, coût/latence, attente/backoff/circuit breaker,
-   gratuit distinct de l'abonnement. Aucun repli payant sans budget autorisé.
+3. **Routage, quotas et budgets — première tranche livrée.** Modèle par spécialiste,
+   gratuit strict, quotas source, dernier contexte, réservations API/jour UTC,
+   tentatives lecture seule et pauses fournisseur. Aucun repli payant automatique.
+   Pas de plafond financier garanti ni de routage qualité/coût mesuré.
+   [Contrat et limites](specs/ROUTAGE-QUOTAS-BUDGETS.md).
 4. **Tâches récurrentes.** Service indépendant du chat/LLM, définitions et occurrences
    durables, fuseaux/retards/chevauchements, scripts autorisés et missions agent
    distincts, historique/notifications ; MCP dédié réutilisable.

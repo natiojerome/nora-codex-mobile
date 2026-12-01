@@ -1,3 +1,7 @@
+import { routingResolver } from "../modules/storage/postgres/routing-resolver.js";
+import { PostgresRoutingLimits } from "../modules/storage/postgres/routing-limits.js";
+import { LocalEngineSetup } from "../modules/engine-setup/client.js";
+import { ProviderFailure } from "../core/routing.js";
 import { PostgresDevTeam } from "../modules/storage/postgres/dev-team.js";
 import { PostgresDelegation } from "../modules/storage/postgres/delegation.js";
 import {
@@ -89,6 +93,7 @@ export function composeData(config: Config) {
           await personaFiles.base(),
           await (await personaRepository(db)).read(context),
         ),
+      config.NORA_MAX_ATTEMPTS,
     ),
     workspaces = new LocalWorkspaces(config.NORA_WORKSPACES_ROOT);
   const missions = new Missions(
@@ -105,6 +110,7 @@ export function composeData(config: Config) {
     profiles,
     imports: new PostgresConversationImports(pool),
     team: new PostgresDevTeam(pool),
+    routingLimits: new PostgresRoutingLimits(pool, config.NORA_MAX_ATTEMPTS),
     delegation: new PostgresDelegation(pool),
     preferences: new PostgresProfilePreferences(pool),
     store,
@@ -127,13 +133,43 @@ export async function composeWorker(config: Config) {
   )
     throw new Error("Configure both engine UID and GID");
   const data = composeData(config),
+    delegation = new PostgresDelegation(
+      data.pool,
+      routingResolver(
+        data.pool,
+        (id) =>
+          new LocalEngineSetup(
+            process.env.NORA_ENGINE_SETUP_SOCKET ??
+              "/run/nora-engine-setup/control.sock",
+            () => id,
+          ),
+      ),
+    ),
     engine = new CodexEngine(async (mission) => {
       const owner = await data.pool.query(
         "SELECT COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS id FROM nora_runtime.sessions s WHERE s.id=$1",
         [mission.sessionId],
       );
       const accountId = owner.rows[0]?.id as string | undefined;
-      const delegated = await data.delegation.context(mission.id);
+      const delegated = await delegation.context(mission.id);
+      if (delegated.specialist?.freeRoute && accountId && mission.engine) {
+        const catalogue = await new LocalEngineSetup(
+          process.env.NORA_ENGINE_SETUP_SOCKET ??
+            "/run/nora-engine-setup/control.sock",
+          () => accountId,
+        ).models(mission.engine.provider, true);
+        const model = catalogue.find((m) => m.id === mission.engine!.model);
+        if (
+          !model ||
+          model.isFree !== true ||
+          model.pricing?.input !== 0 ||
+          model.pricing.output !== 0
+        )
+          throw new DomainError(
+            "CONFLICT",
+            "La gratuité du modèle n’est plus confirmée. Aucun repli payant.",
+          );
+      }
       const origin = delegated.parentId
         ? await data.store.get(delegated.parentId)
         : mission;
@@ -265,7 +301,7 @@ export async function composeWorker(config: Config) {
       ];
       const teamwork =
         !delegated.parentId && delegated.phase !== "ready"
-          ? delegationTools(data.delegation, data.team, accountId, mission)
+          ? delegationTools(delegation, data.team, accountId, mission)
           : [];
       return {
         ...options,
@@ -283,7 +319,31 @@ export async function composeWorker(config: Config) {
     });
   const worker = new Worker(
     data.store,
-    engine,
+    {
+      capabilities: engine.capabilities,
+      execute: async (input) => {
+        try {
+          const result = await engine.execute(input);
+          await data.routingLimits
+            .outcome(input.mission, false)
+            .catch(() =>
+              console.error('{"event":"provider_health_write_failed"}'),
+            );
+          return result;
+        } catch (error) {
+          if (
+            error instanceof ProviderFailure &&
+            ["RATE_LIMITED", "PROVIDER_UNAVAILABLE"].includes(error.kind)
+          )
+            await data.routingLimits
+              .outcome(input.mission, true)
+              .catch(() =>
+                console.error('{"event":"provider_health_write_failed"}'),
+              );
+          throw error;
+        }
+      },
+    },
     data.workspaces,
     {
       capacity: config.NORA_CAPACITY,
@@ -291,7 +351,7 @@ export async function composeWorker(config: Config) {
       heartbeatMs: config.NORA_HEARTBEAT_MS,
       missionTimeoutMs: config.NORA_MISSION_TIMEOUT_MS,
     },
-    data.delegation,
+    delegation,
   );
   const publication = new SharedPublication(data.shared, async (accountId) => {
     const binding = await DeviceAccount.binding(
@@ -327,5 +387,5 @@ export async function composeWorker(config: Config) {
     }
     return bindings;
   });
-  return { ...data, worker, publication, sync };
+  return { ...data, delegation, worker, publication, sync };
 }

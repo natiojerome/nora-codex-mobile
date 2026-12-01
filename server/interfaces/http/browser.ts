@@ -148,6 +148,17 @@ export function buildBrowser(options: {
   const setup = options.engineSetup;
   if (setup) {
     app.get("/ui/engine", () => setup.status());
+    app.get(
+      "/ui/telemetry",
+      (req) =>
+        setup.telemetry?.(
+          z
+            .strictObject({
+              provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+            })
+            .parse(req.query).provider,
+        ) ?? { available: false, limits: [] },
+    );
     app.get("/ui/engine/models", (req) =>
       setup.models(
         z
@@ -798,6 +809,12 @@ export function buildBrowser(options: {
       .parse(req.body);
     return upstream("PATCH", "/v1/execution", body, undefined, res);
   });
+  app.get("/ui/routing-limits", (_req, res) =>
+    upstream("GET", "/v1/routing-limits", undefined, undefined, res),
+  );
+  app.patch("/ui/routing-limits", (req, res) =>
+    upstream("PATCH", "/v1/routing-limits", req.body, undefined, res),
+  );
   app.get("/ui/team", (_req, res) =>
     upstream("GET", "/v1/team", undefined, undefined, res),
   );

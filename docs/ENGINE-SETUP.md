@@ -9,7 +9,7 @@ présentés comme prêts à la seule validation du compte MCP.
 Compte MCP → fournisseur → authentification → modèle et effort → nom et fuseau
 → confirmation → QG. Les réglages Fournisseurs et Modèles permettent ensuite
 de revoir ce choix. Le choix porte actuellement sur le modèle par défaut de
-l’installation ; le routage par tâche/conversation reste à développer.
+profil ; le modèle propre au fil et les routes par spécialiste sont indépendants.
 
 - ChatGPT : compte et abonnement reconnus par le Codex natif. Nora démarre
   account/login/start avec chatgptDeviceCode ; l’utilisateur autorise sur le
@@ -92,3 +92,16 @@ Le bouton du composeur choisit le fournisseur, modèle et effort de la conversat
 Le catalogue transporte les prix par million de tokens entrée/sortie, la capacité outils et la fenêtre de contexte lorsqu’elles sont communiquées. Les filtres et tris n’inventent aucune valeur absente. L’API OpenAI utilise le provider `nora-openai-api` et une clé privée indépendante de l’authentification ChatGPT.
 
 Preuves réelles : `qualification/native/conversation-engine.json` (deux modèles ChatGPT, bascule OpenRouter gratuit avec mémoire conservée, outil Projets MCP réel) et `qualification/native/selected-engine.json` (snapshot différent du défaut réellement exécuté par le worker). Le protocole des outils dynamiques reste expérimental et épinglé à Codex 0.167.0.
+
+## Routage et limites par profil
+
+Agents → profil → Modèle : héritage du fil, modèle fixe ou Gratuit strict
+(OpenRouter, outils, contexte et prix nul vérifiés). Le choix et le niveau de
+raisonnement sont figés au plan. Aucun changement du défaut ou du modèle du fil.
+
+Contexte et quotas : badge compact dans la conversation et entrée depuis Agents.
+Les durées/resets viennent de Codex, pas de fenêtres supposées. Limites : départs
+de runs API/jour UTC et nombre de tentatives lecture seule dans la borne serveur.
+Les écritures incertaines gardent leur réconciliation. Aucun repli payant
+automatique ; nouvelle route facturée soumise à autorisation et plafond positif.
+Spec : specs/ROUTAGE-QUOTAS-BUDGETS.md.

@@ -28,3 +28,14 @@ def require_delegation_compatibility(previous: str | None) -> None:
         return
     if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE delegation_parent IS NOT NULL OR delegation_phase IS NOT NULL)") != "f":
         raise SystemExit("Rollback blocked: previous release cannot preserve durable delegation")
+
+
+def require_routing_compatibility(previous: str | None) -> None:
+    if previous and (Path(previous) / "dist/server/modules/storage/postgres/routing-limits.js").is_file():
+        return
+    def query(sql: str) -> str:
+        return subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc",sql],check=True,capture_output=True,text=True).stdout.strip()
+    if not query("SELECT to_regclass('nora_runtime.routing_limits')"):
+        return
+    if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.routing_limits) OR EXISTS(SELECT 1 FROM nora_runtime.dev_team_settings t CROSS JOIN LATERAL jsonb_each(t.overrides) a WHERE a.value->'routing'->>'mode' IN ('fixed','free'))") != "f":
+        raise SystemExit("Rollback blocked: previous release cannot enforce model routing and API limits")

@@ -1,3 +1,4 @@
+import type { ResolveRoutingPlan } from "../../../contracts/routing.js";
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import type {
@@ -20,6 +21,8 @@ interface FrozenStep {
   objective: string;
   context: string;
   specialist: SpecialistSnapshot;
+  engine?: import("../../../contracts/mission.js").EngineSelection;
+  paidRoute?: boolean;
 }
 interface Plan {
   fingerprint: string;
@@ -55,10 +58,14 @@ function normalize(steps: DelegationStep[]) {
   });
 }
 export class PostgresDelegation implements Delegation {
-  constructor(private readonly pool: Pool) {}
+  constructor(
+    private readonly pool: Pool,
+    private readonly resolve?: ResolveRoutingPlan,
+  ) {}
   async plan(mission: Mission, input: DelegationStep[]) {
     const steps = normalize(input),
       fingerprint = digest(JSON.stringify(steps));
+    const choices = await this.resolve?.(mission, steps);
     return transaction(this.pool, async (db) => {
       const { rows } = await db.query(
         "SELECT m.*,COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS owner FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.id=$1 AND m.status='running' AND m.attempt=$2 AND m.lease_until>now() AND NOT m.cancel_requested AND s.deleted_at IS NULL FOR UPDATE OF m",
@@ -83,27 +90,49 @@ export class PostgresDelegation implements Delegation {
             "CONFLICT",
             "Cette mission possède déjà un autre lot.",
           );
-        return { accepted: true as const, steps: steps.length };
+        return {
+          accepted: true as const,
+          steps: steps.length,
+          routes: (parent.delegation_plan as Plan).steps.map((step) => ({
+            agentId: step.agentId,
+            engine: step.engine ?? parent.engine,
+          })),
+        };
       }
       if (parent.delegation_phase)
         throw new DomainError("CONFLICT", "Un lot par mission au maximum.");
       const settings = await db.query(
-        "SELECT overrides FROM nora_runtime.dev_team_settings WHERE account_id=$1",
+        "SELECT version,overrides FROM nora_runtime.dev_team_settings WHERE account_id=$1",
         [parent.owner],
       );
+      if (choices && choices.version !== (settings.rows[0]?.version ?? 0))
+        throw new DomainError(
+          "CONFLICT",
+          "L’équipe a changé pendant le choix du modèle.",
+        );
       const team = resolveDevTeam(settings.rows[0]?.overrides ?? {});
-      const frozen: FrozenStep[] = steps.map((step) => {
+      const frozen: FrozenStep[] = steps.map((step, index) => {
         const agent = team.find((item) => item.id === step.agentId);
         if (!agent || !agent.enabled)
           throw new DomainError("INVALID", "Ce spécialiste est indisponible.");
+        if (agent.routing.mode !== "inherit" && !choices)
+          throw new DomainError(
+            "UNSUPPORTED",
+            "Le résolveur de modèles est indisponible.",
+          );
         return {
           ...step,
+          ...(choices ? choices.engines[index] : {}),
           specialist: {
             id: agent.id,
             name: agent.name,
             role: agent.role,
             instructions: specialistInstructions(agent),
+            ...(choices?.engines[index]?.requiresFree
+              ? { freeRoute: true }
+              : {}),
             skills: agent.skills.map((skill) => skill.name),
+            ...(choices?.engines[index]?.paidRoute ? { paidRoute: true } : {}),
           },
         };
       });
@@ -118,7 +147,14 @@ export class PostgresDelegation implements Delegation {
         agents: frozen.map((step) => step.agentId),
         steps: frozen.length,
       });
-      return { accepted: true as const, steps: frozen.length };
+      return {
+        accepted: true as const,
+        steps: frozen.length,
+        routes: frozen.map((step) => ({
+          agentId: step.agentId,
+          engine: step.engine ?? parent.engine,
+        })),
+      };
     });
   }
   async yield(claim: Claim) {
@@ -159,7 +195,9 @@ export class PostgresDelegation implements Delegation {
             parent.workspace,
             step.specialist.name + " · " + step.objective.slice(0, 100),
             session.project ? JSON.stringify(session.project) : null,
-            parent.engine ? JSON.stringify(parent.engine) : null,
+            (step.engine ?? parent.engine)
+              ? JSON.stringify(step.engine ?? parent.engine)
+              : null,
             parent.policy,
             session.profile_id,
           ],
@@ -199,7 +237,9 @@ export class PostgresDelegation implements Delegation {
             parent.workspace,
             prompt,
             parent.policy,
-            parent.engine ? JSON.stringify(parent.engine) : null,
+            (step.engine ?? parent.engine)
+              ? JSON.stringify(step.engine ?? parent.engine)
+              : null,
             JSON.stringify(persona),
             parent.id,
             JSON.stringify(step.specialist),
@@ -240,12 +280,17 @@ export class PostgresDelegation implements Delegation {
     const mission = result.rows[0];
     if (!mission) throw new DomainError("NOT_FOUND", "Mission introuvable.");
     const children = await this.pool.query(
-      "SELECT id,specialist,display_prompt,status,result,error_code FROM nora_runtime.missions WHERE delegation_parent=$1 ORDER BY created_at,id",
+      "SELECT id,specialist,display_prompt,status,result,error_code,engine FROM nora_runtime.missions WHERE delegation_parent=$1 ORDER BY created_at,id",
       [id],
     );
     const identity = (snapshot: SpecialistSnapshot | null) =>
       snapshot
-        ? { id: snapshot.id, name: snapshot.name, role: snapshot.role }
+        ? {
+            id: snapshot.id,
+            name: snapshot.name,
+            role: snapshot.role,
+            ...(snapshot.freeRoute ? { freeRoute: true } : {}),
+          }
         : null;
     return {
       parentId: mission.delegation_parent ?? null,
@@ -259,6 +304,7 @@ export class PostgresDelegation implements Delegation {
           name: specialist.name,
           role: specialist.role,
           objective: row.display_prompt,
+          engine: row.engine ?? null,
           status: row.status,
           result:
             typeof row.result === "string" ? row.result.slice(0, 12000) : null,

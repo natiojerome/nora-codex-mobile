@@ -1,3 +1,4 @@
+import { normalizeQuotas } from "../../../core/routing.js";
 import { createHash } from "node:crypto";
 import { CodexSkills } from "./skills.js";
 import type { WorkspaceResolver } from "../../../contracts/ports.js";
@@ -90,6 +91,13 @@ export class CodexSetup implements EngineSetup {
         rpc.reject(m.id);
         return;
       }
+      if (
+        m.method === "account/updated" ||
+        m.method === "account/login/completed"
+      ) {
+        this.quotaEpoch++;
+        this.quotaCache = undefined;
+      }
       if (m.method === "account/login/completed") {
         const p = m.params as { loginId?: string; success?: boolean };
         if (p.loginId === this.loginId) {
@@ -127,6 +135,39 @@ export class CodexSetup implements EngineSetup {
         refreshToken: false,
       })
     ).account;
+  }
+  private quotaEpoch = 0;
+  private quotaCache:
+    | {
+        at: number;
+        value: import("../../../contracts/routing.js").ProviderTelemetry;
+      }
+    | undefined;
+  private quotaPending:
+    | Promise<import("../../../contracts/routing.js").ProviderTelemetry>
+    | undefined;
+  async telemetry(provider: ProviderId) {
+    if (provider !== "chatgpt" || this.changing || this.loginId)
+      return normalizeQuotas(provider, null);
+    if (this.quotaCache && Date.now() - this.quotaCache.at < 30000)
+      return this.quotaCache.value;
+    if (!this.quotaPending)
+      this.quotaPending = (async () => {
+        const epoch = this.quotaEpoch;
+        try {
+          const rpc = await this.native();
+          const raw = await rpc.call("account/rateLimits/read", {});
+          if (epoch !== this.quotaEpoch) return normalizeQuotas(provider, null);
+          const value = normalizeQuotas(provider, raw);
+          this.quotaCache = { at: Date.now(), value };
+          return value;
+        } catch {
+          return normalizeQuotas(provider, null);
+        }
+      })().finally(() => {
+        this.quotaPending = undefined;
+      });
+    return this.quotaPending;
   }
   async voiceAccount() {
     const [account, profile] = await Promise.all([
@@ -329,12 +370,13 @@ export class CodexSetup implements EngineSetup {
       return { ok: true };
     });
   }
-  async models(provider: ProviderId): Promise<ModelChoice[]> {
+  async models(provider: ProviderId, fresh = false): Promise<ModelChoice[]> {
     if (provider === "chatgpt") {
       const a = await this.account();
       if (provider === "chatgpt" ? a?.type !== "chatgpt" : a?.type !== "apiKey")
         throw new SetupFailure("LOGIN_REQUIRED");
     }
+    if (fresh) this.modelCache.delete(provider);
     const cache = this.modelCache.get(provider);
     if (cache && cache.at > Date.now() - 60000) return cache.models;
     let result: ModelChoice[] = [];
@@ -464,6 +506,7 @@ export class CodexSetup implements EngineSetup {
             Object.values(m.pricing).every(
               (v) =>
                 v !== undefined &&
+                v !== null &&
                 v !== "" &&
                 Number.isFinite(Number(v)) &&
                 Number(v) === 0,
@@ -484,7 +527,9 @@ export class CodexSetup implements EngineSetup {
             ? m.supported_parameters.includes("tools")
             : null,
           contextWindow:
-            typeof m.context_length === "number" && m.context_length > 0
+            typeof m.context_length === "number" &&
+            Number.isFinite(m.context_length) &&
+            m.context_length > 0
               ? m.context_length
               : null,
         }));

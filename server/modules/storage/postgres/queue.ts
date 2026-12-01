@@ -12,6 +12,7 @@ export class PostgresQueue {
   constructor(
     private readonly pool: Pool,
     private readonly retryDelayMs: number,
+    private readonly maxAttempts = 3,
   ) {}
   async claim(
     worker: string,
@@ -62,17 +63,29 @@ export class PostgresQueue {
       )
         return null;
       const { rows } = await db.query(
-        "SELECT m.*,s.checkpoint FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.status='queued' AND NOT m.cancel_requested AND m.available_at<=now() AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions parent WHERE parent.session_id=m.session_id AND parent.id<>m.id AND parent.delegation_phase IS NOT NULL AND parent.status IN ('queued','running')) AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions active WHERE (active.status='running' AND (active.policy='yolo' OR m.policy='yolo' OR active.workspace=m.workspace OR active.session_id=m.session_id) OR active.status='needs_reconciliation' AND (active.policy='yolo' OR m.policy='yolo' OR active.session_id=m.session_id OR active.workspace=m.workspace AND m.policy<>'read-only'))) ORDER BY m.available_at,m.created_at,m.id LIMIT 1 FOR UPDATE OF m",
+        "SELECT m.*,s.checkpoint,COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS account_id FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.status='queued' AND NOT m.cancel_requested AND m.available_at<=now() AND NOT EXISTS(SELECT 1 FROM nora_runtime.provider_cooldowns cooldown WHERE cooldown.account_id=COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AND cooldown.provider=m.engine->>'provider' AND cooldown.until_at>now()) AND NOT EXISTS(SELECT 1 FROM nora_runtime.routing_limits lim WHERE lim.account_id=COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AND (COALESCE(m.engine->>'provider','unknown')<>'chatgpt' AND lim.api_attempts_per_day IS NOT NULL AND (SELECT count(*) FROM nora_runtime.routing_reservations res WHERE res.account_id=lim.account_id AND res.day=(now() AT TIME ZONE 'UTC')::date)>=lim.api_attempts_per_day OR m.specialist->>'paidRoute'='true' AND NOT lim.allow_paid_routing)) AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions parent WHERE parent.session_id=m.session_id AND parent.id<>m.id AND parent.delegation_phase IS NOT NULL AND parent.status IN ('queued','running')) AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions active WHERE (active.status='running' AND (active.policy='yolo' OR m.policy='yolo' OR active.workspace=m.workspace OR active.session_id=m.session_id) OR active.status='needs_reconciliation' AND (active.policy='yolo' OR m.policy='yolo' OR active.session_id=m.session_id OR active.workspace=m.workspace AND m.policy<>'read-only'))) ORDER BY m.available_at,m.created_at,m.id LIMIT 1 FOR UPDATE OF m",
         [],
       );
       if (!rows[0]) return null;
       const token = randomUUID(),
         id = String(rows[0].id);
       const claimed = await db.query(
-        "UPDATE nora_runtime.missions SET status='running',attempt=attempt+1,worker_id=$2,lease_token=$3,lease_until=now()+$4*interval '1 second',error_code=null,version=version+1,updated_at=now() WHERE id=$1 RETURNING *",
-        [id, worker, token, leaseSeconds],
+        "UPDATE nora_runtime.missions SET status='running',max_attempts=CASE WHEN attempt=0 AND policy='read-only' THEN least($5::int,COALESCE((SELECT lim.read_only_attempts FROM nora_runtime.routing_limits lim WHERE lim.account_id=$6::uuid),max_attempts)) ELSE max_attempts END,attempt=attempt+1,worker_id=$2,lease_token=$3,lease_until=now()+$4*interval '1 second',error_code=null,version=version+1,updated_at=now() WHERE id=$1 RETURNING *",
+        [
+          id,
+          worker,
+          token,
+          leaseSeconds,
+          this.maxAttempts,
+          rows[0].account_id ?? null,
+        ],
       );
       const mission = missionRow(claimed.rows[0]);
+      if (rows[0].account_id && mission.engine?.provider !== "chatgpt")
+        await db.query(
+          "INSERT INTO nora_runtime.routing_reservations(mission_id,attempt,account_id) VALUES($1,$2,$3)",
+          [id, mission.attempt, rows[0].account_id],
+        );
       await db.query(
         "INSERT INTO nora_runtime.attempts(mission_id,number,token,status,worker_id) VALUES($1,$2,$3,'running',$4)",
         [id, mission.attempt, token, worker],
@@ -126,9 +139,13 @@ export class PostgresQueue {
       const retry =
         initial === "failed" &&
         outcome.status !== "succeeded" &&
-        ["ENGINE_FAILED", "TIMEOUT", "WORKER_STOPPED"].includes(
-          outcome.errorCode,
-        ) &&
+        [
+          "ENGINE_FAILED",
+          "TIMEOUT",
+          "WORKER_STOPPED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+        ].includes(outcome.errorCode) &&
         mayAutomaticallyReplay(m, m.attempt);
       const status = retry ? "queued" : initial;
       await db.query(

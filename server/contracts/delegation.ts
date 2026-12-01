@@ -5,6 +5,7 @@ export interface DelegationStep {
   context?: string | undefined;
 }
 export interface SpecialistIdentity {
+  freeRoute?: boolean;
   id: string;
   name: string;
   role: string;
@@ -24,6 +25,7 @@ export interface DelegationContext {
     name: string;
     role: string;
     objective: string;
+    engine?: import("./mission.js").EngineSelection | null;
     status: MissionStatus;
     result: string | null;
     resultTruncated: boolean;

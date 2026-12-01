@@ -10,10 +10,11 @@ export function createStore(
   pool: Pool,
   retryDelayMs: number,
   persona?: TransactionPersonaResolver,
+  maxAttempts = 3,
 ): MissionStore {
   const missions = new PostgresMissions(pool, persona),
     sessions = new PostgresSessions(pool),
-    queue = new PostgresQueue(pool, retryDelayMs);
+    queue = new PostgresQueue(pool, retryDelayMs, maxAttempts);
   return {
     executionPolicy: sessions.executionPolicy.bind(sessions),
     setExecutionPolicy: sessions.setExecutionPolicy.bind(sessions),

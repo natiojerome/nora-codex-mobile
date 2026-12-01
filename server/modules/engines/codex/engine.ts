@@ -1,3 +1,4 @@
+import { classifyProviderError } from "../../../core/routing.js";
 import { createHash } from "node:crypto";
 import {
   executionPermissions,
@@ -42,7 +43,13 @@ const paramsSchema = z
     threadId: z.string().optional(),
     turnId: z.string().optional(),
     item: z.record(z.string(), z.unknown()).optional(),
-    turn: z.object({ id: z.string(), status: z.string() }).optional(),
+    turn: z
+      .object({
+        id: z.string(),
+        status: z.string(),
+        error: z.unknown().optional(),
+      })
+      .optional(),
   })
   .passthrough();
 export class CodexEngine implements Engine {
@@ -256,6 +263,7 @@ export class CodexEngine implements Engine {
         typeof p.tokenUsage === "object"
       ) {
         const usage = p.tokenUsage as {
+          modelContextWindow?: number;
           total?: { totalTokens?: number };
           last?: {
             totalTokens?: number;
@@ -282,7 +290,18 @@ export class CodexEngine implements Engine {
               typeof cumulative === "number" && tokenBaseline !== null
                 ? Math.max(0, cumulative - tokenBaseline)
                 : usage.last.totalTokens,
-            inputTokens: usage.last.inputTokens ?? null,
+            inputTokens:
+              typeof usage.last.inputTokens === "number" &&
+              Number.isFinite(usage.last.inputTokens) &&
+              usage.last.inputTokens >= 0
+                ? usage.last.inputTokens
+                : null,
+            contextWindow:
+              typeof usage.modelContextWindow === "number" &&
+              Number.isFinite(usage.modelContextWindow) &&
+              usage.modelContextWindow > 0
+                ? usage.modelContextWindow
+                : null,
             outputTokens: usage.last.outputTokens ?? null,
           });
         }
@@ -302,7 +321,11 @@ export class CodexEngine implements Engine {
         if (turnId && p.turn.id !== turnId) return;
         if (p.turn.status === "completed")
           resolveDone(options.redact(lastText));
-        else rejectDone(new Error("Codex turn did not complete"));
+        else
+          rejectDone(
+            classifyProviderError(p.turn.error) ??
+              new Error("Codex turn did not complete"),
+          );
       }
     };
     const removeMessage = rpc.onMessage((message) => {

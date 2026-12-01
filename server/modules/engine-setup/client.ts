@@ -28,12 +28,19 @@ export class LocalEngineSetup implements EngineSetup {
       );
     }
   }
+  telemetry(provider: ProviderId) {
+    return this.call<import("../../contracts/routing.js").ProviderTelemetry>(
+      "/telemetry?provider=" + provider,
+    );
+  }
   status() {
     return this.call<EngineSetupState>("/status");
   }
-  models(provider: ProviderId) {
+  models(provider: ProviderId, fresh = false) {
     return this.call<ModelChoice[]>(
-      "/models?provider=" + encodeURIComponent(provider),
+      "/models?provider=" +
+        encodeURIComponent(provider) +
+        (fresh ? "&fresh=true" : ""),
     );
   }
   login() {

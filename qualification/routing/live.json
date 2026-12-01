@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "preferenceWrites": 0,
+  "missionWrites": 0,
+  "checks": {
+    "profileLimitsReadable": true,
+    "teamRoutesReadable": true,
+    "sourceQuotaAvailable": true,
+    "sourceQuotaWindows": 1,
+    "sourceWindowMinutes": [
+      10080
+    ],
+    "paidRoutingEnabled": false,
+    "quotaReadDoesNotGenerate": true,
+    "qaRevoked": true
+  },
+  "errors": []
+}

@@ -42,8 +42,11 @@ export interface EngineSetupState {
   } | null;
 }
 export interface EngineSetup {
+  telemetry?(
+    provider: ProviderId,
+  ): Promise<import("./routing.js").ProviderTelemetry>;
   status(): Promise<EngineSetupState>;
-  models(provider: ProviderId): Promise<ModelChoice[]>;
+  models(provider: ProviderId, fresh?: boolean): Promise<ModelChoice[]>;
   login(): Promise<unknown>;
   cancel(): Promise<unknown>;
   key(provider: "openai-api" | "openrouter", key?: string): Promise<unknown>;

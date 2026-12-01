@@ -72,6 +72,17 @@ let settings = { version: 1, agents },
   conflict = false,
   lose = false,
   unavailable = false;
+let quotaUnavailable = false,
+  limitWrites = 0,
+  loseLimit = true;
+let caps = {
+  version: 0,
+  apiAttemptsPerDay: null,
+  allowPaidRouting: false,
+  reservedToday: 2,
+  resetsAt: "2026-12-02T00:00:00Z",
+  cooldowns: [],
+};
 const report = {
   passed: false,
   fixtureOnly: true,
@@ -87,6 +98,62 @@ await ctx.route("**/ui/**", async (r) => {
     url = new URL(req.url()),
     p = url.pathname,
     send = (json, status = 200) => r.fulfill({ json, status });
+  if (p === "/ui/engine/models")
+    return send([
+      {
+        id: "fixture-free",
+        name: "Fixture libre",
+        efforts: ["low", "high"],
+        defaultEffort: "low",
+        isDefault: true,
+        source: "provider",
+        isFree: true,
+        tools: true,
+        pricing: { input: 0, output: 0 },
+        contextWindow: 128000,
+      },
+    ]);
+  if (p === "/ui/telemetry")
+    return send(
+      quotaUnavailable
+        ? { available: false, limits: [] }
+        : {
+            available: true,
+            fetchedAt: "2026-12-01T12:00:00Z",
+            limits: [
+              {
+                id: "codex",
+                name: "Codex",
+                windows: [
+                  {
+                    minutes: 10080,
+                    remainingPercent: 67,
+                    resetsAt: "2026-12-04T12:30:07Z",
+                  },
+                ],
+              },
+            ],
+          },
+    );
+  if (p === "/ui/routing-limits") {
+    if (req.method() === "PATCH") {
+      limitWrites++;
+      const b = req.postDataJSON();
+      expect(b.expectedVersion).toBe(caps.version);
+      caps = {
+        ...caps,
+        version: caps.version + 1,
+        apiAttemptsPerDay: b.apiAttemptsPerDay,
+        allowPaidRouting: b.allowPaidRouting,
+        readOnlyMaxAttempts: b.readOnlyMaxAttempts,
+      };
+      if (loseLimit) {
+        loseLimit = false;
+        return send({ error: { code: "UNAVAILABLE" } }, 503);
+      }
+    }
+    return send(caps);
+  }
   if (await sessions(r)) return;
   if (p === "/ui/session")
     return send({
@@ -103,6 +170,12 @@ await ctx.route("**/ui/**", async (r) => {
       profile,
       providers: [
         { id: "chatgpt", name: "ChatGPT", connected: true, configured: true },
+        {
+          id: "openrouter",
+          name: "OpenRouter",
+          connected: true,
+          configured: true,
+        },
       ],
       login: null,
     });
@@ -138,6 +211,7 @@ await ctx.route("**/ui/**", async (r) => {
       enabled: b.enabled,
       personality: b.personality,
       selectedSkills: b.skills,
+      routing: b.routing,
     });
     settings.version++;
     if (lose) {
@@ -263,6 +337,82 @@ try {
     page.getByRole("button", { name: "Profil de Iris", exact: true }),
   ).toBeVisible();
   report.checks.unavailableDistinctFromNoProfiles = true;
+  await page
+    .getByRole("button", { name: "Profil de Iris", exact: true })
+    .click();
+  await page.locator('[data-action="team-route"]').click();
+  await page.locator("#team-model-provider").selectOption("openrouter");
+  await expect(page.locator('[data-action="team-model-pick"]')).toBeVisible();
+  await page.locator("#model-search").fill("libre");
+  await page.locator('[data-action="team-model-pick"]').click();
+  await page.locator("#team-model-effort").selectOption("high");
+  await page.locator('[data-action="team-model-confirm"]').click();
+  await page.locator('[data-action="team-save"]').click();
+  await expect(page.locator("#settings")).not.toBeVisible();
+  expect(
+    settings.agents.find((a) => a.id === "iris").routing.engine.provider,
+  ).toBe("openrouter");
+  expect(profile.model).toBe("fixture");
+  await page.reload();
+  await page
+    .getByRole("button", { name: "Profil de Iris", exact: true })
+    .click();
+  await expect(page.locator("#settings")).toContainText("fixture-free");
+  await page.locator('[data-action="team-route"]').click();
+  await expect(page.locator("#team-model-effort")).toHaveValue("high");
+  await page.locator('[data-action="team-model-free"]').click();
+  await page.locator('[data-action="team-save"]').click();
+  await expect(page.locator("#settings")).not.toBeVisible();
+  expect(settings.agents.find((a) => a.id === "iris").routing.mode).toBe(
+    "free",
+  );
+  report.checks.specialistModelAndFreeRoutePersistWithoutChangingDefaults = true;
+  await page.locator('[data-action="usage-open"]').click();
+  await expect(page.locator("#settings")).toContainText("7 j");
+  await expect(page.locator("#settings")).toContainText("67% restants");
+  await expect(page.locator("#settings")).not.toContainText("5 h");
+  await page.locator("#usage-api-budget").fill("8");
+  await page.waitForTimeout(6500);
+  await expect(page.locator("#usage-api-budget")).toHaveValue("8");
+  await page.locator("#usage-paid-routing").check();
+  await page.locator("#usage-retries").fill("3");
+  await page.locator('[data-action="usage-save"]').click();
+  await expect(page.locator("#settings")).not.toBeVisible();
+  expect(limitWrites).toBe(1);
+  expect(caps.apiAttemptsPerDay).toBe(8);
+  expect(caps.allowPaidRouting).toBe(true);
+  quotaUnavailable = true;
+  await page.locator('[data-action="usage-open"]').click();
+  await expect(page.locator("#settings")).toContainText(
+    "Quotas non communiqués",
+  );
+  await expect(page.locator("#usage-api-budget")).toHaveValue("8");
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await mkdir("qualification/ui/routing", { recursive: true });
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: width < 600 ? 568 : 900 });
+    await page.locator('[data-action="usage-open"]').click();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: "qualification/ui/routing/limits-" + width + ".png",
+    });
+    await page.getByRole("button", { name: "Fermer", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Profil de Iris", exact: true })
+      .click();
+    await page.screenshot({
+      path: "qualification/ui/routing/agent-" + width + ".png",
+    });
+    await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  }
+  report.checks.sourceQuotasAndUnavailableState = true;
+  report.checks.apiBudgetPreservesDraftAndReconcilesLostResponse = true;
+  report.checks.routingFourFormats = true;
+
   expect(modelCalls).toBe(0);
   expect(report.errors).toEqual([]);
   report.passed = true;

@@ -219,6 +219,8 @@ export const progress = new Map<
     after: number;
     text: string;
     tokens: number | null;
+    inputTokens?: number;
+    contextWindow?: number;
     done: boolean;
     restored?: { exchanges: number; truncated: boolean };
   }
@@ -258,8 +260,13 @@ export async function loadProgress() {
         if (
           event.kind === "engine.usage" &&
           typeof event.data.totalTokens === "number"
-        )
+        ) {
           value.tokens = event.data.totalTokens;
+          if (typeof event.data.inputTokens === "number")
+            value.inputTokens = event.data.inputTokens;
+          if (typeof event.data.contextWindow === "number")
+            value.contextWindow = event.data.contextWindow;
+        }
       }
       value.done =
         !["queued", "running"].includes(m.status) && page.nextAfter === null;

@@ -34,6 +34,25 @@ export function sessionFixture(
       match = /^\/ui\/sessions\/([a-f0-9-]{36})$/.exec(url.pathname),
       list = url.pathname === "/ui/sessions",
       restore = /^\/ui\/sessions\/([a-f0-9-]{36})\/restore$/.exec(url.pathname);
+    if (
+      url.pathname === "/ui/telemetry" ||
+      url.pathname === "/ui/routing-limits"
+    ) {
+      await route.fulfill({
+        json:
+          url.pathname === "/ui/telemetry"
+            ? { available: false, limits: [] }
+            : {
+                version: 0,
+                apiAttemptsPerDay: null,
+                allowPaidRouting: false,
+                reservedToday: 0,
+                resetsAt: "2026-12-02T00:00:00Z",
+                cooldowns: [],
+              },
+      });
+      return true;
+    }
     if (url.pathname === "/ui/conversations/sync") {
       await route.fulfill({
         json: {

@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "backend": {
+    "passed": 82,
+    "skippedPgGroup": 1
+  },
+  "postgres": {
+    "passed": 28,
+    "isolatedTemporaryDatabase": true
+  },
+  "ui": {
+    "passedSuites": 20,
+    "modelCalls": 0
+  },
+  "native": {
+    "passed": true,
+    "modelCalls": 0,
+    "isolatedFixtures": true,
+    "checks": {
+      "distinctUidAndHome": true,
+      "providersStartDisconnected": true,
+      "skillInstallationPrivate": true,
+      "foreignWorkspaceRefused": true,
+      "nativeCommandPositiveControl": true,
+      "nativeOwnWorkspaceWriteAllowed": true,
+      "nativeForeignHomeReadDenied": true,
+      "supplementaryGroupsCleared": true,
+      "voiceRequiresOwnLogin": true
+    }
+  },
+  "checks": {
+    "typesAndBoundaries": true,
+    "dependencyBoundaries": 452,
+    "format": true,
+    "fullBuild": true,
+    "rollbackCompatibility": 5,
+    "privateProvision": 4,
+    "portableTeamGeneration": true,
+    "systemdTemplates": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "preferenceWrites": 0,
+  "routeCount": 37,
+  "formatsPerRoute": 4,
+  "conversationFormats": 5,
+  "checks": {
+    "servedBuildAndAvatarsMatch": true,
+    "numericDatesInlineWithAuthor": true,
+    "liveConversationAndMenuFiveViewports": true,
+    "liveTwelveCharacters": true,
+    "liveProjectConversationEntryAndFilter": true,
+    "readableUrlsDirectRefreshAndDesktop": true,
+    "liveConnectedRoutesAndOverlays": true,
+    "liveSkillPackagePreviewWithoutInstall": true,
+    "livePersonaEditorWithoutSave": true,
+    "liveMemoryReadAndEditorWithoutSave": true,
+    "liveSharedPublicationReadWithoutActivation": true,
+    "liveNativeSkillsOwnerOnly": true,
+    "compactConsistentHeaderAndSingleLineMetadata": true,
+    "readOnlyAllRouteGeometryAndExecutionOverlays": true
+  },
+  "qaSessionRevoked": true,
+  "errors": []
+}

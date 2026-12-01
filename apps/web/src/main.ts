@@ -1,4 +1,18 @@
 import {
+  usageAction,
+  renderUsage,
+  refreshTelemetry,
+  closeUsage,
+  resetUsage,
+} from "./usage.js";
+import {
+  teamModelAction,
+  teamModelChange,
+  filterTeamModels,
+  renderTeamModel,
+  closeTeamModel,
+} from "./team-model.js";
+import {
   prepareDevTeam,
   renderDevTeam,
   devTeamAction,
@@ -267,6 +281,8 @@ export function render() {
   renderPageOverlay();
   renderResume();
   renderDevTeam();
+  renderTeamModel();
+  renderUsage();
   renderDelegation();
   renderConversationTrash();
   renderProviderOverlay();
@@ -291,6 +307,14 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name.startsWith("usage-")) {
+    void usageAction(name, render).catch(error);
+    return;
+  }
+  if (name.startsWith("team-model-")) {
+    teamModelAction(name, target);
+    return;
+  }
   if (name.startsWith("team-")) {
     void devTeamAction(name, target, render).catch(error);
     return;
@@ -415,6 +439,8 @@ document.addEventListener("click", (event) => {
     closeConnections();
     closeResume();
     closeDevTeam();
+    closeTeamModel();
+    closeUsage();
     closeDelegation();
     closePageOverlay();
     closeProviderOverlay();
@@ -531,6 +557,7 @@ document.addEventListener("submit", (event) => {
   }
 });
 document.addEventListener("input", (event) => {
+  if (event.target instanceof HTMLElement) filterTeamModels();
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
     return;
@@ -720,6 +747,7 @@ async function navigate() {
     try {
       await loadHistory(session);
       await loadProgress();
+      void refreshTelemetry(render);
       if (state.session === session) {
         render();
         root
@@ -805,6 +833,8 @@ document.addEventListener(
   true,
 );
 document.addEventListener("change", (event) => {
+  if (event.target instanceof HTMLElement)
+    void teamModelChange(event.target).catch(error);
   const memoryTarget = event.target;
   if (
     memoryTarget instanceof HTMLSelectElement &&
@@ -892,6 +922,7 @@ setInterval(() => {
   void refresh()
     .then(async () => {
       if (["S021", "S122"].includes(route().id)) await loadProgress();
+      void refreshTelemetry(render);
       if (
         JSON.stringify(state.missions) + JSON.stringify([...progress]) !==
           previous &&
@@ -937,6 +968,8 @@ document.addEventListener("nora-auth-expired", () => {
   closeConnections();
   closeResume();
   resetDevTeam();
+  closeTeamModel();
+  resetUsage();
   closeDelegation();
   closeDataOverlay();
   closePageOverlay();
@@ -959,6 +992,8 @@ document.querySelector("#settings")?.addEventListener("cancel", () => {
   closeConnections();
   closeResume();
   closeDevTeam();
+  closeTeamModel();
+  closeUsage();
   closeDelegation();
   closePageOverlay();
   closeProviderOverlay();

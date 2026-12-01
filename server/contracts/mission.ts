@@ -45,6 +45,7 @@ export type MissionSubmission = Omit<MissionInput, "policy"> & {
   policy?: ExecutionPolicy;
 };
 export interface Mission extends MissionInput {
+  parentMissionId?: string;
   delegationPhase?: "planned" | "waiting" | "ready";
   persona?: import("./personas.js").PersonaSnapshot;
   id: string;

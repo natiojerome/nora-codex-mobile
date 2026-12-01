@@ -2793,3 +2793,16 @@ svg {
   font-weight: 600;
   margin-top: 8px;
 }
+
+.usage-badge {
+  height: 40px;
+  padding: 0 6px;
+  border: 1px solid var(--line, #d6e5e3);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}

@@ -1210,3 +1210,50 @@ le journal existant ; elles ne sont pas des réponses finales séparées.
 Spec : specs/DELEGATION-EQUIPE-DEV.md ; revue :
 reviews/2026-12-01-equipe-delegation.md ; preuves : qualification/dev-team,
 qualification/ui/dev-team et qualification/ui/delegation.
+
+## 1 décembre 2026 — routage, quotas et limites
+
+Modèle/niveau propre à chaque spécialiste, héritage ou gratuit strict. Quotas
+réels du broker ChatGPT avec durées/reset sans supposition ; contexte issu du
+dernier input natif. Limites API réservées atomiquement par compte/jour UTC,
+reprises lecture seule bornées, pauses sur rate limit/indisponibilité structurés.
+Aucun plafond monétaire garanti et aucun fallback payant automatique.
+
+82 tests backend passés (groupe PG séparé), 28 tests PostgreSQL temporaires et
+20 suites UI sans modèle. Types, 452 frontières, formatage, build, 5 contrôles de
+compatibilité, 4 de provision privée, bundle et unités systemd contrôlés. Les
+scénarios ajoutés couvrent plafonds concurrents/RLS/CAS, modèle figé, configuration
+modifiée après plan, lecture/événements d'enfant via le vrai service, quotas
+hebdomadaires seuls, valeurs absentes, brouillons et réponse PATCH perdue,
+réouverture du modèle/niveau et quatre formats d'overlay.
+
+Essai réel borné ChatGPT gpt-6.1-sol : un Iris, deux phases Nora, une phase enfant,
+lecture seule, aucun appel API facturé. Le contrôle initial a révélé le refus
+HTTP d'enfant après succès des trois phases ; accès corrigé et résultat conservé
+pour vérification post-déploiement sans nouvelle génération. Cette preuve ne
+qualifie pas tous les modèles OpenRouter ni une route API réelle de ce lot.
+
+Auto-revue : reviews/2026-12-01-routage-quotas.md. Contrat :
+specs/ROUTAGE-QUOTAS-BUDGETS.md. Preuves du lot : qualification/routing et
+qualification/ui/routing ; données de test synthétiques et captures Chromium
+émulées, pas de validation humaine sur téléphone.
+
+Le contrôle natif de profils a également réussi sans génération : UID/HOME
+distincts, comptes fournisseurs initialement déconnectés, skills privés, refus
+du workspace/HOME étrangers, groupes supplémentaires supprimés et voix liée
+au compte propre. Preuve synthétique : qualification/routing/tests.json.
+
+Déploiement contrôlé après sauvegardes privées état/base : API, broker, worker,
+gateway et assets actifs. Relire la fixture réelle réussie confirme par HTTPS
+parent, enfant, événements et nonce final ; zéro génération supplémentaire.
+Fixture réarchivée et session QA révoquée. Télémétrie réelle disponible : une
+fenêtre de 10 080 minutes, aucune fenêtre de cinq heures fabriquée. Les routes et
+limites du profil sont lisibles ; routage payant toujours désactivé. Préférences
+et modèles globaux inchangés. Preuves : delegation-live.json, live.json et
+deployment.json dans qualification/routing.
+
+Audit HTTPS final : 37 routes × 4 formats, conversation sur 5 largeurs, zéro
+erreur/écriture et session QA révoquée. Les 10 conversations et 44 messages
+existants restent identiques aux copies MCP ; quatre anciens fils vides toujours
+archivés. Captures synthétiques nouvelles dans qualification/ui/routing ; rapports
+assainis dans qualification/routing/https-ui.json et conversation-sync.json.

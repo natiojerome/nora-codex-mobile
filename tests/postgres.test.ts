@@ -1,3 +1,4 @@
+import { qualifyRouting } from "./routing-postgres.js";
 import { qualifyDelegation } from "./delegation-postgres.js";
 import { PostgresConversationImports } from "../server/modules/storage/postgres/conversation-imports.js";
 import { composeData } from "../server/app/compose.js";
@@ -94,9 +95,21 @@ test(
         "012_conversation_imports.sql",
         "013_dev_team.sql",
         "014_team_settings.sql",
+        "015_routing_limits.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Routing budgets: concurrent reservations, RLS, included subscription and provider cooldown",
+        async () => {
+          await reset();
+          try {
+            await qualifyRouting(pool, admin);
+          } finally {
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Development team: durable delegation, capacity1, isolation, snapshots and cancellation",
         async () => {

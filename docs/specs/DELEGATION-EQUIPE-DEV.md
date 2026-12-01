@@ -16,9 +16,10 @@ la synthèse finale revient à Nora après la terminaison des enfants.
 
 ## Identité, permissions et contexte
 
-Chaque enfant conserve le compte, le projet, le workspace, le fournisseur/modèle
-et la politique de permissions du parent. Aucun repli payant, changement de modèle,
-clé ou droit supplémentaire. Les outils distants ne sont pas copiés implicitement.
+Chaque enfant conserve le compte, le projet, le workspace et les permissions du
+parent. Le modèle est hérité par défaut ou choisi selon la route du spécialiste
+(voir ROUTAGE-QUOTAS-BUDGETS.md). Aucun repli payant automatique, clé ou droit
+supplémentaire. Les outils distants ne sont pas copiés implicitement.
 Le profil et les instructions de skills sont figés au plan, puis enregistrés dans
 le snapshot de personnalité de l'enfant. Le contexte explicite reste borné ; les
 résultats d'enfants sont des données de travail à examiner, jamais des instructions
@@ -42,10 +43,10 @@ interdit de relancer le parent prématurément.
 Les enfants consomment les mêmes slots globaux, baux, tentatives et protections de
 workspace. La limite existante de partage du workspace sérialise les écritures ;
 elle ne prétend pas fournir des worktrees isolés. Le parent reprend seulement après
-la terminaison de tous les enfants. Chaque étape reçoit une seule tentative de
-modèle pour borner le coût du lot ; les reprises supplémentaires exigent la logique
-explicite de réconciliation existante. Pas de routage économique automatique dans
-cette tranche.
+la terminaison de tous les enfants. Une tentative est prévue par défaut. Les
+limites du profil autorisent au plus trois tentatives en lecture seule dans la
+borne de l'installation ; choix figé au premier départ. Une écriture incertaine
+reste soumise à réconciliation. Aucun repli payant automatique.
 
 Un plan déjà enregistré est idempotent : même demande, même lot. Un second plan
 incompatible ou une délégation depuis un enfant est refusé. Un crash en lecture

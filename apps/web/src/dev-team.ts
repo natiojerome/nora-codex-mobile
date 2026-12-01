@@ -1,3 +1,4 @@
+import { openTeamModel, type Routing } from "./team-model.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
 import { route } from "./router.js";
@@ -11,12 +12,14 @@ export interface TeamMember {
   enabled: boolean;
   skills: { name: string; description: string; instructions: string }[];
   selectedSkills?: string[];
+  routing?: Routing;
 }
 interface TeamSettings {
   version: number;
   agents: TeamMember[];
 }
 interface Draft {
+  routing: Routing;
   enabled: boolean;
   personality: string;
   skills: string[];
@@ -30,6 +33,7 @@ interface Editor {
   error: string;
   needsRead: boolean;
   latest: TeamMember | null;
+  picking?: boolean;
 }
 let settings: TeamSettings | null = null,
   owner = "",
@@ -45,8 +49,11 @@ const draft = (m: TeamMember): Draft => ({
   enabled: m.enabled,
   personality: m.personality,
   skills: [...selected(m)],
+  routing: m.routing ?? { mode: "inherit" },
 });
 const same = (m: TeamMember, d: Draft) =>
+  JSON.stringify(m.routing ?? { mode: "inherit" }) ===
+    JSON.stringify(d.routing) &&
   m.enabled === d.enabled &&
   m.personality === d.personality &&
   JSON.stringify([...selected(m)].sort()) ===
@@ -76,7 +83,7 @@ export function teamGalleryStatus() {
       esc(error) +
       '</p><button class="button soft" data-action="team-refresh">Réessayer</button>'
     );
-  return "";
+  return '<button class="button soft" data-action="usage-open">Quotas et limites</button>';
 }
 async function load(render: () => void) {
   const ticket = ++generation,
@@ -116,6 +123,7 @@ function capture(d: Editor) {
   const form = document.querySelector<HTMLFormElement>("#team-profile-form");
   if (!form || form.dataset.agent !== d.id || d.busy) return;
   d.draft = {
+    routing: d.draft.routing,
     personality: form.querySelector<HTMLTextAreaElement>(
       '[name="personality"]',
     )!.value,
@@ -127,7 +135,7 @@ function capture(d: Editor) {
 }
 export function renderDevTeam() {
   const d = editor;
-  if (!d) return;
+  if (!d || d.picking) return;
   if (!state.authenticated || profile() !== d.owner || route().id !== "S150") {
     closeDevTeam();
     return;
@@ -142,7 +150,7 @@ export function renderDevTeam() {
   showOverlay(
     "dev-team",
     m.name + " · " + m.role,
-    '<p class="overlay-caption">Spécialiste de Nora · même modèle et permissions que la demande.</p>' +
+    '<p class="overlay-caption">Spécialiste de Nora · permissions héritées de la demande.</p>' +
       (d.error
         ? '<p role="alert" class="account-error">' + esc(d.error) + "</p>"
         : "") +
@@ -155,6 +163,7 @@ export function renderDevTeam() {
           esc(selected(d.latest).join(", ")) +
           "</p></details>"
         : "") +
+      `<section class="card"><strong>Modèle</strong><p>${esc(d.draft.routing.mode === "inherit" ? "Hérite de la conversation" : d.draft.routing.mode === "free" ? "Gratuit strict · OpenRouter" : d.draft.routing.engine.provider + " · " + d.draft.routing.engine.model)}</p><button class="button soft" data-action="team-route">Choisir le modèle</button></section>` +
       '<form id="team-profile-form" class="team-profile-form" data-agent="' +
       esc(d.id) +
       '">' +
@@ -239,6 +248,17 @@ export async function devTeamAction(
   const d = editor;
   if (!d || d.busy || d.owner !== profile()) return;
   capture(d);
+  if (action === "team-route") {
+    d.picking = true;
+    await openTeamModel(d.draft.routing, (value) => {
+      if (editor === d) {
+        d.picking = false;
+        if (value) d.draft.routing = value;
+        renderDevTeam();
+      }
+    });
+    return;
+  }
   if (action === "team-confirm-draft") {
     d.latest = null;
     d.needsRead = false;

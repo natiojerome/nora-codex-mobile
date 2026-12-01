@@ -1,3 +1,4 @@
+import { Missions } from "../server/application/missions.js";
 import { PostgresSharedConversations } from "../server/modules/storage/postgres/shared-conversations.js";
 import { Worker } from "../server/application/worker.js";
 import { synthesisPrompt } from "../server/application/delegation.js";
@@ -153,6 +154,32 @@ export async function qualifyDelegation(pool: Pool, admin: Pool) {
       ).rows[0].n,
       0,
     );
+    const childReadId = (await repo.context(cycle.id)).steps[0]!.id;
+    const publicService = new Missions(
+      local,
+      { resolve: async (name) => name },
+      { maxAttempts: 1, allowWorkspaceWrite: true },
+      codexCapabilities,
+    );
+    assert.equal(
+      (await run(owner, () => publicService.get(childReadId))).parentMissionId,
+      cycle.id,
+    );
+    assert(
+      (await run(owner, () => publicService.events(childReadId, 0, 100))).items
+        .length > 0,
+    );
+    await assert.rejects(
+      run(outsider, () => publicService.get(childReadId)),
+      { code: "NOT_FOUND" },
+    );
+    const visibility = new PostgresConversationLifecycle(scoped);
+    await run(owner, () => visibility.change(cycle.sessionId, owner, true));
+    await assert.rejects(
+      run(owner, () => publicService.get(childReadId)),
+      { code: "NOT_FOUND" },
+    );
+    await run(owner, () => visibility.change(cycle.sessionId, owner, false));
     const childForPublication = await store.get(
       (await repo.context(cycle.id)).steps[0]!.id,
     );
@@ -233,8 +260,22 @@ export async function qualifyDelegation(pool: Pool, admin: Pool) {
       repo.plan(claim.mission, steps),
     ]);
     assert.deepEqual(receipts, [
-      { accepted: true, steps: 2 },
-      { accepted: true, steps: 2 },
+      {
+        accepted: true,
+        steps: 2,
+        routes: steps.map((step) => ({
+          agentId: step.agentId,
+          engine: claim.mission.engine,
+        })),
+      },
+      {
+        accepted: true,
+        steps: 2,
+        routes: steps.map((step) => ({
+          agentId: step.agentId,
+          engine: claim.mission.engine,
+        })),
+      },
     ]);
     await assert.rejects(
       repo.plan(claim.mission, [

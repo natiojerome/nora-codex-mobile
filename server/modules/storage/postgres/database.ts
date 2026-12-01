@@ -32,6 +32,9 @@ export function missionRow(row: Record<string, unknown>): Mission {
             "planned" | "waiting" | "ready",
         }
       : {}),
+    ...(row.delegation_parent
+      ? { parentMissionId: String(row.delegation_parent) }
+      : {}),
     id: String(row.id),
     sessionId: String(row.session_id),
     workspace: String(row.workspace),

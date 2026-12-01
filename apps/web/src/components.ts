@@ -1,3 +1,4 @@
+import { usageBadge } from "./usage.js";
 import { compactNumber, fullNumber, shortTimestamp } from "./format.js";
 import { executionLabel, executionIcon } from "./execution.js";
 import { desktopNavigation, desktopContext } from "./desktop.js";
@@ -217,7 +218,7 @@ export function frame(
     body = template.innerHTML;
   }
   const extra = chat
-    ? `<div class="conversation-controls"><button class="iconbutton execution-indicator" aria-haspopup="dialog" data-action="execution-conversation" aria-label="Mode d’exécution : ${esc(executionLabel())}" title="${esc(executionLabel())}">${executionIcon()}</button><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 20)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 20)}</button></div>`
+    ? `${usageBadge()}<div class="conversation-controls"><button class="iconbutton execution-indicator" aria-haspopup="dialog" data-action="execution-conversation" aria-label="Mode d’exécution : ${esc(executionLabel())}" title="${esc(executionLabel())}">${executionIcon()}</button><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 20)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 20)}</button></div>`
     : "";
   return `<div class="runtime-shell">${desktopNavigation()}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${fab}</main>${chat && !locked ? desktopContext() : ""}</div>`;
 }

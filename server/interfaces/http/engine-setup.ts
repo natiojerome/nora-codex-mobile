@@ -69,15 +69,26 @@ export function buildEngineSetup(
     });
   if (voice) registerNativeVoice(app, voice, "/voice/native");
   app.get("/status", () => engine.status());
-  app.get("/models", (req) =>
-    engine.models(
-      z
-        .strictObject({
-          provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
-        })
-        .parse(req.query).provider,
-    ),
+  app.get(
+    "/telemetry",
+    (req) =>
+      engine.telemetry?.(
+        z
+          .strictObject({
+            provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+          })
+          .parse(req.query).provider,
+      ) ?? { available: false, limits: [] },
   );
+  app.get("/models", (req) => {
+    const q = z
+      .strictObject({
+        provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+        fresh: z.literal("true").optional(),
+      })
+      .parse(req.query);
+    return engine.models(q.provider, q.fresh === "true");
+  });
   app.post("/login", async (req) => {
     z.strictObject({}).parse(req.body);
     return engine.login();

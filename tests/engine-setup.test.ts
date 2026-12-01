@@ -429,7 +429,7 @@ if(m.method==='thread/start'||m.method==='thread/resume')result={thread:{id:'fix
 if(m.method==='thread/resume')send({method:'thread/tokenUsage/updated',params:{threadId:'fixture-thread',tokenUsage:{total:{totalTokens:500},last:{totalTokens:200}}}});
 if(m.method==='mcpServerStatus/list')result={data:[]};
 if(m.method==='turn/start'&&fs.existsSync(process.env.NORA_REJECT_TURN)){send({id:m.id,error:{message:'synthetic turn rejection'}});return;}
-if(m.method==='turn/start'){result={turn:{id:'fixture-turn'}};setImmediate(()=>{send({method:'thread/tokenUsage/updated',params:{threadId:'fixture-thread',tokenUsage:{total:{totalTokens:750},last:{totalTokens:250}}}});send({method:'item/completed',params:{threadId:'fixture-thread',item:{type:'agentMessage',text:'qualified'}}});send({method:'turn/completed',params:{threadId:'fixture-thread',turn:{id:'fixture-turn',status:'completed'}}});});}
+if(m.method==='turn/start'){result={turn:{id:'fixture-turn'}};setImmediate(()=>{send({method:'thread/tokenUsage/updated',params:{threadId:'fixture-thread',tokenUsage:{total:{totalTokens:750},last:{totalTokens:250,inputTokens:200,outputTokens:50},modelContextWindow:4000}}});send({method:'item/completed',params:{threadId:'fixture-thread',item:{type:'agentMessage',text:'qualified'}}});send({method:'turn/completed',params:{threadId:'fixture-thread',turn:{id:'fixture-turn',status:'completed'}}});});}
 send({id:m.id,result});
 });`,
     { mode: 0o700 },
@@ -538,6 +538,9 @@ send({id:m.id,result});
         .map((e) => e.totalTokens),
       [250, 250],
       "Inherited resume usage must not count in the new turn",
+    );
+    assert(
+      events.some((e) => e.contextWindow === 4000 && e.inputTokens === 200),
     );
     legacyRecovery = true;
     assert.equal(

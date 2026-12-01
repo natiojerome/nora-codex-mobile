@@ -17,6 +17,12 @@ class CompatibilityTests(unittest.TestCase):
         for replies in [["f"],["t","f"]]:
             with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_delegation_compatibility("/absent-fixture-release")
 
+    def test_routing_limits_block_an_older_worker(self):
+        with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="routing_limits"),SimpleNamespace(stdout="t")]):
+            with self.assertRaises(SystemExit):module.require_routing_compatibility("/absent-fixture-release")
+        for replies in [[""],["routing_limits","f"]]:
+            with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_routing_compatibility("/absent-fixture-release")
+
     def test_existing_imports_block_older_code(self):
         with patch.object(module.subprocess, "run", side_effect=[SimpleNamespace(stdout="conversation_imports"), SimpleNamespace(stdout="t")]):
             with self.assertRaises(SystemExit):

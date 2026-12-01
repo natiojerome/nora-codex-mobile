@@ -53,7 +53,14 @@ export class PostgresDevTeam {
         [
           owner,
           version + 1,
-          JSON.stringify({ ...rows[0]?.overrides, [id]: value }),
+          JSON.stringify({
+            ...rows[0]?.overrides,
+            [id]: {
+              ...value,
+              routing: value.routing ??
+                rows[0]?.overrides?.[id]?.routing ?? { mode: "inherit" },
+            },
+          }),
         ],
       );
     });

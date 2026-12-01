@@ -51,3 +51,13 @@ restent à qualifier. Les sauvegardes automatiques du harness restent reportées
 
 Spécifications actives dans docs/specs ; preuves dans qualification et revues dans
 docs/reviews. Les tableaux du bilan distinguent fonctionnalités livrées et limites.
+
+## 1 décembre 2026 — routes de spécialistes et quotas
+
+Migration additive 015 : limites/version, réservations quotidiennes et cooldowns
+par compte sous RLS. Sélection pure dans core/routing, catalogue profil résolu
+hors transaction puis snapshot figé, version équipe vérifiée. Le worker revérifie
+les tarifs gratuits ; la file réserve un départ API atomiquement et applique les
+pauses. Quotas App Server réels et usage du dernier contexte, overlay et choix du
+modèle/niveau par spécialiste. Aucun plafond monétaire, fallback payant, DAG ou
+automatisation ajoutés. Voir specs/ROUTAGE-QUOTAS-BUDGETS.md.

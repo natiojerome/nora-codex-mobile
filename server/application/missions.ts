@@ -91,7 +91,10 @@ export class Missions {
   }
   async get(id: string) {
     const value = await this.store.get(id);
-    await this.store.session(value.sessionId);
+    const origin = value.parentMissionId
+      ? await this.store.get(value.parentMissionId)
+      : value;
+    await this.store.session(origin.sessionId);
     return value;
   }
   list(after: string | undefined, limit: number, sessionId?: string) {

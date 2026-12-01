@@ -45,7 +45,13 @@ test("Delegation tool only exposes enabled specialists and refuses privilege/mod
   assert.equal(delegationTools(store, team, undefined, mission).length, 0);
   const tools = delegationTools(store, team, "owner", mission);
   assert.deepEqual((await tools[0]!.call({})).agents, [
-    { id: "iris", name: "Iris", role: "Design", skills: [] },
+    {
+      id: "iris",
+      name: "Iris",
+      role: "Design",
+      skills: [],
+      routing: { mode: "inherit" },
+    },
   ]);
   await assert.rejects(() =>
     tools[1]!.call({

@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "realModel": true,
+  "apiFallback": false,
+  "provider": "chatgpt",
+  "model": "gpt-6.1-sol",
+  "checks": {
+    "actualDynamicDelegation": true,
+    "oneRealSpecialist": true,
+    "noraResumedWithRealReport": true,
+    "readOnlyAndSameModel": true,
+    "childHttpReadAndEvents": true,
+    "rootAttempts": 2,
+    "childAttempts": 1,
+    "additionalModelCalls": 0,
+    "testThreadArchived": true,
+    "qaRevoked": true
+  },
+  "errors": []
+}

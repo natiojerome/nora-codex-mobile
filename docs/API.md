@@ -67,3 +67,19 @@ Erreurs publiques : INVALID, NOT_FOUND, CONFLICT, UNSUPPORTED, UNAUTHENTICATED,
 ORIGIN_DENIED, BODY_TOO_LARGE, UNAVAILABLE. Les messages bruts du fournisseur,
 paramètres SQL, stderr natif et arguments/résultats d'outils ne sont pas journalisés
 par cette API. Les prompts et réponses utiles font partie de l'état privé local.
+
+## Limites de routage du profil
+
+- GET /v1/routing-limits : version, plafond quotidien nullable, routes facturées
+  autorisées, tentatives lecture seule et borne serveur, départs réservés, reset
+  UTC et pauses fournisseur. Compte dérivé du scope authentifié.
+- PATCH /v1/routing-limits : expectedVersion, apiAttemptsPerDay (null ou entier
+  0–10 000), allowPaidRouting, readOnlyMaxAttempts facultatif (1–3 dans la borne
+  serveur). CAS ; route facturée exige un plafond strictement positif.
+- PATCH équipe : routing facultatif, inherit / fixed avec EngineSelection / free.
+  Pas de modification du modèle du fil ou du défaut de profil.
+- Passerelle privée /ui/telemetry?provider=chatgpt : quotas natifs sourcés ;
+  indisponibilité explicite pour les fournisseurs sans télémétrie raccordée.
+
+Ces réglages ne sont ni un plafond monétaire, ni un fallback payant automatique.
+Spec détaillée : specs/ROUTAGE-QUOTAS-BUDGETS.md.

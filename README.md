@@ -84,14 +84,18 @@ conservées et les scripts ne sont pas exécutés. L’utilisation effective par
 - Reprises bornées en lecture seule ; écriture d'issue incertaine soumise à réconciliation explicite.
 - Adaptateur Codex app-server 0.167.0 : exécution, reprise native d'un fil, interruption et refus des validations non prises en charge.
 - Installation native Ubuntu : API/worker/passerelle sous systemd, PostgreSQL Docker, Caddy et UFW.
-- Première UI mobile : QG, conversation, activité et espace démo.
+- Interface Onde : 37 routes produit, conversations, projets, équipe et réglages en overlays.
 - Code TypeScript strict, frontières de dépendances contrôlées et tests reproductibles.
 
-Les services Mémoire, Projets, Conversations, Coffre, Mail et Recherche existent
-séparément dans `nora-mcps`. **Les accès Mémoire, Projets et Coffre sont enregistrés par l’onboarding ; leur utilisation par les agents reste à raccorder.**
-Pas encore de voix mobile, notifications push, délégation native, routage automatique
-des modèles, routines ou workflow événementiel. Les capacités exposées par l'API
-indiquent ces écarts ; ce socle ne prétend pas couvrir toutes les fonctions Codex.
+Les services de données restent séparés dans nora-mcps. Conversations sauvegardées
+automatiquement, Projets/Mémoire accessibles en lecture aux agents sur activation
+explicite ; le Coffre reste hors contexte modèle. Dictée native ChatGPT, équipe
+de sept spécialistes et délégation durable sont raccordées au harness. Modèle
+hérité, fixe ou gratuit strict par spécialiste, quotas source et limites de
+départs de runs API par profil : [contrat](docs/specs/ROUTAGE-QUOTAS-BUDGETS.md).
+Pas de plafond monétaire garanti, de fallback payant automatique, de routines,
+de workflows événementiels, de voix continue ni de notifications push à ce stade.
+Les sous-agents natifs Codex restent désactivés ; Nora orchestre les sous-runs.
 
 ## Installation Ubuntu native
 
