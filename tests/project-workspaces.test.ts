@@ -43,7 +43,10 @@ test("Project workspaces: atomic concurrent prepare, portable instructions, conf
     const workspace = results[0]!.workspace,
       dir = await new LocalWorkspaces(root).resolve(workspace),
       file = path.join(dir, "AGENTS.md");
-    assert.match(await readFile(file, "utf8"), /Inspect a result/);
+    const generated = await readFile(file, "utf8");
+    assert.match(generated, /Inspect a result/);
+    assert.match(generated, /mode effectif/);
+    assert.doesNotMatch(generated, /lecture seule dans ce lot/);
     assert.equal((await stat(dir)).mode & 0o777, 0o750);
     assert.equal((await stat(file)).mode & 0o777, 0o640);
     const custom =

@@ -55,8 +55,13 @@ export function promptForm(edit: boolean) {
         "Ouvre la bibliothèque de prompts.",
       ) + link("S109", "Prompts", "file")
     );
+  const openForm = document.querySelector<HTMLFormElement>("#prompt-form");
+  const revision =
+    openForm && p && openForm.dataset.prompt === p.id
+      ? (openForm.dataset.revision ?? String(p.revision ?? 0))
+      : String(p?.revision ?? 0);
   return (
     localNote() +
-    `<form id="prompt-form" data-prompt="${esc(p?.id ?? "")}">${input("name", "Nom du prompt", p?.name ?? "", "text", true)}${input("body", "Contenu du prompt", p?.body ?? "", "textarea", true)}<label class="field"><span>Usage</span><select name="usage"><option value="insert" ${p?.usage !== "active" ? "selected" : ""}>À insérer dans le brouillon</option><option value="active" ${p?.usage === "active" ? "selected" : ""}>Pour la conversation</option></select></label><label class="field"><span>Portée</span><select name="scope"><option value="personal" ${p?.scope !== "conversation" ? "selected" : ""}>Mes conversations de ce profil</option><option value="conversation" ${p?.scope === "conversation" ? "selected" : ""} ${!route().session && !p?.sessionId ? "disabled" : ""}>Cette conversation uniquement</option></select></label><button type="submit" class="button primary">Enregistrer le prompt</button>${p ? `<button type="button" class="button text" data-action="delete-prompt" data-prompt="${p.id}">Supprimer</button>` : ""}</form>`
+    `<form id="prompt-form" data-prompt="${esc(p?.id ?? "")}" data-revision="${esc(revision)}">${input("name", "Nom du prompt", p?.name ?? "", "text", true)}${input("body", "Contenu du prompt", p?.body ?? "", "textarea", true)}<label class="field"><span>Usage</span><select name="usage"><option value="insert" ${p?.usage !== "active" ? "selected" : ""}>À insérer dans le brouillon</option><option value="active" ${p?.usage === "active" ? "selected" : ""}>Pour la conversation</option></select></label><label class="field"><span>Portée</span><select name="scope"><option value="personal" ${p?.scope !== "conversation" ? "selected" : ""}>Mes conversations de ce profil</option><option value="conversation" ${p?.scope === "conversation" ? "selected" : ""} ${!route().session && !p?.sessionId ? "disabled" : ""}>Cette conversation uniquement</option></select></label><button type="submit" class="button primary">Enregistrer le prompt</button>${p ? `<button type="button" class="button text" data-action="delete-prompt" data-prompt="${p.id}">Supprimer</button>` : ""}</form>`
   );
 }

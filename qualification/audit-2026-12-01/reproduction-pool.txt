@@ -1,0 +1,49 @@
+▶ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth
+  ✖ Persona snapshot reuses the submit transaction with a one-connection pool (5044.361658ms)
+  ✔ Browser cache migration claims only the pre-existing original account (25.586567ms)
+  ✔ Profile preferences: multi-device persistence, per-prompt CAS, receipt replay, isolated account and legacy import without overwrite (175.922052ms)
+  ✔ Profiles: RLS isolates history, direct IDs, trash, receipts, settings and automatic backup across concurrent pooled requests (160.001917ms)
+  ✔ Personal conversation association: idempotence, running guards, checkpoint recovery and immutable history (60.463438ms)
+  ✔ Execution policy: server defaults, conversation overrides, provider independence and idempotent snapshots (71.185578ms)
+  ✔ YOLO queue: installation-wide exclusion and uncertain effects block later runs (49.711072ms)
+  ✔ Native voice gate excludes worker claims and releases capacity (47.479413ms)
+  ✔ Draft visibility, trash, offline archive receipts and a first message during empty-copy cleanup (130.571034ms)
+  ✔ Automatic conversations: all local backfill, failed/in-flight prompts, durable replay and exact account mappings (1101.076285ms)
+  ✔ Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn (138.511296ms)
+  ✔ Project conversations are durable, immutable and paginated by project; worker uses bound directory (56.083886ms)
+  ✔ Persona snapshots freeze after idempotence and remain unchanged across retries; browser never receives raw instructions (70.42919ms)
+  ✔ Runtime role has no migration, role or event update authority (19.227323ms)
+  ✔ Concurrent idempotent creation and session/workspace invariants (43.227922ms)
+  ✔ Conversation history is isolated, indexed independently and preserves immutable model snapshots (26.954706ms)
+  ✔ Draft metadata persists without appearing in conversations; first message saves the same identity (19.954828ms)
+  ✔ Global capacity and exclusive workspace survive multiple workers (49.805184ms)
+  ✔ Expired writer is fenced and requires explicit reconciliation (33.833189ms)
+  ✔ Unknown workspace effects block further writes until reconciliation (40.365955ms)
+  ✔ Read-only retries stop at their limit and pending cancellation never executes (37.18792ms)
+  ✔ Events and checkpoints persist when a repository is recreated (34.195617ms)
+  ✔ Worker honors cancellation and does not publish an aborted answer (38.195017ms)
+  ✔ HTTP authentication, schema, idempotency and error redaction (24.667704ms)
+✖ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth (7630.380638ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 23
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8073.448698
+
+✖ failing tests:
+
+test at dist/tests/postgres.test.js:74:17
+✖ Persona snapshot reuses the submit transaction with a one-connection pool (5044.361658ms)
+  Error: timeout exceeded when trying to connect
+      at /projects/nora-codex-mobile/node_modules/pg-pool/index.js:45:11
+      at async Proxy.connect (file:///projects/nora-codex-mobile/dist/server/modules/storage/postgres/profile-scope.js:14:24)
+      at async transaction (file:///projects/nora-codex-mobile/dist/server/modules/storage/postgres/database.js:3:16)
+      at async Promise.all (index 1)
+      at async TestContext.<anonymous> (file:///projects/nora-codex-mobile/dist/tests/postgres.test.js:85:31)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///projects/nora-codex-mobile/dist/tests/postgres.test.js:74:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

@@ -46,6 +46,7 @@ const docs = new Map(
 const receipts = new Map(),
   posts = [];
 let lose = false;
+const syncReads = new Map();
 const report = {
   passed: false,
   fixtureOnly: true,
@@ -140,7 +141,8 @@ async function contextFor(account) {
     if (p === "/ui/projects") return send({ items: [], nextCursor: null });
     if (p === "/ui/missions" || p === "/ui/sessions")
       return send({ items: [], nextAfter: null });
-    if (p === "/ui/conversations/sync")
+    if (p === "/ui/conversations/sync") {
+      syncReads.set(account.id, (syncReads.get(account.id) ?? 0) + 1);
       return send({
         automatic: true,
         conversations: 0,
@@ -148,6 +150,7 @@ async function contextFor(account) {
         errors: 0,
         bindings: [],
       });
+    }
     return send({ error: { code: "NOT_FOUND" } }, 404);
   });
   return context;
@@ -198,11 +201,21 @@ try {
     .locator('#prompt-form [name="body"]')
     .fill("Un contenu privé du profil A");
   lose = true;
-  await pa
-    .getByRole("button", { name: "Enregistrer le prompt", exact: true })
-    .click();
+  await pa.evaluate(() => {
+    const form = document.querySelector("#prompt-form");
+    form.requestSubmit();
+    form.requestSubmit();
+  });
   await expect(pa.locator("#prompt-list")).toContainText("Prompt A sauvegardé");
   expect(docs.get(a.id).data.prompts.length).toBe(2);
+  expect(
+    posts.filter(
+      (p) =>
+        p.account === a.id &&
+        p.value.operation.type === "prompt" &&
+        p.value.operation.prompt.name === "Prompt A sauvegardé",
+    ).length,
+  ).toBe(1);
   expect(docs.get(b.id).data.prompts.length).toBe(0);
   const ca2 = await contextFor(a),
     pa2 = await ca2.newPage();
@@ -218,6 +231,47 @@ try {
     .click();
   await expect(pb.locator("#prompt-list")).toContainText("Prompt B");
   await expect(pa.locator("#prompt-list")).not.toContainText("Prompt B");
+
+  const promptId = docs
+    .get(a.id)
+    .data.prompts.find((p) => p.name === "Prompt A sauvegardé").id;
+  await pa.goto(origin + "/prompts/" + promptId + "/modifier");
+  await pa
+    .locator('#prompt-form [name="body"]')
+    .fill("Brouillon concurrent à conserver");
+  const peer = await ca.newPage();
+  await peer.goto(origin + "/prompts/" + promptId + "/modifier");
+  await peer
+    .locator('#prompt-form [name="body"]')
+    .fill("Version validée dans l’autre onglet");
+  await peer
+    .getByRole("button", { name: "Enregistrer le prompt", exact: true })
+    .click();
+  await expect(peer.locator("#prompt-list")).toBeVisible();
+  const conflict = pa.waitForResponse(
+    (r) =>
+      r.url().endsWith("/ui/preferences/operations") &&
+      r.request().method() === "POST",
+  );
+  await pa
+    .getByRole("button", { name: "Enregistrer le prompt", exact: true })
+    .click();
+  expect((await conflict).status()).toBe(409);
+  expect(docs.get(a.id).data.prompts.find((p) => p.id === promptId).body).toBe(
+    "Version validée dans l’autre onglet",
+  );
+  await expect(pa.locator('#prompt-form [name="body"]')).toHaveValue(
+    "Brouillon concurrent à conserver",
+  );
+  await pa.goto(origin + "/reglages");
+  await pa.locator('[data-action="profile-pending"]').click();
+  await expect(pa.locator("#settings")).toContainText(
+    "Brouillon concurrent à conserver",
+  );
+  await pa.locator('[data-action="profile-discard"]').click();
+  await pa.locator('[data-action="profile-discard-confirm"]').click();
+  await expect(pa.locator('[data-action="profile-pending"]')).toHaveCount(0);
+  await peer.close();
   await pa.goto(origin + "/reglages");
   await pa
     .locator('#preferences-form [name="name"]')
@@ -245,6 +299,24 @@ try {
       fullPage: true,
     });
   }
+  await pb.bringToFront();
+  await pb.goto(origin + "/conversations");
+  await expect.poll(() => syncReads.get(b.id) ?? 0).toBeGreaterThan(0);
+  await pb.evaluate(() =>
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => true,
+    }),
+  );
+  const readsWhileVisible = syncReads.get(b.id);
+  await pb.waitForTimeout(6500);
+  expect(syncReads.get(b.id)).toBe(readsWhileVisible);
+  await pb.evaluate(() => {
+    delete document.hidden;
+  });
+  await expect
+    .poll(() => syncReads.get(b.id), { timeout: 10000 })
+    .toBeGreaterThan(readsWhileVisible);
   await ca2.close();
   expect(
     posts.filter(
@@ -254,6 +326,9 @@ try {
   expect(report.errors).toEqual([]);
   report.checks = {
     simultaneousProfiles: true,
+    sharedBrowserConflictPreservesDraft: true,
+    rapidSubmitCreatesOneOperation: true,
+    syncPollingPausesWhileHidden: true,
     legacyImportOnce: true,
     cleanBrowserReadsServerPrompts: true,
     lostResponseReceiptWithoutDuplicate: true,

@@ -1,0 +1,25 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+ExpectError: expect(received).toBe(expected) // Object.is equality
+
+Expected: 409
+Received: 200
+    at captureRawStack (/projects/nora-codex-mobile/node_modules/playwright-core/lib/coreBundle.js:9551:17)
+    at callMatcherAsStep (/projects/nora-codex-mobile/node_modules/playwright/lib/matchers/expect.js:13342:57)
+    at Object.toBe (/projects/nora-codex-mobile/node_modules/playwright/lib/matchers/expect.js:13334:23)
+    at /projects/nora-codex-mobile/tests/e2e/full-profile-isolation.mjs:246:37 {
+  matcherResult: {
+    actual: 200,
+    expected: 409,
+    message: 'expect(received).toBe(expected) // Object.is equality\n' +
+      '\n' +
+      'Expected: 409\n' +
+      'Received: 200',
+    name: 'toBe',
+    pass: false
+  }
+}
+
+Node.js v24.22.3

@@ -132,13 +132,6 @@ export function actual(meta: Screen): string | null {
     case "S004":
       body = `<label class="field"><span>Rechercher dans les demandes chargées</span><input id="mission-search" type="search"></label><div id="mission-list">${missionRows(state.missions)}</div>`;
       break;
-      body = state.missions.length
-        ? missionRows(state.missions.filter((m) => !busy(m)).reverse())
-        : empty(
-            "Aucun résultat à signaler",
-            "Les résultats de tes demandes apparaîtront ici.",
-          );
-      break;
     case "S037":
       pageTitle = "Activité";
       body = state.missions.length
@@ -261,7 +254,7 @@ export function actual(meta: Screen): string | null {
           "Mode d’exécution · " + executionSummary(),
           "shield",
         ) +
-        note("Le nom et l’affichage restent sur cet appareil.") +
+        note("Le nom et l’affichage sont enregistrés dans ton profil Nora.") +
         `${pendingProfileChanges().length ? action("profile-pending", "Modifications en attente (" + pendingProfileChanges().length + ")", "clock") : ""}<form id="preferences-form">${input("name", "Nom affiché", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer dans mon profil</button></form>${link("S152", "Personnalité Nora", "persona", { session: "" })}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
       break;
     case "S083":

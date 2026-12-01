@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Additive runtime migration and API release with private backup and code rollback."""
 from runtime_dependencies import runtime_dependencies
+from private_state import private_directory
 from pathlib import Path
 from datetime import datetime, timezone
 import fcntl,gzip,json,os,shutil,subprocess,time,urllib.request,uuid,pwd
@@ -11,10 +12,7 @@ def main():
  if not (root/"dist/server/app/api.js").is_file():raise SystemExit("Build backend first")
  dependencies=runtime_dependencies(root)
  persona=Path("/var/lib/nora/personas");api_user=pwd.getpwnam("nora-api")
- if persona.exists() or persona.is_symlink():
-  if persona.is_symlink() or not persona.is_dir() or persona.stat().st_uid!=api_user.pw_uid or persona.stat().st_mode&0o077:raise SystemExit("Private API-owned persona directory required")
- else:
-  persona.mkdir(mode=0o700);os.chown(persona,api_user.pw_uid,api_user.pw_gid)
+ private_directory(persona,api_user.pw_uid,api_user.pw_gid)
  with open("/run/lock/nora-runtime-deploy.lock","a") as lock:
   fcntl.flock(lock,fcntl.LOCK_EX)
   def run(*args,**kwargs):return subprocess.run(args,check=True,**kwargs)

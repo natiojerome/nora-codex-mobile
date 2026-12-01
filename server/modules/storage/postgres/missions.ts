@@ -1,15 +1,19 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import {
   DomainError,
   type MissionSubmission,
   type ExecutionPolicy,
 } from "../../../contracts/mission.js";
 import { transaction, load, event, missionRow } from "./database.js";
+export type TransactionPersonaResolver = (
+  context: import("../../../contracts/personas.js").PersonaContext,
+  db: Pick<PoolClient, "query">,
+) => Promise<import("../../../contracts/personas.js").PersonaSnapshot>;
 export class PostgresMissions {
   constructor(
     private readonly pool: Pool,
-    private readonly persona?: import("../../../contracts/personas.js").PersonaResolver,
+    private readonly persona?: TransactionPersonaResolver,
   ) {}
   async submit(
     key: string,
@@ -74,11 +78,14 @@ export class PostgresMissions {
           "UNSUPPORTED",
           "Ce mode d’exécution n’est pas autorisé par l’installation.",
         );
-      const persona = await this.persona?.({
-        workspace: input.workspace,
-        sessionId,
-        project,
-      });
+      const persona = await this.persona?.(
+        {
+          workspace: input.workspace,
+          sessionId,
+          project,
+        },
+        db,
+      );
       const id = randomUUID();
       await db.query(
         "INSERT INTO nora_runtime.missions(id,session_id,workspace,prompt,policy,max_attempts,engine,display_prompt,persona) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",

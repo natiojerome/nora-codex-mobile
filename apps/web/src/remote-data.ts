@@ -83,6 +83,7 @@ let syncStatus: SyncStatus | null = null,
   syncLoading = false;
 export async function pollConversationSync(render: () => void) {
   if (
+    document.hidden ||
     !state.authenticated ||
     !state.account?.accountRequired ||
     route().id !== "S019" ||

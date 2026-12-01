@@ -1,3 +1,4 @@
+import { runPublicationCycle } from "../application/publication-cycle.js";
 import { setTimeout as delay } from "node:timers/promises";
 import { loadConfig } from "./config.js";
 import { composeWorker } from "./compose.js";
@@ -27,14 +28,14 @@ async function main() {
       }),
       (async () => {
         while (!shutdown.signal.aborted) {
-          let published = false;
-          try {
-            await data.sync.once();
-            published = await data.publication.once();
-          } catch {
-            if (!shutdown.signal.aborted)
-              console.error('{"event":"shared_publication_iteration_failed"}');
-          }
+          const published = await runPublicationCycle(
+            data.sync,
+            data.publication,
+            (event, count) => {
+              if (!shutdown.signal.aborted)
+                console.error(JSON.stringify({ event, count }));
+            },
+          );
           await delay(published ? 250 : 2000, undefined, {
             signal: shutdown.signal,
           }).catch(() => {});

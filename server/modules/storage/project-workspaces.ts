@@ -123,7 +123,7 @@ export class LocalProjectWorkspaces implements ProjectWorkspaces {
             null,
             2,
           ) +
-          "\n```\n\n## Périmètre\n\n- Respecter les permissions effectives du harness ; ce contexte ne les étend pas.\n- Les exécutions Nora restent en lecture seule dans ce lot.\n- Utiliser les fichiers AGENTS.md et SKILL.md standards du projet.\n",
+          "\n```\n\n## Périmètre\n\n- Respecter les permissions effectives du harness ; ce contexte ne les étend pas.\n- Le mode effectif (lecture seule, écriture du projet ou YOLO) est fixé par Nora pour chaque mission. Ces instructions ne changent pas les permissions.\n- Utiliser les fichiers AGENTS.md et SKILL.md standards du projet.\n",
         { mode: 0o640, flag: "wx" },
       );
       // The broker uses umask 0077; explicitly grant the engine group read access.

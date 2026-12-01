@@ -20,7 +20,8 @@ export class AutomaticProfileSync {
       present = new Set(bindings.map((b) => b.accountId));
     for (const id of this.accounts.keys())
       if (!present.has(id)) this.accounts.delete(id);
-    let changed = false;
+    let changed = false,
+      failed = 0;
     for (const binding of bindings) {
       let entry = this.accounts.get(binding.accountId);
       if (!entry) {
@@ -38,8 +39,12 @@ export class AutomaticProfileSync {
         this.accounts.set(binding.accountId, entry);
       }
       entry.set(binding);
-      changed = (await entry.sync.once()) || changed;
+      try {
+        changed = (await entry.sync.once()) || changed;
+      } catch {
+        failed++;
+      }
     }
-    return changed;
+    return { changed, failed };
   }
 }

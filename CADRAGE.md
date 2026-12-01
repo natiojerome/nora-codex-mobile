@@ -1,12 +1,12 @@
 # Nora — cadrage fonctionnel
 
-État courant (28 novembre 2026) : Onde validé et publié, 36 routes produit ;
-compte MCP, fournisseurs, conversations, file, projets, voix et catalogue/activation
-native des skills raccordés. Workspaces de projet liés aux conversations, création/import
-local de skills avec aperçu et installation idempotente désormais livrés. Personnalités
-et préférences de réponse par portée sont appliquées avec snapshot de run. La délégation et les
-automatisations restent à intégrer selon [le plan actif](docs/PLAN-INTEGRATION.md).
-Les états datés des anciennes maquettes sont historiques, pas une preuve de fonctions actuelles.
+État courant (1 décembre 2026) : Onde publié, 37 routes produit, comptes/profils
+isolés, fournisseurs, conversations et sauvegarde MCP, file, projets, dictée native,
+skills, personnalités, mémoire et préférences serveur raccordés.
+Le [bilan actuel](docs/BILAN-2026-12-01.md) distingue les fonctions livrées de leurs
+limites. La délégation, le routage automatique et les automatisations restent à
+implémenter ; la voix continue et la parité complète Codex ne sont pas livrées.
+Les états datés des anciennes maquettes sont historiques.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 
 Décision du 27 novembre : Nora/Node.js/Codex et Caddy natifs sur Ubuntu, gérés par systemd ; PostgreSQL dans Docker. Docker disponible mais facultatif pour chaque projet. L’installateur devra gérer Docker, Node.js, Codex, Caddy et UFW en préservant l’existant. Le script tout-Compose livré reste à adapter et requalifier.

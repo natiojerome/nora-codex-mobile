@@ -597,7 +597,14 @@ export async function perform(
     }
     case "delete-prompt":
       if (el.dataset.prompt) {
-        await removePrompt(el.dataset.prompt);
+        await removePrompt(
+          el.dataset.prompt,
+          Number(
+            el.closest("form")?.dataset.revision ??
+              prompts().find((p) => p.id === el.dataset.prompt)?.revision ??
+              0,
+          ),
+        );
         closePanel();
         backToPrompts();
         notify("Prompt supprimé de ton profil.");
@@ -628,7 +635,7 @@ export async function perform(
         await archive(state.session);
         go("S019");
         notify(
-          "Conversation masquée dans les archives de cet appareil. Les données serveur sont conservées.",
+          "Conversation masquée dans ton profil. Les données serveur sont conservées.",
         );
       }
       return;
@@ -663,11 +670,32 @@ export async function perform(
       notify("Cette action n’est pas disponible.");
   }
 }
+const savingForms = new WeakSet<HTMLFormElement>();
 export async function submitForm(form: HTMLFormElement, render: () => void) {
+  if (savingForms.has(form)) return;
+  savingForms.add(form);
+  const buttons = Array.from(form.elements).filter(
+    (element): element is HTMLButtonElement =>
+      element instanceof HTMLButtonElement && element.type === "submit",
+  );
+  const previous = buttons.map((button) => button.disabled);
+  for (const button of buttons) button.disabled = true;
+  form.setAttribute("aria-busy", "true");
+  try {
+    await saveForm(form, render);
+  } finally {
+    savingForms.delete(form);
+    form.removeAttribute("aria-busy");
+    buttons.forEach((button, index) => {
+      if (button.isConnected) button.disabled = previous[index]!;
+    });
+  }
+}
+async function saveForm(form: HTMLFormElement, render: () => void) {
   const data = new FormData(form);
   if (form.id === "prompt-form") {
     if (prompts().length >= 100 && !form.dataset.prompt)
-      throw Error("La bibliothèque locale est limitée à 100 prompts.");
+      throw Error("La bibliothèque du profil est limitée à 100 prompts.");
     const name = String(data.get("name") ?? "").trim(),
       body = String(data.get("body") ?? "").trim();
     if (!name || !body) throw Error("Un nom et un contenu sont nécessaires.");
@@ -683,16 +711,19 @@ export async function submitForm(form: HTMLFormElement, render: () => void) {
     if (scope === "conversation" && !scopedSession)
       throw Error("Ouvre une conversation pour cette portée.");
     if (!form.dataset.prompt) form.dataset.prompt = crypto.randomUUID();
-    await savePrompt({
-      id: form.dataset.prompt,
-      name: name.slice(0, 120),
-      body: body.slice(0, 16000),
-      usage: data.get("usage") === "active" ? "active" : "insert",
-      scope,
-      sessionId: scopedSession,
-      active: data.get("usage") === "active",
-      updatedAt: new Date().toISOString(),
-    });
+    await savePrompt(
+      {
+        id: form.dataset.prompt,
+        name: name.slice(0, 120),
+        body: body.slice(0, 16000),
+        usage: data.get("usage") === "active" ? "active" : "insert",
+        scope,
+        sessionId: scopedSession,
+        active: data.get("usage") === "active",
+        updatedAt: new Date().toISOString(),
+      },
+      Number(form.dataset.revision ?? 0),
+    );
     state.promptTab = data.get("usage") === "active" ? "active" : "insert";
     notify("Prompt enregistré dans ton profil.");
     closePanel();

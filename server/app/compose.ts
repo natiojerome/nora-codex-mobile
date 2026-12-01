@@ -49,10 +49,10 @@ export function composeData(config: Config) {
     config.NORA_PERSONAS_ROOT,
     config.NORA_INSTRUCTIONS_FILE,
   );
-  const personaRepository = async () => {
+  const personaRepository = async (query: Pick<Pool, "query"> = pool) => {
     const id = profiles.current();
     if (!id) return rootPersonas;
-    const legacy = await pool.query(
+    const legacy = await query.query(
       "SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton",
     );
     return legacy.rows[0]?.account_id === id
@@ -69,11 +69,14 @@ export function composeData(config: Config) {
     write: async (...args: Parameters<FilePersonas["write"]>) =>
       (await personaRepository()).write(...args),
   };
-  const store = createStore(pool, config.NORA_RETRY_DELAY_MS, async (context) =>
-      resolvePersona(
-        await personaFiles.base(),
-        await personaFiles.read(context),
-      ),
+  const store = createStore(
+      pool,
+      config.NORA_RETRY_DELAY_MS,
+      async (context, db) =>
+        resolvePersona(
+          await personaFiles.base(),
+          await (await personaRepository(db)).read(context),
+        ),
     ),
     workspaces = new LocalWorkspaces(config.NORA_WORKSPACES_ROOT);
   const missions = new Missions(

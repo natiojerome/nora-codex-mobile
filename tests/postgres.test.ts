@@ -1,3 +1,5 @@
+import { composeData } from "../server/app/compose.js";
+import { loadConfig } from "../server/app/config.js";
 import { PostgresProfilePreferences } from "../server/modules/storage/postgres/profile-preferences.js";
 import {
   RequestProfile,
@@ -90,6 +92,47 @@ test(
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Persona snapshot reuses the submit transaction with a one-connection pool",
+        async () => {
+          await writeFile(
+            path.join(folder, "instructions.md"),
+            "Pool isolation fixture",
+          );
+          const data = composeData(
+            loadConfig({
+              NORA_DATABASE_URL: runtimeUrl.toString(),
+              NORA_DB_POOL_SIZE: "1",
+              NORA_WORKSPACES_ROOT: folder,
+              NORA_PERSONAS_ROOT: path.join(folder, "personas"),
+              NORA_INSTRUCTIONS_FILE: path.join(folder, "instructions.md"),
+            }),
+          );
+          const owner = randomUUID();
+          try {
+            const saved = await new Promise<
+              import("../server/contracts/mission.js").Mission[]
+            >((resolve, reject) => {
+              data.profiles.run(owner, () => {
+                void Promise.all([
+                  data.missions.submit(randomUUID(), defaults),
+                  data.missions.submit(randomUUID(), defaults),
+                ]).then(resolve, reject);
+              });
+            });
+            assert.equal(saved.length, 2);
+            assert(
+              saved.every((m) =>
+                m.persona?.instructions.includes("Pool isolation fixture"),
+              ),
+            );
+            assert.notEqual(saved[0]!.id, saved[1]!.id);
+          } finally {
+            await data.pool.end();
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Browser cache migration claims only the pre-existing original account",
         async () => {

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { CodexSkills } from "./skills.js";
 import type { WorkspaceResolver } from "../../../contracts/ports.js";
 import path from "node:path";
@@ -29,6 +30,7 @@ export class CodexSetup implements EngineSetup {
   private loginId: string | undefined;
   private changing = false;
   private verified = new Map<string, number>();
+  private verifying = new Map<string, Promise<void>>();
   private modelCache = new Map<
     ProviderId,
     { at: number; models: ModelChoice[] }
@@ -173,36 +175,57 @@ export class CodexSetup implements EngineSetup {
     if (raw.length > 4 * 1024 * 1024) throw new SetupFailure("UNAVAILABLE");
     return JSON.parse(raw) as { data: unknown };
   }
+  private verificationKey(provider: string, key: string) {
+    return provider + ":" + createHash("sha256").update(key).digest("hex");
+  }
   private async verify(provider: "openai-api" | "openrouter", key: string) {
-    const cacheKey = provider;
-    if ((this.verified.get(cacheKey) ?? 0) > Date.now() - 30000) return;
-    await this.json(
-      provider === "openrouter"
-        ? "https://openrouter.ai/api/v1/key"
-        : "https://api.openai.com/v1/models",
-      key,
-    );
-    this.verified.set(cacheKey, Date.now());
+    const cacheKey = this.verificationKey(provider, key),
+      now = Date.now();
+    for (const [id, at] of this.verified)
+      if (at <= now - 30000) this.verified.delete(id);
+    if (this.verified.has(cacheKey)) return;
+    let pending = this.verifying.get(cacheKey);
+    if (!pending) {
+      pending = this.json(
+        provider === "openrouter"
+          ? "https://openrouter.ai/api/v1/key"
+          : "https://api.openai.com/v1/models",
+        key,
+      )
+        .then(() => {
+          this.verified.set(cacheKey, Date.now());
+        })
+        .finally(() => {
+          this.verifying.delete(cacheKey);
+        });
+      this.verifying.set(cacheKey, pending);
+    }
+    await pending;
   }
   async status(): Promise<EngineSetupState> {
-    const profile = await readProfile(this.options.profileFile);
-    let account: NativeAccount | null = null,
-      available = true;
-    try {
-      account = await this.account();
-    } catch {
+    let available = true;
+    const native = this.account().catch(() => {
       available = false;
-    }
-    const routerKey = await this.credential("openrouter"),
-      apiKey = await this.credential("openai-api");
-    if (routerKey)
-      await this.verify("openrouter", routerKey).catch(() =>
-        this.verified.delete("openrouter"),
-      );
-    if (apiKey)
-      await this.verify("openai-api", apiKey).catch(() =>
-        this.verified.delete("openai-api"),
-      );
+      return null;
+    });
+    const [profile, routerKey, apiKey] = await Promise.all([
+      readProfile(this.options.profileFile),
+      this.credential("openrouter"),
+      this.credential("openai-api"),
+    ]);
+    const [account] = await Promise.all([
+      native,
+      routerKey
+        ? this.verify("openrouter", routerKey).catch(() =>
+            this.verified.delete(this.verificationKey("openrouter", routerKey)),
+          )
+        : Promise.resolve(),
+      apiKey
+        ? this.verify("openai-api", apiKey).catch(() =>
+            this.verified.delete(this.verificationKey("openai-api", apiKey)),
+          )
+        : Promise.resolve(),
+    ]);
     const providers: EngineSetupState["providers"] = [
       {
         id: "chatgpt",
@@ -220,13 +243,17 @@ export class CodexSetup implements EngineSetup {
         id: "openai-api",
         name: "OpenAI API",
         configured: !!apiKey,
-        connected: this.verified.has("openai-api"),
+        connected:
+          !!apiKey &&
+          this.verified.has(this.verificationKey("openai-api", apiKey)),
       },
       {
         id: "openrouter",
         name: "OpenRouter",
         configured: !!routerKey,
-        connected: this.verified.has("openrouter"),
+        connected:
+          !!routerKey &&
+          this.verified.has(this.verificationKey("openrouter", routerKey)),
       },
     ];
     const ready =
@@ -294,7 +321,8 @@ export class CodexSetup implements EngineSetup {
     if (!key) throw new SetupFailure("LOGIN_REQUIRED");
     if (!/^[^\s]{16,8192}$/.test(key)) throw new SetupFailure("INVALID_KEY");
     return this.mutation(async () => {
-      this.verified.delete(provider);
+      for (const id of this.verified.keys())
+        if (id.startsWith(provider + ":")) this.verified.delete(id);
       await this.verify(provider, key);
       await writePrivate(this.keyFile(provider), key);
       this.modelCache.delete(provider);

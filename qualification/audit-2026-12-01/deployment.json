@@ -1,0 +1,63 @@
+[
+  {
+    "privateBackup": true,
+    "bytes": 9812849,
+    "at": "20261201T060516Z"
+  },
+  {
+    "deploying": "runtime"
+  },
+  {
+    "release": "/opt/nora/api-releases/20261201T060518318319",
+    "previous": "/opt/nora/api-releases/20261201T053502421760",
+    "backup": "/var/backups/nora/20261201T060518318319/runtime.sql.gz",
+    "migration": "additive"
+  },
+  {
+    "deploying": "engine"
+  },
+  {
+    "at": "20261201T060520329648",
+    "release": "/opt/nora/engine-releases/20261201T060520329648",
+    "previous": "/opt/nora/engine-releases/20261201T053504918410",
+    "workerRestartedWhileIdle": true,
+    "apiRestarted": false,
+    "profilePreserved": true,
+    "brokerPrivateSocket": true
+  },
+  {
+    "deploying": "worker"
+  },
+  {
+    "release": "/opt/nora/worker-releases/20261201T060525318464",
+    "previous": "/opt/nora/worker-releases/20261201T053508751239",
+    "workerActive": true,
+    "brokersChanged": false
+  },
+  {
+    "deploying": "gateway"
+  },
+  {
+    "at": "20261201T060527314808",
+    "release": "/opt/nora/web-releases/20261201T060527314808",
+    "previous": "/opt/nora/web-releases/20261201T053836340076",
+    "accountRequired": true,
+    "webSha256": "b1c92124368b04839068e479e25e1b3f4f30e2ac51dc1bed5a4028040f4cfc76"
+  },
+  {
+    "deploying": "web"
+  },
+  {
+    "deployed": "/var/www/nora-ui-releases/20261201T060529180034",
+    "previous": "/var/www/nora-ui-releases/20261201T053838046824",
+    "at": "20261201T060529180034",
+    "screens": 37,
+    "styleSha256": "b6524db7c26d30693686f1b56637ba250583e8d77c01a1bc049c5f77c1aef4e9",
+    "catalogSha256": "3675f171fc935caaaf7ba5f15502db166c4aa2203be23b2fc05eff9b9a1019b6",
+    "mainSha256": "7e8ade6a1f95ad916792e9a0381784f2fcdb1ede70945ba12b189bdd7836ef67"
+  },
+  {
+    "coordinatedDeployment": true,
+    "at": "20261201T060516Z"
+  }
+]

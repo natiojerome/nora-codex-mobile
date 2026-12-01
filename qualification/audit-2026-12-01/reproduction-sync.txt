@@ -1,0 +1,25 @@
+✔ Automatic sync: connection backfill, periodic discovery, credential recovery and disconnect without browser (1.311404ms)
+✔ Message outbox: user without assistant, versioned metadata and no overwrite of remote changes (2.422396ms)
+✔ Lifecycle: archive/restore CAS, idempotent status and refusal to archive a formerly empty remote with new messages (0.348905ms)
+✔ Multiple profiles retain independent reconnect clocks and do not reset another account on disconnection (0.752322ms)
+✖ Profile synchronization: one failed enrollment does not starve other accounts (0.333131ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.828474
+
+✖ failing tests:
+
+test at dist/tests/automatic-conversation-sync.test.js:166:1
+✖ Profile synchronization: one failed enrollment does not starve other accounts (0.333131ms)
+  Error: synthetic enrollment failure
+      at Object.enroll (file:///projects/nora-codex-mobile/dist/tests/automatic-conversation-sync.test.js:173:23)
+      at AutomaticConversationSync.once (file:///projects/nora-codex-mobile/dist/server/application/automatic-conversation-sync.js:22:26)
+      at async AutomaticProfileSync.once (file:///projects/nora-codex-mobile/dist/server/application/automatic-profile-sync.js:32:24)
+      at async TestContext.<anonymous> (file:///projects/nora-codex-mobile/dist/tests/automatic-conversation-sync.test.js:182:22)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

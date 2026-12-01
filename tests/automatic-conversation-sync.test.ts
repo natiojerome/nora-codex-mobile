@@ -211,3 +211,29 @@ test("Multiple profiles retain independent reconnect clocks and do not reset ano
   assert.deepEqual(calls.at(-1), { id: "A", reconnect: true });
   assert.equal(calls.length, 6);
 });
+
+test("Profile synchronization: one failed enrollment does not starve other accounts", async () => {
+  const calls: string[] = [];
+  let failed = true;
+  const sync = new AutomaticProfileSync(
+    {
+      enroll: async (id) => {
+        calls.push(id);
+        if (id === "A" && failed) throw Error("synthetic enrollment failure");
+      },
+      status: async () => {
+        throw Error("not used");
+      },
+    },
+    async () => [
+      { accountId: "A", revision: "one" },
+      { accountId: "B", revision: "two" },
+    ],
+    () => 0,
+  );
+  assert.deepEqual(await sync.once(), { changed: true, failed: 1 });
+  assert.deepEqual(calls, ["A", "B"]);
+  failed = false;
+  assert.deepEqual(await sync.once(), { changed: true, failed: 0 });
+  assert.deepEqual(calls, ["A", "B", "A"]);
+});

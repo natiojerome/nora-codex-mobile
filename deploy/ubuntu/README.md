@@ -53,8 +53,8 @@ navigateur puis retiré de l’adresse. Il prépare le premier rattachement au c
 la connexion au propriétaire est ensuite obligatoire pour les missions. La session utilise un cookie Secure,
 HttpOnly, SameSite=Strict, et peut être révoquée par déconnexion. Aucun jeton
 API ne passe dans le navigateur. La session expire après7 jours. Cette version
-est destinée à un propriétaire ; comptes multiples et récupération autonome
-ne sont pas livrés. Ne pas publier le lien personnel dans un ticket ou un dépôt.
+permet plusieurs profils privés simultanés, après autorisation depuis un
+profil déjà connecté. La récupération autonome des accès reste à développer. Ne pas publier le lien personnel dans un ticket ou un dépôt.
 
 ## Exploitation et limites
 
@@ -127,3 +127,10 @@ opérations MCP déjà reçues ne sont pas annulées par un rollback local.
 Vérification réelle sans nouvelle écriture ni LLM : scripts/qualify-automatic-sync.py,
 à exécuter en opérateur root. Il compare tous les messages locaux aux fils MCP
 liés et ne publie ni credentials ni contenu dans son rapport.
+
+\nLes personnalités utilisent /var/lib/nora/personas, privé et possédé par nora-api,
+avec un chemin d'écriture explicite dans l'unité protégée. L'installateur initial
+et le déploiement runtime emploient la même vérification ; un répertoire existant
+étranger ou trop permissif est refusé sans en adopter les données.
+Voir [bilan actuel](../../docs/BILAN-2026-12-01.md). Les consignes générées des nouveaux
+workspaces respectent le mode effectif ; les anciens AGENTS.md ne sont pas réécrits.

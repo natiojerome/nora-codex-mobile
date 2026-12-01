@@ -1,0 +1,9 @@
+{
+  "servicesHealthy": true,
+  "deployedCrossSpawnVersions": {
+    "api": "7.1.2",
+    "worker": "7.1.2",
+    "web": "7.1.2",
+    "engine": "7.1.2"
+  }
+}

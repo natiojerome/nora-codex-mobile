@@ -1100,3 +1100,31 @@ vides restent archivées. Aucun vrai accès n'a été changé pour les essais.
 Preuves : qualification/full-profile-isolation et
 qualification/ui/full-profile-isolation. Auto-revue, pas de revue indépendante ;
 émulation Chromium, pas de validation sur téléphone physique.
+
+
+### 1 décembre — bilan et audit de stabilisation
+
+72 tests backend réussis (groupe PostgreSQL exécuté séparément), 25 tests
+PostgreSQL isolés, 17 suites UI, quatre tests de provision privée et trois contrôles
+du bundle. Types/frontières, format, build et unités systemd vérifiés. Qualification
+Codex native sur fixtures sans appel modèle. Après mise à jour de la dépendance :
+npm ci, contrôles/backend, PostgreSQL et qualification native rejoués avec succès.
+npm audit production : zéro vulnérabilité connue au contrôle du 1 décembre.
+
+Sauvegardes privées état/base puis déploiement API/broker/worker/gateway/assets.
+Audit HTTPS : 37 routes × quatre formats, conversation sur cinq formats, assets
+conformes, aucune écriture bloquée ni erreur, QA révoquée. Les dix conversations
+et 44 messages sont identiques au MCP ; quatre anciennes copies vides archivées.
+cross-spawn 7.1.2 vérifié dans les quatre releases actives. Vue Réglages déployée
+examinée ; design Onde conservé. Pas de test humain sur téléphone physique ni de
+nouvelle génération LLM. Installation complète sur nouvelle VM non exécutée.
+Preuves : qualification/audit-2026-12-01.
+
+Défauts reproduits avant correction : timeout SQL avec pool d'une connexion,
+écrasement de prompt entre onglets (200 au lieu de 409), inscription d'un compte
+interrompant les suivants. Doubles soumissions empêchées, contrôle fournisseurs
+parallèle/regroupé avec empreinte de clé, polling masqué suspendu ; provision
+privée de personnalité identique entre installation et mise à jour.
+Références : docs/BILAN-2026-12-01.md,
+docs/specs/AUDIT-STABILITE-2026-12-01.md et
+docs/reviews/2026-12-01-audit-stabilite.md. Auto-revue, pas de revue indépendante.

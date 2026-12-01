@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "simultaneousProfiles": true,
+    "sharedBrowserConflictPreservesDraft": true,
+    "rapidSubmitCreatesOneOperation": true,
+    "syncPollingPausesWhileHidden": true,
+    "legacyImportOnce": true,
+    "cleanBrowserReadsServerPrompts": true,
+    "lostResponseReceiptWithoutDuplicate": true,
+    "preferencesFollowAccount": true,
+    "otherProfileNeverSeesPromptsOrName": true,
+    "accountIntentHeaderEnforced": true,
+    "fourFormats": true
+  },
+  "errors": []
+}

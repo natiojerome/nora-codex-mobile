@@ -1,0 +1,35 @@
+▶ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth
+  ✔ Persona snapshot reuses the submit transaction with a one-connection pool (42.417893ms)
+  ✔ Browser cache migration claims only the pre-existing original account (13.082209ms)
+  ✔ Profile preferences: multi-device persistence, per-prompt CAS, receipt replay, isolated account and legacy import without overwrite (195.433659ms)
+  ✔ Profiles: RLS isolates history, direct IDs, trash, receipts, settings and automatic backup across concurrent pooled requests (169.268196ms)
+  ✔ Personal conversation association: idempotence, running guards, checkpoint recovery and immutable history (51.728066ms)
+  ✔ Execution policy: server defaults, conversation overrides, provider independence and idempotent snapshots (75.10459ms)
+  ✔ YOLO queue: installation-wide exclusion and uncertain effects block later runs (53.846645ms)
+  ✔ Native voice gate excludes worker claims and releases capacity (49.935228ms)
+  ✔ Draft visibility, trash, offline archive receipts and a first message during empty-copy cleanup (141.548255ms)
+  ✔ Automatic conversations: all local backfill, failed/in-flight prompts, durable replay and exact account mappings (1140.935689ms)
+  ✔ Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn (144.751266ms)
+  ✔ Project conversations are durable, immutable and paginated by project; worker uses bound directory (54.767773ms)
+  ✔ Persona snapshots freeze after idempotence and remain unchanged across retries; browser never receives raw instructions (72.595694ms)
+  ✔ Runtime role has no migration, role or event update authority (24.498012ms)
+  ✔ Concurrent idempotent creation and session/workspace invariants (39.012097ms)
+  ✔ Conversation history is isolated, indexed independently and preserves immutable model snapshots (26.787598ms)
+  ✔ Draft metadata persists without appearing in conversations; first message saves the same identity (21.044073ms)
+  ✔ Global capacity and exclusive workspace survive multiple workers (57.483288ms)
+  ✔ Expired writer is fenced and requires explicit reconciliation (33.901946ms)
+  ✔ Unknown workspace effects block further writes until reconciliation (42.713529ms)
+  ✔ Read-only retries stop at their limit and pending cancellation never executes (42.711895ms)
+  ✔ Events and checkpoints persist when a repository is recreated (37.361063ms)
+  ✔ Worker honors cancellation and does not publish an aborted answer (39.294953ms)
+  ✔ HTTP authentication, schema, idempotency and error redaction (29.411257ms)
+✔ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth (2716.923247ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3021.675623
+{"passed":true,"modelCalls":0,"isolatedFixtures":true,"checks":{"distinctUidAndHome":true,"providersStartDisconnected":true,"skillInstallationPrivate":true,"foreignWorkspaceRefused":true,"nativeCommandPositiveControl":true,"nativeOwnWorkspaceWriteAllowed":true,"nativeForeignHomeReadDenied":true,"supplementaryGroupsCleared":true,"voiceRequiresOwnLogin":true}}

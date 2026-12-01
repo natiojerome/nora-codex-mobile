@@ -207,23 +207,31 @@ export function prompts(): Prompt[] {
       )
     : [];
 }
-export async function savePrompt(p: Prompt) {
+export async function savePrompt(
+  p: Prompt,
+  expectedRevision = p.revision ??
+    prompts().find((v) => v.id === p.id)?.revision ??
+    0,
+) {
   if (serverEnabled) {
     await persist({
       type: "prompt",
       prompt: p,
-      expectedRevision: prompts().find((v) => v.id === p.id)?.revision ?? 0,
+      expectedRevision,
     });
     return;
   }
   writeLocal("prompts", [...prompts().filter((v) => v.id !== p.id), p]);
 }
-export async function removePrompt(id: string) {
+export async function removePrompt(
+  id: string,
+  expectedRevision = prompts().find((v) => v.id === id)?.revision ?? 0,
+) {
   if (serverEnabled) {
     await persist({
       type: "remove-prompt",
       id,
-      expectedRevision: prompts().find((v) => v.id === id)?.revision ?? 0,
+      expectedRevision,
     });
     return;
   }
