@@ -1162,3 +1162,51 @@ ou validation humaine du téléphone. Installation neuve/restauration intégrale
 restent à qualifier. Preuves : qualification/conversation-import et
 qualification/ui/conversation-import. Spec : specs/REPRISE-CONVERSATIONS-MCP.md ;
 auto-revue : reviews/2026-12-01-reprise-conversations-mcp.md.
+
+
+## 1 décembre 2026 — équipe de développement et délégation durable
+
+Sept spécialistes (Atlas architecture, Iris design, Lin frontend, Milo backend,
+Léa tests, Oscar revue, Sacha exploitation) avec personnalités et sept SKILL.md
+portables. Les 12 portraits restent présents. Personnalité, disponibilité et
+sélection des skills configurables par compte depuis Agents, en overlay ; CAS,
+réconciliation d'une réponse perdue et brouillon conservé en conflit. Catalogue
+runtime généré depuis les Markdown et contrôlé en CI. Skills désactivés non
+annoncés à Nora et non injectés dans les tâches.
+
+Nora est l'interlocutrice unique. Outils de catalogue/délégation réellement raccordés,
+plan figé, création atomique des enfants internes, même modèle et mêmes permissions,
+file/capacité/baux/fencing existants. Parent queued/infinity sans slot pendant
+l'attente, reprise avec rapports bornés et synthèse Nora. Nouveau message du même
+fil ne dépasse pas le lot. Annulation propagée ; effets incertains conservés,
+journal consultable, relecture/version et confirmation avant clôture sans rejeu.
+Aucun enfant dans la bibliothèque ou sauvegarde MCP, y compris publication manuelle.
+Migration additive 013/014, réglages d'équipe RLS. Ancien rollback incompatible refusé.
+
+79 tests backend passés, 27 PostgreSQL sur base temporaire, 20 suites UI ; 4 tests
+compatibilité, 4 provision privée, 3 bundle, types/frontières/format/build et unités
+systemd. Cycle Worker complet sans LLM réel : deux tours Nora et deux spécialistes,
+capacité un, reprise du contexte et preuves ; tests isolation/CAS, conflits, erreurs,
+annulation, retry encadré, archive/association et publication interdite des enfants.
+Pair RPC vérifie la transformation du prompt de reprise ; qualification native
+permissions/profils sans génération. Sept skills validés et générateur vérifié.
+Auto-revue plus deux passes indépendantes, constats corrigés avant livraison.
+
+Sauvegardes privées état/base puis API/broker/worker/gateway/assets déployés sur
+nora-dev. Catalogue réel HTTPS contrôlé sans écrire les préférences ni lancer de
+mission ; QA révoquée. Audit 37 routes × 4 formats, conversation sur 5 formats,
+zéro erreur/écriture. Dix conversations existantes et 44 messages identiques au MCP,
+quatre anciennes copies vides toujours archivées. Aucun appel de modèle réel ou
+validation sur téléphone physique dans ce lot.
+
+Limites : un lot de quatre demandes indépendantes, pas de DAG arbitraire ou de
+multi-lots automatiques ; workspace partagé donc sérialisé par les protections
+existantes. Modèle capable d'appels d'outils requis, pas de promesse sur tous les
+modèles OpenRouter ; pas de routage/budget ou repli payant ajouté. Sous-agents
+natifs Codex toujours désactivés : orchestration propre au harness. Les phases
+planification/synthèse du parent apparaissent comme tentatives d'exécution dans
+le journal existant ; elles ne sont pas des réponses finales séparées.
+
+Spec : specs/DELEGATION-EQUIPE-DEV.md ; revue :
+reviews/2026-12-01-equipe-delegation.md ; preuves : qualification/dev-team,
+qualification/ui/dev-team et qualification/ui/delegation.

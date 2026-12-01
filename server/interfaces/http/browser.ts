@@ -798,6 +798,29 @@ export function buildBrowser(options: {
       .parse(req.body);
     return upstream("PATCH", "/v1/execution", body, undefined, res);
   });
+  app.get("/ui/team", (_req, res) =>
+    upstream("GET", "/v1/team", undefined, undefined, res),
+  );
+  app.patch("/ui/team/:id", (req, res) => {
+    const id = z
+      .object({ id: z.string().regex(/^[a-z][a-z0-9-]{0,40}$/) })
+      .parse(req.params).id;
+    return upstream("PATCH", "/v1/team/" + id, req.body, undefined, res);
+  });
+  app.get("/ui/missions/:id", (req, res) => {
+    const id = z.object({ id: z.uuid() }).parse(req.params).id;
+    return upstream("GET", "/v1/missions/" + id, undefined, undefined, res);
+  });
+  app.get("/ui/missions/:id/delegation", (req, res) => {
+    const id = z.object({ id: z.uuid() }).parse(req.params).id;
+    return upstream(
+      "GET",
+      "/v1/missions/" + id + "/delegation",
+      undefined,
+      undefined,
+      res,
+    );
+  });
   app.get("/ui/sessions", (req, res) => {
     const q = z
       .strictObject({

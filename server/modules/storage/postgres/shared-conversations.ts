@@ -27,7 +27,7 @@ export class PostgresSharedConversations implements SharedConversations {
       "SELECT * FROM nora_runtime.sessions WHERE id=$1",
       [sessionId],
     );
-    if (!s.rows[0])
+    if (!s.rows[0] || s.rows[0].internal)
       throw new DomainError("NOT_FOUND", "Conversation introuvable.");
     if (s.rows[0].project && s.rows[0].project.accountId !== accountId)
       throw new DomainError("CONFLICT", "Compte du projet différent.");

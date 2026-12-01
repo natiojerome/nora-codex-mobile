@@ -19,7 +19,7 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
 | File/permissions | PostgreSQL, baux, tentatives bornées, annulation/réconciliation, modes réels | Sous-runs comptabilisés, capacités/budgets par fournisseur et exécuteurs non LLM |
 | Modèles | ChatGPT, OpenAI API, OpenRouter, recherche/filtres/tarifs et choix par fil | Routage, budgets, quotas et politique de repli explicites |
 | Voix | Dictée native Codex/ChatGPT vers le brouillon, synthèse navigateur | Téléphone réel, voix continue/interruption ; pas de parité complète /voice aujourd'hui |
-| Agents | 12 identités visuelles ; sous-agents natifs désactivés | Contrats de délégation et rôles à décider |
+| Agents | 7 spécialistes configurables sur les 12 identités, dont designer ; délégation durable du harness | DAG et corrections en plusieurs lots ; sous-agents natifs toujours désactivés |
 | Automatisations | Architecture définie, pas de service exécutable | Horaires et occurrences, puis événements ; scripts sans LLM possibles |
 | Administration | MCP UFW/Caddy lecture/aperçu non exécutable | Mutations avec plans, audit, idempotence et rollback |
 | Qualité/exploitation | CI produit, types/frontières, tests backend/PG/UI ; déploiement nora-dev | Seconde VM vierge, restauration et charge ; dette de modularité ciblée |
@@ -37,9 +37,12 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
    exécutable ; pas de fusion implicite ou de transfert de raisonnement interne.
    [Spec et limites](specs/REPRISE-CONVERSATIONS-MCP.md). Qualification synthétique
    sans modèle ; pièces jointes conservées seulement dans le service source.
-2. **Agents et délégation.** Nora interlocutrice unique ; contrat objectif/contexte/
+2. **Agents et délégation — première tranche livrée.** Nora interlocutrice unique ; contrat objectif/contexte/
    preuves/limites, sous-runs durables, dépendances, annulation et reprise. Parents
-   en attente sans épuiser la capacité des enfants. Rôles à décider avant ce lot.
+   en attente sans épuiser la capacité des enfants. Sept profils/skills portables,
+   réglages par compte, lot de quatre demandes indépendantes, synthèse Nora et
+   suivi/clôture humaine d’effets incertains. [Spec](specs/DELEGATION-EQUIPE-DEV.md).
+   Dépendance parent/enfants seulement ; DAG arbitraire et multi-lots restent futurs.
 3. **Routage, quotas et budgets.** Télémétrie réellement exposée (contexte, limites,
    resets), capacités qualifiées, coût/latence, attente/backoff/circuit breaker,
    gratuit distinct de l'abonnement. Aucun repli payant sans budget autorisé.
@@ -64,7 +67,7 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
 
 ## Décisions à présenter au bon moment
 
-Rôles des agents avant délégation ; plafonds avant repli payant ; horaires/fuseau
+Rôles des quatre identités encore disponibles si besoin ; plafonds avant repli payant ; horaires/fuseau
 et effets autorisés avant une routine concrète ; événements/authentification
 avant exposition externe. Les préférences mineures et lectures ne demandent pas
 de validation supplémentaire. Les sauvegardes de sécurité restent autorisées.

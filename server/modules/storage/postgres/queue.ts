@@ -1,3 +1,4 @@
+import { advanceDelegations } from "./delegation.js";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import type {
@@ -49,6 +50,7 @@ export class PostgresQueue {
           nextStatus: status,
         });
       }
+      await advanceDelegations(db);
       const count = await db.query(
         "SELECT count(*)::int AS n FROM nora_runtime.missions WHERE status='running'",
       );
@@ -60,7 +62,7 @@ export class PostgresQueue {
       )
         return null;
       const { rows } = await db.query(
-        "SELECT m.*,s.checkpoint FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.status='queued' AND NOT m.cancel_requested AND m.available_at<=now() AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions active WHERE (active.status='running' AND (active.policy='yolo' OR m.policy='yolo' OR active.workspace=m.workspace OR active.session_id=m.session_id) OR active.status='needs_reconciliation' AND (active.policy='yolo' OR m.policy='yolo' OR active.session_id=m.session_id OR active.workspace=m.workspace AND m.policy<>'read-only'))) ORDER BY m.available_at,m.created_at,m.id LIMIT 1 FOR UPDATE OF m",
+        "SELECT m.*,s.checkpoint FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.status='queued' AND NOT m.cancel_requested AND m.available_at<=now() AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions parent WHERE parent.session_id=m.session_id AND parent.id<>m.id AND parent.delegation_phase IS NOT NULL AND parent.status IN ('queued','running')) AND NOT EXISTS(SELECT 1 FROM nora_runtime.missions active WHERE (active.status='running' AND (active.policy='yolo' OR m.policy='yolo' OR active.workspace=m.workspace OR active.session_id=m.session_id) OR active.status='needs_reconciliation' AND (active.policy='yolo' OR m.policy='yolo' OR active.session_id=m.session_id OR active.workspace=m.workspace AND m.policy<>'read-only'))) ORDER BY m.available_at,m.created_at,m.id LIMIT 1 FOR UPDATE OF m",
         [],
       );
       if (!rows[0]) return null;

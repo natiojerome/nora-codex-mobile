@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "preferenceWrites": 0,
+  "missionWrites": 0,
+  "checks": {
+    "sevenSpecialists": true,
+    "designerIncluded": true,
+    "personalitiesAndPortableSkills": true,
+    "profileRevision": true,
+    "qaRevoked": true
+  },
+  "errors": []
+}

@@ -1,7 +1,7 @@
 name: Foundation checks
 on:
   push:
-    paths: ['apps/**', 'server/**', 'mcps/**', 'packages/**', 'tests/**', 'scripts/**', 'package*.json', 'tsconfig*.json', 'compose.yaml', 'Dockerfile', 'deploy/**', '.github/workflows/**']
+    paths: ['teams/**', 'apps/**', 'server/**', 'mcps/**', 'packages/**', 'tests/**', 'scripts/**', 'package*.json', 'tsconfig*.json', 'compose.yaml', 'Dockerfile', 'deploy/**', '.github/workflows/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -22,6 +22,7 @@ jobs:
       - run: python3 tests/check-product-build.py
       - run: python3 tests/test_private_state.py
       - run: python3 tests/test_deploy_compatibility.py
+      - run: node teams/development/generate-catalog.mjs --check
       - run: bash -n deploy/ubuntu/doctor.sh
       - run: node scripts/check-systemd.mjs
       - run: docker pull postgres:18.4-bookworm

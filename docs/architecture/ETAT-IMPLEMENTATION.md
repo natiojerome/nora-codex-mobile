@@ -16,6 +16,8 @@ datées ; un ancien écran ou test ne qualifie pas une fonctionnalité future.
   Contrôle de source avant modèle ; aucun ancien message republié. Pièces jointes
   non importées, aucune fusion automatique. Les brouillons vides ne sont pas publiés.
 - Projets MCP versionnés, workspaces dédiés et instructions standards.
+- Sept spécialistes de développement avec profils/skills portables, overrides par
+  compte, délégation durable, parent sans slot en attente et synthèse Nora.
 - Skills natifs, création/import avec aperçu, activation, personnalités héritées
   et snapshot des instructions par mission.
 - Mémoire MCP sourcée, édition/oubli et outils modèle de lecture opt-in.
@@ -41,7 +43,7 @@ appareils de cette installation, sans réplication entre installations.
 
 ## À poursuivre
 
-Agents/délégation, routage/budgets,
+Délégation multi-lots/DAG, routage/budgets,
 automatisations horaires/événements et exécuteurs non LLM, télémétrie contexte/
 quotas/resets, voix continue, notifications et application mobile, autres capacités
 MCP/CLI et mutations UFW/Caddy. Installation complète sur nouvelle VM et restauration

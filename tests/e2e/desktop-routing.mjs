@@ -1,3 +1,4 @@
+import { devTeam } from "../../dist/server/core/dev-team.js";
 import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { randomUUID } from "node:crypto";
 import { sessionFixture } from "./session-fixture.mjs";
@@ -90,6 +91,17 @@ async function backend(r) {
     u = new URL(request.url()),
     p = u.pathname,
     method = request.method();
+  if (p === "/ui/team")
+    return r.fulfill({
+      json: {
+        version: 0,
+        agents: devTeam.map((a) => ({
+          ...a,
+          enabled: true,
+          selectedSkills: a.skills.map((s) => s.name),
+        })),
+      },
+    });
   if (p.startsWith("/ui/sessions/") && method === "PUT") puts.push(p);
   if (p.startsWith("/ui/sessions/") && method === "PATCH")
     updates.push(request.postDataJSON());

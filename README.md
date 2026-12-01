@@ -48,6 +48,16 @@ mission fige sa version côté serveur ; les reprises conservent ce snapshot. Ex
 conflits relus avant remplacement, aucun droit d’exécution supplémentaire.
 [Spécification](docs/specs/PERSONNALITES-PREFERENCES.md).
 
+## Équipe de développement
+
+Depuis `/agents`, configure les personnalités, la disponibilité et les skills des
+sept spécialistes, dont Iris pour le design. Tu échanges avec Nora : elle confie
+un lot de demandes indépendantes, attend sans bloquer la file, puis reprend avec
+les rapports. Le suivi reste dans la conversation ; aucun chat enfant ni sauvegarde
+MCP supplémentaire. Modèle et permissions conservés, pas de repli payant.
+[Spec et limites](docs/specs/DELEGATION-EQUIPE-DEV.md) ·
+[Profils et skills portables](teams/development/manifest.json).
+
 ## Skills natifs
 
 Le [catalogue Skills](docs/specs/SKILLS-NATIFS.md) lit les fichiers découverts par

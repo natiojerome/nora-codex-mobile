@@ -18,6 +18,10 @@ export class Worker {
     private readonly engine: Engine,
     private readonly workspaces: WorkspaceResolver,
     private readonly options: WorkerOptions,
+    private readonly delegation?: Pick<
+      import("../contracts/delegation.js").Delegation,
+      "yield"
+    >,
   ) {}
   async once(shutdown: AbortSignal): Promise<boolean> {
     if (shutdown.aborted) return false;
@@ -61,6 +65,7 @@ export class Worker {
     }, this.options.heartbeatMs);
     try {
       if (shutdown.aborted) controller.abort();
+      if (await this.delegation?.yield(claim)) return true;
       const directory = await this.workspaces.resolve(claim.mission.workspace);
       const result = await this.engine.execute({
         mission: claim.mission,
@@ -74,6 +79,7 @@ export class Worker {
       await heartbeatWork;
       if (leaseLost) return true;
       if (controller.signal.aborted) throw new Error("Interrupted");
+      if (await this.delegation?.yield(claim)) return true;
       await this.store.finish(claim, { status: "succeeded", result });
     } catch (error) {
       clearInterval(heartbeat);

@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "realProfilesAndSkillsPersist": true,
+    "conflictPreservesDraftAndRequiresReread": true,
+    "unknownResponseReconciledWithoutRepeatedPatch": true,
+    "twelvePortraitsAndFourFormats": true,
+    "unavailableDistinctFromNoProfiles": true
+  },
+  "errors": []
+}

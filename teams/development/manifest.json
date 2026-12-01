@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "name": "Équipe de développement",
+  "coordinator": "nora",
+  "execution": {
+    "provider": "inherit",
+    "model": "inherit",
+    "permissions": "inherit"
+  },
+  "agents": [
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "role": "Architecture",
+      "personality": "agents/atlas/AGENTS.md",
+      "skills": ["dev-architecture"]
+    },
+    {
+      "id": "iris",
+      "name": "Iris",
+      "role": "Design produit",
+      "personality": "agents/iris/AGENTS.md",
+      "skills": ["dev-product-design"]
+    },
+    {
+      "id": "lin",
+      "name": "Lin",
+      "role": "Développement frontend",
+      "personality": "agents/lin/AGENTS.md",
+      "skills": ["dev-frontend"]
+    },
+    {
+      "id": "milo",
+      "name": "Milo",
+      "role": "Développement backend",
+      "personality": "agents/milo/AGENTS.md",
+      "skills": ["dev-backend"]
+    },
+    {
+      "id": "lea",
+      "name": "Léa",
+      "role": "Qualité et tests",
+      "personality": "agents/lea/AGENTS.md",
+      "skills": ["dev-quality"]
+    },
+    {
+      "id": "oscar",
+      "name": "Oscar",
+      "role": "Revue de code",
+      "personality": "agents/oscar/AGENTS.md",
+      "skills": ["dev-review"]
+    },
+    {
+      "id": "sacha",
+      "name": "Sacha",
+      "role": "Exploitation et livraison",
+      "personality": "agents/sacha/AGENTS.md",
+      "skills": ["dev-operations"]
+    }
+  ],
+  "unassigned": ["alma", "jules", "zoe", "adam"]
+}

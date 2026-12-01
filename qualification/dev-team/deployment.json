@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "privateStateBackup": true,
+  "privateSqlBackup": true,
+  "components": [
+    {
+      "component": "deploy-runtime.py",
+      "result": {
+        "release": "/opt/nora/api-releases/20261201T105711326365",
+        "previous": "/opt/nora/api-releases/20261201T093619449895",
+        "backup": "/var/backups/nora/20261201T105711326365/runtime.sql.gz",
+        "migration": "additive"
+      }
+    },
+    {
+      "component": "deploy-engine.py",
+      "result": {
+        "at": "20261201T105713573433",
+        "release": "/opt/nora/engine-releases/20261201T105713573433",
+        "previous": "/opt/nora/engine-releases/20261201T093621689385",
+        "workerRestartedWhileIdle": true,
+        "apiRestarted": false,
+        "profilePreserved": true,
+        "brokerPrivateSocket": true
+      }
+    },
+    {
+      "component": "deploy-worker.py",
+      "result": {
+        "release": "/opt/nora/worker-releases/20261201T105717944192",
+        "previous": "/opt/nora/worker-releases/20261201T093627418152",
+        "workerActive": true,
+        "brokersChanged": false
+      }
+    },
+    {
+      "component": "deploy-gateway.py",
+      "result": {
+        "at": "20261201T105719357990",
+        "release": "/opt/nora/web-releases/20261201T105719357990",
+        "previous": "/opt/nora/web-releases/20261201T093629304412",
+        "accountRequired": true,
+        "webSha256": "b1c92124368b04839068e479e25e1b3f4f30e2ac51dc1bed5a4028040f4cfc76"
+      }
+    },
+    {
+      "component": "deploy-web.py",
+      "result": {
+        "deployed": "/var/www/nora-ui-releases/20261201T105720444218",
+        "previous": "/var/www/nora-ui-releases/20261201T093631689589",
+        "at": "20261201T105720444218",
+        "screens": 37,
+        "styleSha256": "b6524db7c26d30693686f1b56637ba250583e8d77c01a1bc049c5f77c1aef4e9",
+        "catalogSha256": "3675f171fc935caaaf7ba5f15502db166c4aa2203be23b2fc05eff9b9a1019b6",
+        "mainSha256": "6a1673da038bfbdd2a45025d375e4832e7416be06ec18cb86a04c0e05fc2fc6b",
+        "assetsSha256": {
+          "styles.css": "b6524db7c26d30693686f1b56637ba250583e8d77c01a1bc049c5f77c1aef4e9",
+          "onde.css": "363bae88b3be7d2dea734dab3d11ed87f2ffc34b23bf749d43212d71b76cfa7e",
+          "aurore.css": "12d376416f8d3c27f910222c41dfe9cd1c883c8a167373b9a4b6d4930d1a42eb",
+          "desktop.css": "ac397ab07a905854fd3404fed38ce4e41c0aedfbd28ed058cd43c7beddc064f4",
+          "layout.css": "586cd7048ae368f7181ad4648df86cf6c5e9b4d87058057eab8b052bbeb3a2a3",
+          "assets/composer.js": "269909029b2b5d57ab4521148cb3381b4ac389d1f90ddd4eead7f9e7a1b3f979",
+          "assets/skills-editor.js": "30a1d38f059dc77c993a98c5f4c2ced0fa54a360d97961191df4a28b88c93feb",
+          "assets/pages.js": "010e5643da159757ab03385e6d833699488dbd058ea4fe19b50cfa5ac992b67e",
+          "assets/store.js": "b95cde7e20cd80e5a7562a1f95f19184db66b3d894f38c9ca59f0f097d884348",
+          "assets/catalog.js": "7de448caa0e918e2748bc4b7fb4ddf891ddf5016fa4c6b5d66aec8298a8ee5ef",
+          "assets/design.css": "fdb50a9531afd83ec14468764c07f22ce5543f8a11d0206c5da86c8cd39a1a92",
+          "assets/remote-data.js": "a2b8e6c67743d772b11acb294cc7b3cd9aaf52626cfd0a60880d4814ba44f127",
+          "assets/design-kit.js": "352e23e259336f7029d4fcb5533c35b2ae54e9a68f34cd1c4f3d6194647d6a92",
+          "assets/api.js": "9312ec2ccdcec4ae57f08ddc8a2101a2f9455dab0cfa542c6bc3ea2ef07a9ffd",
+          "assets/voice.js": "2100ce93babefb9be7c02e3407d4486d4cdac5448e3bacc4810932028f1d219b",
+          "assets/space-600.ttf": "6c0346b8d297ebdc225832833e03e884a26ad99d265ecd3924d46e1ba285ea87",
+          "assets/viewport.js": "ecce9487068342b483e6ddcafde518ca1c82fd284e3be385d50cb70049cc43e2",
+          "assets/actions.js": "878fb76da6636949c74f69cdbf86750bc695c9f085b1d9d488374b2c69cfd793",
+          "assets/execution-recovery.js": "84ccf73f1fc6ae5d7cca6cc2982a496c133ef3f1574c8fcae0846ff889fef58c",
+          "assets/dev-team.js": "95ca0c8921d169a882bf7c8d13ae7cd6b0af8440b872fe02817cc31f40148dc5",
+          "assets/avatars.png": "7f71b731c7b0137ddff6de67bf5a510c17c04c525cfbd4aa5e15be286ff18e58",
+          "assets/icons.js": "18d1999a69c9b281c47fa233ed727678a905faac4baa208316d7f919a8f48bb4",
+          "assets/space-400.ttf": "ec926d5065eaca49a48f96e312bbae0bbc5733c24215cf5dfabbdccee926fef7",
+          "assets/route-paths.js": "dffbc2dc751b333ad28612e5e3aa0577fdde01f484bc26cc98f5688948bcb0ee",
+          "assets/router.js": "126397bbda2fdb0d72a379d8443708e605107b65a956f31732c9b244a6166144",
+          "assets/logo.png": "93820d5c5941795e794371bb49216f340dbc9e2e5d4d73918a5f86a6ac5c76f7",
+          "assets/prompts.js": "7fe2c76b43c6e1be1174dbffb22146b141f388e578f66d14c8f42bb3b9fb9a7f",
+          "assets/identity.js": "903012c1edaf611d0b8540653188aa44bf22f7e1c57179784f2e2833c31b71c5",
+          "assets/memory.js": "1026a1a317d2daa75c834892e371e10136236d5505d3ab0ab55dab429540864d",
+          "assets/shared-publication.js": "38969d493de1ed25c116f60f6ddee9bfaaac48b042523ae7326f2bb6403fcb0e",
+          "assets/execution.js": "8f7ed1044517ede7072dcc99dc65133e11740a2abe04a67c0152d127c028582d",
+          "assets/conversations.js": "5c21d08718c4c1339e876ab3c4f929e21b48b13f21026ce52bc63a5288fcc9b3",
+          "assets/main.js": "6a1673da038bfbdd2a45025d375e4832e7416be06ec18cb86a04c0e05fc2fc6b",
+          "assets/navigation.js": "37048ba99a467b6e91f5c0340ba85f90dd2e1a9c058cf51034adbcbb2b038a3c",
+          "assets/skills.js": "3194012af4c2e3743f1d4507af6210247284436c9d601eaa06bcd1fd39025dcf",
+          "assets/conversation-import.js": "0c516f687eec467bc22e4e6c7503f76d115d1fe2817e162038cf0872f5b2a8a6",
+          "assets/ui.js": "eda66ac674dd68d1d3ee7137d8d6e4c62b11ffb6f3cd79dc8d4d076ab2d8020b",
+          "assets/avatars.js": "16b5ee31bc790db90ea9180e413cd68790fce0d9e1ae8d095ebe83cbd65c05ed",
+          "assets/components.js": "0ef1a4a2ac5fa7c20afc2e5072bafebe281247884496d984fb62f45f771e493e",
+          "assets/overlays.js": "a699d8b56102c2928d087c4866e1f0e2cc9d79f8f7de538431b6bd44de1aa9a9",
+          "assets/engine-setup.js": "e54246c34f635e7deb4eb8bfb2e1cd5bc4d70ef7af34514fbc28fcbebd5d508c",
+          "assets/state.js": "57402aed13764ebca87910c4952f06927bf7779a157b17cc68810369b6506985",
+          "assets/personas.js": "9c14195593fd30c90a07863367d016bede8a3e58f363ee4556ac76643406dd7e",
+          "assets/conversation-project.js": "b28986eee4b2f3f5d4e124543c11203cd34be34c570fb25da349955cdafe1d8b",
+          "assets/delegation.js": "60a875b3820702d80b110e04f3700f69d6499e0085be820cf2ab4b3d33a3e95b",
+          "assets/conversation-trash.js": "0e15926bcf88068bf47fc7a3a69be7f3e0715d7b00cd2453ac2d2972f227c797",
+          "assets/connections.js": "51193feea6472a0122d5451497674986f65613443597463b9ffa59995ac946c0",
+          "assets/back-navigation.js": "7f3b090081e4bb95ce2504c3c765e87bb6c43b42e2e201aa6e9cbc45454898f6",
+          "assets/account.js": "66bc0ff5edcc77f0f14965595d175a1d8180794d62870307356de9535d1bace6",
+          "assets/desktop.js": "143ed237fc789046a7cb678102bc26fbd711c1c93626c498b6ed7d685479671f",
+          "assets/drone.png": "124a549094742508873a99f206f5582463832d56010ea638a937214291ea6ef5",
+          "assets/native-dictation.js": "d775e3be897d0b898fff138d0ec148d581cbd284a154a7f9f1f2d734521d6a20",
+          "assets/format.js": "fa18ba18af18201cd856652d262edcc6cfaa0e3fa36ba78a22d8cd0141db4d0b",
+          "assets/space-700.ttf": "3e756954468ff1cb302dae0414262e72f76a67d87bef3fa1f3226cd0fb9b2d85",
+          "assets/models.js": "232a4b6552c7131db4536bb6c8ab3c1d1fd6557e8ec26990481ae2e544f02305",
+          "assets/dom.js": "b0ac78897cb7ca3d4c815a64beeadde0219bfa69bf3d82ef221e945a6e462d24",
+          "assets/chrome.js": "89038f0c3f4e924cff6c2588f5c31ec19aa21002ce0d70afd329a75c1dc69633"
+        }
+      }
+    }
+  ]
+}

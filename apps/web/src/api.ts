@@ -1,5 +1,6 @@
 import type { Selection } from "./conversations.js";
 export interface Mission {
+  delegationPhase?: "planned" | "waiting" | "ready";
   version?: number;
   engine?: Selection;
   displayPrompt?: string;

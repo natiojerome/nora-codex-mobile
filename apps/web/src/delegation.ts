@@ -1,0 +1,271 @@
+import { request, ApiError } from "./api.js";
+import { state } from "./state.js";
+import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
+import { esc } from "./ui.js";
+import { icon } from "./design-kit.js";
+interface Context {
+  steps: {
+    id: string;
+    name: string;
+    role: string;
+    objective: string;
+    status: string;
+    result: string | null;
+    errorCode: string | null;
+    resultTruncated: boolean;
+  }[];
+  phase: string | null;
+}
+interface Child {
+  id: string;
+  status: string;
+  version: number;
+  policy: string;
+  engine?: { provider: string; model: string };
+  errorCode: string | null;
+  result: string | null;
+}
+interface Events {
+  items: {
+    sequence: number;
+    kind: string;
+    data: Record<string, unknown>;
+    createdAt: string;
+  }[];
+  nextAfter: number | null;
+}
+interface Review {
+  id: string;
+  child: Child | null;
+  events: Events;
+  checked: boolean;
+  key: string;
+  uncertain: boolean;
+  fresh: boolean;
+}
+interface Dialog {
+  id: string;
+  owner: string;
+  location: string;
+  data: Context | null;
+  error: string;
+  busy: boolean;
+  review: Review | null;
+}
+let current: Dialog | null = null;
+const pending = new Set<string>();
+const labels: Record<string, string> = {
+  queued: "En attente",
+  running: "En cours",
+  succeeded: "Terminé",
+  failed: "Échec",
+  cancelled: "Annulé",
+  needs_reconciliation: "À vérifier",
+};
+const sameAccount = (d: Dialog) =>
+  state.authenticated && d.owner === state.account?.account?.id;
+const active = (d: Dialog) => current === d && sameAccount(d);
+export function closeDelegation() {
+  current = null;
+  if (overlayKind() === "delegation") closeOverlay();
+}
+function captureChecked(d: Dialog) {
+  const r = d.review,
+    field = document.querySelector<HTMLInputElement>(
+      "#delegation-effects-verified",
+    );
+  if (
+    r?.child &&
+    field?.dataset.child === r.id &&
+    field.dataset.version === String(r.child.version)
+  )
+    r.checked = field.checked;
+}
+function reviewBody(d: Dialog, r: Review) {
+  const c = r.child;
+  const details = c
+    ? `<section class="card"><strong>${r.fresh ? "État actuel" : "Dernier état lu"} · ${esc(labels[c.status] ?? c.status)}</strong><p>Version ${c.version} · ${esc(c.policy)}</p>${c.engine ? `<p>${esc(c.engine.provider)} · ${esc(c.engine.model)}</p>` : ""}${c.errorCode ? `<p>${esc(c.errorCode)}</p>` : ""}${c.result ? `<details><summary>Rapport</summary><div class="preserve-lines">${esc(c.result)}</div></details>` : ""}</section>`
+    : "";
+  return `<p class="overlay-caption">Cette tentative a pu modifier le workspace avant son interruption. Vérifie ses effets avant de la clore. La clôture ne relance aucun agent.</p>${details}<section class="card"><h3>Événements enregistrés</h3>${r.events.items.length ? r.events.items.map((e) => `<details><summary>${e.sequence} · ${esc(e.kind)}</summary><time datetime="${esc(e.createdAt)}">${esc(e.createdAt)}</time><div class="doc preserve-lines">${esc(JSON.stringify(e.data, null, 2))}</div></details>`).join("") : "<p>Aucun événement enregistré.</p>"}${r.events.nextAfter !== null ? `<button class="button soft" data-action="delegation-events-more" ${d.busy ? "disabled" : ""}>Événements suivants</button>` : ""}</section><p class="hint">Le journal aide à vérifier l’exécution. Il ne prouve pas l’absence d’effets ; inspecte aussi les fichiers concernés si nécessaire.</p>${c?.status === "needs_reconciliation" ? `<label class="checkrow"><input id="delegation-effects-verified" type="checkbox" data-child="${esc(r.id)}" data-version="${c.version}" ${r.checked ? "checked" : ""} ${d.busy || !r.fresh ? "disabled" : ""}>J’ai vérifié les effets de cette tentative.</label>` : c?.status === "cancelled" ? '<p role="status">Tentative clôturée. Aucun agent n’a été relancé ; Nora récupérera cet état.</p>' : ""}`;
+}
+export function renderDelegation() {
+  const d = current;
+  if (!d) return;
+  if (!sameAccount(d) || d.location !== location.pathname + location.search) {
+    closeDelegation();
+    return;
+  }
+  captureChecked(d);
+  const r = d.review;
+  const step = r ? d.data?.steps.find((s) => s.id === r.id) : null;
+  const content = r
+    ? reviewBody(d, r)
+    : d.data?.steps.length
+      ? d.data.steps
+          .map(
+            (s) =>
+              `<article class="card"><strong>${esc(s.name)} · ${esc(s.role)}</strong><p>${esc(s.objective)}</p><p>${esc(labels[s.status] ?? s.status)}</p>${s.result ? `<details><summary>Rapport</summary><div class="preserve-lines">${esc(s.result)}</div>${s.resultTruncated ? "<p>Rapport affiché partiellement.</p>" : ""}</details>` : ""}${s.errorCode ? `<p>${esc(s.errorCode)}</p>` : ""}${s.status === "needs_reconciliation" ? `<p>Les effets de cette tentative doivent être vérifiés avant une nouvelle écriture. Aucun rejeu automatique.</p><button class="button soft" data-action="delegation-review" data-child="${esc(s.id)}" ${d.busy || pending.has(d.owner + ":" + s.id) ? "disabled" : ""}>Vérifier cette tentative</button>` : ""}</article>`,
+          )
+          .join("")
+      : d.data
+        ? "<p>Nora prépare les demandes confiées à l’équipe.</p>"
+        : "";
+  showOverlay(
+    "delegation",
+    r ? "Vérifier · " + (step?.name ?? "la tentative") : "Travail de l’équipe",
+    (d.error ? `<p role="alert">${esc(d.error)}</p>` : "") +
+      (d.busy ? '<p role="status">Actualisation…</p>' : "") +
+      content,
+    {
+      ...(r
+        ? {
+            leading: `<button type="button" class="iconbutton" data-action="delegation-back" aria-label="Retour à l’équipe" ${d.busy ? "disabled" : ""}>${icon("back", 20)}</button>`,
+          }
+        : {}),
+      footer: `<button class="button soft" data-action="delegation-refresh" ${d.busy ? "disabled" : ""}>Actualiser</button>${r?.child?.status === "needs_reconciliation" ? `<button class="button primary" data-action="delegation-reconcile" ${d.busy || !r.fresh || pending.has(d.owner + ":" + r.id) ? "disabled" : ""}>${r.uncertain ? "Réessayer la clôture" : "Clore sans rejouer"}</button>` : ""}`,
+    },
+  );
+  const verified = document.querySelector<HTMLInputElement>(
+    "#delegation-effects-verified",
+  );
+  if (verified && r) verified.checked = r.checked;
+}
+async function readReview(d: Dialog, r: Review) {
+  r.fresh = false;
+  const [child, events] = await Promise.all([
+    request<Child>("/missions/" + r.id),
+    request<Events>("/missions/" + r.id + "/events"),
+  ]);
+  if (!active(d) || d.review !== r) return;
+  if (r.child && r.child.version !== child.version) {
+    r.checked = false;
+    r.key = crypto.randomUUID();
+  }
+  r.fresh = true;
+  r.child = child;
+  r.events = events;
+  if (child.status !== "needs_reconciliation") r.uncertain = false;
+}
+async function readParent(d: Dialog) {
+  const data = await request<Context>("/missions/" + d.id + "/delegation");
+  if (active(d)) d.data = data;
+}
+export async function delegationAction(action: string, target: HTMLElement) {
+  if (action === "delegation-open")
+    current = {
+      id: target.dataset.mission!,
+      owner: state.account?.account?.id ?? "",
+      location: location.pathname + location.search,
+      data: null,
+      error: "",
+      busy: false,
+      review: null,
+    };
+  const d = current;
+  if (!d || d.busy || !sameAccount(d)) return;
+  captureChecked(d);
+  if (action === "delegation-back") {
+    d.review = null;
+    d.error = "";
+    renderDelegation();
+    return;
+  }
+  if (action === "delegation-review") {
+    const step = d.data?.steps.find((s) => s.id === target.dataset.child);
+    if (!step || step.status !== "needs_reconciliation") return;
+    d.review = {
+      id: step.id,
+      child: null,
+      events: { items: [], nextAfter: null },
+      checked: false,
+      key: crypto.randomUUID(),
+      uncertain: false,
+      fresh: false,
+    };
+  }
+  if (
+    ![
+      "delegation-open",
+      "delegation-refresh",
+      "delegation-review",
+      "delegation-events-more",
+      "delegation-reconcile",
+    ].includes(action)
+  )
+    return;
+  const r = d.review;
+  if (
+    action === "delegation-reconcile" &&
+    (!r?.child ||
+      r.child.status !== "needs_reconciliation" ||
+      !r.fresh ||
+      !r.checked)
+  ) {
+    d.error = "Confirme que tu as vérifié les effets de cette tentative.";
+    renderDelegation();
+    return;
+  }
+  if (action === "delegation-reconcile" && pending.has(d.owner + ":" + r!.id))
+    return;
+  d.busy = true;
+  d.error = "";
+  renderDelegation();
+  try {
+    if (action === "delegation-reconcile" && r?.child) {
+      pending.add(d.owner + ":" + r.id);
+      r.fresh = false;
+      try {
+        const result = await request<Child>(
+          "/missions/" + r.id + "/reconcile",
+          "POST",
+          { expectedVersion: r.child.version, effectsVerified: true },
+          r.key,
+        );
+        if (result.status !== "cancelled")
+          throw Error("Clôture non confirmée.");
+        if (active(d) && d.review === r) {
+          r.child = result;
+          r.uncertain = false;
+        }
+      } catch (e) {
+        // Observe the outcome before offering a retry with the same operation key.
+        await readReview(d, r).catch(() => {});
+        if (r.child?.status !== "cancelled") {
+          r.uncertain = !(e instanceof ApiError && e.status < 500);
+          throw e;
+        }
+      } finally {
+        pending.delete(d.owner + ":" + r.id);
+      }
+      try {
+        await readParent(d);
+      } catch {
+        if (active(d))
+          d.error =
+            "La tentative est clôturée. Le suivi de l’équipe reste à actualiser.";
+      }
+    } else if (
+      action === "delegation-events-more" &&
+      r?.events.nextAfter !== null &&
+      r
+    ) {
+      const page = await request<Events>(
+        "/missions/" + r.id + "/events?after=" + r.events.nextAfter,
+      );
+      if (active(d) && d.review === r)
+        r.events = {
+          items: [...r.events.items, ...page.items],
+          nextAfter: page.nextAfter,
+        };
+    } else if (r) await readReview(d, r);
+    else await readParent(d);
+  } catch (e) {
+    if (active(d))
+      d.error = e instanceof Error ? e.message : "Impossible de lire le suivi.";
+  } finally {
+    if (active(d)) {
+      d.busy = false;
+      renderDelegation();
+    }
+  }
+}

@@ -18,6 +18,8 @@ const suites = [
   "connections-profiles",
   "full-profile-isolation",
   "conversation-import",
+  "dev-team",
+  "delegation",
 ];
 for (const suite of suites) {
   const child = spawn(process.execPath, [`tests/e2e/${suite}.mjs`], {

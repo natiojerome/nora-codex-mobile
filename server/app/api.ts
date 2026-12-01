@@ -12,6 +12,8 @@ async function main() {
     profileScope: data.profiles,
     preferences: data.preferences,
     imports: data.imports,
+    team: data.team,
+    delegation: data.delegation,
     profileQuery: (sql, values) => data.pool.query(sql, values),
     token: await readPrivate(config.NORA_API_TOKEN_FILE),
     bodyBytes: config.NORA_API_BODY_BYTES,

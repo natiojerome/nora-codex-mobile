@@ -68,7 +68,16 @@ function conversation() {
         (conversations.historyNext.get(state.session ?? "")
           ? action("conversation-more", "Messages précédents", "plus")
           : "") +
-        history.map((m) => message(m, true) + message(m, false)).join("")
+        history
+          .map(
+            (m) =>
+              message(m, true) +
+              (m.delegationPhase
+                ? `<button class="button soft" data-action="delegation-open" data-mission="${esc(m.id)}">Travail de l’équipe</button>`
+                : "") +
+              message(m, false),
+          )
+          .join("")
     : `<div class="chat-empty">${avatar("nora", "empty-avatar")}<h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p></div>`;
 }
 function detail() {

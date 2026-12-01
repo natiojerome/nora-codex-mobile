@@ -11,7 +11,8 @@ export class PostgresConversationLifecycle implements ConversationLifecycle {
         [id],
       );
       const s = rows[0];
-      if (!s) throw new DomainError("NOT_FOUND", "Conversation introuvable.");
+      if (!s || s.internal)
+        throw new DomainError("NOT_FOUND", "Conversation introuvable.");
       const binding = await db.query(
         "SELECT account_id FROM nora_runtime.shared_conversations WHERE session_id=$1",
         [id],
@@ -26,7 +27,7 @@ export class PostgresConversationLifecycle implements ConversationLifecycle {
         );
       if (Boolean(s.deleted_at) !== deleted) {
         const active = await db.query(
-          "SELECT 1 FROM nora_runtime.missions WHERE session_id=$1 AND status IN ('queued','running','needs_reconciliation') LIMIT 1",
+          "SELECT 1 FROM nora_runtime.missions m LEFT JOIN nora_runtime.missions parent ON parent.id=m.delegation_parent WHERE (m.session_id=$1 OR parent.session_id=$1) AND m.status IN ('queued','running','needs_reconciliation') LIMIT 1",
           [id],
         );
         if (active.rowCount)

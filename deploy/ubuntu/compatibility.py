@@ -17,3 +17,14 @@ def require_import_compatibility(previous: str | None) -> None:
         return
     if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.conversation_imports)") != "f":
         raise SystemExit("Rollback blocked: previous release cannot preserve imported conversations")
+
+
+def require_delegation_compatibility(previous: str | None) -> None:
+    if previous and (Path(previous) / "dist/server/modules/storage/postgres/delegation.js").is_file():
+        return
+    def query(sql: str) -> str:
+        return subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc",sql],check=True,capture_output=True,text=True).stdout.strip()
+    if query("SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='nora_runtime' AND table_name='missions' AND column_name='delegation_parent')") == "f":
+        return
+    if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE delegation_parent IS NOT NULL OR delegation_phase IS NOT NULL)") != "f":
+        raise SystemExit("Rollback blocked: previous release cannot preserve durable delegation")

@@ -1,4 +1,16 @@
 import {
+  prepareDevTeam,
+  renderDevTeam,
+  devTeamAction,
+  closeDevTeam,
+  resetDevTeam,
+} from "./dev-team.js";
+import {
+  delegationAction,
+  renderDelegation,
+  closeDelegation,
+} from "./delegation.js";
+import {
   resumeAction,
   renderResume,
   closeResume,
@@ -254,6 +266,8 @@ export function render() {
   if (route().id === "S151") renderSkillEditor();
   renderPageOverlay();
   renderResume();
+  renderDevTeam();
+  renderDelegation();
   renderConversationTrash();
   renderProviderOverlay();
   renderSharedPublication();
@@ -277,6 +291,14 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name.startsWith("team-")) {
+    void devTeamAction(name, target, render).catch(error);
+    return;
+  }
+  if (name.startsWith("delegation-")) {
+    void delegationAction(name, target).catch(error);
+    return;
+  }
   if (name.startsWith("resume-") || name.startsWith("import-")) {
     void resumeAction(name, target, render).catch(error);
     return;
@@ -392,6 +414,8 @@ document.addEventListener("click", (event) => {
     closeDataOverlay();
     closeConnections();
     closeResume();
+    closeDevTeam();
+    closeDelegation();
     closePageOverlay();
     closeProviderOverlay();
   }
@@ -616,6 +640,7 @@ async function navigate() {
   )
     await prepareEngineRoute(r.id);
   await prepareDataRoute(r, render);
+  if (r.id === "S150" && state.authenticated) await prepareDevTeam(render);
   if (ticket !== navigationGeneration) return;
   if (r.id === "S113") state.promptTab = "active";
   if (r.id === "S122" && state.authenticated) {
@@ -911,6 +936,8 @@ document.addEventListener("nora-auth-expired", () => {
   progress.clear();
   closeConnections();
   closeResume();
+  resetDevTeam();
+  closeDelegation();
   closeDataOverlay();
   closePageOverlay();
   closeProviderOverlay();
@@ -931,6 +958,8 @@ document.querySelector("#settings")?.addEventListener("cancel", () => {
   closeDataOverlay();
   closeConnections();
   closeResume();
+  closeDevTeam();
+  closeDelegation();
   closePageOverlay();
   closeProviderOverlay();
 });

@@ -1,3 +1,4 @@
+import { qualifyDelegation } from "./delegation-postgres.js";
 import { PostgresConversationImports } from "../server/modules/storage/postgres/conversation-imports.js";
 import { composeData } from "../server/app/compose.js";
 import { loadConfig } from "../server/app/config.js";
@@ -91,9 +92,22 @@ test(
         "010_profiles.sql",
         "011_profile_preferences.sql",
         "012_conversation_imports.sql",
+        "013_dev_team.sql",
+        "014_team_settings.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Development team: durable delegation, capacity1, isolation, snapshots and cancellation",
+        async () => {
+          await reset();
+          try {
+            await qualifyDelegation(pool, admin);
+          } finally {
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Imported conversations: atomic same-source retry, RLS, visibility, no seed publication and lifecycle",
         async () => {
@@ -2099,7 +2113,14 @@ test(
             store.claim("d", 99, 30),
           ]);
           const live = claims.filter((x) => x !== null);
+          // A missed try-lock is a normal idle poll, not proof of exhausted capacity.
+          // Fill remaining slots sequentially before asserting the global ceiling.
+          for (let poll = 0; live.length < 2 && poll < 4; poll++) {
+            const claim = await store.claim("capacity-poll-" + poll, 99, 30);
+            if (claim) live.push(claim);
+          }
           assert.equal(live.length, 2);
+          assert.equal(await store.claim("capacity-overflow", 99, 30), null);
           assert.equal(new Set(live.map((c) => c.mission.workspace)).size, 2);
           for (const c of live)
             await store.finish(c, { status: "succeeded", result: "done" });

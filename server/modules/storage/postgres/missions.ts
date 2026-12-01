@@ -1,3 +1,4 @@
+import { cascadeCancellation } from "./delegation.js";
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import {
@@ -50,10 +51,14 @@ export class PostgresMissions {
       let project = false;
       if (input.sessionId) {
         const sessions = await db.query(
-          "SELECT workspace,engine,project,policy,deleted_at FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+          "SELECT workspace,engine,project,policy,deleted_at,internal FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
           [sessionId],
         );
-        if (!sessions.rows[0] || sessions.rows[0].deleted_at)
+        if (
+          !sessions.rows[0] ||
+          sessions.rows[0].deleted_at ||
+          sessions.rows[0].internal
+        )
           throw new DomainError("NOT_FOUND", "Session Nora introuvable.");
         effectiveEngine ??= sessions.rows[0].engine ?? undefined;
         policy ??= sessions.rows[0].policy ?? undefined;
@@ -146,7 +151,7 @@ export class PostgresMissions {
           throw new DomainError("NOT_FOUND", "Conversation introuvable.");
       }
       const { rows } = await db.query(
-        "SELECT m.* FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE s.deleted_at IS NULL AND ($3::uuid IS NULL OR m.session_id=$3) AND ($1::uuid IS NULL OR (m.created_at,m.id)<(SELECT old.created_at,old.id FROM nora_runtime.missions old WHERE old.id=$1)) ORDER BY m.created_at DESC,m.id DESC LIMIT $2",
+        "SELECT m.* FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE s.deleted_at IS NULL AND NOT s.internal AND ($3::uuid IS NULL OR m.session_id=$3) AND ($1::uuid IS NULL OR (m.created_at,m.id)<(SELECT old.created_at,old.id FROM nora_runtime.missions old WHERE old.id=$1)) ORDER BY m.created_at DESC,m.id DESC LIMIT $2",
         [after ?? null, limit + 1, sessionId ?? null],
       );
       return {
@@ -179,6 +184,7 @@ export class PostgresMissions {
       const m = await load(db, id, true);
       if (!["queued", "running"].includes(m.status)) return m;
       if (m.cancelRequested) return m;
+      await cascadeCancellation(db, id);
       await db.query(
         "UPDATE nora_runtime.missions SET cancel_requested=true,status=CASE WHEN status='queued' THEN 'cancelled' ELSE status END,version=version+1,updated_at=now() WHERE id=$1",
         [id],
@@ -211,9 +217,14 @@ export class PostgresMissions {
       }
       const m = await load(db, id, true);
       const session = await db.query(
-        "SELECT workspace,deleted_at FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+        "SELECT workspace,deleted_at,internal FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
         [m.sessionId],
       );
+      if (session.rows[0]?.internal)
+        throw new DomainError(
+          "UNSUPPORTED",
+          "Confie une nouvelle demande à Nora plutôt que relancer un spécialiste isolé.",
+        );
       if (
         session.rows[0]?.deleted_at ||
         session.rows[0]?.workspace !== m.workspace
@@ -227,6 +238,19 @@ export class PostgresMissions {
         throw new DomainError(
           "CONFLICT",
           "La mission a changé. Relis son état.",
+        );
+      if (
+        m.delegationPhase &&
+        (
+          await db.query(
+            "SELECT 1 FROM nora_runtime.missions WHERE session_id=$1 AND id<>$2 AND delegation_phase IS NOT NULL AND status IN ('queued','running')",
+            [m.sessionId, m.id],
+          )
+        ).rowCount
+      )
+        throw new DomainError(
+          "CONFLICT",
+          "Termine le lot actif de cette conversation avant de reprendre l’ancien.",
         );
       if (!["failed", "cancelled", "needs_reconciliation"].includes(m.status))
         throw new DomainError(
@@ -242,7 +266,7 @@ export class PostgresMissions {
           "Vérifie les effets de la tentative interrompue avant reprise.",
         );
       await db.query(
-        "UPDATE nora_runtime.missions SET status='queued',cancel_requested=false,error_code=null,result=null,max_attempts=greatest(max_attempts,attempt+1),available_at=now(),version=version+1,updated_at=now() WHERE id=$1",
+        "UPDATE nora_runtime.missions SET status='queued',cancel_requested=false,error_code=null,result=null,max_attempts=greatest(max_attempts,attempt+1),available_at=CASE WHEN delegation_phase='waiting' THEN 'infinity'::timestamptz ELSE now() END,version=version+1,updated_at=now() WHERE id=$1",
         [id],
       );
       await db.query(

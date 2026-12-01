@@ -575,3 +575,20 @@ déploiement coordonné, audit HTTPS 37 routes × 4 formats, QA révoquée.
 Spec : docs/specs/REPRISE-CONVERSATIONS-MCP.md ; auto-revue :
 docs/reviews/2026-12-01-reprise-conversations-mcp.md ; preuves :
 qualification/conversation-import. Suite : agents/délégation selon le plan.
+
+
+### 1 décembre — équipe de développement et délégation réelle
+Sept spécialistes configurables par compte, dont Iris pour le design ; profils
+AGENTS.md et sept skills standards dans teams/development. Nora reste seule en
+conversation : outil de délégation, plan durable, enfants internes dans la file
+commune, parent en attente sans slot puis synthèse avec rapports et limites.
+Même modèle et permissions, aucun repli payant ; un lot de quatre demandes
+indépendantes, pas de sous-délégation native ou de DAG arbitraire dans cette tranche.
+Suivi en overlay, journal et confirmation avant clôture d'effets incertains,
+annulation propagée. Enfants absents des conversations et sauvegardes MCP.
+79 backend, 27 PostgreSQL, 20 suites UI ; cycle Worker simulé avec capacité un,
+native sans génération, revue indépendante et correctifs. Sauvegardes privées,
+déploiement et audit HTTPS37routes×4formats. Catalogue réel vérifié, QA révoquée ;
+les 10 conversations/44 messages existants restent identiques au MCP.
+Spec : docs/specs/DELEGATION-EQUIPE-DEV.md ; revue :
+docs/reviews/2026-12-01-equipe-delegation.md. Routage/budgets/télémétrie ensuite.

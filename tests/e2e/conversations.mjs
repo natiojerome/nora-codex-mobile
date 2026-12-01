@@ -1,3 +1,4 @@
+import { devTeam } from "../../dist/server/core/dev-team.js";
 import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { nativeVoiceFixture } from "./native-voice-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
@@ -106,6 +107,15 @@ try {
         status,
         contentType: "application/json",
         body: JSON.stringify(body),
+      });
+    if (p === "/ui/team")
+      return send({
+        version: 0,
+        agents: devTeam.map((a) => ({
+          ...a,
+          enabled: true,
+          selectedSkills: a.skills.map((s) => s.name),
+        })),
       });
     if (p === "/ui/session")
       return send({

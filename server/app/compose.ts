@@ -1,3 +1,10 @@
+import { PostgresDevTeam } from "../modules/storage/postgres/dev-team.js";
+import { PostgresDelegation } from "../modules/storage/postgres/delegation.js";
+import {
+  delegationTools,
+  coordinatorInstructions,
+  synthesisPrompt,
+} from "../application/delegation.js";
 import { PostgresConversationImports } from "../modules/storage/postgres/conversation-imports.js";
 import { assertSourceCurrent } from "../application/conversation-import.js";
 import { ImportFailure } from "../contracts/conversation-import.js";
@@ -97,6 +104,8 @@ export function composeData(config: Config) {
     pool,
     profiles,
     imports: new PostgresConversationImports(pool),
+    team: new PostgresDevTeam(pool),
+    delegation: new PostgresDelegation(pool),
     preferences: new PostgresProfilePreferences(pool),
     store,
     workspaces,
@@ -124,9 +133,14 @@ export async function composeWorker(config: Config) {
         [mission.sessionId],
       );
       const accountId = owner.rows[0]?.id as string | undefined;
-      const imported = await data.imports.read(mission.sessionId);
-      if (imported && accountId) {
-        const state = await data.imports.state(mission.sessionId, mission.id);
+      const delegated = await data.delegation.context(mission.id);
+      const origin = delegated.parentId
+        ? await data.store.get(delegated.parentId)
+        : mission;
+      const sourceImport = await data.imports.read(origin.sessionId);
+      const imported = delegated.parentId ? null : sourceImport;
+      if (sourceImport && accountId) {
+        const state = await data.imports.state(origin.sessionId, origin.id);
         if (!state || state.busy || state.error)
           throw new DomainError(
             "CONFLICT",
@@ -159,7 +173,7 @@ export async function composeWorker(config: Config) {
             error instanceof ImportFailure &&
             error.code === "IMPORT_SOURCE_CHANGED"
           )
-            await data.imports.conflict(mission.sessionId);
+            await data.imports.conflict(origin.sessionId);
           throw new DomainError(
             "CONFLICT",
             "La source distante a changé ou est indisponible.",
@@ -249,14 +263,36 @@ export async function composeWorker(config: Config) {
         ...(credentials.has("projects") ? projectReadTools(remoteData) : []),
         ...(credentials.has("memory") ? memoryReadTools(remoteData) : []),
       ];
-      return { ...options, tools };
+      const teamwork =
+        !delegated.parentId && delegated.phase !== "ready"
+          ? delegationTools(data.delegation, data.team, accountId, mission)
+          : [];
+      return {
+        ...options,
+        instructions:
+          options.instructions +
+          (delegated.parentId ? "" : coordinatorInstructions),
+        ...(delegated.phase === "ready"
+          ? {
+              transformPrompt: (prompt: string) =>
+                synthesisPrompt(prompt, delegated),
+            }
+          : {}),
+        tools: delegated.parentId ? [] : [...tools, ...teamwork],
+      };
     });
-  const worker = new Worker(data.store, engine, data.workspaces, {
-    capacity: config.NORA_CAPACITY,
-    leaseSeconds: config.NORA_LEASE_SECONDS,
-    heartbeatMs: config.NORA_HEARTBEAT_MS,
-    missionTimeoutMs: config.NORA_MISSION_TIMEOUT_MS,
-  });
+  const worker = new Worker(
+    data.store,
+    engine,
+    data.workspaces,
+    {
+      capacity: config.NORA_CAPACITY,
+      leaseSeconds: config.NORA_LEASE_SECONDS,
+      heartbeatMs: config.NORA_HEARTBEAT_MS,
+      missionTimeoutMs: config.NORA_MISSION_TIMEOUT_MS,
+    },
+    data.delegation,
+  );
   const publication = new SharedPublication(data.shared, async (accountId) => {
     const binding = await DeviceAccount.binding(
       path.join(process.env.NORA_WEB_STATE ?? "/var/lib/nora/web", "account"),

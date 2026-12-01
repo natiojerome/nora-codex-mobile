@@ -1,3 +1,4 @@
+import { registerDevTeam } from "./dev-team.js";
 import { registerConversationImports } from "./conversation-imports.js";
 import { ImportFailure } from "../../contracts/conversation-import.js";
 import { registerProfilePreferences } from "./profile-preferences.js";
@@ -48,6 +49,11 @@ const hash = (value: string) => createHash("sha256").update(value).digest();
 export function buildApi(
   missions: Missions,
   options: {
+    team?: Parameters<typeof registerDevTeam>[1];
+    delegation?: Pick<
+      import("../../contracts/delegation.js").Delegation,
+      "context"
+    >;
     imports?: import("../../contracts/conversation-import.js").ConversationImports;
     personas?: Personas;
     shared?: SharedConversations;
@@ -79,6 +85,12 @@ export function buildApi(
       const id = value === undefined ? undefined : z.uuid().parse(value);
       options.profileScope!.run(id, done);
     });
+  if (options.team && options.profileScope)
+    registerDevTeam(app, options.team, options.profileScope);
+  if (options.delegation)
+    app.get("/v1/missions/:id/delegation", (req) =>
+      options.delegation!.context(z.object({ id }).parse(req.params).id),
+    );
   const expected = hash(options.token);
   app.addHook("onRequest", async (req, res) => {
     res

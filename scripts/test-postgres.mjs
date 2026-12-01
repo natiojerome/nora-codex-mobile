@@ -73,7 +73,7 @@ try {
   const postgresTestUrl = `postgresql://postgres:${password}@127.0.0.1:${port}/nora_test`;
   const child = spawn(
     process.execPath,
-    ["--test", "dist/tests/postgres.test.js"],
+    ["--test", "--test-reporter=tap", "dist/tests/postgres.test.js"],
     {
       stdio: "inherit",
       env: {

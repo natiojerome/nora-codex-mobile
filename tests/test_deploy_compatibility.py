@@ -11,6 +11,12 @@ spec.loader.exec_module(module)
 
 
 class CompatibilityTests(unittest.TestCase):
+    def test_existing_delegations_block_old_workers(self):
+        with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="t"),SimpleNamespace(stdout="t")]):
+            with self.assertRaises(SystemExit):module.require_delegation_compatibility("/absent-fixture-release")
+        for replies in [["f"],["t","f"]]:
+            with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_delegation_compatibility("/absent-fixture-release")
+
     def test_existing_imports_block_older_code(self):
         with patch.object(module.subprocess, "run", side_effect=[SimpleNamespace(stdout="conversation_imports"), SimpleNamespace(stdout="t")]):
             with self.assertRaises(SystemExit):

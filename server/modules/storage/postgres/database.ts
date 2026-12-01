@@ -26,6 +26,12 @@ export function missionRow(row: Record<string, unknown>): Mission {
     ...(row.persona
       ? { persona: row.persona as NonNullable<Mission["persona"]> }
       : {}),
+    ...(row.delegation_phase
+      ? {
+          delegationPhase: row.delegation_phase as
+            "planned" | "waiting" | "ready",
+        }
+      : {}),
     id: String(row.id),
     sessionId: String(row.session_id),
     workspace: String(row.workspace),

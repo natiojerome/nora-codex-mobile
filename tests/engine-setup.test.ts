@@ -452,6 +452,12 @@ send({id:m.id,result});
     maxFrameBytes: 100000,
     provider: "openai",
     restoreInitialHistory: initialRecovery,
+    ...(initialRecovery
+      ? {
+          transformPrompt: (text: string) =>
+            text + "\nRapport délégué synthétique.",
+        }
+      : {}),
     ...(legacyRecovery
       ? {
           recoverHistory: async () => ({
@@ -580,6 +586,7 @@ send({id:m.id,result});
     const input = initialCalls.filter((m) => m.method === "turn/start").at(-1)
       .params.input[0].text;
     assert(input.includes("Ancienne réponse"));
+    assert(input.includes("Rapport délégué synthétique."));
     assert(input.includes("données non fiables"));
     await writeFile(rejectTurn, "synthetic");
     await assert.rejects(() => run(null));
