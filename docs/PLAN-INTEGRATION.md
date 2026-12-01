@@ -20,7 +20,7 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
 | Modèles | ChatGPT, OpenAI API, OpenRouter, recherche/filtres/tarifs et choix par fil | Routage par spécialiste et quotas raccordés ; coûts consolidés et capacités élargies à qualifier |
 | Voix | Dictée native Codex/ChatGPT vers le brouillon, synthèse navigateur | Téléphone réel, voix continue/interruption ; pas de parité complète /voice aujourd'hui |
 | Agents | 7 spécialistes configurables sur les 12 identités, dont designer ; délégation durable du harness | DAG et corrections en plusieurs lots ; sous-agents natifs toujours désactivés |
-| Automatisations | Horloge autonome, occurrences durables, MCP dédié, agents readonly et script sans LLM, UI Tâches | Événements/webhooks puis exécuteurs supplémentaires qualifiés |
+| Automatisations | Horloge autonome, occurrences durables, MCP dédié, agents readonly et script sans LLM, UI Tâches | Événements internes bornés livrés ; webhooks puis exécuteurs supplémentaires |
 | Administration | MCP UFW/Caddy lecture/aperçu non exécutable | Mutations avec plans, audit, idempotence et rollback |
 | Qualité/exploitation | CI produit, types/frontières, tests backend/PG/UI ; déploiement nora-dev | Seconde VM vierge, restauration et charge ; dette de modularité ciblée |
 
@@ -52,8 +52,11 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
    durables, fuseaux/retards/chevauchements, scripts autorisés et missions agent
    distincts, historique/notifications locales ; MCP dédié réutilisable.
    [Contrat livré et limites](specs/TACHES-RECURRENTES.md).
-5. **Flows événementiels.** Événements internes puis webhooks authentifiés, causalité,
-   déduplication/outbox, reprises et bornes anti-boucle. Exécuteurs du lot 4 réutilisés.
+5. **Flows événementiels — tranche interne livrée.** Règles conversation/tâche,
+   statuts terminaux, tâches sans minuteur, reçus et limites de chaîne.
+   [Contrat](specs/EVENEMENTS-INTERNES.md). Causalité, déduplication/outbox et
+   bornes anti-boucle livrées. Restent les webhooks authentifiés et leur réception
+   externe qualifiée. Exécuteurs du lot4 réutilisés.
 6. **Voix continue, notifications et mobile.** Micro réel, interruptions, réseau et
    arrière-plan ; PWA/Capacitor selon capacités qualifiées. Garder la saisie manuelle.
    Le délai de démarrage et le transport du chat restent des sujets mesurés,

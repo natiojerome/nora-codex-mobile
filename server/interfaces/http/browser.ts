@@ -809,6 +809,29 @@ export function buildBrowser(options: {
       .parse(req.body);
     return upstream("PATCH", "/v1/execution", body, undefined, res);
   });
+  app.get("/ui/event-rules", (_req, res) =>
+    upstream("GET", "/v1/event-rules", undefined, undefined, res),
+  );
+  app.get("/ui/event-rules/:id", (req, res) =>
+    upstream(
+      "GET",
+      "/v1/event-rules/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id,
+      undefined,
+      undefined,
+      res,
+    ),
+  );
+  app.put("/ui/event-rules/:id", (req, res) =>
+    upstream(
+      "PUT",
+      "/v1/event-rules/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id,
+      req.body,
+      undefined,
+      res,
+    ),
+  );
   app.get("/ui/automations", (_req, res) =>
     upstream("GET", "/v1/automations", undefined, undefined, res),
   );

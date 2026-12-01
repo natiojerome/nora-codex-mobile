@@ -34,6 +34,10 @@ export function sessionFixture(
       match = /^\/ui\/sessions\/([a-f0-9-]{36})$/.exec(url.pathname),
       list = url.pathname === "/ui/sessions",
       restore = /^\/ui\/sessions\/([a-f0-9-]{36})\/restore$/.exec(url.pathname);
+    if (url.pathname === "/ui/event-rules") {
+      await route.fulfill({ json: [] });
+      return true;
+    }
     if (url.pathname === "/ui/automations") {
       await route.fulfill({ json: [] });
       return true;

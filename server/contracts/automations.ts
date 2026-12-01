@@ -12,7 +12,7 @@ export interface AutomationDraft {
   name: string;
   prompt: string;
   sessionId: string;
-  schedule: Schedule;
+  schedule: Schedule | null;
   action:
     | { kind: "agent"; engine: EngineSelection }
     | { kind: "script"; scriptId: "workspace-summary" };
@@ -24,7 +24,7 @@ export interface Automation extends AutomationDraft {
   id: string;
   version: number;
   workspace: string;
-  nextAt: string;
+  nextAt: string | null;
   unread: number;
 }
 export interface AutomationRun {

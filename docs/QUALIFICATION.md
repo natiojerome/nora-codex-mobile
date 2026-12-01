@@ -1306,3 +1306,43 @@ restent identiques aux copies MCP. Quatre anciennes copies vides toujours
 archivées. Captures synthétiques nouvelles dans qualification/ui/automations ;
 rapports assainis dans qualification/automations. Aucun secret brut ni nouvelle
 routine utilisateur conservés par la qualification.
+
+
+## 1 décembre 2026 — événements internes
+89 tests backend passés (groupe PG séparé),30 PostgreSQL sur base temporaire,
+22 suites UI sans modèle puis nouveau passage ciblé de l’éditeur. Types et510
+frontières, formatage/build,7 tests de compatibilité,4 de provision privée,
+unités systemd et modules JavaScript embarqués contrôlés.
+
+Tests PG : source/événement atomiques et rollback, double routeur/déduplication,
+pas de replay historique ni sur échec retenté, RLS multi-profils et API stricte,
+pause/versions, cycle et profondeur, éventail21 cibles limité à20, expiration24h.
+Client MCP SDK/stdio :8 outils, PUT/GET règle, validation du cooldown sans requête,
+profil fixe et erreurs expurgées. Les agents automatiques ont seulement la
+lecture des tâches/règles ; l’écart précédent entre docs et câblage est corrigé.
+
+UI : overlays sur320/390/768/1440, toolbar fixe, sources/cibles nommées, activation
+explicite, CAS et brouillon, réponse perdue réconciliée en lecture, pause/archive,
+historique/motif et ouverture de cible, tâche sans minuteur et sans heure fictive.
+Indisponibilité initiale vérifiée sans faux état vide. Capture320 relue visuellement.
+Auto-revue : reviews/2026-12-01-evenements-internes.md.
+Preuves : qualification/events et qualification/ui/event-rules.
+
+Limites : seuls statuts terminaux, pas de webhook/condition métier/DAG libre,
+aucune écriture ou nouvelle permission.10 événements/cycle,50 règles/profil et
+50 reçus/détail ; rétention SQL sans purge. CloudEvents1.0 JSON interne, pas
+de transport externe. Aucun appel LLM pour qualifier cette tranche.
+
+
+Déployé après sauvegardes privées état/base et migration017. API/broker/worker/
+gateway/web/horloge actifs ; l’horloge garde User=nora-api sans capacité Unix.
+Chaîne réelle A→événement→B réussie, une occurrence, retour B→A refusé CYCLE.
+Deux scripts fermés, zéro moteur/réservation API ; client MCP installé qualifié.
+Fixtures règles/tâches retirées, fils archivés et session QA révoquée. Aucune
+règle utilisateur activée.
+
+Audit HTTPS :38 routes×4 formats, conversation sur5 largeurs,61 assets JS/CSS/
+images/polices identiques à la release, /taches accessible directement. Zéro
+erreur/écriture et session QA révoquée. Les10 conversations/44 messages existants
+restent identiques aux copies MCP. Rapports assainis dans qualification/events ;
+les captures de règles sont synthétiques, les anciennes preuves sont conservées.

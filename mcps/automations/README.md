@@ -1,7 +1,8 @@
 # nora-automations
 
-MCP local stdio, indépendant du client LLM. Cinq outils : automation_list,
-automation_get, schedule_create, automation_update, automation_run. L'horloge
+MCP local stdio, indépendant du client LLM. Huit outils : automation_list,
+automation_get, schedule_create, automation_update, automation_run,
+event_rule_list, event_rule_get, event_rule_put. L'horloge
 indépendante est nora-automations.service ; le MCP ne doit pas rester ouvert pour
 que les échéances fonctionnent.
 
@@ -50,3 +51,11 @@ prétendent pas être un standard universel.
 
 Développement : npm run build:modules ; npm run mcp:automations.
 [Contrat complet](../../docs/specs/TACHES-RECURRENTES.md).
+
+Événements internes : schedule peut être null (aucun minuteur). event_rule_put
+prend un ID stable, expectedVersion et la définition complète : name,
+source={kind:conversation|task,id}, status=succeeded|failed|cancelled,
+targetTaskId, cooldownSeconds (60–86400), active, archived. Lire avant modifier.
+Les sources et cibles appartiennent au profil fixé. Aucune émission/relecture
+arbitraire d’événement ; règles futures seulement et refus visibles via get.
+[Contrat événementiel](../../docs/specs/EVENEMENTS-INTERNES.md).

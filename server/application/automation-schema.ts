@@ -18,7 +18,7 @@ export const automationDraftSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   prompt: z.string().trim().min(1).max(16000),
   sessionId: z.uuid(),
-  schedule,
+  schedule: schedule.nullable(),
   action: z.discriminatedUnion("kind", [
     z.strictObject({
       kind: z.literal("script"),

@@ -18,7 +18,7 @@ export function validateAutomation(v: AutomationDraft) {
     typeof v.notify !== "boolean"
   )
     fail();
-  validateSchedule(v.schedule);
+  if (v.schedule !== null) validateSchedule(v.schedule);
   if (v.action?.kind === "script") {
     if (v.action.scriptId !== "workspace-summary") fail();
   } else if (v.action?.kind === "agent") {

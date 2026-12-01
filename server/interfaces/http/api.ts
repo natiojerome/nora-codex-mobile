@@ -1,3 +1,4 @@
+import { registerEventRules } from "./event-rules.js";
 import { registerAutomations } from "./automations.js";
 import { registerRoutingLimits } from "./routing-limits.js";
 import { registerDevTeam } from "./dev-team.js";
@@ -51,6 +52,7 @@ const hash = (value: string) => createHash("sha256").update(value).digest();
 export function buildApi(
   missions: Missions,
   options: {
+    eventRules?: import("../../contracts/event-rules.js").EventRules;
     automations?: import("../../contracts/automations.js").Automations;
     routingLimits?: Parameters<typeof registerRoutingLimits>[1];
     team?: Parameters<typeof registerDevTeam>[1];
@@ -89,6 +91,8 @@ export function buildApi(
       const id = value === undefined ? undefined : z.uuid().parse(value);
       options.profileScope!.run(id, done);
     });
+  if (options.eventRules && options.profileScope)
+    registerEventRules(app, options.eventRules, options.profileScope);
   if (options.automations && options.profileScope)
     registerAutomations(app, options.automations, options.profileScope);
   if (options.routingLimits && options.profileScope)

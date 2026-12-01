@@ -1,4 +1,13 @@
 import {
+  rulesMode,
+  prepareEventRules,
+  renderEventRules,
+  eventRuleAction,
+  eventRuleInput,
+  closeEventRules,
+  resetEventRules,
+} from "./event-rules.js";
+import {
   prepareAutomations,
   renderAutomations,
   automationAction,
@@ -290,6 +299,7 @@ export function render() {
   renderResume();
   renderDevTeam();
   renderAutomations();
+  renderEventRules();
   renderTeamModel();
   renderUsage();
   renderDelegation();
@@ -320,7 +330,13 @@ document.addEventListener("click", (event) => {
     void usageAction(name, render).catch(error);
     return;
   }
+  if (name.startsWith("rule-")) {
+    closeAutomations();
+    void eventRuleAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("automation-")) {
+    closeEventRules();
     void automationAction(name, target, render).catch(error);
     return;
   }
@@ -453,6 +469,7 @@ document.addEventListener("click", (event) => {
     closeResume();
     closeDevTeam();
     closeAutomations();
+    closeEventRules();
     closeTeamModel();
     closeUsage();
     closeDelegation();
@@ -510,6 +527,10 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
+  if (form.id === "event-rule-form") {
+    void eventRuleAction("rule-save", form, render).catch(error);
+    return;
+  }
   if (form.id === "automation-form") {
     void automationAction("automation-save", form, render).catch(error);
     return;
@@ -575,6 +596,13 @@ document.addEventListener("submit", (event) => {
   }
 });
 document.addEventListener("input", (event) => {
+  if (
+    event.target instanceof HTMLElement &&
+    event.target.closest("#event-rule-form")
+  ) {
+    eventRuleInput(event.target);
+    return;
+  }
   if (event.target instanceof HTMLElement) filterTeamModels();
   const el = event.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement))
@@ -686,6 +714,8 @@ async function navigate() {
     await prepareEngineRoute(r.id);
   await prepareDataRoute(r, render);
   if (r.id === "S154" && state.authenticated) await prepareAutomations(render);
+  if (r.id === "S154" && state.authenticated && rulesMode())
+    await prepareEventRules(render);
   if (r.id === "S150" && state.authenticated) await prepareDevTeam(render);
   if (ticket !== navigationGeneration) return;
   if (r.id === "S113") state.promptTab = "active";
@@ -854,6 +884,13 @@ document.addEventListener(
 document.addEventListener("change", (event) => {
   if (
     event.target instanceof HTMLElement &&
+    event.target.closest("#event-rule-form")
+  ) {
+    eventRuleInput(event.target, true);
+    return;
+  }
+  if (
+    event.target instanceof HTMLElement &&
     event.target.closest("#automation-form")
   ) {
     automationInput(event.target);
@@ -921,7 +958,9 @@ setInterval(() => {
     route().id === "S154" &&
     !document.querySelector("dialog[open]")
   )
-    void prepareAutomations(render, true);
+    void (rulesMode()
+      ? prepareEventRules(render, true)
+      : prepareAutomations(render, true));
 }, 15000);
 initNavigation();
 initViewport();
@@ -1004,6 +1043,7 @@ document.addEventListener("nora-auth-expired", () => {
   closeResume();
   resetDevTeam();
   resetAutomations();
+  resetEventRules();
   closeTeamModel();
   resetUsage();
   closeDelegation();
@@ -1029,6 +1069,7 @@ document.querySelector("#settings")?.addEventListener("cancel", () => {
   closeResume();
   closeDevTeam();
   closeAutomations();
+  closeEventRules();
   closeTeamModel();
   closeUsage();
   closeDelegation();
@@ -1056,3 +1097,9 @@ document
       dialog.className = "";
     }
   });
+
+document.addEventListener("nora-open-automation", (event) => {
+  const target = document.createElement("button");
+  target.dataset.id = (event as CustomEvent<{ id: string }>).detail.id;
+  void automationAction("automation-open", target, render).catch(error);
+});

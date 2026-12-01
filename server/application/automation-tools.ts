@@ -28,7 +28,7 @@ const definition = {
     name: { type: "string" },
     prompt: { type: "string" },
     sessionId: { type: "string", format: "uuid" },
-    schedule,
+    schedule: { anyOf: [schedule, { type: "null" }] },
     action: {
       oneOf: [
         {
@@ -76,7 +76,11 @@ const definition = {
   ],
   additionalProperties: false,
 };
-export function automationTools(repo: Automations, owner: string): AgentTool[] {
+export function automationTools(
+  repo: Automations,
+  owner: string,
+  readOnly = false,
+): AgentTool[] {
   const wrap =
     (work: (args: Record<string, unknown>) => Promise<unknown>) =>
     async (raw: unknown) => {
@@ -92,7 +96,7 @@ export function automationTools(repo: Automations, owner: string): AgentTool[] {
       }
     };
   const uuid = (v: unknown) => z.uuid().parse(v);
-  return [
+  const tools: AgentTool[] = [
     {
       name: "nora_automation_list",
       description:
@@ -119,7 +123,7 @@ export function automationTools(repo: Automations, owner: string): AgentTool[] {
     {
       name: "nora_schedule_create",
       description:
-        "Créer une tâche récurrente seulement sur demande explicite. Fuseau et calendrier obligatoires, conversation existante et modèle explicite pour un agent. Lecture seule ; script catalogue sans LLM. Ne jamais inventer l’heure ni le fuseau. ID UUID stable ; relire après réponse incertaine.",
+        "Créer une tâche seulement sur demande explicite. Calendrier/fuseau explicites ou schedule=null pour événements uniquement. Conversation existante et modèle explicite pour un agent. Lecture seule ; script catalogue sans LLM. Ne jamais inventer l’heure ni le fuseau. ID UUID stable ; relire après réponse incertaine.",
       inputSchema: {
         type: "object",
         properties: { id: { type: "string", format: "uuid" }, definition },
@@ -174,4 +178,5 @@ export function automationTools(repo: Automations, owner: string): AgentTool[] {
       call: wrap((v) => repo.run(owner, uuid(v.id), uuid(v.operationId))),
     },
   ];
+  return readOnly ? tools.slice(0, 2) : tools;
 }

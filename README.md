@@ -94,7 +94,8 @@ de sept spécialistes et délégation durable sont raccordées au harness. Modè
 hérité, fixe ou gratuit strict par spécialiste, quotas source et limites de
 départs de runs API par profil : [contrat](docs/specs/ROUTAGE-QUOTAS-BUDGETS.md).
 Pas de plafond monétaire garanti, de fallback payant automatique,
-de workflows événementiels, de voix continue ni de notifications push à ce stade.
+de webhooks externes, de voix continue ni de notifications push à ce stade.
+Les règles événementielles internes sont raccordées aux tâches existantes.
 Les sous-agents natifs Codex restent désactivés ; Nora orchestre les sous-runs.
 
 ## Installation Ubuntu native
@@ -182,3 +183,9 @@ pas de push ou de shell utilisateur. Horloge indépendante :
 npm run start:automations, unité nora-automations.service.
 [MCP réutilisable](mcps/automations/README.md) ·
 [Spec](docs/specs/TACHES-RECURRENTES.md).
+
+
+Tranche événements internes : règles par profil dans Tâches → Règles et MCP,
+fin logique de mission/conversation ou tâche vers tâche existante, tâches sans
+minuteur, historique des refus et limites de causalité. Voir
+[le contrat événementiel](docs/specs/EVENEMENTS-INTERNES.md). Webhooks externes et workflows libres restent futurs.

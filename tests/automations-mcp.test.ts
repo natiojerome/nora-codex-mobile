@@ -48,7 +48,7 @@ test("Automation MCP stdio: owner fixed by configuration, strict tools, operatio
   try {
     await client.connect(transport);
     const tools = await client.listTools();
-    assert.equal(tools.tools.length, 5);
+    assert.equal(tools.tools.length, 8);
     assert(tools.tools.some((t) => t.name === "schedule_create"));
     assert.notEqual(
       (await client.callTool({ name: "automation_list", arguments: {} }))
@@ -73,6 +73,47 @@ test("Automation MCP stdio: owner fixed by configuration, strict tools, operatio
       true,
     );
     assert.equal(seen.length, count);
+    const eventRule = {
+      name: "Après contrôle",
+      source: { kind: "task", id: randomUUID() },
+      status: "succeeded",
+      targetTaskId: randomUUID(),
+      cooldownSeconds: 60,
+      active: false,
+      archived: false,
+    };
+    assert.notEqual(
+      (
+        await client.callTool({
+          name: "event_rule_put",
+          arguments: { id, expectedVersion: 0, definition: eventRule },
+        })
+      ).isError,
+      true,
+    );
+    assert.equal(seen.at(-1)?.method, "PUT");
+    assert.equal(seen.at(-1)?.url, "/v1/event-rules/" + id);
+    const beforeInvalid = seen.length;
+    assert.equal(
+      (
+        await client.callTool({
+          name: "event_rule_put",
+          arguments: {
+            id,
+            expectedVersion: 0,
+            definition: { ...eventRule, cooldownSeconds: 0 },
+          },
+        })
+      ).isError,
+      true,
+    );
+    assert.equal(seen.length, beforeInvalid);
+    assert.notEqual(
+      (await client.callTool({ name: "event_rule_get", arguments: { id } }))
+        .isError,
+      true,
+    );
+    assert.equal(seen.at(-1)?.url, "/v1/event-rules/" + id);
     fail = true;
     const result = await client.callTool({
       name: "automation_get",

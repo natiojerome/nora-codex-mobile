@@ -15,6 +15,7 @@ async function main() {
     team: data.team,
     routingLimits: data.routingLimits,
     automations: data.automations,
+    eventRules: data.eventRules,
     delegation: data.delegation,
     profileQuery: (sql, values) => data.pool.query(sql, values),
     token: await readPrivate(config.NORA_API_TOKEN_FILE),

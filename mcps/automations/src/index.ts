@@ -11,21 +11,23 @@ const definition = z.strictObject({
   name: z.string().min(1).max(120),
   prompt: z.string().min(1).max(16000),
   sessionId: id,
-  schedule: z.strictObject({
-    frequency: z.enum([
-      "half_hourly",
-      "hourly",
-      "daily",
-      "weekdays",
-      "weekly",
-      "monthly",
-    ]),
-    timezone: z.string().min(1).max(100),
-    time: z.string().optional(),
-    minute: z.number().int().min(0).max(59).optional(),
-    weekday: z.number().int().min(0).max(6).optional(),
-    dayOfMonth: z.number().int().min(1).max(28).optional(),
-  }),
+  schedule: z
+    .strictObject({
+      frequency: z.enum([
+        "half_hourly",
+        "hourly",
+        "daily",
+        "weekdays",
+        "weekly",
+        "monthly",
+      ]),
+      timezone: z.string().min(1).max(100),
+      time: z.string().optional(),
+      minute: z.number().int().min(0).max(59).optional(),
+      weekday: z.number().int().min(0).max(6).optional(),
+      dayOfMonth: z.number().int().min(1).max(28).optional(),
+    })
+    .nullable(),
   action: z.discriminatedUnion("kind", [
     z.strictObject({
       kind: z.literal("script"),
@@ -112,7 +114,7 @@ export function createServer(request: Request) {
   );
   register(
     "schedule_create",
-    "Create a recurring readonly task with an explicit timezone/calendar and existing conversation. UUID is the stable operation ID; read it after an uncertain reply. Never invent hours or enable a routine without the user's request.",
+    "Create a readonly task with an explicit timezone/calendar or schedule=null for events only, and an existing conversation. UUID is the stable operation ID; read it after an uncertain reply. Never invent hours or enable a routine without the user's request.",
     z.strictObject({ id, definition }),
     false,
     (v) =>
@@ -143,6 +145,44 @@ export function createServer(request: Request) {
     false,
     (v) =>
       request("POST", "/v1/automations/" + v.id + "/run", {}, v.operationId),
+  );
+  const ruleDefinition = z.strictObject({
+    name: z.string().trim().min(1).max(120),
+    source: z.strictObject({ kind: z.enum(["conversation", "task"]), id }),
+    status: z.enum(["succeeded", "failed", "cancelled"]),
+    targetTaskId: id,
+    cooldownSeconds: z.number().int().min(60).max(86400),
+    active: z.boolean(),
+    archived: z.boolean(),
+  });
+  register(
+    "event_rule_list",
+    "List internal event rules of this fixed account.",
+    z.strictObject({}),
+    true,
+    () => request("GET", "/v1/event-rules"),
+  );
+  register(
+    "event_rule_get",
+    "Read a rule/version and last 50 event decisions. Does not replay an event.",
+    z.strictObject({ id }),
+    true,
+    (v) => request("GET", "/v1/event-rules/" + v.id),
+  );
+  register(
+    "event_rule_put",
+    "Create/update/pause/archive an explicitly requested event rule. UUID and expectedVersion0 for creation, read version otherwise. Existing task target, exact source and cooldown. No historical replay, event injection or new permissions.",
+    z.strictObject({
+      id,
+      expectedVersion: z.number().int().nonnegative(),
+      definition: ruleDefinition,
+    }),
+    false,
+    (v) =>
+      request("PUT", "/v1/event-rules/" + v.id, {
+        expectedVersion: v.expectedVersion,
+        definition: v.definition,
+      }),
   );
   return server;
 }

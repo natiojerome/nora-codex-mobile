@@ -1,3 +1,5 @@
+import { eventRuleTools } from "../application/event-rule-tools.js";
+import { PostgresEventRules } from "../modules/storage/postgres/event-rules.js";
 import { automationTools } from "../application/automation-tools.js";
 import { PostgresAutomations } from "../modules/storage/postgres/automations.js";
 import { executeAutomationScript } from "../modules/automation-scripts/workspace-summary.js";
@@ -114,6 +116,7 @@ export function composeData(config: Config) {
     imports: new PostgresConversationImports(pool),
     team: new PostgresDevTeam(pool),
     automations: new PostgresAutomations(pool),
+    eventRules: new PostgresEventRules(pool),
     routingLimits: new PostgresRoutingLimits(pool, config.NORA_MAX_ATTEMPTS),
     delegation: new PostgresDelegation(pool),
     preferences: new PostgresProfilePreferences(pool),
@@ -304,7 +307,20 @@ export async function composeWorker(config: Config) {
         (service) => credentials.get(service) ?? null,
       );
       const tools = [
-        ...(accountId ? automationTools(data.automations, accountId) : []),
+        ...(accountId
+          ? eventRuleTools(
+              data.eventRules,
+              accountId,
+              !!mission.automationRunId,
+            )
+          : []),
+        ...(accountId
+          ? automationTools(
+              data.automations,
+              accountId,
+              !!mission.automationRunId,
+            )
+          : []),
         ...(credentials.has("projects") ? projectReadTools(remoteData) : []),
         ...(credentials.has("memory") ? memoryReadTools(remoteData) : []),
       ];

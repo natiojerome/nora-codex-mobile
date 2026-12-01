@@ -64,6 +64,24 @@ export class PostgresMissions {
             "NOT_FOUND",
             "Occurrence désactivée ou remplacée.",
           );
+        if (r.event_rule_id) {
+          const rule = (
+            await db.query(
+              "SELECT version,definition FROM nora_runtime.event_rules WHERE id=$1",
+              [r.event_rule_id],
+            )
+          ).rows[0];
+          if (
+            !rule ||
+            rule.version !== r.event_rule_version ||
+            !rule.definition.active ||
+            rule.definition.archived
+          )
+            throw new DomainError(
+              "NOT_FOUND",
+              "Règle désactivée ou remplacée.",
+            );
+        }
         const action = d.action;
         if (
           input.sessionId !== d.sessionId ||

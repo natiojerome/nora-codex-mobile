@@ -2,7 +2,8 @@
 
 Statut : première tranche horaire implémentée ; service autonome, MCP stdio et UI.
 Contrat et limites : [Tâches récurrentes](../specs/TACHES-RECURRENTES.md).
-Les événements/webhooks et compositions avancées ci-dessous restent une cible.
+Les événements internes sont raccordés : [contrat](../specs/EVENEMENTS-INTERNES.md).
+Webhooks et compositions avancées restent une cible.
 
 Un service d’automatisation indépendant de Nora/harness et des LLM, supervisé par
 systemd, stocke les définitions et les échéances. Un MCP séparé `nora-automations`
@@ -13,7 +14,7 @@ recevoir lui-même tous les événements.
 ## Déclencheurs et exécution
 
 - Horaire récurrent avec fuseau IANA explicite.
-- Webhook authentifié, validé et borné.
+- Webhook authentifié, validé et borné (futur).
 - Événement interne typé, par exemple fin de mission.
 - Action manuelle depuis Nora ou un autre client MCP autorisé.
 
@@ -25,15 +26,16 @@ uniquement si une anomalie nécessite un raisonnement.
 
 Le service remet les travaux à une file d’exécution, sans lancer des agents en
 contournant la capacité globale. La file actuelle exécute des missions Codex :
-il faut ajouter les exécuteurs déterministes et qualifier leurs politiques avant
-de prétendre qu’elle prend en charge scripts, outils et workflows génériques.
+le script fermé workspace-summary est qualifié ; les scripts utilisateur et
+workflows génériques ne sont pas pris en charge.
 Un changement de harness conserve les définitions ; un adaptateur d’exécution
 reste nécessaire pour chaque moteur réellement utilisé.
 
 ## Interface adaptée aux modèles modestes
 
-Outils proposés : `schedule_create`, `event_rule_create`, `automation_list`,
-`automation_get`, `automation_update`, `automation_pause`, `automation_run`.
+Outils livrés : `schedule_create`, `automation_list`, `automation_get`,
+`automation_update`, `automation_run`, `event_rule_list`, `event_rule_get`,
+`event_rule_put`. La pause utilise une mise à jour versionnée de la définition.
 Petits schémas explicites, paramètres typés, identifiants stables et erreurs
 corrigeables avec les choix disponibles. Préférer des templates « exécuter un
 script », « vérifier puis alerter », « synchroniser » ou « lancer un agent ».
@@ -41,7 +43,7 @@ La composition libre avancée n’est pas imposée aux modèles faibles. Le code
 gère le temps, les reprises et les quotas ; le modèle fournit l’intention et
 les paramètres. Ne pas promettre la fiabilité d’un modèle avant évaluation réelle.
 
-## Contrat de fiabilité à implémenter
+## Contrat de fiabilité et cible avancée
 
 - Distinguer définition, version, événement, occurrence, run et tentative.
 - Déduplication des événements et création d’occurrence transactionnelle.
@@ -65,6 +67,24 @@ server/app/automations.ts est l'horloge supervisée par nora-automations.service
 le backend reste dans server/ pendant la transition monorepo. mcps/automations
 est un workspace distinct. Occurrences vers la file existante ; script livré
 workspace-summary sans LLM, agents readonly avec modèle figé. Pas de scripts
-utilisateur, de push ou d'événements dans ce lot. Historique et notifications
+utilisateur ni de push. Événements internes : fin logique de mission, règles
+conversation/tâche vers tâche, reçus durables, causalité et bornes anti-boucle. Historique et notifications
 locales accessibles depuis /taches. Les références locales nécessitent une
 adaptation pour un autre harness.
+
+
+## Événements internes effectifs
+Migration017 : outbox transactionnelle à la terminaison logique des missions,
+règles et reçus par compte avec RLS. Le même service traite au plus10 événements
+par cycle ; aucune réception HTTP externe. Enveloppe CloudEvents1.0 JSON sans
+contenu source, aucun SDK ou transport externe ajouté. Une règle correspond
+à un statut terminal exact et une source exacte, puis lance une tâche existante.
+Le succès est celui de l’exécution, pas la validation métier d’un objectif.
+
+Définition de tâche schedule=null : lancement manuel ou événement uniquement.
+Refus durables : cycle, profondeur4, plafond20 occurrences par racine partagée,
+une cible par racine, cooldown60s minimum, cible en pause, chevauchement,
+expiration24h. Pas de replay des refus ou des événements antérieurs à l’armement.
+Cible/version/permissions figées ; les agents automatiques ont seulement les
+outils de lecture des tâches/règles. L’historique affiché est borné à50 reçus ;
+la rétention SQL n’a pas encore de purge automatique.

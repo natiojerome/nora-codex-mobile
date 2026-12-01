@@ -10,6 +10,7 @@ async function main() {
   try {
     while (!stop.signal.aborted) {
       try {
+        await data.eventRules.route();
         await runAutomationCycle(
           data.automations,
           (owner, key, input) =>

@@ -5,8 +5,8 @@ isolés, fournisseurs, conversations et sauvegarde MCP, file, projets, dictée n
 skills, personnalités, mémoire et préférences serveur raccordés.
 Le [bilan actuel](docs/BILAN-2026-12-01.md) distingue les fonctions livrées de leurs
 limites. La délégation durable et le routage par spécialiste sont raccordés ;
-les tâches horaires readonly sont raccordées. Événements/webhooks, voix continue
-et parité complète Codex restent à livrer.
+les tâches horaires readonly et règles événementielles internes sont raccordées.
+Webhooks externes, voix continue et parité complète Codex restent à livrer.
 Les états datés des anciennes maquettes sont historiques.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 
@@ -613,3 +613,9 @@ immédiate, archive et historique en overlay ; résultats non lus dans Nora.
 Aucune routine utilisateur activée par l'installation. Lecture seule et un seul
 script livré, sans shell libre, push ou événements à ce stade. Contrat :
 docs/specs/TACHES-RECURRENTES.md.
+
+
+Tranche événements internes : règles par profil dans Tâches → Règles et MCP,
+fin logique de mission/conversation ou tâche vers tâche existante, tâches sans
+minuteur, historique des refus et limites de causalité. Voir
+[le contrat événementiel](docs/specs/EVENEMENTS-INTERNES.md). Webhooks externes et workflows libres restent futurs.

@@ -97,3 +97,14 @@ Pause/reprise/archive/restauration via définition complète et CAS. Horaire et
 fuseau explicites, lecture seule et action agent fixe ou script catalogue.
 Les résultats rejoignent leur conversation ; annulation d'une mission dispatchée
 par POST /v1/missions/:id/cancel. Détail : specs/TACHES-RECURRENTES.md.
+
+
+## Règles événementielles internes (v1)
+GET /v1/event-rules et GET /v1/event-rules/:id : règles du scope profil et,
+pour le détail, les50 derniers reçus (event CloudEvents, version, statut,
+reason, occurrence et statut réel de mission). PUT /v1/event-rules/:id :
+{expectedVersion,definition}, CAS, schéma strict et propriétaire imposé.
+Définition : voir specs/EVENEMENTS-INTERNES.md. Les passerelles correspondantes
+sont /ui/event-rules ; cookie/origine/compte sont vérifiés comme les tâches.
+Aucun endpoint POST /events ni injection/replay public. Les tâches acceptent
+schedule:null pour les événements ou le lancement manuel. MCP :8 outils.

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "explicitRuleAndLostResponseReconciled": true,
+    "namedSourcesActualHistoryAndCycleReason": true,
+    "casDraftAndExplicitReread": true,
+    "mobileDesktopOverlayAndFixedToolbar": true,
+    "pauseArchiveAndTargetNavigation": true,
+    "noInventedScheduleForEventOnlyTask": true,
+    "unavailableDistinctFromEmpty": true
+  },
+  "errors": []
+}

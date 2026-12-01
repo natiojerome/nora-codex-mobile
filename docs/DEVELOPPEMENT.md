@@ -58,3 +58,11 @@ Ce dernier installe le MCP local et l'unité d'horloge, sans créer de tâche.
 Contrôler le service et qualifier via scripts/qualify-automations.py : fixture
 script seule, aucun appel LLM, archive du fil puis retrait de la tâche synthétique.
 Le contrôle natif/script ne remplace pas l'installation sur une seconde VM.
+
+
+Les événements internes sont émis par la migration017 et routés par la même
+horloge. Vérification live : scripts/qualify-events.py (root), deux scripts
+fermés, chaîne A→B puis cycle B→A refusé, zéro appel LLM. Les fixtures sont
+archivées puis retirées sous garde, les sessions QA révoquées. La compatibilité
+refuse un retour à un ancien binaire dès qu’existent règles, runs événementiels
+ou tâches sans minuteur. Aucun webhook public n’est installé.

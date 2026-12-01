@@ -1,3 +1,4 @@
+import { rulesMode, eventTabs, eventRulesContent } from "./event-rules.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
 import { href } from "./router.js";
@@ -20,7 +21,7 @@ interface Draft {
   name: string;
   prompt: string;
   sessionId: string;
-  schedule: Schedule;
+  schedule: Schedule | null;
   action:
     | { kind: "script"; scriptId: "workspace-summary" }
     | { kind: "agent"; engine: Selection };
@@ -82,6 +83,7 @@ let sessions: {
 }[] = [];
 const account = () => state.account?.account?.id ?? "";
 const labels: Record<string, string> = {
+  event: "Événements uniquement",
   half_hourly: "Toutes les 30 min",
   hourly: "Chaque heure",
   daily: "Chaque jour",
@@ -182,9 +184,14 @@ export async function prepareAutomations(render: () => void, force = false) {
 }
 export function automationsPage(meta: Screen) {
   if (!state.authenticated) return access();
+  if (rulesMode())
+    return frame(meta, eventRulesContent(), {
+      title: "Tâches",
+      subtitle: "Déclenchements et résultats",
+    });
   return frame(
     meta,
-    `<div class="page-toolbar"><span class="hint">Horaires · ${tasks?.filter((t) => t.active && !t.archived).length ?? 0} actives</span><button class="iconbutton" data-action="automation-refresh" aria-label="Actualiser les tâches">${icon("refresh", 18)}</button></div>${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading && !tasks ? '<p role="status">Chargement…</p>' : tasks?.length ? tasks.map((t) => `<button class="route-row automation-row" data-action="automation-open" data-id="${t.id}"><span class="rowicon">${icon(t.action.kind === "agent" ? "cpu" : "file", 20)}</span><span class="automation-summary"><strong>${esc(t.name)}</strong><small>${t.archived ? "Archivée" : t.active ? esc(when(t.nextAt, t.schedule.timezone)) : "En pause"} · ${esc(labels[t.schedule.frequency] ?? t.schedule.frequency)}</small></span>${t.unread ? `<b class="chip">${t.unread}</b>` : icon("chevron", 16)}</button>`).join("") : '<section class="empty-state"><h2>Aucune tâche</h2><p>Un horaire, une action, Nora s’occupe de la suite.</p></section>'}<button class="creation-fab" data-action="automation-new" aria-label="Ajouter une tâche">${icon("plus", 24)}</button>`,
+    `${eventTabs()}${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading && !tasks ? '<p role="status">Chargement…</p>' : tasks?.length ? tasks.map((t) => `<button class="route-row automation-row" data-action="automation-open" data-id="${t.id}"><span class="rowicon">${icon(t.action.kind === "agent" ? "cpu" : "file", 20)}</span><span class="automation-summary"><strong>${esc(t.name)}</strong><small>${t.archived ? "Archivée" : t.active ? (t.nextAt ? esc(when(t.nextAt, t.schedule?.timezone)) : "Sur événement") : "En pause"} · ${esc(labels[t.schedule?.frequency ?? "event"] ?? "")}</small></span>${t.unread ? `<b class="chip">${t.unread}</b>` : icon("chevron", 16)}</button>`).join("") : '<section class="empty-state"><h2>Aucune tâche</h2><p>Un horaire, une action, Nora s’occupe de la suite.</p></section>'}<button class="creation-fab" data-action="automation-new" aria-label="Ajouter une tâche">${icon("plus", 24)}</button>`,
     { title: "Tâches", subtitle: "Horaires et résultats" },
   );
 }
@@ -204,16 +211,16 @@ function capture() {
     timezone: String(d.get("timezone") ?? ""),
   };
   if (["daily", "weekdays", "weekly", "monthly"].includes(s.frequency))
-    s.time = String(d.get("time") ?? e.draft.schedule.time ?? "");
+    s.time = String(d.get("time") ?? e.draft.schedule?.time ?? "");
   if (s.frequency === "hourly")
-    s.minute = Number(d.get("minute") ?? e.draft.schedule.minute ?? 0);
+    s.minute = Number(d.get("minute") ?? e.draft.schedule?.minute ?? 0);
   if (s.frequency === "weekly")
-    s.weekday = Number(d.get("weekday") ?? e.draft.schedule.weekday ?? 1);
+    s.weekday = Number(d.get("weekday") ?? e.draft.schedule?.weekday ?? 1);
   if (s.frequency === "monthly")
     s.dayOfMonth = Number(
-      d.get("dayOfMonth") ?? e.draft.schedule.dayOfMonth ?? 1,
+      d.get("dayOfMonth") ?? e.draft.schedule?.dayOfMonth ?? 1,
     );
-  e.draft.schedule = s;
+  e.draft.schedule = s.frequency === "event" ? null : s;
   e.draft.active = d.has("active");
   e.draft.notify = d.has("notify");
   const kind = String(d.get("kind"));
@@ -265,7 +272,7 @@ export function renderAutomations() {
   if (e && !e.picking) {
     capture();
     const d = e.draft,
-      s = d.schedule;
+      s = d.schedule ?? { frequency: "event", timezone: "" };
     showOverlay(
       "automation",
       e.version ? "Modifier la tâche" : "Nouvelle tâche",
@@ -278,7 +285,7 @@ export function renderAutomations() {
         )
         .join(
           "",
-        )}</select></label>${field("timezone", "Fuseau IANA", s.timezone)}${["daily", "weekdays", "weekly", "monthly"].includes(s.frequency) ? field("time", "Heure locale", s.time ?? "", "time") : ""}${s.frequency === "hourly" ? field("minute", "Minute de l’heure", String(s.minute ?? ""), "number") : ""}${s.frequency === "weekly" ? `<label class="field"><span>Jour</span><select name="weekday">${["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"].map((n, i) => `<option value="${i}" ${s.weekday === i ? "selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}${s.frequency === "monthly" ? field("dayOfMonth", "Jour du mois · 1 à 28", String(s.dayOfMonth ?? ""), "number") : ""}<label class="checkrow"><input name="active" type="checkbox" ${d.active ? "checked" : ""}>Active</label><label class="checkrow"><input name="notify" type="checkbox" ${d.notify ? "checked" : ""}>Signaler les résultats non lus dans Nora</label><p class="hint">Lecture seule · pas de chevauchement · rattrapage limité à 24 h. Les changements s’appliquent aux prochains départs.</p></form>`,
+        )}</select></label>${s.frequency === "event" ? "" : field("timezone", "Fuseau IANA", s.timezone)}${["daily", "weekdays", "weekly", "monthly"].includes(s.frequency) ? field("time", "Heure locale", s.time ?? "", "time") : ""}${s.frequency === "hourly" ? field("minute", "Minute de l’heure", String(s.minute ?? ""), "number") : ""}${s.frequency === "weekly" ? `<label class="field"><span>Jour</span><select name="weekday">${["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"].map((n, i) => `<option value="${i}" ${s.weekday === i ? "selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}${s.frequency === "monthly" ? field("dayOfMonth", "Jour du mois · 1 à 28", String(s.dayOfMonth ?? ""), "number") : ""}<label class="checkrow"><input name="active" type="checkbox" ${d.active ? "checked" : ""}>Active</label><label class="checkrow"><input name="notify" type="checkbox" ${d.notify ? "checked" : ""}>Signaler les résultats non lus dans Nora</label><p class="hint">Lecture seule · pas de chevauchement · rattrapage limité à 24 h. Les changements s’appliquent aux prochains départs.</p></form>`,
       {
         footer: `${e.needsRead ? '<button class="button soft" data-action="automation-reread">Relire</button>' : ""}<button class="button primary" data-action="automation-save" ${e.busy || e.needsRead ? "disabled" : ""}>${e.busy ? "Enregistrement…" : "Enregistrer"}</button>`,
       },
@@ -307,7 +314,7 @@ export function renderAutomations() {
     showOverlay(
       "automation",
       t.name,
-      `${h.error ? `<p role="alert">${esc(h.error)}</p>` : ""}<div class="chiprow"><span class="chip">${t.archived ? "Archivée" : t.active ? "Active" : "En pause"}</span><span class="chip">${t.action.kind === "script" ? "Sans LLM" : "Nora"}</span></div><p>${esc(t.prompt)}</p><p class="hint">${esc(labels[t.schedule.frequency] ?? "")} · ${esc(t.schedule.timezone)}<br>Prochaine : ${t.active && !t.archived ? esc(when(t.nextAt, t.schedule.timezone)) : "—"}</p><a class="route-row" href="${href("S021", { session: t.sessionId })}">Ouvrir la conversation ${icon("chevron", 16)}</a><div class="automation-actions"><button class="button soft" data-action="automation-edit">Modifier</button><button class="button soft" data-action="automation-toggle" ${h.busy || t.archived ? "disabled" : ""}>${t.active ? "Suspendre" : "Réactiver"}</button><button class="button soft" data-action="automation-run" ${h.busy || t.archived ? "disabled" : ""}>Exécuter</button><button class="button soft" data-action="automation-archive" ${h.busy ? "disabled" : ""}>${t.archived ? "Restaurer" : "Archiver"}</button></div><h3>Historique · 50 dernières</h3><button class="button soft" data-action="automation-seen-all">Tout marquer lu</button>${h.runs.length ? h.runs.map((r) => `<section class="card"><strong>${esc(statuses[r.status] ?? ({ pending: "En attente", dispatched: "En file", skipped: "Ignorée", blocked: "Bloquée" } as Record<string, string>)[r.status] ?? r.status)}</strong><small> · ${esc(when(r.scheduledAt, t.schedule.timezone))}</small>${r.reason || r.errorCode ? `<p class="hint">${esc(reasonLabels[r.reason ?? r.errorCode ?? ""] ?? r.reason ?? r.errorCode ?? "")}</p>` : ""}${r.missionId && ["queued", "running"].includes(r.status) ? `<button class="button soft" data-action="automation-cancel" data-id="${r.missionId}">Arrêter</button>` : ""}${r.result ? `<pre class="automation-result">${esc(r.result)}</pre>` : ""}${!r.seenAt && t.notify && r.result ? `<button class="button soft" data-action="automation-seen" data-id="${r.id}">Marquer lu</button>` : ""}</section>`).join("") : '<p class="hint">Aucune occurrence.</p>'}`,
+      `${h.error ? `<p role="alert">${esc(h.error)}</p>` : ""}<div class="chiprow"><span class="chip">${t.archived ? "Archivée" : t.active ? "Active" : "En pause"}</span><span class="chip">${t.action.kind === "script" ? "Sans LLM" : "Nora"}</span></div><p>${esc(t.prompt)}</p><p class="hint">${esc(labels[t.schedule?.frequency ?? "event"] ?? "")} · ${esc(t.schedule?.timezone ?? "")}<br>Prochaine : ${t.active && !t.archived ? (t.nextAt ? esc(when(t.nextAt, t.schedule?.timezone)) : "Sur événement") : "—"}</p><a class="route-row" href="${href("S021", { session: t.sessionId })}">Ouvrir la conversation ${icon("chevron", 16)}</a><div class="automation-actions"><button class="button soft" data-action="automation-edit">Modifier</button><button class="button soft" data-action="automation-toggle" ${h.busy || t.archived ? "disabled" : ""}>${t.active ? "Suspendre" : "Réactiver"}</button><button class="button soft" data-action="automation-run" ${h.busy || t.archived ? "disabled" : ""}>Exécuter</button><button class="button soft" data-action="automation-archive" ${h.busy ? "disabled" : ""}>${t.archived ? "Restaurer" : "Archiver"}</button></div><h3>Historique · 50 dernières</h3><button class="button soft" data-action="automation-seen-all">Tout marquer lu</button>${h.runs.length ? h.runs.map((r) => `<section class="card"><strong>${esc(statuses[r.status] ?? ({ pending: "En attente", dispatched: "En file", skipped: "Ignorée", blocked: "Bloquée" } as Record<string, string>)[r.status] ?? r.status)}</strong><small> · ${esc(when(r.scheduledAt, t.schedule?.timezone))}</small>${r.reason || r.errorCode ? `<p class="hint">${esc(reasonLabels[r.reason ?? r.errorCode ?? ""] ?? r.reason ?? r.errorCode ?? "")}</p>` : ""}${r.missionId && ["queued", "running"].includes(r.status) ? `<button class="button soft" data-action="automation-cancel" data-id="${r.missionId}">Arrêter</button>` : ""}${r.result ? `<pre class="automation-result">${esc(r.result)}</pre>` : ""}${!r.seenAt && t.notify && r.result ? `<button class="button soft" data-action="automation-seen" data-id="${r.id}">Marquer lu</button>` : ""}</section>`).join("") : '<p class="hint">Aucune occurrence.</p>'}`,
       {
         footer:
           '<button class="button soft" data-action="automation-history-refresh">Actualiser</button>',

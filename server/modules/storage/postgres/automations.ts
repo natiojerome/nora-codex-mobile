@@ -18,7 +18,7 @@ function task(row: Record<string, unknown>): Automation {
     id: String(row.id),
     version: Number(row.version),
     workspace: String(row.workspace),
-    nextAt: iso(row.next_at),
+    nextAt: row.next_at ? iso(row.next_at) : null,
     unread: Number(row.unread ?? 0),
   };
 }
@@ -120,7 +120,9 @@ export class PostgresAutomations implements Automations, AutomationOutbox {
         name: value.name.trim(),
         prompt: value.prompt.trim(),
       };
-      const next = nextOccurrence(value.schedule, new Date());
+      const next = value.schedule
+        ? nextOccurrence(value.schedule, new Date())
+        : null;
       const r = await db.query(
         "INSERT INTO nora_runtime.automations(id,account_id,version,definition,workspace,next_at,active,archived) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(id) DO UPDATE SET version=EXCLUDED.version,definition=EXCLUDED.definition,workspace=EXCLUDED.workspace,next_at=EXCLUDED.next_at,active=EXCLUDED.active,archived=EXCLUDED.archived,updated_at=now() RETURNING *",
         [

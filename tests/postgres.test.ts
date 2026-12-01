@@ -1,3 +1,4 @@
+import { qualifyEvents } from "./events-postgres.js";
 import { qualifyAutomations } from "./automations-postgres.js";
 import { qualifyRouting } from "./routing-postgres.js";
 import { qualifyDelegation } from "./delegation-postgres.js";
@@ -98,9 +99,24 @@ test(
         "014_team_settings.sql",
         "015_routing_limits.sql",
         "016_automations.sql",
+        "017_internal_events.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Internal events: atomic completion, RLS, idempotency, retries, cycles, depth and causal budget",
+        async () => {
+          await reset();
+          try {
+            await qualifyEvents(pool, admin, path.join(folder, "one"));
+          } finally {
+            await admin.query(
+              "TRUNCATE nora_runtime.event_roots,nora_runtime.event_rules,nora_runtime.automations CASCADE",
+            );
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Automations: calendars, durable outbox, RLS, shared capacity, scripts without LLM and API budget",
         async () => {

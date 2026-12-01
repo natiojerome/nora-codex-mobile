@@ -31,6 +31,12 @@ class CompatibilityTests(unittest.TestCase):
         with patch.object(module.subprocess,"run",return_value=SimpleNamespace(returncode=3)):
             module.require_automation_clock_stopped()
 
+    def test_events_and_event_only_tasks_block_old_releases(self):
+        with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="event_rules"),SimpleNamespace(stdout="t")]):
+            with self.assertRaises(SystemExit):module.require_events_compatibility("/absent-fixture-release")
+        for replies in [[""],["event_rules","f"]]:
+            with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_events_compatibility("/absent-fixture-release")
+
     def test_existing_imports_block_older_code(self):
         with patch.object(module.subprocess, "run", side_effect=[SimpleNamespace(stdout="conversation_imports"), SimpleNamespace(stdout="t")]):
             with self.assertRaises(SystemExit):
