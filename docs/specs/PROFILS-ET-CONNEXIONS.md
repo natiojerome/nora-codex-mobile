@@ -1,5 +1,7 @@
 # Profils Nora et gestion des connexions — 30 novembre 2026
 
+> Le fonctionnement global du profil actif décrit ici est remplacé par [Séparation complète des profils](SEPARATION-COMPLETE-PROFILS.md), livrée le 1 décembre 2026.
+
 ## Décision
 Profils séparés explicitement choisis par Jérôme : un compte MCP, ses accès,
 conversations, corbeille, mémoire/projets distants, politique outils et personnalité.

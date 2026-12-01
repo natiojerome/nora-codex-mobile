@@ -1,3 +1,9 @@
+import { request } from "./api.js";
+import { notify } from "./ui.js";
+let defaultName = "Toi";
+export function setDefaultName(value: string) {
+  defaultName = value.trim() || "Toi";
+}
 export interface Prompt {
   id: string;
   name: string;
@@ -7,6 +13,7 @@ export interface Prompt {
   sessionId: string | undefined;
   active: boolean;
   updatedAt: string;
+  revision?: number;
 }
 export interface Preferences {
   name: string;
@@ -14,11 +21,28 @@ export interface Preferences {
   reduceMotion: boolean;
 }
 let prefix = "nora-station-v1:";
-export function setStoreProfile(id: string, legacy?: string) {
+export function setStoreProfile(
+  id: string,
+  legacy?: string,
+  namespace = false,
+  legacyOwner?: string,
+) {
   prefix =
-    legacy && id !== legacy
+    namespace || (legacy && id !== legacy)
       ? "nora-station-v1:profile:" + id + ":"
       : "nora-station-v1:";
+  if (
+    namespace &&
+    legacyOwner === id &&
+    !localStorage.getItem(prefix + "legacy-local-copied")
+  ) {
+    for (const key of ["prompts", "preferences", "archived", "titles"]) {
+      const value = localStorage.getItem("nora-station-v1:" + key);
+      if (value !== null && localStorage.getItem(prefix + key) === null)
+        localStorage.setItem(prefix + key, value);
+    }
+    localStorage.setItem(prefix + "legacy-local-copied", "yes");
+  }
   const previous = sessionStorage.getItem("nora-browser-profile");
   if (previous && previous !== id) {
     const entries = Object.entries(sessionStorage).filter(
@@ -55,7 +79,115 @@ function read<T>(name: string, fallback: T): T {
     return fallback;
   }
 }
-function write(name: string, value: unknown) {
+let serverEnabled = false;
+let serial: Promise<unknown> = Promise.resolve();
+type Document = {
+  prompts: Prompt[];
+  preferences: Partial<Preferences>;
+  archived: string[];
+};
+type Stored = { version: number; data: Document };
+const versions = new Map<string, number>();
+function cache(value: Stored, target = prefix) {
+  if ((versions.get(target) ?? -1) > value.version) return;
+  versions.set(target, value.version);
+  for (const key of ["prompts", "preferences", "archived"] as const)
+    localStorage.setItem(target + key, JSON.stringify(value.data[key]));
+}
+export function pendingProfileChanges(target = prefix) {
+  try {
+    return JSON.parse(
+      localStorage.getItem(target + "pending-operations") ?? "[]",
+    ) as { id: string; operation: Record<string, unknown> }[];
+  } catch {
+    return [];
+  }
+}
+export async function hydrateStore(enabled: boolean) {
+  serverEnabled = enabled;
+  if (!enabled) return;
+  const target = prefix;
+  let remote = await request<Stored>("/preferences");
+  const pending = pendingProfileChanges();
+  for (const op of pending) {
+    try {
+      const receipt = await request<{ applied: boolean }>(
+        "/preferences/operations/" + op.id,
+      );
+      if (!receipt.applied)
+        await request("/preferences/operations", "POST", op);
+      localStorage.setItem(
+        target + "pending-operations",
+        JSON.stringify(
+          pendingProfileChanges(target).filter((v) => v.id !== op.id),
+        ),
+      );
+      if (op.operation.type === "import")
+        localStorage.setItem(target + "legacy-migrated", "yes");
+    } catch {
+      notify("Des modifications du profil restent à vérifier dans Réglages.");
+    }
+  }
+  if (pending.length) remote = await request<Stored>("/preferences");
+  if (!localStorage.getItem(target + "legacy-migrated")) {
+    const data = {
+      prompts: prompts(),
+      preferences: read<Partial<Preferences>>("preferences", {}),
+      archived: archived(),
+    };
+    if (
+      data.prompts.length ||
+      Object.keys(data.preferences).length ||
+      data.archived.length
+    ) {
+      localStorage.setItem(target + "legacy-backup", JSON.stringify(data));
+      await persist({ type: "import", data });
+      remote = await request<Stored>("/preferences");
+    }
+    localStorage.setItem(target + "legacy-migrated", "yes");
+  }
+  cache(remote, target);
+}
+function persist(operation: Record<string, unknown>): Promise<void> {
+  const target = prefix;
+  const run = serial.then(async () => {
+    if (prefix !== target)
+      throw Error("Le profil a changé. Reviens sur le profil d’origine.");
+    const existing = pendingProfileChanges().find(
+      (p) => JSON.stringify(p.operation) === JSON.stringify(operation),
+    );
+    if (!existing && pendingProfileChanges().length)
+      throw Error(
+        "Vérifie les modifications en attente dans Réglages avant une nouvelle modification.",
+      );
+    const op = existing ?? { id: crypto.randomUUID(), operation };
+    if (!existing)
+      localStorage.setItem(
+        target + "pending-operations",
+        JSON.stringify([...pendingProfileChanges(), op]),
+      );
+    let result: Stored;
+    try {
+      result = await request<Stored>("/preferences/operations", "POST", op);
+    } catch (e) {
+      const receipt = await request<{ applied: boolean }>(
+        "/preferences/operations/" + op.id,
+      ).catch(() => ({ applied: false }));
+      if (!receipt.applied) throw e;
+      result = await request<Stored>("/preferences");
+    }
+    localStorage.setItem(
+      target + "pending-operations",
+      JSON.stringify(
+        pendingProfileChanges(target).filter((v) => v.id !== op.id),
+      ),
+    );
+    cache(result, target);
+  });
+  serial = run.catch(() => {});
+  return run;
+}
+function writeLocal(name: string, value: unknown) {
   localStorage.setItem(prefix + name, JSON.stringify(value));
 }
 export function prompts(): Prompt[] {
@@ -75,39 +207,56 @@ export function prompts(): Prompt[] {
       )
     : [];
 }
-export function savePrompt(p: Prompt) {
-  const all = prompts().filter((x) => x.id !== p.id);
-  all.push(p);
-  write("prompts", all);
+export async function savePrompt(p: Prompt) {
+  if (serverEnabled) {
+    await persist({
+      type: "prompt",
+      prompt: p,
+      expectedRevision: prompts().find((v) => v.id === p.id)?.revision ?? 0,
+    });
+    return;
+  }
+  writeLocal("prompts", [...prompts().filter((v) => v.id !== p.id), p]);
 }
-export function removePrompt(id: string) {
-  write(
+export async function removePrompt(id: string) {
+  if (serverEnabled) {
+    await persist({
+      type: "remove-prompt",
+      id,
+      expectedRevision: prompts().find((v) => v.id === id)?.revision ?? 0,
+    });
+    return;
+  }
+  writeLocal(
     "prompts",
-    prompts().filter((p) => p.id !== id),
+    prompts().filter((v) => v.id !== id),
   );
 }
 export function preferences(): Preferences {
   const p = read<Partial<Preferences>>("preferences", {});
   return {
-    name:
-      typeof p?.name === "string"
-        ? p.name.slice(0, 70)
-        : prefix === "nora-station-v1:"
-          ? "Jérôme"
-          : "Toi",
+    name: typeof p?.name === "string" ? p.name.slice(0, 70) : defaultName,
     scale: p?.scale === "large" ? "large" : "normal",
     reduceMotion: p?.reduceMotion === true,
   };
 }
-export function savePreferences(p: Preferences) {
-  write("preferences", p);
+export async function savePreferences(p: Preferences) {
+  if (serverEnabled) {
+    const old = preferences(),
+      patch = Object.fromEntries(
+        Object.entries(p).filter(([k, v]) => v !== old[k as keyof Preferences]),
+      );
+    await persist({ type: "preferences", patch });
+    return;
+  }
+  writeLocal("preferences", p);
 }
 export function title(session: string) {
   const t = read<Record<string, string>>("titles", {});
   return typeof t?.[session] === "string" ? t[session] : undefined;
 }
 export function rename(session: string, value: string) {
-  write("titles", {
+  writeLocal("titles", {
     ...read<Record<string, string>>("titles", {}),
     [session]: value.trim().slice(0, 120),
   });
@@ -118,12 +267,19 @@ export function archived(): string[] {
     ? a.filter((x): x is string => typeof x === "string")
     : [];
 }
-export function archive(session: string) {
-  write("archived", [...new Set([...archived(), session])]);
+export async function archive(session: string) {
+  if (serverEnabled) {
+    await persist({ type: "archive", id: session, archived: true });
+    return;
+  }
+  writeLocal("archived", [...new Set([...archived(), session])]);
 }
-
-export function restore(session: string) {
-  write(
+export async function restore(session: string) {
+  if (serverEnabled) {
+    await persist({ type: "archive", id: session, archived: false });
+    return;
+  }
+  writeLocal(
     "archived",
     archived().filter((id) => id !== session),
   );
@@ -154,11 +310,24 @@ export function bindNewSession(from: string, to: string) {
   if (!isNewSession(from)) return;
   for (const p of prompts())
     if (p.scope === "conversation" && p.sessionId === from)
-      savePrompt({ ...p, sessionId: to });
+      void savePrompt({ ...p, sessionId: to }).catch(() =>
+        notify("Prompt à vérifier dans ton profil."),
+      );
   const name = title(from);
   if (name) rename(to, name);
   sessionStorage.setItem(
     "nora-new-sessions",
     JSON.stringify(newSessions().filter((id) => id !== from)),
   );
+}
+
+export function forgetPendingChange(id: string) {
+  localStorage.setItem(
+    prefix + "pending-operations",
+    JSON.stringify(pendingProfileChanges().filter((v) => v.id !== id)),
+  );
+}
+
+export async function refreshStore() {
+  if (serverEnabled) await hydrateStore(true);
 }

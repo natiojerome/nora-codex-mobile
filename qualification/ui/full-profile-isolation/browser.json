@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "simultaneousProfiles": true,
+    "legacyImportOnce": true,
+    "cleanBrowserReadsServerPrompts": true,
+    "lostResponseReceiptWithoutDuplicate": true,
+    "preferencesFollowAccount": true,
+    "otherProfileNeverSeesPromptsOrName": true,
+    "accountIntentHeaderEnforced": true,
+    "fourFormats": true
+  },
+  "errors": []
+}

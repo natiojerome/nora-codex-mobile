@@ -7,6 +7,7 @@ import { callControl, ControlFailure } from "./socket.js";
 export class LocalProjectWorkspaceClient implements ProjectWorkspaces {
   constructor(
     private readonly socket = "/run/nora-engine-setup/control.sock",
+    private readonly profile: () => string | undefined = () => undefined,
   ) {}
   async prepare(input: ProjectWorkspaceInput) {
     try {
@@ -14,6 +15,7 @@ export class LocalProjectWorkspaceClient implements ProjectWorkspaces {
         this.socket,
         "/workspaces/project",
         input,
+        this.profile(),
       );
     } catch (e) {
       throw new WorkspaceFailure(

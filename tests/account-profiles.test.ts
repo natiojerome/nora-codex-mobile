@@ -114,15 +114,32 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
       (await profiles.change(b.email, password, commit)).status,
       "connected",
     );
-    assert.equal(profiles.state().account?.id, b.id);
+    assert.equal(profiles.state().account?.id, a.id);
+    const inProfile = <T>(id: string, work: () => Promise<T>) =>
+      new Promise<T>((resolve, reject) => {
+        void profiles
+          .run(id, () => {
+            void work().then(resolve, reject);
+          })
+          .catch(reject);
+      });
+    await Promise.all(
+      [a, b].map((account) =>
+        inProfile(account.id, async () => {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+          assert.equal(profiles.state().account?.id, account.id);
+          assert.equal((await profiles.list()).active, account.id);
+        }),
+      ),
+    );
     assert.equal((await profiles.list()).items.length, 2);
     assert.equal(
-      (await DeviceAccount.binding(folder, "memory"))?.accountId,
+      (await DeviceAccount.binding(folder, "memory", b.id))?.accountId,
       b.id,
     );
     const restarted = new LocalAccountProfiles(folder, transport);
     await restarted.init();
-    assert.equal(restarted.state().account?.id, b.id);
+    assert.equal(restarted.state().account?.id, a.id);
     assert.equal(
       (await restarted.change(a.email, password, commit)).status,
       "connected",
@@ -141,7 +158,7 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
     assert.equal(
       (await restarted.connect({ intent: "login", email: b.email, password }))
         .status,
-      "wrong_account",
+      "connected",
     );
     assert.equal(
       (await DeviceAccount.binding(folder, "memory", b.id))?.accountId,
@@ -161,18 +178,12 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
     );
     const auth = new BrowserAuth(authFolder);
     await auth.init();
-    let busy = false;
+
     const seen: string[] = [];
     const upstream = http.createServer((req, res) => {
       seen.push(String(req.headers["x-nora-profile"]));
       res.setHeader("Content-Type", "application/json");
-      res.end(
-        JSON.stringify(
-          req.url?.includes("/profiles/idle")
-            ? { idle: !busy }
-            : { items: [], nextAfter: null },
-        ),
-      );
+      res.end(JSON.stringify({ items: [], nextAfter: null }));
     });
     await new Promise<void>((resolve) =>
       upstream.listen(0, "127.0.0.1", resolve),
@@ -189,7 +200,11 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
     });
     try {
       const cookie = auth.cookie(await auth.issue(a.id)),
-        headers = { cookie, origin: "https://nora.example" };
+        headers = {
+          cookie,
+          origin: "https://nora.example",
+          "x-nora-account": a.id,
+        };
       assert.equal((await app.inject({ url: "/ui/profiles" })).statusCode, 401);
       assert.equal(
         (
@@ -215,17 +230,8 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
       );
       await app.inject({ url: "/ui/missions", headers });
       assert.equal(seen.at(-1), a.id);
-      busy = true;
+      const secondCookie = auth.cookie(await auth.issue(a.id));
       const body = { email: b.email, password, consent: true };
-      const blocked = await app.inject({
-        method: "POST",
-        url: "/ui/profiles/connect",
-        headers,
-        payload: body,
-      });
-      assert.equal(blocked.json().status, "unavailable");
-      assert.equal(restarted.state().account?.id, a.id);
-      busy = false;
       const switched = await app.inject({
         method: "POST",
         url: "/ui/profiles/connect",
@@ -241,6 +247,17 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
       assert.equal(
         (
           await app.inject({
+            method: "POST",
+            url: "/ui/data/memory/disconnect",
+            headers: { cookie: nextCookie, origin: "https://nora.example" },
+            payload: { confirm: true },
+          })
+        ).statusCode,
+        409,
+      );
+      assert.equal(
+        (
+          await app.inject({
             url: "/ui/missions",
             headers: { cookie: nextCookie },
           })
@@ -248,6 +265,35 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
         200,
       );
       assert.equal(seen.at(-1), b.id);
+      assert.equal(
+        (
+          await app.inject({
+            url: "/ui/missions",
+            headers: { cookie: secondCookie },
+          })
+        ).statusCode,
+        200,
+      );
+      assert.equal(seen.at(-1), a.id);
+      assert.equal(
+        (
+          await app.inject({
+            url: "/ui/missions",
+            headers: { cookie: nextCookie, "x-nora-account": a.id },
+          })
+        ).statusCode,
+        409,
+      );
+      const both = await Promise.all([
+        app.inject({ url: "/ui/profiles", headers: { cookie: secondCookie } }),
+        app.inject({ url: "/ui/profiles", headers: { cookie: nextCookie } }),
+      ]);
+      assert.equal(both[0].json().active, a.id);
+      assert.deepEqual(
+        both[0].json().items.map((p: { id: string }) => p.id),
+        [a.id],
+      );
+      assert.equal(both[1].json().active, b.id);
     } finally {
       await app.close();
       await new Promise<void>((resolve) => upstream.close(() => resolve()));

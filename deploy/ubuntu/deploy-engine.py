@@ -21,6 +21,7 @@ def main():
         check="""import {Pool} from 'pg';let raw='';for await(const part of process.stdin)raw+=part;const c=JSON.parse(raw);const pool=new Pool({connectionString:c.database,max:1,connectionTimeoutMillis:5000});try{const db=await pool.connect();try{await db.query('BEGIN');const gate=await db.query("SELECT pg_try_advisory_xact_lock(hashtextextended('nora-runtime-queue-v1',0)) AS locked");const r=await db.query("SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE status IN ('queued','running')) AS active");process.exitCode=!gate.rows[0].locked||r.rows[0].active?3:0;await db.query('ROLLBACK');}finally{db.release();}}catch{process.exitCode=4;}finally{await pool.end();}"""
         checked=subprocess.run(["/usr/local/bin/node","--input-type=module","-e",check],input=json.dumps({"database":environment["NORA_DATABASE_URL"]}),text=True,cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         if checked.returncode:raise SystemExit("Worker must be idle and its database reachable before deployment")
+        Path("/var/lib/nora/engine-profiles").mkdir(mode=0o755,exist_ok=True)
         state=Path("/etc/nora/engine")
         if state.is_symlink():raise SystemExit("Unexpected engine state symlink")
         state.mkdir(mode=0o700,exist_ok=True)
@@ -45,7 +46,7 @@ def main():
         for p,value in saved.items():
             if value is not None:(backup/p.name).write_bytes(value)
         dropin.parent.mkdir(exist_ok=True)
-        dropin.write_text("[Service]\nWorkingDirectory=/opt/nora/engine-current\nExecStart=\nExecStart=/usr/local/bin/node /opt/nora/engine-current/dist/server/app/worker.js\n")
+        dropin.write_text("[Service]\nReadWritePaths=/var/lib/nora/engine-profiles\nWorkingDirectory=/opt/nora/engine-current\nExecStart=\nExecStart=/usr/local/bin/node /opt/nora/engine-current/dist/server/app/worker.js\n")
         unit.write_text("""[Unit]
 Description=Nora Codex setup broker (private Unix socket)
 After=network-online.target docker.service
@@ -69,7 +70,7 @@ ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
 ProtectProc=invisible
-ReadWritePaths=/tmp /var/lib/nora/codex /etc/nora/engine /run/nora-engine-setup /srv/nora/projects
+ReadWritePaths=/tmp /var/lib/nora/codex /var/lib/nora/engine-profiles /etc/nora/engine /run/nora-engine-setup /srv/nora/projects
 CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL CAP_DAC_READ_SEARCH CAP_DAC_OVERRIDE CAP_CHOWN
 MemoryMax=256M
 MemorySwapMax=512M
@@ -99,6 +100,10 @@ WantedBy=multi-user.target
             run("systemctl","restart","nora-worker")
             run("systemctl","is-active","--quiet","nora-worker")
         except Exception:
+            identities=Path("/etc/nora/engine/identities.json")
+            if identities.exists() and not (Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
+                run("systemctl","stop","nora-engine-setup","nora-worker")
+                raise SystemExit("Engine rollback blocked: previous release cannot isolate profile credentials")
             subprocess.run(["systemctl","stop","nora-engine-setup"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             activate(previous)
             for p,value in saved.items():

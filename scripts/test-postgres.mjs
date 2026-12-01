@@ -70,6 +70,7 @@ try {
   const port = bindings["5432/tcp"][0].HostPort;
   if (!process.argv.includes("--no-build"))
     execFileSync("npm", ["run", "build"], { stdio: "inherit" });
+  const postgresTestUrl = `postgresql://postgres:${password}@127.0.0.1:${port}/nora_test`;
   const child = spawn(
     process.execPath,
     ["--test", "dist/tests/postgres.test.js"],
@@ -85,6 +86,20 @@ try {
     child.once("error", () => r(1));
     child.once("exit", (code) => r(code ?? 1));
   });
+  if (process.exitCode === 0 && process.argv.includes("--profile-native")) {
+    const native = spawn(
+      process.execPath,
+      ["tests/native-profile-isolation.mjs"],
+      {
+        stdio: "inherit",
+        env: { ...process.env, NORA_TEST_DATABASE_URL: postgresTestUrl },
+      },
+    );
+    process.exitCode = await new Promise((r) => {
+      native.once("error", () => r(1));
+      native.once("exit", (c) => r(c ?? 1));
+    });
+  }
   if (process.exitCode === 0 && process.argv.includes("--live")) {
     const live = spawn(process.execPath, ["dist/scripts/qualify-codex.js"], {
       stdio: "inherit",

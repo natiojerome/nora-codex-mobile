@@ -42,6 +42,9 @@ export class CodexSetup implements EngineSetup {
     },
     private readonly transport: typeof fetch = fetch,
   ) {}
+  get canRetire() {
+    return !this.changing && !this.loginId && !this.starting;
+  }
   skills(workspaces: WorkspaceResolver, roots: readonly string[]) {
     return new CodexSkills(
       () => this.native(),

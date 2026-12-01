@@ -36,6 +36,7 @@ export class LocalSkillPackages implements SkillPackages {
       catalog: NativeSkills;
       mutate: <T>(work: () => Promise<T>) => Promise<T>;
       group?: number;
+      uid?: number;
     },
   ) {}
   private async directory(
@@ -47,7 +48,11 @@ export class LocalSkillPackages implements SkillPackages {
       await mkdir(directory, { mode });
       await chmod(directory, mode);
       if (mode !== 0o700 && this.options.group !== undefined)
-        await chown(directory, process.getuid!(), this.options.group);
+        await chown(
+          directory,
+          this.options.uid ?? process.getuid!(),
+          this.options.group,
+        );
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
     }
@@ -246,11 +251,11 @@ export class LocalSkillPackages implements SkillPackages {
             if (s.isSymbolicLink()) throw new SkillFailure("OUTCOME_UNKNOWN");
             if (s.isDirectory()) await permissions(f);
             if (this.options.group !== undefined)
-              await chown(f, entry.uid, this.options.group);
+              await chown(f, this.options.uid ?? entry.uid, this.options.group);
             await chmod(f, s.isDirectory() ? 0o750 : 0o640);
           }
           if (this.options.group !== undefined)
-            await chown(dir, entry.uid, this.options.group);
+            await chown(dir, this.options.uid ?? entry.uid, this.options.group);
           await chmod(dir, 0o750);
         };
         if (!receipt!.complete) {

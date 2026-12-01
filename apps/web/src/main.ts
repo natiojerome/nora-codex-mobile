@@ -1,3 +1,4 @@
+import { refreshStore } from "./store.js";
 import {
   connectionAction,
   submitConnection,
@@ -579,6 +580,8 @@ async function navigate() {
   if (legacyMenu) history.replaceState(history.state, "", href("S003"));
   normalizeLocation();
   const r = route();
+  if (state.authenticated && (promptRouteIds.has(r.id) || r.id === "S079"))
+    await refreshStore();
   if (r.id === "S019") selectConversationList(r.trash);
   const inPrompts = promptRouteIds.has(r.id);
   if (inPrompts && !navigatingPrompt)

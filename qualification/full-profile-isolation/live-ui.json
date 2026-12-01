@@ -1,0 +1,1102 @@
+{
+  "at": "2026-12-01T05:38:38.708Z",
+  "passed": true,
+  "deployed": true,
+  "operatorIssuedQaSession": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "checks": {
+    "servedBuildAndAvatarsMatch": true,
+    "numericDatesInlineWithAuthor": true,
+    "liveConversationAndMenuFiveViewports": true,
+    "liveTwelveCharacters": true,
+    "liveProjectConversationEntryAndFilter": true,
+    "readableUrlsDirectRefreshAndDesktop": true,
+    "liveConnectedRoutesAndOverlays": true,
+    "liveSkillPackagePreviewWithoutInstall": true,
+    "livePersonaEditorWithoutSave": true,
+    "liveMemoryReadAndEditorWithoutSave": true,
+    "liveSharedPublicationReadWithoutActivation": true,
+    "liveNativeSkillsOwnerOnly": true,
+    "compactConsistentHeaderAndSingleLineMetadata": true,
+    "readOnlyAllRouteGeometryAndExecutionOverlays": true
+  },
+  "errors": [],
+  "routeAudit": [
+    {
+      "id": "S153",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S152",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S151",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S003",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S001",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S002",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S004",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S006",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S007",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S008",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S009",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S010",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S011",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S012",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S019",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S021",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S122",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S037",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S039",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S040",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S055",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S061",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S079",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S083",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S085",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S089",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S109",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S110",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S111",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S112",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S113",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S115",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S116",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S121",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S125",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S128",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    },
+    {
+      "id": "S150",
+      "formats": [
+        {
+          "width": 320,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 390,
+          "height": 568,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 768,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "pageFits": true,
+          "controlsOverflow": []
+        }
+      ]
+    }
+  ],
+  "routeAuditExcluded": [],
+  "qaSessionRevoked": true
+}

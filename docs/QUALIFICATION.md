@@ -1056,3 +1056,47 @@ Dix conversations et 44 messages toujours identiques au MCP ; quatre anciennes
 copies vides restent archivées. Dernière correction du worker redéployée après
 nouveaux tests backend ; sauvegarde réelle revérifiée. Services sains, brokers
 moteur/voix inchangés. Pas de validation sur téléphone physique.
+
+
+### 1 décembre — séparation complète des profils
+Le profil vient de la session navigateur : plusieurs navigateurs peuvent utiliser
+des comptes différents en même temps. Le changement ne déconnecte plus les autres.
+Une intention de compte est vérifiée contre le cookie pour refuser les écritures
+d'un onglet resté sur l'ancien profil. La liste n'expose que les comptes déjà
+authentifiés dans ce navigateur. L'ancien pointeur global n'est plus utilisé.
+
+CODEX_HOME, ChatGPT, clés API, fournisseur/modèle/fuseau par défaut, découverte et
+activation des skills, installations et sessions vocales sont propres au compte.
+Les nouveaux profils disposent d'une identité Unix et d'un home privé distincts,
+sans copier les accès du profil initial. Worker et sauvegarde choisissent toujours
+le propriétaire ; le suivi de reconnexion MCP est indépendant pour chaque compte.
+Les ressources CPU/mémoire/concurrence et le binaire Codex restent communs.
+
+Prompts, nom affiché, taille des textes, animations et conversations masquées sont
+persistés côté serveur Nora par compte (API v1, révision du document et CAS par
+prompt). Import des anciennes données locales sans écrasement des valeurs déjà
+serveur, tombstones pour ne pas ressusciter un prompt supprimé, reçus idempotents,
+modifications incertaines récupérables dans Réglages. Cache/drafts d'onglet séparés.
+Ce stockage serveur ne réplique pas les clés ni les préférences entre plusieurs
+installations Nora. Les fichiers AGENTS.md/SKILL.md restent des fichiers standards.
+Spec : docs/specs/SEPARATION-COMPLETE-PROFILS.md ; revue :
+docs/reviews/2026-12-01-separation-profils.md.
+
+
+Validation livrée le 1 décembre 2026 : check, format et build réussis ; 69 tests
+backend réussis (groupe PostgreSQL exécuté séparément), 24 tests PostgreSQL isolés,
+17 suites navigateur ; après le garde des anciens clients, tests backend relancés
+et suites capture vocale/profils rejouées avec succès. Codex natif réel qualifié sur
+fixtures sans compte réel ni génération : identités/groupes/homes distincts,
+skills privés, accès étranger refusé, écriture dans son workspace autorisée.
+Migration testée sur installation neuve et reprise du propriétaire initial.
+
+Déploiement coordonné API/broker/worker/gateway/assets après sauvegarde privée de
+la base et de la configuration/état natif. Dernier garde publié gateway/assets.
+Audit HTTPS : 37 routes × quatre formats, conversation sur cinq formats, assets
+conformes, aucune écriture bloquée ni erreur, session QA révoquée. Les dix
+conversations et leurs 44 messages sont identiques au MCP ; quatre anciennes copies
+vides restent archivées. Aucun vrai accès n'a été changé pour les essais.
+Preuves : qualification/full-profile-isolation et
+qualification/ui/full-profile-isolation. Auto-revue, pas de revue indépendante ;
+émulation Chromium, pas de validation sur téléphone physique.

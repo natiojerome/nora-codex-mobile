@@ -34,7 +34,7 @@ def main():
             for p in [release,*release.rglob("*")]:
                 if not p.is_symlink(): p.chmod(0o755 if p.is_dir() else 0o644)
             activate(release);dropin.parent.mkdir(exist_ok=True)
-            dropin.write_text("[Service]\nWorkingDirectory=/opt/nora/worker-current\nExecStart=\nExecStart=/usr/local/bin/node /opt/nora/worker-current/dist/server/app/worker.js\n")
+            dropin.write_text("[Service]\nReadWritePaths=/var/lib/nora/engine-profiles\nWorkingDirectory=/opt/nora/worker-current\nExecStart=\nExecStart=/usr/local/bin/node /opt/nora/worker-current/dist/server/app/worker.js\n")
             run("systemctl","daemon-reload");run("systemctl","start","nora-worker")
             time.sleep(1)
             run("systemctl","is-active","--quiet","nora-worker")
@@ -47,7 +47,7 @@ def main():
                 else: dropin.write_bytes(before)
                 run("systemctl","daemon-reload")
                 profiles=Path("/var/lib/nora/web/account/profiles")
-                if profiles.exists() and any(profiles.iterdir()) and not (Path(previous)/"dist/server/modules/storage/postgres/migrations/010_profiles.sql").is_file():
+                if profiles.exists() and any(profiles.iterdir()) and not (Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
                     run("systemctl","stop","nora-worker")
                     raise SystemExit("Worker rollback blocked: previous release cannot isolate Nora profiles")
                 pending=run("docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc","SELECT count(*) FROM nora_runtime.shared_outbox WHERE NOT done AND (part<>'exchange' OR method IN ('conversations_get','conversations_update'))",capture_output=True,text=True).stdout.strip()
@@ -56,5 +56,6 @@ def main():
                 if (previous or pending=="0") and (pending_lifecycle=="0" or supports_lifecycle): run("systemctl","start","nora-worker")
                 else: raise SystemExit("Worker rollback paused: new-format outbox retained; deploy a compatible worker before resuming")
             raise SystemExit("Worker deployment failed; previous entry point restored")
-        finally: run("systemctl","start","nora-web")
+        finally:
+            if os.environ.get("NORA_DEPLOY_KEEP_GATEWAY_STOPPED")!="1":run("systemctl","start","nora-web")
 if __name__=="__main__": main()

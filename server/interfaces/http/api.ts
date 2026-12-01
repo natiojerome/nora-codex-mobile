@@ -1,3 +1,4 @@
+import { registerProfilePreferences } from "./profile-preferences.js";
 import type { ConversationLifecycle } from "../../contracts/conversation-lifecycle.js";
 import type { ConversationSynchronization } from "../../contracts/conversation-sync.js";
 import { executionPolicySchema } from "./execution-policy.js";
@@ -49,6 +50,7 @@ export function buildApi(
     shared?: SharedConversations;
     synchronization?: ConversationSynchronization;
     lifecycle?: ConversationLifecycle;
+    preferences?: import("../../contracts/profile-preferences.js").ProfilePreferences;
     profileScope?: import("../../contracts/profile-scope.js").ProfileScope;
     profileQuery?: (
       sql: string,
@@ -349,6 +351,14 @@ export function buildApi(
       );
       return { ok: true };
     });
+    app.get("/v1/profiles/cache-origin", async () => ({
+      accountId:
+        (
+          await options.profileQuery!(
+            "SELECT account_id FROM nora_runtime.profile_ui_cache_origin WHERE singleton",
+          )
+        ).rows[0]?.account_id ?? null,
+    }));
     app.get("/v1/profiles/idle", async () => {
       const value = await options.profileQuery!(
         "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE status IN ('queued','running','needs_reconciliation')) AS busy",
@@ -356,5 +366,7 @@ export function buildApi(
       return { idle: !value.rows[0]?.busy };
     });
   }
+  if (options.preferences && options.profileScope)
+    registerProfilePreferences(app, options.preferences, options.profileScope);
   return app;
 }

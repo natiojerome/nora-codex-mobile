@@ -1,7 +1,10 @@
+import { PostgresProfilePreferences } from "../modules/storage/postgres/profile-preferences.js";
+import { callControl } from "../modules/engine-setup/socket.js";
+import type { EngineLayout } from "../modules/engines/codex/profile-layout.js";
 import { PostgresConversationLifecycle } from "../modules/storage/postgres/conversation-lifecycle.js";
 import { createHash } from "node:crypto";
 import { PostgresConversationSync } from "../modules/storage/postgres/conversation-sync.js";
-import { AutomaticConversationSync } from "../application/automatic-conversation-sync.js";
+import { AutomaticProfileSync } from "../application/automatic-profile-sync.js";
 import { PostgresSharedConversations } from "../modules/storage/postgres/shared-conversations.js";
 import { SharedPublication } from "../application/shared-publication.js";
 import type {
@@ -85,6 +88,7 @@ export function composeData(config: Config) {
   return {
     pool,
     profiles,
+    preferences: new PostgresProfilePreferences(pool),
     store,
     workspaces,
     missions,
@@ -106,9 +110,42 @@ export async function composeWorker(config: Config) {
     throw new Error("Configure both engine UID and GID");
   const data = composeData(config),
     engine = new CodexEngine(async (mission) => {
+      const owner = await data.pool.query(
+        "SELECT COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS id FROM nora_runtime.sessions s WHERE s.id=$1",
+        [mission.sessionId],
+      );
+      const accountId = owner.rows[0]?.id as string | undefined;
+      const layout = accountId
+        ? await callControl<EngineLayout>(
+            process.env.NORA_ENGINE_SETUP_SOCKET ??
+              "/run/nora-engine-setup/control.sock",
+            "/profile/layout",
+            undefined,
+            accountId,
+          )
+        : null;
+      const selectedConfig = layout
+        ? {
+            ...config,
+            NORA_CODEX_HOME: layout.home,
+            NORA_ENGINE_PROFILE_FILE: layout.profileFile,
+            NORA_CODEX_UID: layout.uid,
+            NORA_CODEX_GID: layout.gid,
+            ...(!layout.legacy
+              ? {
+                  NORA_CODEX_MODEL: undefined,
+                  NORA_CODEX_PROVIDER: undefined,
+                  NORA_CODEX_EFFORT: undefined,
+                  NORA_CODEX_PROVIDER_KEY_FILE: undefined,
+                  NORA_CODEX_PROVIDER_ENV: undefined,
+                }
+              : {}),
+          }
+        : config;
+
       const options = {
         ...(await engineOptions(
-          config,
+          selectedConfig,
           mission.engine,
           mission.persona?.instructions,
         )),
@@ -139,11 +176,6 @@ export async function composeWorker(config: Config) {
       };
       const folder = process.env.NORA_WEB_STATE ?? "/var/lib/nora/web",
         accountRoot = path.join(folder, "account");
-      const owner = await data.pool.query(
-        "SELECT COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS id FROM nora_runtime.sessions s WHERE s.id=$1",
-        [mission.sessionId],
-      );
-      const accountId = owner.rows[0]?.id as string | undefined;
       const accountFolder = accountId
         ? await DeviceAccount.profileFolder(accountRoot, accountId)
         : null;
@@ -188,25 +220,35 @@ export async function composeWorker(config: Config) {
     const binding = await DeviceAccount.binding(
       path.join(process.env.NORA_WEB_STATE ?? "/var/lib/nora/web", "account"),
       "conversations",
+      accountId,
     );
     if (!binding || binding.accountId !== accountId) return null;
     return new McpData((service) =>
       service === "conversations" ? binding.credential : null,
     );
   });
-  const sync = new AutomaticConversationSync(data.synchronization, async () => {
-    const binding = await DeviceAccount.binding(
-      path.join(process.env.NORA_WEB_STATE ?? "/var/lib/nora/web", "account"),
-      "conversations",
+  const sync = new AutomaticProfileSync(data.synchronization, async () => {
+    const folder = path.join(
+      process.env.NORA_WEB_STATE ?? "/var/lib/nora/web",
+      "account",
     );
-    return binding
-      ? {
+    const accounts = await DeviceAccount.accounts(folder),
+      bindings = [];
+    for (const account of accounts) {
+      const binding = await DeviceAccount.binding(
+        folder,
+        "conversations",
+        account.id,
+      );
+      if (binding)
+        bindings.push({
           accountId: binding.accountId,
           revision: createHash("sha256")
             .update(binding.credential.token)
             .digest("hex"),
-        }
-      : null;
+        });
+    }
+    return bindings;
   });
   return { ...data, worker, publication, sync };
 }

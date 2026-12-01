@@ -28,7 +28,7 @@ interface Settings {
   };
 }
 const scopeNames: Record<string, string> = {
-  installation: "Installation",
+  installation: "Profil",
   project: "Projet",
   conversation: "Ce fil",
   base: "Socle Nora",

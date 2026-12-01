@@ -62,7 +62,7 @@ def main():
   except Exception:
    if stopped:
     profiles=Path("/var/lib/nora/web/account/profiles")
-    if profiles.exists() and any(profiles.iterdir()) and not (Path(previous)/"dist/server/modules/storage/postgres/migrations/010_profiles.sql").is_file():
+    if profiles.exists() and any(profiles.iterdir()) and not (Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
      run("systemctl","stop","nora-api")
      raise SystemExit("API rollback blocked: previous release cannot isolate Nora profiles")
     activate(previous)
@@ -72,5 +72,5 @@ def main():
    raise SystemExit("Runtime deployment failed; previous API restored; additive schema retained")
   finally:
    if stopped:run("systemctl","start","nora-worker")
-   run("systemctl","start","nora-web")
+   if os.environ.get("NORA_DEPLOY_KEEP_GATEWAY_STOPPED")!="1":run("systemctl","start","nora-web")
 if __name__=="__main__":main()

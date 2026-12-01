@@ -1,3 +1,4 @@
+import { AutomaticProfileSync } from "../server/application/automatic-profile-sync.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -160,4 +161,53 @@ test("Lifecycle: archive/restore CAS, idempotent status and refusal to archive a
     ),
     { kind: "lifecycle", archived: true },
   );
+});
+
+test("Multiple profiles retain independent reconnect clocks and do not reset another account on disconnection", async () => {
+  let time = 0,
+    bindings = [
+      { accountId: "A", revision: "one" },
+      { accountId: "B", revision: "one" },
+    ];
+  const calls: { id: string; reconnect: boolean }[] = [];
+  const store = {
+    enroll: async (id: string, reconnect: boolean) => {
+      calls.push({ id, reconnect });
+    },
+    status: async () => ({
+      automatic: true as const,
+      conversations: 0,
+      pending: 0,
+      errors: 0,
+      lastPublishedAt: null,
+      bindings: [],
+    }),
+  };
+  const sync = new AutomaticProfileSync(
+    store,
+    async () => bindings,
+    () => time,
+  );
+  await sync.once();
+  await sync.once();
+  assert.deepEqual(calls, [
+    { id: "A", reconnect: true },
+    { id: "B", reconnect: true },
+  ]);
+  time = 11000;
+  await sync.once();
+  assert.deepEqual(calls.slice(-2), [
+    { id: "A", reconnect: false },
+    { id: "B", reconnect: false },
+  ]);
+  bindings = bindings.slice(0, 1);
+  await sync.once();
+  assert.equal(calls.length, 4);
+  bindings.push({ accountId: "B", revision: "two" });
+  await sync.once();
+  assert.deepEqual(calls.at(-1), { id: "B", reconnect: true });
+  bindings[0] = { accountId: "A", revision: "changed" };
+  await sync.once();
+  assert.deepEqual(calls.at(-1), { id: "A", reconnect: true });
+  assert.equal(calls.length, 6);
 });

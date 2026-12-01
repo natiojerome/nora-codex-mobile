@@ -8,6 +8,7 @@ import {
   rename,
   rm,
   chmod,
+  readdir,
   chown,
 } from "node:fs/promises";
 import path from "node:path";
@@ -20,6 +21,8 @@ export class LocalProjectWorkspaces implements ProjectWorkspaces {
   constructor(
     private readonly root: string,
     private readonly group?: number,
+    private readonly profileUid?: number,
+    private readonly legacyUid?: number,
   ) {}
   async prepare(input: ProjectWorkspaceInput) {
     const root = await realpath(this.root),
@@ -36,7 +39,7 @@ export class LocalProjectWorkspaces implements ProjectWorkspaces {
       if (
         entry.isSymbolicLink() ||
         !entry.isDirectory() ||
-        entry.uid !== info.uid ||
+        ![info.uid, this.profileUid ?? info.uid].includes(entry.uid) ||
         entry.mode & 0o022
       )
         throw Error();
@@ -45,7 +48,9 @@ export class LocalProjectWorkspaces implements ProjectWorkspaces {
         if (
           !s.isFile() ||
           s.isSymbolicLink() ||
-          s.uid !== info.uid ||
+          !(file === ".nora-project.json"
+            ? s.uid === info.uid
+            : [info.uid, this.profileUid ?? info.uid].includes(s.uid)) ||
           s.mode & 0o022
         )
           throw Error();
@@ -55,6 +60,34 @@ export class LocalProjectWorkspaces implements ProjectWorkspaces {
       );
       if (saved.accountId !== input.accountId || saved.id !== input.id)
         throw Error();
+      if (
+        this.group !== undefined &&
+        this.profileUid !== undefined &&
+        (entry.gid !== this.group || entry.uid !== this.profileUid)
+      ) {
+        const migrate = async (folder: string) => {
+          for (const child of await readdir(folder, { withFileTypes: true })) {
+            const file = path.join(folder, child.name),
+              entry = await lstat(file);
+            if (entry.isSymbolicLink()) continue;
+            if (entry.isDirectory()) await migrate(file);
+            const reserved =
+              file === path.join(target, "AGENTS.md") ||
+              file === path.join(target, ".agents") ||
+              file.startsWith(path.join(target, ".agents") + path.sep);
+            if (file === path.join(target, ".nora-project.json"))
+              await chown(file, info.uid, this.group!);
+            else if (
+              entry.uid === this.legacyUid ||
+              (entry.uid === info.uid && reserved)
+            )
+              await chown(file, this.profileUid!, this.group!);
+          }
+          if (folder === target)
+            await chown(folder, this.profileUid!, this.group!);
+        };
+        await migrate(target);
+      }
     };
     try {
       await verify();
@@ -102,7 +135,14 @@ export class LocalProjectWorkspaces implements ProjectWorkspaces {
           path.join(temporary, ".nora-project.json"),
           path.join(temporary, "AGENTS.md"),
         ])
-          await chown(file, info.uid, this.group);
+          await chown(
+            file,
+            this.profileUid !== undefined &&
+              file !== path.join(temporary, ".nora-project.json")
+              ? this.profileUid
+              : info.uid,
+            this.group,
+          );
       await chmod(temporary, 0o750);
       try {
         await rename(temporary, target);

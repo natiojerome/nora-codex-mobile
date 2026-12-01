@@ -1,3 +1,8 @@
+import {
+  pendingProfileChanges,
+  forgetPendingChange,
+  hydrateStore,
+} from "./store.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { stopVoice, voice } from "./voice.js";
 import {
@@ -31,6 +36,39 @@ import {
 } from "./store.js";
 import { esc, notify } from "./ui.js";
 
+function pendingText(op: Record<string, unknown>) {
+  const prompt = op.prompt as { name?: unknown; body?: unknown } | undefined;
+  if (prompt && typeof prompt.body === "string")
+    return {
+      title:
+        typeof prompt.name === "string" ? "Prompt · " + prompt.name : "Prompt",
+      text: prompt.body,
+    };
+  const patch = op.patch as Record<string, unknown> | undefined;
+  if (patch)
+    return {
+      title: "Préférences",
+      text: [
+        typeof patch.name === "string" ? "Nom : " + patch.name : "",
+        patch.scale
+          ? "Taille du texte : " +
+            (patch.scale === "large" ? "grande" : "normale")
+          : "",
+        typeof patch.reduceMotion === "boolean"
+          ? "Animations : " + (patch.reduceMotion ? "réduites" : "normales")
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    };
+  return {
+    title:
+      op.type === "import"
+        ? "Import depuis cet appareil"
+        : "Visibilité des conversations",
+    text: "Modification conservée, en attente de vérification.",
+  };
+}
 export function panel(title: string, html: string) {
   showOverlay("action", title, html);
 }
@@ -506,20 +544,63 @@ export async function perform(
       state.promptTab = el.dataset.tab === "active" ? "active" : "insert";
       render();
       return;
+    case "profile-pending":
+      panel(
+        "Modifications en attente",
+        "<p>Ces brouillons sont conservés sur cet appareil. Rien ne remplacera automatiquement une version modifiée ailleurs.</p>" +
+          pendingProfileChanges()
+            .map(
+              (p) =>
+                '<section class="card"><h3>' +
+                esc(pendingText(p.operation).title) +
+                '</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+                esc(pendingText(p.operation).text) +
+                '</pre><button class="button text" data-action="profile-discard" data-operation="' +
+                esc(p.id) +
+                '">Retirer ce brouillon local</button></section>',
+            )
+            .join("") +
+          '<button class="button primary" data-action="profile-retry">Vérifier et réessayer</button>',
+      );
+      return;
+    case "profile-retry":
+      await hydrateStore(true);
+      closePanel();
+      render();
+      notify(
+        pendingProfileChanges().length
+          ? "Certaines modifications restent en conflit."
+          : "Modifications du profil vérifiées.",
+      );
+      return;
+    case "profile-discard":
+      panel(
+        "Retirer le brouillon",
+        '<p>Retirer cette modification conservée sur cet appareil ? Les données déjà enregistrées sur le serveur sont conservées.</p><button class="button primary danger" data-action="profile-discard-confirm" data-operation="' +
+          esc(el.dataset.operation ?? "") +
+          '">Retirer le brouillon local</button>',
+      );
+      return;
+    case "profile-discard-confirm":
+      forgetPendingChange(el.dataset.operation ?? "");
+      closePanel();
+      render();
+      notify("Brouillon local retiré.");
+      return;
     case "toggle-prompt": {
       const p = prompts().find((x) => x.id === el.dataset.prompt);
       if (p) {
-        savePrompt({ ...p, active: !p.active });
+        await savePrompt({ ...p, active: !p.active });
         render();
       }
       return;
     }
     case "delete-prompt":
       if (el.dataset.prompt) {
-        removePrompt(el.dataset.prompt);
+        await removePrompt(el.dataset.prompt);
         closePanel();
         backToPrompts();
-        notify("Prompt supprimé sur cet appareil.");
+        notify("Prompt supprimé de ton profil.");
       }
       return;
     case "rename":
@@ -537,14 +618,14 @@ export async function perform(
       return;
     case "restore-conversation":
       if (el.dataset.session) {
-        restore(el.dataset.session);
+        await restore(el.dataset.session);
         render();
         notify("Conversation restaurée sur cet appareil.");
       }
       return;
     case "archive":
       if (state.session) {
-        archive(state.session);
+        await archive(state.session);
         go("S019");
         notify(
           "Conversation masquée dans les archives de cet appareil. Les données serveur sont conservées.",
@@ -601,8 +682,9 @@ export async function submitForm(form: HTMLFormElement, render: () => void) {
         : undefined;
     if (scope === "conversation" && !scopedSession)
       throw Error("Ouvre une conversation pour cette portée.");
-    savePrompt({
-      id: form.dataset.prompt || crypto.randomUUID(),
+    if (!form.dataset.prompt) form.dataset.prompt = crypto.randomUUID();
+    await savePrompt({
+      id: form.dataset.prompt,
       name: name.slice(0, 120),
       body: body.slice(0, 16000),
       usage: data.get("usage") === "active" ? "active" : "insert",
@@ -612,11 +694,11 @@ export async function submitForm(form: HTMLFormElement, render: () => void) {
       updatedAt: new Date().toISOString(),
     });
     state.promptTab = data.get("usage") === "active" ? "active" : "insert";
-    notify("Prompt enregistré sur cet appareil.");
+    notify("Prompt enregistré dans ton profil.");
     closePanel();
     backToPrompts();
   } else if (form.id === "preferences-form") {
-    savePreferences({
+    await savePreferences({
       ...preferences(),
       name: String(data.get("name") ?? "Jérôme")
         .trim()
@@ -624,7 +706,7 @@ export async function submitForm(form: HTMLFormElement, render: () => void) {
       scale: data.get("scale") === "large" ? "large" : "normal",
       reduceMotion: data.get("reduceMotion") === "on",
     });
-    notify("Préférences enregistrées sur cet appareil.");
+    notify("Préférences enregistrées dans ton profil.");
     render();
   } else if (form.id === "rename-form" && state.session) {
     const session = form.dataset.session;

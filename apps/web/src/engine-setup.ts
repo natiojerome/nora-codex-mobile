@@ -1,3 +1,4 @@
+import { setDefaultName } from "./store.js";
 import { appHeader } from "./chrome.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import {
@@ -59,6 +60,11 @@ export async function loadEngine() {
   if (!state.authenticated || !state.account?.accountRequired) return;
   try {
     state.engine = await request<EngineState>("/engine");
+    setDefaultName(
+      state.engine.profile?.name ??
+        state.account?.account?.email.split("@")[0] ??
+        "Toi",
+    );
     if (!selected && state.engine.login?.status === "pending") {
       selected = "chatgpt";
       stage = "auth";
@@ -117,7 +123,7 @@ export function renderProviderOverlay() {
 function manager() {
   const e = state.engine,
     p = e?.profile;
-  return `<p class="section-caption">Modèle des nouvelles conversations</p><section class="default-model-card"><div><strong>${esc(p?.model ?? "À choisir")}</strong><small>${providerName(p?.provider)}${p?.effort ? " · " + esc(p.effort) : ""}</small></div><button class="button soft" data-action="model-open-default">Modifier</button></section><p class="account-hint">Chaque conversation garde son propre modèle. Modifier ce défaut ne change pas les conversations existantes.</p><h2 class="section-title">Connexions fournisseurs</h2><div class="provider-connections">${e?.providers.map((p) => `<div class="provider-connection"><span><strong>${esc(p.name)}</strong><small>${p.id === "chatgpt" ? "Abonnement ChatGPT" : "Clé API"} · ${p.connected ? "connecté" : "à connecter"}</small></span><button class="button soft" data-action="engine-connect" data-provider="${p.id}">${p.connected ? "Gérer" : "Connecter"}</button></div>`).join("") ?? ""}</div>`;
+  return `<p class="section-caption">Modèle des nouvelles conversations</p><section class="default-model-card"><div><strong>${esc(p?.model ?? "À choisir")}</strong><small>${providerName(p?.provider)}${p?.effort ? " · " + esc(p.effort) : ""}</small></div><button class="button soft" data-action="model-open-default">Modifier</button></section><p class="account-hint">Chaque conversation garde son propre modèle. Modifier ce défaut ne change pas les conversations existantes.</p><h2 class="section-title">Connexions fournisseurs</h2><div class="provider-connections">${e?.providers.map((p) => `<div class="provider-connection"><span><strong>${esc(preferences().name)}</strong><small>${p.id === "chatgpt" ? "Abonnement ChatGPT" : "Clé API"} · ${p.connected ? "connecté" : "à connecter"}</small></span><button class="button soft" data-action="engine-connect" data-provider="${p.id}">${p.connected ? "Gérer" : "Connecter"}</button></div>`).join("") ?? ""}</div>`;
 }
 function button(action: string, label: string, primary = false) {
   return `<button class="button ${primary ? "primary" : "soft"}" data-action="${action}" ${busy ? "disabled" : ""}>${label}</button>`;
@@ -130,7 +136,7 @@ function body(summary = false) {
     return `<h2>Préparer le moteur.</h2><p>Codex n’est pas joignable pour le moment. Ton compte MCP reste connecté.</p>${button("engine-refresh", "Réessayer", true)}`;
   if (summary && e.ready && e.profile) {
     const p = e.profile;
-    return `<span class="badge">Configuration enregistrée</span><h2>Nora est configurée.</h2><div class="engine-summary"><p><strong>Compte MCP</strong><span>${esc(state.account?.account?.email ?? "Connecté")}</span></p><p><strong>Fournisseur</strong><span>${providerName(p.provider)}</span></p><p><strong>Modèle</strong><span>${esc(p.model)}</span></p><p><strong>Effort</strong><span>${esc(p.effort ?? "Par défaut")}</span></p><p><strong>Ton profil</strong><span>${esc(p.name)} · ${esc(p.timezone)}</span></p></div><p class="account-hint">Connexion reconnue et modèle choisi. Aucun appel de génération pendant la configuration.</p><button class="button primary" data-go="S003">Commencer avec Nora ${icon("chevron", 18)}</button>${button("engine-providers", "Modifier la configuration")}`;
+    return `<span class="badge">Configuration enregistrée</span><h2>Nora est configurée.</h2><div class="engine-summary"><p><strong>Compte MCP</strong><span>${esc(state.account?.account?.email ?? "Connecté")}</span></p><p><strong>Fournisseur</strong><span>${providerName(p.provider)}</span></p><p><strong>Modèle</strong><span>${esc(p.model)}</span></p><p><strong>Effort</strong><span>${esc(p.effort ?? "Par défaut")}</span></p><p><strong>Ton profil</strong><span>${esc(preferences().name)} · ${esc(p.timezone)}</span></p></div><p class="account-hint">Connexion reconnue et modèle choisi. Aucun appel de génération pendant la configuration.</p><button class="button primary" data-go="S003">Commencer avec Nora ${icon("chevron", 18)}</button>${button("engine-providers", "Modifier la configuration")}`;
   }
   if (stage === "providers") {
     return `<span class="badge">Moteur · Codex ${esc(e.version ?? "")}</span><h2>Choisis ton fournisseur.</h2><p>Ton compte MCP conserve tes données. Le fournisseur exécute les demandes de Nora.</p><div class="engine-provider-list">${(
@@ -157,7 +163,7 @@ function body(summary = false) {
     const current = models.find((m) => m.id === model);
     return `<span class="badge">${providerName(selected)}</span><h2>Choisis ton modèle.</h2><p class="account-hint">Défaut de l’installation. Le choix propre à une conversation reste indépendant.</p><form id="engine-model-form" class="engine-form"><input type="hidden" name="model" value="${esc(model)}">${catalogControls()}<p id="model-count">${models.length} modèles</p><div id="model-results" class="model-results">${modelRows(filterModels(models, "", "all", false, "name"), selected, model, "engine-pick")}</div><label class="field"><span>Effort de raisonnement</span><select name="effort" ${busy ? "disabled" : ""}>${current?.efforts.length ? current.efforts.map((v) => `<option value="${esc(v)}" ${v === effort ? "selected" : ""}>${esc(v)}</option>`).join("") : '<option value="">Géré par le fournisseur</option>'}</select></label><p class="account-hint">${selected === "openrouter" ? "Catalogue OpenRouter. Les capacités et prix sont communiqués par le fournisseur ; l’exécution de chaque modèle n’a pas été testée." : "Liste et efforts renvoyés par le Codex installé pour cette connexion."}</p><button class="button primary" type="submit" ${busy || !models.length ? "disabled" : ""}>Continuer</button></form>${button("engine-providers", "Changer de fournisseur")}`;
   }
-  const name = e.profile?.name ?? preferences().name;
+  const name = preferences().name;
   const timezone =
     e.profile?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   return `<span class="badge">Derniers réglages</span><h2>Tes préférences.</h2><form id="engine-preferences-form" class="engine-form"><label class="field"><span>Comment t’appeler ?</span><input name="name" maxlength="100" required value="${esc(name)}" ${busy ? "disabled" : ""}></label><label class="field"><span>Fuseau horaire</span><input name="timezone" list="engine-timezones" maxlength="100" required value="${esc(timezone)}" ${busy ? "disabled" : ""}><datalist id="engine-timezones"><option value="Indian/Reunion"><option value="Europe/Paris"><option value="UTC"></datalist></label><div class="engine-summary"><p><strong>Fournisseur</strong><span>${providerName(selected)}</span></p><p><strong>Modèle</strong><span>${esc(model)}</span></p><p><strong>Effort</strong><span>${esc(effort || "Par défaut")}</span></p></div><p class="account-hint">Les demandes sont exécutées en lecture seule.</p><button class="button primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Enregistrement…" : "Valider et terminer"}</button></form>${button("engine-models", "Revoir le modèle")}`;
@@ -319,7 +325,7 @@ export async function submitEngine(
         throw Error(
           "La connexion au fournisseur doit être rétablie avant de terminer.",
         );
-      savePreferences({ ...preferences(), name: value.profile!.name });
+      await savePreferences({ ...preferences(), name: value.profile!.name });
       await refresh();
       go("S002");
     }

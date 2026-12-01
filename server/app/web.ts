@@ -34,6 +34,17 @@ async function main() {
     });
     if (!response.ok) throw Error("Profile initialization failed");
   }
+  const originResponse = await fetch(
+    "http://127.0.0.1:8787/v1/profiles/cache-origin",
+    {
+      headers: { Authorization: "Bearer " + token },
+      signal: AbortSignal.timeout(10000),
+    },
+  );
+  if (!originResponse.ok) throw Error("Profile migration metadata unavailable");
+  const legacyOrigin = (await originResponse.json()) as {
+    accountId: string | null;
+  };
   const policies = new Map<string, LocalMcpPolicy>();
   const policy = () => {
     const folder = accounts.policyFolder();
@@ -44,12 +55,16 @@ async function main() {
     }
     return p;
   };
+  const currentProfile = () => accounts.state().account?.id;
   const app = buildBrowser({
     origin,
     auth,
     accounts,
     profiles: accounts,
-    nativeVoice: new LocalNativeVoice(),
+    ...(legacyOrigin.accountId
+      ? { legacyBrowserOwnerId: legacyOrigin.accountId }
+      : {}),
+    nativeVoice: new LocalNativeVoice(undefined, currentProfile),
     mcpPolicy: {
       status: () => policy().status(),
       save: (...args) => policy().save(...args),
@@ -57,10 +72,13 @@ async function main() {
     remoteData: new McpData((name) => accounts.credential(name)),
     connectHistory: (password, replace) =>
       accounts.connectHistory(password, replace),
-    engineSetup: new LocalEngineSetup(),
-    skills: new LocalSkills(),
-    skillPackages: new LocalSkills(),
-    projectWorkspaces: new LocalProjectWorkspaceClient(),
+    engineSetup: new LocalEngineSetup(undefined, currentProfile),
+    skills: new LocalSkills(undefined, currentProfile),
+    skillPackages: new LocalSkills(undefined, currentProfile),
+    projectWorkspaces: new LocalProjectWorkspaceClient(
+      undefined,
+      currentProfile,
+    ),
     apiToken: await readPrivate(
       process.env.NORA_WEB_TOKEN_FILE ?? "/etc/nora/web-api-token",
     ),

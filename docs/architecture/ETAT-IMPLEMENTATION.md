@@ -131,3 +131,23 @@ réponses publiques de missions, version tracée dans les événements. Nouveau 
 avec historique métier restauré quand les instructions changent, sans changer le fil Nora.
 Les profils existants AGENTS.md/skills et les permissions restent distincts et inchangés.
 Pas de bibliothèque de profils partagés ni de synchronisation MCP dans ce lot.
+
+
+## Profils complets — décembre 2026
+
+Contrat : [séparation complète](../specs/SEPARATION-COMPLETE-PROFILS.md).
+Le gateway résout le profil par session navigateur et transmet une identité
+contrôlée aux API et au broker Unix. Il n'existe plus de sélection globale
+du compte actif. Les anciennes sessions du profil initial restent valides.
+
+Chaque nouveau profil dispose d'un CODEX_HOME privé sous
+/var/lib/nora/engine-profiles/<uuid>/codex, d'un UID/GID numérique réservé et
+d'une configuration sous /etc/nora/engine/profiles/<uuid>. Le profil initial
+garde ses chemins historiques. Le worker choisit ce layout depuis le propriétaire
+persisté de la conversation. Les credentials ne sont jamais clonés.
+
+Prompts et préférences passent par /v1/preferences et des opérations identifiées,
+sous RLS PostgreSQL. Révisions par prompt, reçus durables et tombstones permettent
+la reprise sans écrasement silencieux. Le cache navigateur reste indexé par compte ;
+une migration identifie l'unique propriétaire autorisé du cache historique.
+Ces préférences suivent les appareils reliés à cette installation Nora.

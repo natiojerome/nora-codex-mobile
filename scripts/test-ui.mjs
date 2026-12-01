@@ -16,6 +16,7 @@ const suites = [
   "project-workspaces",
   "conversation-trash",
   "connections-profiles",
+  "full-profile-isolation",
 ];
 for (const suite of suites) {
   const child = spawn(process.execPath, [`tests/e2e/${suite}.mjs`], {

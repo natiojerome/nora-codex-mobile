@@ -25,10 +25,11 @@ const codes = new Set([
 export class LocalSkills implements NativeSkills, SkillPackages {
   constructor(
     private readonly socket = "/run/nora-engine-setup/control.sock",
+    private readonly profile: () => string | undefined = () => undefined,
   ) {}
   private async call<T>(path: string, body?: unknown): Promise<T> {
     try {
-      return await callControl<T>(this.socket, path, body);
+      return await callControl<T>(this.socket, path, body, this.profile());
     } catch (error) {
       throw new SkillFailure(
         error instanceof ControlFailure && codes.has(error.code)

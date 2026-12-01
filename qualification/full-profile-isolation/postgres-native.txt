@@ -1,0 +1,34 @@
+▶ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth
+  ✔ Browser cache migration claims only the pre-existing original account (8.836637ms)
+  ✔ Profile preferences: multi-device persistence, per-prompt CAS, receipt replay, isolated account and legacy import without overwrite (136.684243ms)
+  ✔ Profiles: RLS isolates history, direct IDs, trash, receipts, settings and automatic backup across concurrent pooled requests (171.872341ms)
+  ✔ Personal conversation association: idempotence, running guards, checkpoint recovery and immutable history (58.650303ms)
+  ✔ Execution policy: server defaults, conversation overrides, provider independence and idempotent snapshots (74.243998ms)
+  ✔ YOLO queue: installation-wide exclusion and uncertain effects block later runs (86.926582ms)
+  ✔ Native voice gate excludes worker claims and releases capacity (47.287214ms)
+  ✔ Draft visibility, trash, offline archive receipts and a first message during empty-copy cleanup (124.749114ms)
+  ✔ Automatic conversations: all local backfill, failed/in-flight prompts, durable replay and exact account mappings (1005.740332ms)
+  ✔ Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn (139.428593ms)
+  ✔ Project conversations are durable, immutable and paginated by project; worker uses bound directory (92.444555ms)
+  ✔ Persona snapshots freeze after idempotence and remain unchanged across retries; browser never receives raw instructions (143.956167ms)
+  ✔ Runtime role has no migration, role or event update authority (18.457354ms)
+  ✔ Concurrent idempotent creation and session/workspace invariants (43.376169ms)
+  ✔ Conversation history is isolated, indexed independently and preserves immutable model snapshots (27.219338ms)
+  ✔ Draft metadata persists without appearing in conversations; first message saves the same identity (19.877801ms)
+  ✔ Global capacity and exclusive workspace survive multiple workers (77.430563ms)
+  ✔ Expired writer is fenced and requires explicit reconciliation (35.718457ms)
+  ✔ Unknown workspace effects block further writes until reconciliation (32.202676ms)
+  ✔ Read-only retries stop at their limit and pending cancellation never executes (38.493202ms)
+  ✔ Events and checkpoints persist when a repository is recreated (42.714163ms)
+  ✔ Worker honors cancellation and does not publish an aborted answer (44.309315ms)
+  ✔ HTTP authentication, schema, idempotency and error redaction (31.571937ms)
+✔ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth (2614.803333ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2876.038192
+{"passed":true,"modelCalls":0,"isolatedFixtures":true,"checks":{"distinctUidAndHome":true,"providersStartDisconnected":true,"skillInstallationPrivate":true,"foreignWorkspaceRefused":true,"nativeCommandPositiveControl":true,"nativeOwnWorkspaceWriteAllowed":true,"nativeForeignHomeReadDenied":true,"supplementaryGroupsCleared":true,"voiceRequiresOwnLogin":true}}

@@ -1,7 +1,6 @@
-import { mkdir, readdir, writeFile, rename } from "node:fs/promises";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
-import { z } from "zod";
 import { DeviceAccount } from "./device-account.js";
 import { PortalSession } from "./portal-session.js";
 import type {
@@ -11,9 +10,10 @@ import type {
 import type { AccountCredentials } from "../../contracts/account.js";
 export class LocalAccountProfiles implements AccountProfiles {
   private primary!: DeviceAccount;
-  private active!: DeviceAccount;
-  private selected: string | undefined;
-  private changing = false;
+  private readonly context = new AsyncLocalStorage<DeviceAccount | undefined>();
+  private readonly devices = new Map<string, DeviceAccount>();
+  private readonly creating = new Map<string, Promise<DeviceAccount>>();
+  private readonly loading = new Map<string, Promise<DeviceAccount | null>>();
   constructor(
     private readonly folder: string,
     private readonly transport: typeof fetch = fetch,
@@ -22,84 +22,104 @@ export class LocalAccountProfiles implements AccountProfiles {
   private device(folder: string) {
     return new DeviceAccount(folder, this.server, this.transport);
   }
+  private current() {
+    return this.context.getStore() ?? this.primary;
+  }
   async init() {
     this.primary = this.device(this.folder);
     await this.primary.init();
-    this.active = this.primary;
-    const target = await DeviceAccount.activeFolder(this.folder);
-    if (target !== this.folder) {
-      this.active = this.device(target);
-      await this.active.init();
-      this.selected = this.active.state().account?.id;
-      if (!this.selected) throw Error("Invalid active profile");
+    const id = this.primary.state().account?.id;
+    if (id) this.devices.set(id, this.primary);
+  }
+  private load(id: string): Promise<DeviceAccount | null> {
+    if (this.primary.state().account?.id === id)
+      return Promise.resolve(this.primary);
+    const cached = this.devices.get(id);
+    if (cached) return Promise.resolve(cached);
+    let pending = this.loading.get(id);
+    if (!pending) {
+      pending = (async () => {
+        const folder = await DeviceAccount.profileFolder(this.folder, id);
+        if (!folder) return null;
+        const device = this.device(folder);
+        await device.init();
+        this.devices.set(id, device);
+        return device;
+      })().finally(() => this.loading.delete(id));
+      this.loading.set(id, pending);
     }
+    return pending;
+  }
+  async run(id: string | undefined, next: () => void) {
+    const device = id ? await this.load(id) : undefined;
+    if (id && !device) throw Error("Unknown profile");
+    this.context.run(device ?? undefined, next);
   }
   legacyAccount() {
     return this.primary.state().account?.id;
   }
   state() {
-    return this.active.state();
+    return this.current().state();
   }
-  connect(input: AccountCredentials) {
-    return this.active.connect(input);
+  async connect(input: AccountCredentials) {
+    if (!this.primary.state().configured) return this.primary.connect(input);
+    const portal = new PortalSession(this.server, this.transport);
+    try {
+      const rejected = await portal.authenticate(input);
+      if (rejected) return rejected;
+      const identity = await portal.identity(),
+        device = await this.load(identity.id);
+      return device
+        ? device.connect(input)
+        : { status: "wrong_account" as const };
+    } catch {
+      return { status: "unavailable" as const };
+    } finally {
+      await portal.close();
+    }
   }
   start(intent: "login" | "register", browser: string) {
-    return this.active.start(intent, browser);
+    return this.current().start(intent, browser);
   }
   poll(id: string, browser: string) {
-    return this.active.poll(id, browser);
+    return this.current().poll(id, browser);
   }
   cancel(browser: string) {
-    this.active.cancel(browser);
+    this.current().cancel(browser);
   }
   credential(name: McpService) {
-    return this.active.credential(name);
+    return this.current().credential(name);
   }
   connectHistory(password: string, replace?: boolean) {
-    return this.active.connectHistory(password, replace);
+    return this.current().connectHistory(password, replace);
   }
   disconnectService(name: McpService) {
-    return this.active.disconnectService(name);
+    return this.current().disconnectService(name);
   }
   reconnectService(name: McpService, password: string) {
-    return this.active.reconnectService(name, password);
+    return this.current().reconnectService(name, password);
   }
   policyFolder() {
-    return this.selected
-      ? path.join(this.folder, "profiles", this.selected)
-      : path.dirname(this.folder);
+    const id = this.state().account?.id;
+    return !id || id === this.legacyAccount()
+      ? path.dirname(this.folder)
+      : path.join(this.folder, "profiles", id);
   }
   async personalWorkspace() {
     const id = this.state().account?.id;
     return !id || id === this.legacyAccount() ? "demo" : "profile-" + id;
   }
   async list() {
-    const items = [this.primary.state().account].filter((v) => v !== undefined);
-    try {
-      for (const entry of await readdir(path.join(this.folder, "profiles"), {
-        withFileTypes: true,
-      })) {
-        if (!entry.isDirectory() || !z.uuid().safeParse(entry.name).success)
-          continue;
-        const device = this.device(
-          path.join(this.folder, "profiles", entry.name),
-        );
-        await device.init();
-        const account = device.state().account;
-        if (account && account.id === entry.name) items.push(account);
-      }
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-    }
-    return { active: this.state().account?.id ?? "", items };
+    return {
+      active: this.state().account?.id ?? "",
+      items: await DeviceAccount.accounts(this.folder),
+    };
   }
   async change(
     email: string,
     password: string,
     commit: (activate: () => Promise<void>) => Promise<void>,
   ) {
-    if (this.changing) return { status: "unavailable" };
-    this.changing = true;
     const portal = new PortalSession(this.server, this.transport);
     try {
       const rejected = await portal.authenticate({
@@ -109,45 +129,35 @@ export class LocalAccountProfiles implements AccountProfiles {
       });
       if (rejected) return rejected;
       const identity = await portal.identity();
-      let target: DeviceAccount;
-      if (identity.id === this.legacyAccount()) target = this.primary;
-      else {
-        const directory = path.join(this.folder, "profiles", identity.id);
-        await mkdir(directory, { recursive: true, mode: 0o700 });
-        target = this.device(directory);
-        await target.init();
-        const result = await target.connect({
-          intent: "login",
-          email,
-          password,
-        });
-        if (result.status !== "connected") return result;
-      }
-      await commit(async () => {
-        const pointer = path.join(this.folder, "active-profile.json"),
-          temp = pointer + "." + randomUUID();
-        // The primary account is addressed explicitly; a UUID pointer never traverses paths.
-        await writeFile(temp, JSON.stringify({ id: identity.id }), {
-          mode: 0o600,
-          flag: "wx",
-        });
-        if (identity.id === this.legacyAccount()) {
-          // Use a primary marker rather than a duplicate profile or moving account files.
-          await writeFile(temp, JSON.stringify({ primary: true }), {
-            mode: 0o600,
-          });
+      let device = await this.load(identity.id);
+      if (!device) {
+        let pending = this.creating.get(identity.id);
+        if (!pending) {
+          pending = (async () => {
+            const folder = path.join(this.folder, "profiles", identity.id);
+            await mkdir(folder, { recursive: true, mode: 0o700 });
+            const target = this.device(folder);
+            await target.init();
+            const result = await target.connect({
+              intent: "login",
+              email,
+              password,
+            });
+            if (result.status !== "connected")
+              throw Error("Profile connection not confirmed");
+            this.devices.set(identity.id, target);
+            return target;
+          })().finally(() => this.creating.delete(identity.id));
+          this.creating.set(identity.id, pending);
         }
-        await rename(temp, pointer);
-        this.active = target;
-        this.selected =
-          identity.id === this.legacyAccount() ? undefined : identity.id;
-      });
-      return { status: "connected" };
+        device = await pending;
+      }
+      await commit(async () => {});
+      return { status: "connected", account: identity };
     } catch {
       return { status: "unavailable" };
     } finally {
       await portal.close();
-      this.changing = false;
     }
   }
 }

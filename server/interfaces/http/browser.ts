@@ -29,6 +29,7 @@ export function buildBrowser(options: {
   apiOrigin: string;
   bodyBytes?: number;
   accounts?: AccountAccess;
+  legacyBrowserOwnerId?: string;
   profiles?: import("../../contracts/account-profiles.js").AccountProfiles;
   nativeVoice?: NativeVoice;
   voice?: import("../../contracts/voice.js").VoiceTranscriber;
@@ -48,21 +49,15 @@ export function buildBrowser(options: {
     bodyLimit: options.bodyBytes ?? 1048576,
   });
   const accounts = options.accounts;
-  let changingProfile = false,
-    requests = 0;
-  const counted = new WeakSet<object>();
-  app.addHook("onRequest", (req, res, done) => {
-    if (changingProfile) {
-      res.code(409).send({ error: { code: "PROFILE_CHANGING" } });
-      return;
-    }
-    counted.add(req);
-    requests++;
-    done();
-  });
-  app.addHook("onResponse", async (req) => {
-    if (counted.has(req)) requests = Math.max(0, requests - 1);
-  });
+  if (options.profiles)
+    app.addHook("onRequest", (req, res, done) => {
+      void options.auth
+        .account(options.auth.token(req.headers.cookie))
+        .then((id) => options.profiles!.run(id, done))
+        .catch(() => {
+          res.code(401).send({ error: { code: "UNAUTHENTICATED" } });
+        });
+    });
   const loginBrowser = (cookie?: string) =>
     /(?:^|;\s*)__Host-nora-login=([a-f0-9]{64})(?:;|$)/.exec(cookie ?? "")?.[1];
   const authenticated = async (cookie?: string) => {
@@ -95,6 +90,12 @@ export function buildBrowser(options: {
       return;
     if (!(await authenticated(req.headers.cookie)))
       return res.code(401).send({ error: { code: "UNAUTHENTICATED" } });
+    const intended = req.headers["x-nora-account"];
+    if (
+      (options.profiles && req.method !== "GET" && !intended) ||
+      (intended && intended !== accounts?.state().account?.id)
+    )
+      return res.code(409).send({ error: { code: "PROFILE_CHANGED" } });
   });
   app.setErrorHandler((error, _req, res) =>
     res
@@ -200,7 +201,12 @@ export function buildBrowser(options: {
                   account: account.account,
                   services: account.services,
                   legacyAccountId: options.profiles?.legacyAccount(),
+                  legacyBrowserOwnerId:
+                    account.account?.id === options.legacyBrowserOwnerId
+                      ? options.legacyBrowserOwnerId
+                      : undefined,
                   profileManagement: !!options.profiles,
+                  profilePreferences: !!options.profiles,
                 }
               : {}),
           }
@@ -245,7 +251,10 @@ export function buildBrowser(options: {
             undefined,
             { code: () => {} },
           );
-        const session = await options.auth.issue(result.account.id);
+        const session = await options.auth.issue(
+          result.account.id,
+          await options.auth.profiles(options.auth.token(req.headers.cookie)),
+        );
         await options.auth.logout(options.auth.token(req.headers.cookie));
         res.header("Set-Cookie", options.auth.cookie(session));
       }
@@ -306,7 +315,10 @@ export function buildBrowser(options: {
       const result = await accounts.poll(flowId, browser);
       if (result.status === "connected") {
         const previous = options.auth.token(req.headers.cookie);
-        const session = await options.auth.issue(result.account.id);
+        const session = await options.auth.issue(
+          result.account.id,
+          await options.auth.profiles(options.auth.token(req.headers.cookie)),
+        );
         await options.auth.logout(previous);
         if ((await accounts.poll(flowId, browser)).status !== "connected") {
           await options.auth.logout(session);
@@ -319,7 +331,13 @@ export function buildBrowser(options: {
   }
   if (options.profiles) {
     const profiles = options.profiles;
-    app.get("/ui/profiles", () => profiles.list());
+    app.get("/ui/profiles", async (req) => {
+      const list = await profiles.list(),
+        known = await options.auth.profiles(
+          options.auth.token(req.headers.cookie),
+        );
+      return { ...list, items: list.items.filter((p) => known.includes(p.id)) };
+    });
     app.post("/ui/profiles/connect", { bodyLimit: 8192 }, async (req, res) => {
       const body = z
         .strictObject({
@@ -331,35 +349,13 @@ export function buildBrowser(options: {
       const result = await profiles.change(
         body.email,
         body.password,
-        async (activate) => {
-          changingProfile = true;
-          try {
-            const deadline = Date.now() + 5000;
-            while (requests > 1 && Date.now() < deadline)
-              await new Promise((resolve) => setTimeout(resolve, 25));
-            if (requests > 1) throw Error("Requests still active");
-            const idle = await upstream(
-              "GET",
-              "/v1/profiles/idle",
-              undefined,
-              undefined,
-              { code: () => {} },
-            );
-            if (
-              !idle ||
-              typeof idle !== "object" ||
-              !("idle" in idle) ||
-              idle.idle !== true
-            )
-              throw Error("Runs still active");
-            await activate();
-          } finally {
-            changingProfile = false;
-          }
-        },
+        async (activate) => activate(),
       );
-      if (result.status === "connected") {
-        const session = await options.auth.issue(profiles.state().account!.id);
+      if (result.status === "connected" && result.account) {
+        const session = await options.auth.issue(
+          result.account.id,
+          await options.auth.profiles(options.auth.token(req.headers.cookie)),
+        );
         await options.auth.logout(options.auth.token(req.headers.cookie));
         res.header("Set-Cookie", options.auth.cookie(session));
       }
@@ -546,6 +542,24 @@ export function buildBrowser(options: {
       ),
     );
   });
+  if (options.profiles) {
+    app.get("/ui/preferences", (_req, res) =>
+      upstream("GET", "/v1/preferences", undefined, undefined, res),
+    );
+    app.get("/ui/preferences/operations/:id", (req, res) =>
+      upstream(
+        "GET",
+        "/v1/preferences/operations/" +
+          z.object({ id: z.uuid() }).parse(req.params).id,
+        undefined,
+        undefined,
+        res,
+      ),
+    );
+    app.post("/ui/preferences/operations", { bodyLimit: 8388608 }, (req, res) =>
+      upstream("POST", "/v1/preferences/operations", req.body, undefined, res),
+    );
+  }
   app.get("/ui/personas", (req, res) => {
     const query = z
       .strictObject({ sessionId: z.string().uuid().optional() })

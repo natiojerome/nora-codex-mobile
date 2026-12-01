@@ -12,6 +12,7 @@ import { z } from "zod";
 const record = z.strictObject({
   expiresAt: z.number().finite(),
   accountId: z.string().uuid().optional(),
+  knownProfiles: z.array(z.uuid()).optional(),
 });
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 export class BrowserAuth {
@@ -39,13 +40,21 @@ export class BrowserAuth {
     await rename(file, file + ".used"); // Only one process/request can consume this file.
     return this.issue();
   }
-  async issue(accountId?: string): Promise<string> {
+  async issue(
+    accountId?: string,
+    knownProfiles: readonly string[] = [],
+  ): Promise<string> {
     const session = randomBytes(32).toString("hex");
     await writeFile(
       this.file("sessions", session),
       JSON.stringify({
         expiresAt: Date.now() + this.lifetimeMs,
-        ...(accountId ? { accountId } : {}),
+        ...(accountId
+          ? {
+              accountId,
+              knownProfiles: [...new Set([...knownProfiles, accountId])],
+            }
+          : {}),
       }),
       { mode: 0o600, flag: "wx" },
     );
@@ -73,6 +82,13 @@ export class BrowserAuth {
     return record.parse(
       JSON.parse(await readFile(this.file("sessions", session), "utf8")),
     ).accountId;
+  }
+  async profiles(session: string | undefined): Promise<string[]> {
+    if (!session || !(await this.valid(session))) return [];
+    const value = record.parse(
+      JSON.parse(await readFile(this.file("sessions", session), "utf8")),
+    );
+    return value.knownProfiles ?? (value.accountId ? [value.accountId] : []);
   }
   async logout(session: string | undefined) {
     if (session) await unlink(this.file("sessions", session)).catch(() => {});

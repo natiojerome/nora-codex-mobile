@@ -1,3 +1,4 @@
+import { readdir } from "node:fs/promises";
 import { PortalSession } from "./portal-session.js";
 import type {
   AccountCredentials,
@@ -103,21 +104,6 @@ export class DeviceAccount implements AccountAccess {
       await this.persist(this.data);
     }
   }
-  static async activeFolder(folder: string) {
-    try {
-      const file = path.join(folder, "active-profile.json"),
-        info = await lstat(file);
-      if (!info.isFile() || info.isSymbolicLink() || info.mode & 0o077)
-        throw Error("Private profile pointer required");
-      const value = JSON.parse(await readFile(file, "utf8"));
-      if (value.primary === true) return folder;
-      const id = z.uuid().parse(value.id);
-      return path.join(folder, "profiles", id);
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === "ENOENT") return folder;
-      throw e;
-    }
-  }
   async disconnectService(
     name: "projects" | "memory" | "conversations" | "vault",
   ) {
@@ -187,6 +173,33 @@ export class DeviceAccount implements AccountAccess {
   ) {
     return (await this.binding(folder, name))?.credential ?? null;
   }
+  static async accounts(folder: string) {
+    const primary = saved.parse(
+      JSON.parse(
+        await readFile(path.join(folder, "installation.json"), "utf8"),
+      ),
+    );
+    const accounts = primary.account ? [primary.account] : [];
+    try {
+      for (const entry of await readdir(path.join(folder, "profiles"), {
+        withFileTypes: true,
+      })) {
+        if (!entry.isDirectory() || !z.uuid().safeParse(entry.name).success)
+          continue;
+        const target = await this.profileFolder(folder, entry.name);
+        if (!target) continue;
+        const value = saved.parse(
+          JSON.parse(
+            await readFile(path.join(target, "installation.json"), "utf8"),
+          ),
+        );
+        if (value.account) accounts.push(value.account);
+      }
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+    }
+    return accounts;
+  }
   static async profileFolder(
     folder: string,
     accountId: string,
@@ -232,7 +245,7 @@ export class DeviceAccount implements AccountAccess {
   ) {
     const selected = accountId
       ? await DeviceAccount.profileFolder(folder, accountId)
-      : await DeviceAccount.activeFolder(folder);
+      : folder;
     if (!selected) return null;
     folder = selected;
     const dir = await lstat(folder),

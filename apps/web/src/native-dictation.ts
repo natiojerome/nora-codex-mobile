@@ -1,7 +1,11 @@
-import { request } from "./api.js";
+import { request, profileHeaders } from "./api.js";
 /** Native Codex AVAS/Frameless Bidi. Audio goes browser -> Codex over WebRTC. */
 export class NativeDictation {
   private readonly id = crypto.randomUUID();
+  private readonly headers = {
+    "Content-Type": "application/json",
+    ...profileHeaders(),
+  };
   private peer: RTCPeerConnection | undefined;
   private channel: RTCDataChannel | undefined;
   private stream: MediaStream | undefined;
@@ -159,7 +163,7 @@ export class NativeDictation {
           pingTimeout = setTimeout(() => aborter.abort(), 5000);
         void fetch("/ui/voice/native/ping", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: this.headers,
           credentials: "same-origin",
           body: JSON.stringify({ id: this.id }),
           signal: aborter.signal,
@@ -229,7 +233,7 @@ export class NativeDictation {
     this.peer?.close();
     void fetch("/ui/voice/native/stop", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: this.headers,
       credentials: "same-origin",
       body: JSON.stringify({ id: this.id }),
       keepalive: true,

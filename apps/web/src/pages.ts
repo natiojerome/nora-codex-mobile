@@ -1,3 +1,4 @@
+import { pendingProfileChanges } from "./store.js";
 import { details } from "./conversations.js";
 import { promptList, promptForm, applyPromptFilter } from "./prompts.js";
 import { promptRouteIds } from "./route-paths.js";
@@ -261,7 +262,7 @@ export function actual(meta: Screen): string | null {
           "shield",
         ) +
         note("Le nom et l’affichage restent sur cet appareil.") +
-        `<form id="preferences-form">${input("name", "Nom affiché", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer sur cet appareil</button></form>${link("S152", "Personnalité Nora", "persona", { session: "" })}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
+        `${pendingProfileChanges().length ? action("profile-pending", "Modifications en attente (" + pendingProfileChanges().length + ")", "clock") : ""}<form id="preferences-form">${input("name", "Nom affiché", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer dans mon profil</button></form>${link("S152", "Personnalité Nora", "persona", { session: "" })}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
       break;
     case "S083":
       body =
@@ -308,7 +309,7 @@ export function actual(meta: Screen): string | null {
         link("S152", "Personnalité de ce fil", "persona") +
         link("S113", "Prompts", "file") +
         action("export", "Exporter les demandes chargées", "download") +
-        action("archive", "Archiver sur cet appareil", "folder");
+        action("archive", "Masquer dans ce profil", "folder");
       break;
     default:
       return null;
@@ -395,7 +396,7 @@ export function renderPageOverlay() {
     showOverlay(
       "conversation-settings",
       "Cette conversation",
-      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${!details.get(state.session ?? "")?.project ? action("conversation-project", "Associer à un projet", "folder") : ""}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Sauvegarde", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages", "download")}${action("archive", "Archiver sur cet appareil", "folder")}${action("conversation-delete", "Supprimer la conversation", "trash")}`,
+      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${!details.get(state.session ?? "")?.project ? action("conversation-project", "Associer à un projet", "folder") : ""}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Sauvegarde", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages", "download")}${action("archive", "Masquer dans ce profil", "folder")}${action("conversation-delete", "Supprimer la conversation", "trash")}`,
     );
   } else if (
     [

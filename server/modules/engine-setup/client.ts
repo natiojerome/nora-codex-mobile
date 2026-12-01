@@ -10,10 +10,11 @@ import {
 export class LocalEngineSetup implements EngineSetup {
   constructor(
     private readonly socket = "/run/nora-engine-setup/control.sock",
+    private readonly profile: () => string | undefined = () => undefined,
   ) {}
   private async call<T>(path: string, body?: unknown): Promise<T> {
     try {
-      return await callControl<T>(this.socket, path, body);
+      return await callControl<T>(this.socket, path, body, this.profile());
     } catch (error) {
       const code = error instanceof ControlFailure ? error.code : "UNAVAILABLE";
       throw new SetupFailure(

@@ -2,7 +2,8 @@ import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile, writeFile } from "node:fs/promises";
 import { nativeVoiceFixture } from "./native-voice-fixture.mjs";
-const stops = [];
+const stops = [],
+  stoppedProfiles = [];
 const server = createServer(async (req, res) => {
   if (req.url === "/capture.js" || req.url === "/api.js") {
     res.setHeader("Content-Type", "text/javascript");
@@ -24,6 +25,7 @@ const server = createServer(async (req, res) => {
     }
     if (req.url.endsWith("/stop")) {
       stops.push(JSON.parse(raw).id);
+      stoppedProfiles.push(req.headers["x-nora-account"]);
       res.end('{"stopped":true}');
     } else if (req.url.endsWith("/offer")) res.end('{"sdp":"v=0 QA answer"}');
     else res.end('{"available":true}');
@@ -46,6 +48,8 @@ try {
   await page.goto("http://127.0.0.1:" + server.address().port);
   const checks = await page.evaluate(async () => {
     const { NativeDictation } = await import("/capture.js");
+    const { bindRequestProfile } = await import("/api.js");
+    bindRequestProfile("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
     const pending = [];
     let stopped = 0,
       ready = 0,
@@ -85,6 +89,7 @@ try {
     const old = new NativeDictation(callbacks),
       opening = old.start();
     await until(() => pending.length === 1);
+    bindRequestProfile("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
     old.cancel();
     const fresh = new NativeDictation(callbacks),
       starting = fresh.start();
@@ -147,6 +152,13 @@ try {
   });
   expect(Object.values(checks).every(Boolean)).toBe(true);
   await expect.poll(() => stops.length).toBeGreaterThanOrEqual(3);
+  expect(stoppedProfiles[0]).toBe("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+  expect(
+    stoppedProfiles
+      .slice(1)
+      .every((p) => p === "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"),
+  ).toBe(true);
+  checks.captureAccountPreservedAfterProfileSwitch = true;
   const report = {
     at: new Date().toISOString(),
     passed: true,

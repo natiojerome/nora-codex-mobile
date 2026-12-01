@@ -1,7 +1,7 @@
-import { setStoreProfile } from "./store.js";
+import { setStoreProfile, hydrateStore } from "./store.js";
 import { avatar } from "./avatars.js";
 import { appHeader } from "./chrome.js";
-import { request } from "./api.js";
+import { request, bindRequestProfile } from "./api.js";
 import { state } from "./state.js";
 import { esc } from "./ui.js";
 import { icon } from "./design-kit.js";
@@ -16,6 +16,8 @@ export interface SessionState {
   services?: string[];
   profileManagement?: boolean;
   legacyAccountId?: string;
+  legacyBrowserOwnerId?: string;
+  profilePreferences?: boolean;
 }
 type Outcome = { status: string; passwordMin?: number };
 let mode: "login" | "register" | null = null;
@@ -27,7 +29,14 @@ sessionStorage.removeItem("nora-account-flow");
 export async function sessionState() {
   const session = await request<SessionState>("/session");
   if (session.authenticated && session.account) {
-    if (setStoreProfile(session.account.id, session.legacyAccountId)) {
+    if (
+      setStoreProfile(
+        session.account.id,
+        session.legacyAccountId,
+        session.profilePreferences === true,
+        session.legacyBrowserOwnerId,
+      )
+    ) {
       state.draft = sessionStorage.getItem("nora-draft") ?? "";
       state.globalDraft = sessionStorage.getItem("nora-global-draft") ?? "";
     }
@@ -42,8 +51,11 @@ export async function sessionState() {
     // Never render another profile using caches from the previous login.
     return new Promise<SessionState>(() => {});
   }
+  bindRequestProfile(session.authenticated ? session.account?.id : undefined);
   state.account = session;
   state.authenticated = session.authenticated;
+  if (session.authenticated)
+    await hydrateStore(session.profilePreferences === true);
   return session;
 }
 export function onboarding() {
@@ -55,14 +67,14 @@ export function onboarding() {
  <label class="field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required value="${esc(email)}" ${busy ? "disabled" : ""}></label>
  <label class="field"><span>Mot de passe</span><div class="account-password"><input id="account-password" name="password" type="password" autocomplete="${register ? "new-password" : "current-password"}" maxlength="1024" required ${busy ? "disabled" : ""}><button class="iconbutton" type="button" data-action="account-eye" aria-label="Afficher le mot de passe" aria-pressed="false" ${busy ? "disabled" : ""}>${icon("eye", 18)}</button></div></label>
  ${register ? '<p class="account-hint">Choisis une phrase longue. L’inscription reste réservée aux adresses autorisées.</p>' : ""}
- <p class="account-consent">En continuant, tu associes cette installation à ton compte et autorises ses accès Mémoire, Projets, Coffre et Conversations. Tes conversations seront sauvegardées automatiquement.</p>
+ <p class="account-consent">En continuant, tu ouvres ton profil Nora avec ses accès MCP. À la première connexion, tu autorises Mémoire, Projets, Coffre et Conversations pour ce profil. Les services déconnectés ne sont pas réactivés à la reconnexion.</p>
  <button class="button primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Connexion en cours…" : register ? "Créer mon compte" : "Me connecter à Nora"} ${icon(busy ? "clock" : "chevron", 18)}</button>
  </form><button class="button text" data-action="account-reset" ${busy ? "disabled" : ""}>Retour</button>`;
   const body = state.authenticated
-    ? `<span class="badge">Compte connecté</span><h2>Bienvenue à bord.</h2><p class="account-email">${esc(session?.account?.email ?? "")}</p><div class="account-services">${(session?.services ?? []).map((s) => `<span>${icon("check", 15)}${esc(({ memory: "Mémoire", projects: "Projets", vault: "Coffre", conversations: "Conversations" } as Record<string, string>)[s] ?? s)}</span>`).join("")}</div><p>Les accès MCP de cette installation sont enregistrés. Leur utilisation par les agents sera raccordée dans les prochaines étapes.</p><button class="button primary" data-go="S003">Ouvrir mon QG ${icon("chevron", 18)}</button>`
+    ? `<span class="badge">Compte connecté</span><h2>Bienvenue à bord.</h2><p class="account-email">${esc(session?.account?.email ?? "")}</p><div class="account-services">${(session?.services ?? []).map((s) => `<span>${icon("check", 15)}${esc(({ memory: "Mémoire", projects: "Projets", vault: "Coffre", conversations: "Conversations" } as Record<string, string>)[s] ?? s)}</span>`).join("")}</div><p>Ton compte est connecté. Retrouve les accès autorisés de ton profil dans Connexions.</p><button class="button primary" data-go="S003">Ouvrir mon QG ${icon("chevron", 18)}</button>`
     : mode && !locked
       ? form
-      : `<span class="badge">Ton compte, d’un assistant à l’autre</span><h2>${session?.configured ? "Heureuse de te retrouver." : "Bienvenue à bord."}</h2><p>${session?.configured ? "Connecte-toi au compte associé à cette installation." : "Retrouve tes repères : mémoire, projets et coffre, sur ton serveur MCP."}</p>${locked ? `<div class="callout">${icon("lock", 18)}<span>Cette installation attend son propriétaire. Ouvre le lien privé d’installation pour associer ton compte.</span></div>` : `<div class="account-actions">${!session?.configured ? `<button class="button primary" data-action="account-register">Créer un compte ${icon("plus", 18)}</button>` : ""}<button class="button ${session?.configured ? "primary" : "soft"}" data-action="account-login">J’ai déjà un compte ${icon("chevron", 18)}</button></div>`}`;
+      : `<span class="badge">Ton compte, d’un assistant à l’autre</span><h2>${session?.configured ? "Heureuse de te retrouver." : "Bienvenue à bord."}</h2><p>${session?.configured ? "Connecte-toi à un compte déjà autorisé sur cette installation." : "Retrouve tes repères : mémoire, projets et coffre, sur ton serveur MCP."}</p>${locked ? `<div class="callout">${icon("lock", 18)}<span>Cette installation attend son propriétaire. Ouvre le lien privé d’installation pour associer ton compte.</span></div>` : `<div class="account-actions">${!session?.configured ? `<button class="button primary" data-action="account-register">Créer un compte ${icon("plus", 18)}</button>` : ""}<button class="button ${session?.configured ? "primary" : "soft"}" data-action="account-login">J’ai déjà un compte ${icon("chevron", 18)}</button></div>`}`;
   return `<main class="app actual onboarding" data-screen="${state.authenticated ? "S002" : "S001"}">${appHeader({ title: register ? "Créer un compte" : state.authenticated ? "Mon compte" : "Connexion", subtitle: "Compte MCP personnel" })}<section class="content"><div class="onboarding-wrap"><div class="onboarding-progress" aria-label="Étape ${phase} sur 3">${[1, 2, 3].map((n) => `<span class="${n <= phase ? "done" : ""}"></span>`).join("")}</div>${avatar("nora", "onboarding-drone")}<div class="onboarding-copy">${body}${status || state.error ? `<p class="account-error" role="alert">${esc(status || state.error)}</p>` : ""}</div><div class="account-authority">${icon("lock", 14)} Compte géré par mcps.natio.re</div>${mode && !state.authenticated ? '<p class="account-privacy">Mot de passe transmis en HTTPS au serveur MCP, jamais enregistré par Nora.</p>' : ""}</div></section></main>`;
 }
 export async function accountAction(action: string, render: () => void) {

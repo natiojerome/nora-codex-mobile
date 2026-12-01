@@ -1,15 +1,19 @@
-import { CodexVoice } from "../modules/engines/codex/voice.js";
-import { reserveVoice } from "../modules/storage/postgres/voice-lease.js";
-import { mkdtemp, chown, chmod as setMode, rm } from "node:fs/promises";
+import Fastify from "fastify";
+import { z } from "zod";
+import { lstat, chmod, mkdtemp, chown, rm } from "node:fs/promises";
 import os from "node:os";
-import { LocalSkillPackages } from "../modules/skills/packages.js";
-import { LocalProjectWorkspaces } from "../modules/storage/project-workspaces.js";
-import { LocalWorkspaces } from "../modules/storage/workspaces.js";
-import { lstat, chmod } from "node:fs/promises";
 import path from "node:path";
 import { Pool } from "pg";
 import { loadConfig } from "./config.js";
 import { CodexSetup } from "../modules/engines/codex/setup.js";
+import { CodexVoice } from "../modules/engines/codex/voice.js";
+import { ProfileLayouts } from "../modules/engines/codex/profile-layout.js";
+import { DeviceAccount } from "../modules/accounts/device-account.js";
+import { LocalWorkspaces } from "../modules/storage/workspaces.js";
+import { LocalProjectWorkspaces } from "../modules/storage/project-workspaces.js";
+import { ProfileWorkspaces } from "../modules/storage/profile-workspaces.js";
+import { LocalSkillPackages } from "../modules/skills/packages.js";
+import { reserveVoice } from "../modules/storage/postgres/voice-lease.js";
 import { buildEngineSetup } from "../interfaces/http/engine-setup.js";
 async function main() {
   const config = loadConfig();
@@ -29,7 +33,7 @@ async function main() {
     parent.mode & 0o022 ||
     parent.uid !== 0
   )
-    throw Error("Private runtime directory required");
+    throw Error("Private socket required");
   const pool = new Pool({
     connectionString: config.NORA_DATABASE_URL,
     max: 2,
@@ -37,94 +41,204 @@ async function main() {
     statement_timeout: 5000,
   });
   pool.on("error", () => {});
-  let voice: CodexVoice | undefined;
-  const engine = new CodexSetup({
-    command: config.NORA_CODEX_BIN,
-    cwd: config.NORA_CODEX_HOME,
-    env: {
-      PATH: process.env.PATH,
-      HOME: path.dirname(config.NORA_CODEX_HOME),
-      CODEX_HOME: config.NORA_CODEX_HOME,
-      LANG: "C.UTF-8",
-    },
-    uid: config.NORA_CODEX_UID,
-    gid: config.NORA_CODEX_GID,
-    timeoutMs: 20000,
-    maxFrameBytes: 8388608,
-    profileFile: config.NORA_ENGINE_PROFILE_FILE,
-    ...(config.NORA_CODEX_PROVIDER_KEY_FILE
-      ? { legacyKeyFile: config.NORA_CODEX_PROVIDER_KEY_FILE }
-      : {}),
-    ...(config.NORA_CODEX_MODEL
-      ? { legacyModel: config.NORA_CODEX_MODEL }
-      : {}),
-    idle: async () => {
-      if (voice?.active) return false;
-      await voice?.cool();
-      return !(
-        await pool.query(
-          "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE status IN ('queued','running')) AS active",
-        )
-      ).rows[0].active;
-    },
-  });
-  const skills = engine.skills(
-    new LocalWorkspaces(config.NORA_WORKSPACES_ROOT),
-    [config.NORA_CODEX_HOME, config.NORA_WORKSPACES_ROOT],
+  const accounts = path.join(
+    process.env.NORA_WEB_STATE ?? "/var/lib/nora/web",
+    "account",
   );
-  const state = path.join(
-    path.dirname(config.NORA_ENGINE_PROFILE_FILE),
-    "skill-installations",
-  );
-  const packages = new LocalSkillPackages({
+  const layouts = new ProfileLayouts({
     home: config.NORA_CODEX_HOME,
-    state,
-    workspaces: new LocalWorkspaces(config.NORA_WORKSPACES_ROOT),
-    catalog: skills,
-    group: config.NORA_CODEX_GID,
-    mutate: (work) => engine.skillMutation(work),
-  });
-  const voiceDirectory = await mkdtemp(
-    path.join(os.tmpdir(), "nora-native-voice-"),
-  );
-  await chown(voiceDirectory, 0, config.NORA_CODEX_GID);
-  await setMode(voiceDirectory, 0o750);
-  voice = new CodexVoice({
-    command: config.NORA_CODEX_BIN,
-    cwd: voiceDirectory,
-    env: {
-      PATH: process.env.PATH,
-      HOME: path.dirname(config.NORA_CODEX_HOME),
-      CODEX_HOME: config.NORA_CODEX_HOME,
-      LANG: "C.UTF-8",
-    },
+    profileFile: config.NORA_ENGINE_PROFILE_FILE,
     uid: config.NORA_CODEX_UID,
     gid: config.NORA_CODEX_GID,
-    timeoutMs: 20000,
-    maxFrameBytes: 8388608,
-    reserve: () => reserveVoice(pool),
-    account: () => engine.voiceAccount(),
-    timing: (data) =>
-      console.info(JSON.stringify({ event: "native_voice_start", ...data })),
+    homesRoot:
+      process.env.NORA_ENGINE_PROFILES_ROOT ?? "/var/lib/nora/engine-profiles",
+    baseUid: Number(process.env.NORA_PROFILE_UID_MIN ?? 200000),
   });
-  const app = buildEngineSetup(
-    engine,
-    skills,
-    new LocalProjectWorkspaces(
+  async function create(id: string | undefined, legacyId: string | undefined) {
+    const layout =
+      id && legacyId
+        ? await layouts.ensure(id, legacyId)
+        : {
+            home: config.NORA_CODEX_HOME,
+            profileFile: config.NORA_ENGINE_PROFILE_FILE,
+            uid: config.NORA_CODEX_UID!,
+            gid: config.NORA_CODEX_GID!,
+            legacy: true,
+          };
+    let voice: CodexVoice | undefined;
+    const engine = new CodexSetup({
+      command: config.NORA_CODEX_BIN,
+      cwd: layout.home,
+      env: {
+        PATH: process.env.PATH,
+        HOME: path.dirname(layout.home),
+        CODEX_HOME: layout.home,
+        LANG: "C.UTF-8",
+      },
+      uid: layout.uid,
+      gid: layout.gid,
+      timeoutMs: 20000,
+      maxFrameBytes: 8388608,
+      profileFile: layout.profileFile,
+      ...(layout.legacy && config.NORA_CODEX_PROVIDER_KEY_FILE
+        ? { legacyKeyFile: config.NORA_CODEX_PROVIDER_KEY_FILE }
+        : {}),
+      ...(layout.legacy && config.NORA_CODEX_MODEL
+        ? { legacyModel: config.NORA_CODEX_MODEL }
+        : {}),
+      idle: async () => {
+        if (voice?.active) return false;
+        await voice?.cool();
+        return !(
+          await pool.query(
+            "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.status IN ('queued','running') AND ($1::uuid IS NULL OR COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton))=$1)) AS active",
+            [id ?? null],
+          )
+        ).rows[0].active;
+      },
+    });
+    const projects = new LocalProjectWorkspaces(
+        config.NORA_WORKSPACES_ROOT,
+        layout.gid,
+        layout.legacy ? undefined : layout.uid,
+        config.NORA_CODEX_UID,
+      ),
+      base = new LocalWorkspaces(config.NORA_WORKSPACES_ROOT);
+    const workspaces = id
+      ? new ProfileWorkspaces(base, projects, id, layout.legacy)
+      : base;
+    const skills = engine.skills(workspaces, [
+      layout.home,
       config.NORA_WORKSPACES_ROOT,
-      config.NORA_CODEX_GID,
-    ),
-    packages,
-    voice,
-  );
+    ]);
+    const packages = new LocalSkillPackages({
+      home: layout.home,
+      state: path.join(path.dirname(layout.profileFile), "skill-installations"),
+      workspaces,
+      catalog: skills,
+      group: layout.gid,
+      ...(layout.legacy ? {} : { uid: layout.uid }),
+      mutate: (work) => engine.skillMutation(work),
+    });
+    const directory = await mkdtemp(
+      path.join(os.tmpdir(), "nora-native-voice-"),
+    );
+    await chown(directory, 0, layout.gid);
+    await chmod(directory, 0o750);
+    voice = new CodexVoice({
+      command: config.NORA_CODEX_BIN,
+      cwd: directory,
+      env: {
+        PATH: process.env.PATH,
+        HOME: path.dirname(layout.home),
+        CODEX_HOME: layout.home,
+        LANG: "C.UTF-8",
+      },
+      uid: layout.uid,
+      gid: layout.gid,
+      timeoutMs: 20000,
+      maxFrameBytes: 8388608,
+      reserve: () => reserveVoice(pool),
+      account: () => engine.voiceAccount(),
+      timing: (data) =>
+        console.info(JSON.stringify({ event: "native_voice_start", ...data })),
+    });
+    const app = buildEngineSetup(engine, skills, projects, packages, voice);
+    app.get("/profile/layout", async () => layout);
+    await app.ready();
+    return {
+      app,
+      engine,
+      voice,
+      at: Date.now(),
+      inflight: 0,
+      close: async () => {
+        await app.close();
+        await voice!.close();
+        await engine.close();
+        await rm(directory, { recursive: true, force: true });
+      },
+    };
+  }
+  type Resource = Awaited<ReturnType<typeof create>>;
+  const resources = new Map<string, Promise<Resource>>();
+  const app = Fastify({ logger: false, bodyLimit: 800000 });
+  app.all("/*", async (req, res) => {
+    res.header("Cache-Control", "no-store");
+    if (req.headers.origin)
+      return res.code(403).send({ error: { code: "ORIGIN_DENIED" } });
+    try {
+      const known = await DeviceAccount.accounts(accounts).catch((e) => {
+          if (e.code === "ENOENT") return [];
+          throw e;
+        }),
+        legacy = known[0]?.id;
+      const supplied = req.headers["x-nora-profile"],
+        id = supplied === undefined ? legacy : z.uuid().parse(supplied);
+      if (id && !known.some((a) => a.id === id))
+        return res.code(401).send({ error: { code: "PROFILE_REQUIRED" } });
+      if (
+        req.url === "/workspaces/project" &&
+        id &&
+        (!req.body ||
+          typeof req.body !== "object" ||
+          !("accountId" in req.body) ||
+          req.body.accountId !== id)
+      )
+        return res.code(403).send({ error: { code: "PROFILE_REQUIRED" } });
+      const key = id ?? "legacy";
+      let resource = resources.get(key);
+      if (!resource) {
+        resource = create(id, legacy);
+        resources.set(key, resource);
+        void resource.catch(() => resources.delete(key));
+      }
+      const r = await resource;
+      r.inflight++;
+      r.at = Date.now();
+      try {
+        const response = await r.app.inject({
+          method: req.method as "GET" | "POST",
+          url: req.url,
+          ...(req.body === undefined ? {} : { payload: req.body as object }),
+        });
+        res
+          .code(response.statusCode)
+          .header("Content-Type", "application/json");
+        return response.body;
+      } finally {
+        r.inflight--;
+        r.at = Date.now();
+      }
+    } catch {
+      return res.code(503).send({ error: { code: "UNAVAILABLE" } });
+    }
+  });
+  const retire = setInterval(() => {
+    for (const [id, p] of resources) {
+      void p
+        .then(async (r) => {
+          if (
+            r.inflight === 0 &&
+            Date.now() - r.at > 180000 &&
+            !r.voice.active &&
+            r.engine.canRetire
+          ) {
+            resources.delete(id);
+            await r.close();
+          }
+        })
+        .catch(() => {});
+    }
+  }, 30000);
+  retire.unref();
   await app.listen({ path: socket });
   await chmod(socket, 0o660);
   for (const signal of ["SIGINT", "SIGTERM"])
     process.once(signal, () => {
+      clearInterval(retire);
       void app.close().finally(async () => {
-        await voice?.close();
-        await engine.close();
-        await rm(voiceDirectory, { recursive: true, force: true });
+        for (const p of resources.values()) await (await p).close();
         await pool.end();
       });
     });

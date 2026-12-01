@@ -1,3 +1,4 @@
+import { PostgresProfilePreferences } from "../server/modules/storage/postgres/profile-preferences.js";
 import {
   RequestProfile,
   profilePool,
@@ -10,7 +11,7 @@ import { SharedPublication } from "../server/application/shared-publication.js";
 import { DataFailure } from "../server/contracts/remote-data.js";
 import { FilePersonas } from "../server/modules/personas/files.js";
 import { resolvePersona } from "../server/core/personas.js";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Pool } from "pg";
@@ -85,9 +86,240 @@ test(
         "008_automatic_conversation_sync.sql",
         "009_conversation_trash.sql",
         "010_profiles.sql",
+        "011_profile_preferences.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Browser cache migration claims only the pre-existing original account",
+        async () => {
+          const db = await admin.connect();
+          const owner = randomUUID();
+          try {
+            assert.equal(
+              (
+                await db.query(
+                  "SELECT count(*)::int AS count FROM nora_runtime.profile_ui_cache_origin",
+                )
+              ).rows[0].count,
+              0,
+            );
+            await db.query("BEGIN");
+            await db.query(
+              "DROP TABLE nora_runtime.profile_ui_operations,nora_runtime.profile_ui_deleted_prompts,nora_runtime.profile_ui,nora_runtime.profile_ui_cache_origin",
+            );
+            await db.query(
+              "INSERT INTO nora_runtime.profile_legacy(account_id) VALUES($1)",
+              [owner],
+            );
+            await db.query(
+              await readFile(
+                new URL(
+                  "../server/modules/storage/postgres/migrations/011_profile_preferences.sql",
+                  import.meta.url,
+                ),
+                "utf8",
+              ),
+            );
+            assert.deepEqual(
+              (
+                await db.query(
+                  "SELECT account_id FROM nora_runtime.profile_ui_cache_origin",
+                )
+              ).rows,
+              [{ account_id: owner }],
+            );
+          } finally {
+            await db.query("ROLLBACK");
+            db.release();
+          }
+        },
+      );
+      await t.test(
+        "Profile preferences: multi-device persistence, per-prompt CAS, receipt replay, isolated account and legacy import without overwrite",
+        async () => {
+          const a = randomUUID(),
+            b = randomUUID(),
+            id = randomUUID(),
+            key = randomUUID(),
+            scope = new RequestProfile();
+          const prefs = new PostgresProfilePreferences(
+            profilePool(pool, scope),
+          );
+          const prompt = {
+            id,
+            name: "Shared prompt",
+            body: "Private A",
+            usage: "insert" as const,
+            scope: "personal" as const,
+            active: false,
+            updatedAt: new Date().toISOString(),
+          };
+          try {
+            const first = await prefs.apply(a, key, {
+              type: "import",
+              data: {
+                prompts: [prompt],
+                preferences: { name: "A" },
+                archived: [],
+              },
+            });
+            assert.equal(first.data.prompts.length, 1);
+            assert.equal((await prefs.read(b)).data.prompts.length, 0);
+            assert.equal(
+              (
+                await prefs.apply(a, key, {
+                  type: "import",
+                  data: {
+                    prompts: [prompt],
+                    preferences: { name: "A" },
+                    archived: [],
+                  },
+                })
+              ).version,
+              first.version,
+            );
+            await assert.rejects(() =>
+              prefs.apply(a, key, {
+                type: "preferences",
+                patch: { name: "Changed payload" },
+              }),
+            );
+            await prefs.apply(a, randomUUID(), {
+              type: "import",
+              data: {
+                prompts: [],
+                preferences: { name: "Wrong stale device" },
+                archived: [],
+              },
+            });
+            assert.equal((await prefs.read(a)).data.preferences.name, "A");
+            const results = await Promise.allSettled(
+              ["First", "Second"].map((body) =>
+                prefs.apply(a, randomUUID(), {
+                  type: "prompt",
+                  prompt: { ...prompt, body },
+                  expectedRevision: 1,
+                }),
+              ),
+            );
+            assert.equal(
+              results.filter((r) => r.status === "fulfilled").length,
+              1,
+            );
+            assert.equal(
+              results.filter((r) => r.status === "rejected").length,
+              1,
+            );
+            await Promise.all([
+              prefs.apply(a, randomUUID(), {
+                type: "preferences",
+                patch: { name: "New name" },
+              }),
+              prefs.apply(a, randomUUID(), {
+                type: "preferences",
+                patch: { scale: "large" },
+              }),
+            ]);
+            assert.deepEqual((await prefs.read(a)).data.preferences, {
+              name: "New name",
+              scale: "large",
+            });
+            await prefs.apply(a, randomUUID(), {
+              type: "remove-prompt",
+              id,
+              expectedRevision: 2,
+            });
+            const importedId = randomUUID();
+            await prefs.apply(a, randomUUID(), {
+              type: "import",
+              data: {
+                prompts: [
+                  prompt,
+                  { ...prompt, id: importedId, name: "Second device" },
+                ],
+                preferences: { name: "Stale old name" },
+                archived: [],
+              },
+            });
+            const migrated = await prefs.read(a);
+            assert.equal(
+              migrated.data.prompts.some((p) => p.id === id),
+              false,
+            );
+            assert.equal(
+              migrated.data.prompts.some((p) => p.id === importedId),
+              true,
+            );
+            assert.equal(migrated.data.preferences.name, "New name");
+            await prefs.apply(b, key, {
+              type: "prompt",
+              prompt: { ...prompt, body: "Private B" },
+              expectedRevision: 0,
+            });
+            const inside = <T>(id: string, work: () => Promise<T>) =>
+              new Promise<T>((resolve, reject) =>
+                scope.run(id, () => {
+                  void work().then(resolve, reject);
+                }),
+              );
+            assert.equal(
+              (await inside(b, () => prefs.read(a))).data.prompts.length,
+              0,
+            );
+            assert.equal(
+              (await inside(b, () => prefs.receipt(a, key))).applied,
+              false,
+            );
+            assert.equal(
+              (await inside(b, () => prefs.read(b))).data.prompts[0]?.body,
+              "Private B",
+            );
+            const api = buildApi(service, {
+              profileScope: scope,
+              preferences: prefs,
+              token: "x".repeat(40),
+              bodyBytes: 65536,
+              pageSize: 100,
+              health: async () => {},
+            });
+            try {
+              const headers = {
+                authorization: "Bearer " + "x".repeat(40),
+                "x-nora-profile": b,
+              };
+              const response = await api.inject({
+                url: "/v1/preferences",
+                headers,
+              });
+              assert.equal(response.json().data.prompts[0]?.body, "Private B");
+              assert.equal(
+                (
+                  await api.inject({
+                    method: "POST",
+                    url: "/v1/preferences/operations",
+                    headers,
+                    payload: {
+                      id: randomUUID(),
+                      operation: {
+                        type: "preferences",
+                        patch: { token: "not a preference" },
+                      },
+                    },
+                  })
+                ).statusCode,
+                400,
+              );
+            } finally {
+              await api.close();
+            }
+          } finally {
+            await admin.query(
+              "TRUNCATE nora_runtime.profile_ui_deleted_prompts,nora_runtime.profile_ui_operations,nora_runtime.profile_ui",
+            );
+          }
+        },
+      );
       await t.test(
         "Profiles: RLS isolates history, direct IDs, trash, receipts, settings and automatic backup across concurrent pooled requests",
         async () => {

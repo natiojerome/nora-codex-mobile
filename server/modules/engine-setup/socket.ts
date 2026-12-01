@@ -11,6 +11,7 @@ export function callControl<T>(
   socket: string,
   path: string,
   body?: unknown,
+  profileId?: string,
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     const payload = body === undefined ? undefined : JSON.stringify(body);
@@ -21,6 +22,7 @@ export function callControl<T>(
         method: payload === undefined ? "GET" : "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(profileId ? { "X-Nora-Profile": profileId } : {}),
           ...(payload ? { "Content-Length": Buffer.byteLength(payload) } : {}),
         },
       },

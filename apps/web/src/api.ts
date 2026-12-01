@@ -29,6 +29,13 @@ export class ApiError extends Error {
     super(message);
   }
 }
+let requestProfile: string | undefined;
+export function bindRequestProfile(id: string | undefined) {
+  requestProfile = id;
+}
+export function profileHeaders(): Record<string, string> {
+  return requestProfile ? { "X-Nora-Account": requestProfile } : {};
+}
 export async function request<T>(
   path: string,
   method = "GET",
@@ -36,6 +43,8 @@ export async function request<T>(
   key?: string,
 ): Promise<T> {
   const headers: Record<string, string> = {};
+  if (requestProfile && path !== "/session" && !path.startsWith("/account/"))
+    headers["X-Nora-Account"] = requestProfile;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (key) headers["Idempotency-Key"] = key;
   document.dispatchEvent(new CustomEvent("nora-network", { detail: 1 }));
@@ -51,7 +60,10 @@ export async function request<T>(
         error?: { code?: string; issues?: unknown };
       };
       const code = body.error?.code ?? "";
-      if (res.status === 401 && code === "UNAUTHENTICATED")
+      if (
+        (res.status === 401 && code === "UNAUTHENTICATED") ||
+        code === "PROFILE_CHANGED"
+      )
         document.dispatchEvent(new Event("nora-auth-expired"));
       const message: Record<string, string> = {
         VOICE_BUSY:
