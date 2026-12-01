@@ -1,3 +1,4 @@
+import { PostgresConversationImports } from "../server/modules/storage/postgres/conversation-imports.js";
 import { composeData } from "../server/app/compose.js";
 import { loadConfig } from "../server/app/config.js";
 import { PostgresProfilePreferences } from "../server/modules/storage/postgres/profile-preferences.js";
@@ -89,9 +90,178 @@ test(
         "009_conversation_trash.sql",
         "010_profiles.sql",
         "011_profile_preferences.sql",
+        "012_conversation_imports.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Imported conversations: atomic same-source retry, RLS, visibility, no seed publication and lifecycle",
+        async () => {
+          await reset();
+          const scope = new RequestProfile(),
+            scoped = profilePool(pool, scope),
+            imports = new PostgresConversationImports(scoped);
+          const account = randomUUID(),
+            remoteId = randomUUID();
+          const history: import("../server/contracts/conversation-import.js").ImportedHistory =
+            {
+              format: 1,
+              remoteId,
+              title: "Imported source",
+              sourceVersion: 1,
+              through: 2,
+              importedAt: new Date().toISOString(),
+              truncated: false,
+              attachments: 0,
+              projectRef: null,
+              messages: [
+                {
+                  id: randomUUID(),
+                  sequence: 1,
+                  role: "user",
+                  state: "completed",
+                  content: "Unique remembered code K71",
+                  createdAt: new Date().toISOString(),
+                  attachments: 0,
+                },
+                {
+                  id: randomUUID(),
+                  sequence: 2,
+                  role: "assistant",
+                  state: "completed",
+                  content: "Remembered",
+                  createdAt: new Date().toISOString(),
+                  attachments: 0,
+                },
+              ],
+            };
+          const run = <T>(id: string, work: () => Promise<T>) =>
+            new Promise<T>((resolve, reject) =>
+              scope.run(id, () => void work().then(resolve, reject)),
+            );
+          const engine = {
+            provider: "chatgpt" as const,
+            model: "fixture",
+            effort: null,
+          };
+          const local = createStore(scoped, 1);
+          let id = "";
+          try {
+            const values = await run(account, () =>
+              Promise.all(
+                Array.from({ length: 4 }, () =>
+                  imports.create(
+                    account,
+                    history,
+                    { workspace: "one" },
+                    engine,
+                  ),
+                ),
+              ),
+            );
+            id = values[0]!.sessionId;
+            assert(values.every((v) => v.sessionId === id));
+            assert.equal(
+              (
+                await admin.query(
+                  "SELECT count(*)::int AS n FROM nora_runtime.sessions",
+                )
+              ).rows[0].n,
+              1,
+            );
+            await run(account, async () => {
+              assert.equal(
+                (await local.session(id)).imported?.messages[0]?.content,
+                "Unique remembered code K71",
+              );
+              assert.equal(
+                (await local.sessions(undefined, 10)).items.length,
+                1,
+              );
+              assert.equal((await imports.state(id))?.busy, false);
+              assert.equal(
+                (
+                  await new PostgresSharedConversations(scoped).read(
+                    id,
+                    account,
+                  )
+                ).draft,
+                false,
+              );
+              assert.equal(
+                (await new PostgresConversationSync(scoped).status(account))
+                  .conversations,
+                1,
+              );
+            });
+            await run(randomUUID(), async () => {
+              assert.equal(await imports.read(id), null);
+              assert.equal(await imports.lookup(account, remoteId), null);
+            });
+            const shared = new PostgresSharedConversations(pool);
+            assert.equal(await shared.claim(), null);
+            assert.equal(
+              (
+                await admin.query(
+                  "SELECT count(*)::int AS n FROM nora_runtime.shared_outbox",
+                )
+              ).rows[0].n,
+              0,
+            );
+            const mission = await run(account, () =>
+              local.submit(randomUUID(), "fixture-fingerprint", {
+                workspace: "one",
+                sessionId: id,
+                prompt: "What is my code?",
+                maxAttempts: 1,
+                policy: "read-only",
+              }),
+            );
+            assert.equal(
+              await shared.claim(),
+              null,
+              "queued import request must not publish before source check",
+            );
+            await run(account, async () =>
+              assert.equal((await imports.state(id, mission.id))?.busy, false),
+            );
+            await admin.query(
+              "UPDATE nora_runtime.missions SET status='succeeded',result='K71' WHERE id=$1",
+              [mission.id],
+            );
+            await admin.query(
+              "UPDATE nora_runtime.shared_conversations SET next_at=now() WHERE session_id=$1",
+              [id],
+            );
+            const claim = await shared.claim();
+            assert.equal(claim?.job.method, "conversations_append");
+            assert.equal(claim?.job.expectedSequence, 3);
+            assert.equal(
+              (claim?.job.args.message as { content: string }).content,
+              "What is my code?",
+            );
+            await admin.query(
+              "UPDATE nora_runtime.shared_conversations SET lease_until=NULL,lease_token=NULL,next_at=now() WHERE session_id=$1",
+              [id],
+            );
+            const lifecycle = new PostgresConversationLifecycle(scoped);
+            await run(account, () => lifecycle.change(id, account, true));
+            await run(account, async () =>
+              assert.equal(
+                (await imports.lookup(account, remoteId))?.deleted,
+                true,
+              ),
+            );
+            await run(account, () => lifecycle.change(id, account, false));
+            assert.equal(
+              (await imports.lookup(account, remoteId))?.sessionId,
+              id,
+            );
+          } finally {
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Persona snapshot reuses the submit transaction with a one-connection pool",
         async () => {

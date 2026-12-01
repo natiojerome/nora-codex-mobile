@@ -6,6 +6,7 @@ export interface ConversationSyncStatus {
   lastPublishedAt: string | null;
   bindings: {
     sessionId: string;
+    imported?: boolean;
     remoteId: string | null;
     draft?: boolean;
     deleted?: boolean;

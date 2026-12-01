@@ -1,3 +1,5 @@
+import { registerConversationImports } from "./conversation-imports.js";
+import { ImportFailure } from "../../contracts/conversation-import.js";
 import { registerProfilePreferences } from "./profile-preferences.js";
 import type { ConversationLifecycle } from "../../contracts/conversation-lifecycle.js";
 import type { ConversationSynchronization } from "../../contracts/conversation-sync.js";
@@ -46,6 +48,7 @@ const hash = (value: string) => createHash("sha256").update(value).digest();
 export function buildApi(
   missions: Missions,
   options: {
+    imports?: import("../../contracts/conversation-import.js").ConversationImports;
     personas?: Personas;
     shared?: SharedConversations;
     synchronization?: ConversationSynchronization;
@@ -104,6 +107,8 @@ export function buildApi(
       });
   });
   app.setErrorHandler((error, _req, res) => {
+    if (error instanceof ImportFailure)
+      return res.code(409).send({ error: { code: error.code } });
     if (error instanceof z.ZodError)
       return res.code(400).send({
         error: {
@@ -148,6 +153,8 @@ export function buildApi(
       },
     });
   });
+  if (options.imports && options.profileScope)
+    registerConversationImports(app, options.imports, options.profileScope);
   if (options.shared) registerSharedPublication(app, options.shared);
   if (options.personas) registerPersonas(app, options.personas);
   app.get("/health", async () => {

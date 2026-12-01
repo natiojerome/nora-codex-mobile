@@ -41,9 +41,20 @@ try {
   const expected=[];for(const m of missions){expected.push({role:"user",content:m.displayPrompt??m.prompt});report.userMessages++;if(m.status==="succeeded"&&m.result!==null){expected.push({role:"assistant",content:m.result});report.assistantMessages++;}}
   let messages=[],position;
   do {const p=await data.call("conversations_messages",{conversationId:remoteId,limit:100,...(position?{after:position}:{})});messages.push(...p.items);position=p.nextAfter;}while(position!==null&&position!==undefined);
-  const local=frequencies(expected),remote=frequencies(messages);
-  if(expected.length!==messages.length||Object.keys(local).some(k=>local[k]!==remote[k]))throw Error("MESSAGES_MISSING_OR_DUPLICATED");
-  report.verifiedRemoteMessages+=messages.length;report.backedConversations++;
+  const detail=await api("/sessions/"+session.id),imported=detail.imported;
+  let recent=messages;
+  if(imported){
+   for(const seed of imported.messages){
+    const original=messages.find(m=>m.sequence===seed.sequence);
+    if(!original||original.role!==seed.role||!(imported.truncated?original.content.endsWith(seed.content):original.content===seed.content))throw Error("IMPORTED_SNAPSHOT_CHANGED");
+   }
+   report.verifiedRemoteMessages+=imported.messages.length;
+   report.omittedHistoricalMessages=(report.omittedHistoricalMessages??0)+imported.through-imported.messages.length;
+   recent=messages.filter(m=>m.sequence>imported.through);
+  }
+  const local=frequencies(expected),remote=frequencies(recent);
+  if(expected.length!==recent.length||Object.keys(local).some(k=>local[k]!==remote[k]))throw Error("MESSAGES_MISSING_OR_DUPLICATED");
+  report.verifiedRemoteMessages+=recent.length;report.backedConversations++;
  }
  for(const binding of status.bindings.filter(b=>b.draft&&!b.deleted&&b.remoteId)){
   const r=await data.call("conversations_get",{id:binding.remoteId});if(r.status!=="archived"||r.lastSequence!==0)throw Error("EMPTY_COPY_NOT_ARCHIVED");report.archivedEmptyConversations++;

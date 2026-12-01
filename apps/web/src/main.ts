@@ -1,3 +1,8 @@
+import {
+  resumeAction,
+  renderResume,
+  closeResume,
+} from "./conversation-import.js";
 import { refreshStore } from "./store.js";
 import {
   connectionAction,
@@ -248,6 +253,7 @@ export function render() {
   if (route().id === "S152") renderPersonaEditor();
   if (route().id === "S151") renderSkillEditor();
   renderPageOverlay();
+  renderResume();
   renderConversationTrash();
   renderProviderOverlay();
   renderSharedPublication();
@@ -271,6 +277,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name.startsWith("resume-") || name.startsWith("import-")) {
+    void resumeAction(name, target, render).catch(error);
+    return;
+  }
   if (name === "conversation-delete") {
     try {
       openConversationTrash(target.dataset.session ?? route().session ?? "");
@@ -381,6 +391,7 @@ document.addEventListener("click", (event) => {
     resetSkillEditor();
     closeDataOverlay();
     closeConnections();
+    closeResume();
     closePageOverlay();
     closeProviderOverlay();
   }
@@ -899,6 +910,7 @@ document.addEventListener("nora-auth-expired", () => {
   historyErrors.clear();
   progress.clear();
   closeConnections();
+  closeResume();
   closeDataOverlay();
   closePageOverlay();
   closeProviderOverlay();
@@ -918,6 +930,7 @@ document.querySelector("#settings")?.addEventListener("cancel", () => {
   closeMemory();
   closeDataOverlay();
   closeConnections();
+  closeResume();
   closePageOverlay();
   closeProviderOverlay();
 });

@@ -1,3 +1,5 @@
+import { registerResumeConversations } from "./resume-conversations.js";
+import { ImportFailure } from "../../contracts/conversation-import.js";
 import { executionPolicySchema } from "./execution-policy.js";
 import { registerNativeVoice } from "./native-voice.js";
 import type { NativeVoice } from "../../contracts/native-voice.js";
@@ -100,40 +102,44 @@ export function buildBrowser(options: {
   app.setErrorHandler((error, _req, res) =>
     res
       .code(
-        error instanceof WorkspaceFailure
-          ? error.code === "WORKSPACE_CONFLICT"
-            ? 409
-            : 503
-          : error instanceof DataFailure
-            ? error.code === "DATA_NOT_FOUND"
-              ? 404
-              : error.code === "DATA_CONFLICT"
-                ? 409
-                : error.code === "DATA_CONNECTION_REQUIRED" ||
-                    error.code === "DATA_AUTH_REQUIRED"
-                  ? 412
-                  : 503
-            : error instanceof z.ZodError
-              ? 400
-              : error instanceof SetupFailure && error.code === "BUSY_RUNS"
-                ? 409
-                : error instanceof SetupFailure &&
-                    error.code === "LOGIN_REQUIRED"
-                  ? 401
-                  : 503,
+        error instanceof ImportFailure
+          ? 409
+          : error instanceof WorkspaceFailure
+            ? error.code === "WORKSPACE_CONFLICT"
+              ? 409
+              : 503
+            : error instanceof DataFailure
+              ? error.code === "DATA_NOT_FOUND"
+                ? 404
+                : error.code === "DATA_CONFLICT"
+                  ? 409
+                  : error.code === "DATA_CONNECTION_REQUIRED" ||
+                      error.code === "DATA_AUTH_REQUIRED"
+                    ? 412
+                    : 503
+              : error instanceof z.ZodError
+                ? 400
+                : error instanceof SetupFailure && error.code === "BUSY_RUNS"
+                  ? 409
+                  : error instanceof SetupFailure &&
+                      error.code === "LOGIN_REQUIRED"
+                    ? 401
+                    : 503,
       )
       .send({
         error: {
           code:
-            error instanceof WorkspaceFailure
+            error instanceof ImportFailure
               ? error.code
-              : error instanceof DataFailure
+              : error instanceof WorkspaceFailure
                 ? error.code
-                : error instanceof SetupFailure
+                : error instanceof DataFailure
                   ? error.code
-                  : error instanceof z.ZodError
-                    ? "INVALID"
-                    : "UNAVAILABLE",
+                  : error instanceof SetupFailure
+                    ? error.code
+                    : error instanceof z.ZodError
+                      ? "INVALID"
+                      : "UNAVAILABLE",
         },
       }),
   );
@@ -434,6 +440,48 @@ export function buildBrowser(options: {
     res.code(response.status);
     return response.json() as Promise<unknown>;
   }
+  const resumeGuard =
+    options.profiles && options.remoteData
+      ? registerResumeConversations(app, {
+          data: options.remoteData,
+          owner: () => accounts!.state().account!.id,
+          ...(options.engineSetup ? { setup: options.engineSetup } : {}),
+          ...(options.projectWorkspaces
+            ? { workspaces: options.projectWorkspaces }
+            : {}),
+          personal: async () => {
+            if ((await options.profiles!.personalWorkspace()) === "demo")
+              return "demo";
+            if (!options.projectWorkspaces)
+              throw new DataFailure("DATA_UNAVAILABLE");
+            const id = accounts!.state().account!.id;
+            return (
+              await options.projectWorkspaces.prepare({
+                id,
+                accountId: id,
+                name: "Espace personnel",
+                objective: "Espace personnel du profil Nora.",
+              })
+            ).workspace;
+          },
+          api: async (method, path, body) => {
+            let status = 200;
+            const value = (await upstream(method, path, body, undefined, {
+              code: (n) => {
+                status = n;
+              },
+            })) as { error?: { code?: string } };
+            if (status >= 400) {
+              if (value?.error?.code === "IMPORT_TRASH")
+                throw new ImportFailure("IMPORT_TRASH");
+              throw new DataFailure(
+                status === 409 ? "DATA_CONFLICT" : "DATA_UNAVAILABLE",
+              );
+            }
+            return value;
+          },
+        })
+      : null;
   if (options.skills)
     registerSkills(app, options.skills, "/ui/skills", options.skillPackages);
   if (options.mcpPolicy) {
@@ -828,6 +876,11 @@ export function buildBrowser(options: {
       .parse(req.body);
     if (scope.workspace !== "demo" && !scope.sessionId)
       return res.code(400).send({ error: { code: "CONVERSATION_REQUIRED" } });
+    if (scope.sessionId && resumeGuard)
+      await resumeGuard(
+        scope.sessionId,
+        z.uuid().parse(req.headers["idempotency-key"]),
+      );
     return upstream(
       "POST",
       "/v1/missions",

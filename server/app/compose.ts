@@ -1,3 +1,8 @@
+import { PostgresConversationImports } from "../modules/storage/postgres/conversation-imports.js";
+import { assertSourceCurrent } from "../application/conversation-import.js";
+import { ImportFailure } from "../contracts/conversation-import.js";
+import { DomainError } from "../contracts/mission.js";
+import { recoveryHistory } from "../core/imported-history.js";
 import { PostgresProfilePreferences } from "../modules/storage/postgres/profile-preferences.js";
 import { callControl } from "../modules/engine-setup/socket.js";
 import type { EngineLayout } from "../modules/engines/codex/profile-layout.js";
@@ -91,6 +96,7 @@ export function composeData(config: Config) {
   return {
     pool,
     profiles,
+    imports: new PostgresConversationImports(pool),
     preferences: new PostgresProfilePreferences(pool),
     store,
     workspaces,
@@ -118,6 +124,48 @@ export async function composeWorker(config: Config) {
         [mission.sessionId],
       );
       const accountId = owner.rows[0]?.id as string | undefined;
+      const imported = await data.imports.read(mission.sessionId);
+      if (imported && accountId) {
+        const state = await data.imports.state(mission.sessionId, mission.id);
+        if (!state || state.busy || state.error)
+          throw new DomainError(
+            "CONFLICT",
+            "La sauvegarde doit être vérifiée avant de reprendre.",
+          );
+        const binding = await DeviceAccount.binding(
+          path.join(
+            process.env.NORA_WEB_STATE ?? "/var/lib/nora/web",
+            "account",
+          ),
+          "conversations",
+          accountId,
+        );
+        if (!binding)
+          throw new DomainError("CONFLICT", "Connexion Conversations requise.");
+        try {
+          await assertSourceCurrent(
+            new McpData((name) =>
+              name === "conversations" ? binding.credential : null,
+            ),
+            {
+              ...state.history,
+              title: state.sourceTitle,
+              projectRef: state.sourceProject,
+            },
+            state.expectedSequence,
+          );
+        } catch (error) {
+          if (
+            error instanceof ImportFailure &&
+            error.code === "IMPORT_SOURCE_CHANGED"
+          )
+            await data.imports.conflict(mission.sessionId);
+          throw new DomainError(
+            "CONFLICT",
+            "La source distante a changé ou est indisponible.",
+          );
+        }
+      }
       const layout = accountId
         ? await callControl<EngineLayout>(
             process.env.NORA_ENGINE_SETUP_SOCKET ??
@@ -152,6 +200,7 @@ export async function composeWorker(config: Config) {
           mission.engine,
           mission.persona?.instructions,
         )),
+        restoreInitialHistory: !!imported,
         recoverHistory: async () => {
           const page = await data.store.list(undefined, 100, mission.sessionId);
           const previous = page.items
@@ -163,18 +212,7 @@ export async function composeWorker(config: Config) {
                 m.createdAt <= mission.createdAt,
             )
             .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-          const exchanges: { user: string; assistant: string }[] = [];
-          let characters = 0;
-          for (const m of [...previous].reverse()) {
-            const size = m.prompt.length + (m.result?.length ?? 0);
-            if (exchanges.length >= 32 || characters + size > 64000) break;
-            exchanges.unshift({ user: m.prompt, assistant: m.result! });
-            characters += size;
-          }
-          return {
-            exchanges,
-            truncated: !!page.nextAfter || exchanges.length < previous.length,
-          };
+          return recoveryHistory(imported, previous, !!page.nextAfter);
         },
       };
       const folder = process.env.NORA_WEB_STATE ?? "/var/lib/nora/web",

@@ -1,7 +1,7 @@
 # Nora — socle du harness portable
 
 Assistante mobile autour de Codex CLI : données partagées par MCP, workspaces et
-skills locaux, moteur derrière un adaptateur. **L’interface expose 36 écrans
+skills locaux, moteur derrière un adaptateur. **L’interface expose 37 écrans
 utilisables, sans maquette ni contrôle non raccordé.** Les fonctions locales
 annoncent leur portée ; les services futurs sont absents de la navigation.
 
@@ -25,9 +25,13 @@ ChatGPT, OpenAI API ou OpenRouter. La connexion au compte MCP ne suffit pas.
 
 [Projets et connexions](docs/PROJECTS-DATA.md) : vrais projets du compte, fiches,
 objectifs, tâches, blocages et décisions ; créations idempotentes et mises à jour
-versionnées. L’historique Conversations est consultable après autorisation dédiée
-dans Nora. Les nouveaux échanges restent locaux ; synchronisation et outils LLM
-sont la tranche suivante.
+versionnées. Les conversations sont sauvegardées automatiquement sur le MCP connecté,
+y compris le rattrapage des fils locaux ; chaque profil garde ses accès et données.
+Depuis une conversation du compte, **Poursuivre dans Nora** ouvre un aperçu puis
+un fil exécutable avec historique borné, sans republier les anciens messages.
+[Reprise et limites](docs/specs/REPRISE-CONVERSATIONS-MCP.md) : pièces jointes non
+importées, pas de fusion automatique. Les outils Projets/Mémoire de lecture pour
+le modèle s'activent séparément dans les connexions.
 
 ## Projets et workspaces
 

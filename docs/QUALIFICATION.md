@@ -1128,3 +1128,37 @@ privée de personnalité identique entre installation et mise à jour.
 Références : docs/BILAN-2026-12-01.md,
 docs/specs/AUDIT-STABILITE-2026-12-01.md et
 docs/reviews/2026-12-01-audit-stabilite.md. Auto-revue, pas de revue indépendante.
+
+
+## 1 décembre 2026 — reprise exécutable des conversations MCP
+
+Livré sur dev.natio.re : « Poursuivre dans Nora » depuis l'historique du compte,
+aperçu en overlay, instantané borné et provenance, projet/workspace vérifiés,
+reçu unique compte/source et liaison à la conversation originale. Premier contexte
+natif restauré sans checkpoint ; les messages importés ne deviennent pas de faux
+runs. Modèle courant et lecture seule initiale. Copie/réutilisation vers le brouillon,
+horodatages d'origine, source consultable. Refus avant modèle si la source a changé
+ou si une sauvegarde précédente reste en cours. Aucun historique republié.
+
+77 tests backend réussis, 26 PostgreSQL sur base temporaire, 18 suites UI ;
+isolation native sans génération, 4 tests de provision privée, 3 de compatibilité
+de rollback et 3 de validation du bundle. Types/frontières, format et build réussis,
+unités systemd vérifiées. Sources et tests relus ; auto-revue documentée.
+
+Sauvegardes privées état et SQL, migration additive 012, releases API/broker/worker/
+gateway/assets coordonnées. Parcours MCP réel sur une conversation synthétique :
+import/retry, absence de republication, lecture seule et détection de changement
+confirmés, source synthétique archivée et fixture locale supprimée. Aucun appel
+modèle réel ; pas de nouvelle conversation utilisateur ni de message généré.
+Les 10 conversations existantes et leurs 44 messages sont identiques au MCP ;
+les 4 anciennes copies vides restent archivées. Audit HTTPS des 37 routes sur
+4 formats, conversation sur 5 formats, zéro erreur/écriture, QA révoquée.
+
+Limites : 64 derniers messages et 64 000 caractères, contexte jusqu'à 32 échanges
+dans cette borne ; pièces jointes non importées. Instantané sans fusion automatique
+ni bail distant couvrant toute l'exécution LLM ; changement ultérieur encore
+susceptible de créer un conflit de sauvegarde. Aucun test de génération payante
+ou validation humaine du téléphone. Installation neuve/restauration intégrale
+restent à qualifier. Preuves : qualification/conversation-import et
+qualification/ui/conversation-import. Spec : specs/REPRISE-CONVERSATIONS-MCP.md ;
+auto-revue : reviews/2026-12-01-reprise-conversations-mcp.md.

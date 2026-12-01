@@ -105,6 +105,35 @@ export class McpData implements RemoteData {
         if (res.status === 413) throw new DataFailure("DATA_INVALID");
         if (res.status === 401 || res.status === 403)
           throw new DataFailure("DATA_AUTH_REQUIRED");
+        if (res.body && res.status !== 204) {
+          const reader = res.body.getReader(),
+            chunks: Uint8Array[] = [];
+          let bytes = 0;
+          try {
+            for (;;) {
+              const part = await reader.read();
+              if (part.done) break;
+              bytes += part.value.byteLength;
+              if (bytes > 4 * 1024 * 1024)
+                throw new DataFailure(
+                  mutating && sent ? "DATA_OUTCOME_UNKNOWN" : "DATA_INVALID",
+                );
+              chunks.push(part.value);
+            }
+          } finally {
+            await reader.cancel().catch(() => {});
+          }
+          const body = new Uint8Array(bytes);
+          let offset = 0;
+          for (const chunk of chunks) {
+            body.set(chunk, offset);
+            offset += chunk.length;
+          }
+          return new Response(body, {
+            status: res.status,
+            headers: res.headers,
+          });
+        }
         return res;
       },
     });

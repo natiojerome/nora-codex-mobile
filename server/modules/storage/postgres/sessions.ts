@@ -8,6 +8,9 @@ import {
 import { transaction } from "./database.js";
 function row(r: Record<string, unknown>): Conversation {
   return {
+    imported: (r.imported ?? null) as NonNullable<
+      Conversation["imported"]
+    > | null,
     policy: (r.policy ?? null) as ExecutionPolicy | null,
     id: String(r.id),
     workspace: String(r.workspace),
@@ -73,7 +76,7 @@ export class PostgresSessions {
         ],
       );
       const result = await db.query(
-        "SELECT * FROM nora_runtime.sessions WHERE id=$1",
+        "SELECT s.*, (SELECT snapshot FROM nora_runtime.conversation_imports i WHERE i.session_id=s.id) AS imported FROM nora_runtime.sessions s WHERE id=$1",
         [id],
       );
       if (!result.rows[0] || result.rows[0].deleted_at)
@@ -93,7 +96,7 @@ export class PostgresSessions {
   }
   async get(id: string) {
     const { rows } = await this.pool.query(
-      "SELECT * FROM nora_runtime.sessions WHERE id=$1 AND deleted_at IS NULL",
+      "SELECT s.*, (SELECT snapshot FROM nora_runtime.conversation_imports i WHERE i.session_id=s.id) AS imported FROM nora_runtime.sessions s WHERE id=$1 AND deleted_at IS NULL",
       [id],
     );
     if (!rows[0])
@@ -115,7 +118,7 @@ export class PostgresSessions {
     if (patch.binding)
       return transaction(this.pool, async (db) => {
         const { rows } = await db.query(
-          "SELECT * FROM nora_runtime.sessions WHERE id=$1 FOR UPDATE",
+          "SELECT s.*, (SELECT snapshot FROM nora_runtime.conversation_imports i WHERE i.session_id=s.id) AS imported FROM nora_runtime.sessions s WHERE id=$1 FOR UPDATE",
           [id],
         );
         const current = rows[0];
@@ -143,13 +146,13 @@ export class PostgresSessions {
             "Termine ou vérifie la demande en cours avant d’associer ce fil.",
           );
         const saved = await db.query(
-          "UPDATE nora_runtime.sessions SET workspace=$2,project=$3::jsonb,checkpoint=CASE WHEN checkpoint IS NULL THEN NULL ELSE checkpoint || '{\"recoveryPending\":true}'::jsonb END,updated_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *",
+          "UPDATE nora_runtime.sessions SET workspace=$2,project=$3::jsonb,checkpoint=CASE WHEN checkpoint IS NULL THEN NULL ELSE checkpoint || '{\"recoveryPending\":true}'::jsonb END,updated_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *, (SELECT snapshot FROM nora_runtime.conversation_imports i WHERE i.session_id=nora_runtime.sessions.id) AS imported",
           [id, workspace, JSON.stringify(project)],
         );
         return row(saved.rows[0]);
       });
     const { rows } = await this.pool.query(
-      "UPDATE nora_runtime.sessions SET title=COALESCE($2,title),engine=COALESCE($3::jsonb,engine),policy=CASE WHEN $4 THEN $5 ELSE policy END,updated_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *",
+      "UPDATE nora_runtime.sessions SET title=COALESCE($2,title),engine=COALESCE($3::jsonb,engine),policy=CASE WHEN $4 THEN $5 ELSE policy END,updated_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *, (SELECT snapshot FROM nora_runtime.conversation_imports i WHERE i.session_id=nora_runtime.sessions.id) AS imported",
       [
         id,
         patch.title ?? null,
@@ -177,7 +180,7 @@ export class PostgresSessions {
         );
     }
     const { rows } = await this.pool.query(
-      `SELECT s.*,COALESCE(m.display_prompt,m.prompt,s.title) AS prompt FROM nora_runtime.sessions s LEFT JOIN LATERAL(SELECT id,display_prompt,prompt FROM nora_runtime.missions WHERE session_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1)m ON true WHERE (($4::boolean AND s.deleted_at IS NOT NULL) OR (NOT $4::boolean AND s.deleted_at IS NULL AND m.id IS NOT NULL)) AND ($3::uuid IS NULL OR s.project->>'id'=$3::text) AND ($1::uuid IS NULL OR (s.updated_at,s.id)<(SELECT updated_at,id FROM nora_runtime.sessions WHERE id=$1)) ORDER BY s.updated_at DESC,s.id DESC LIMIT $2`,
+      `SELECT s.*,COALESCE(m.display_prompt,m.prompt,s.title) AS prompt FROM nora_runtime.sessions s LEFT JOIN LATERAL(SELECT id,display_prompt,prompt FROM nora_runtime.missions WHERE session_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1)m ON true WHERE (($4::boolean AND s.deleted_at IS NOT NULL) OR (NOT $4::boolean AND s.deleted_at IS NULL AND (m.id IS NOT NULL OR EXISTS(SELECT 1 FROM nora_runtime.conversation_imports i WHERE i.session_id=s.id)))) AND ($3::uuid IS NULL OR s.project->>'id'=$3::text) AND ($1::uuid IS NULL OR (s.updated_at,s.id)<(SELECT updated_at,id FROM nora_runtime.sessions WHERE id=$1)) ORDER BY s.updated_at DESC,s.id DESC LIMIT $2`,
       [after ?? null, limit + 1, projectId ?? null, trash],
     );
     return {

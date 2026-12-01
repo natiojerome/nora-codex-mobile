@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "controlledFixture": true,
+  "checks": {
+    "actualMcpSnapshot": true,
+    "sameThreadOnRepeatedImport": true,
+    "originalMessagesNotRepublished": true,
+    "readOnlyInitialPolicy": true,
+    "sourceConflictBeforeAnyModelRequest": true,
+    "syntheticSourceArchived": true,
+    "localFixtureRemoved": true
+  },
+  "errors": []
+}

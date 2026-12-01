@@ -1,3 +1,4 @@
+import { importedMessages } from "./conversation-import.js";
 import { pendingProfileChanges } from "./store.js";
 import { details } from "./conversations.js";
 import { promptList, promptForm, applyPromptFilter } from "./prompts.js";
@@ -59,12 +60,14 @@ function conversation() {
   const history = state.missions
     .filter((m) => m.sessionId === state.session)
     .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
-  if (!history.length && conversations.loading)
+  const imported = details.get(state.session ?? "")?.imported;
+  if (!history.length && !imported && conversations.loading)
     return `<div class="conversation-loading" role="status"><span class="spinner"></span> Chargement de la conversation…</div>`;
-  return history.length
-    ? (conversations.historyNext.get(state.session ?? "")
-        ? action("conversation-more", "Messages précédents", "plus")
-        : "") +
+  return history.length || imported
+    ? importedMessages(imported) +
+        (conversations.historyNext.get(state.session ?? "")
+          ? action("conversation-more", "Messages précédents", "plus")
+          : "") +
         history.map((m) => message(m, true) + message(m, false)).join("")
     : `<div class="chat-empty">${avatar("nora", "empty-avatar")}<h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p></div>`;
 }

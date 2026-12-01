@@ -11,8 +11,8 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
 |---|---|---|
 | Interface | Onde, 37 routes produit, overlays, mobile/desktop et URLs lisibles | Conserver ce socle, qualifier les nouveaux parcours sans maquettes de secours |
 | Comptes | Onboarding MCP/fournisseur, profils simultanés et accès privés | Administration/récupération d'accès à cadrer seulement si nécessaire |
-| Conversations | Fils, titres, modèle/mode par fil, historique, reprise, corbeille | Import/reprise exécutable d'une conversation MCP |
-| Sauvegarde MCP | Automatique dès connexion et rattrapage des fils locaux, outbox/reçus, exactitude vérifiée | Provenance, contexte borné et réconciliation lors d'une reprise inter-harness |
+| Conversations | Fils, titres, modèle/mode par fil, historique, reprise, corbeille | Reprise MCP livrée ; délégation à construire |
+| Sauvegarde MCP | Automatique dès connexion et rattrapage des fils locaux, outbox/reçus, exactitude vérifiée | Snapshot borné et contrôle des changements livrés ; pas de fusion automatique |
 | Projets | CRUD MCP versionné, workspaces et fils associés | Pilotage/delegation ; clonage et adoption de dossiers à qualifier séparément |
 | Skills/personnalités | Catalogue/activation, création/import, portées et snapshots | Sélection/création automatique et dépendances qualifiées |
 | Mémoire | Gestion sourcée et outils lecture opt-in | Étendre les capacités utiles sans exposer le coffre au modèle |
@@ -31,10 +31,12 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
    fournisseurs, polling masqué, provision des personnalités et nettoyage documentaire.
    [Spec](specs/AUDIT-STABILITE-2026-12-01.md). Ne pas étendre le périmètre à de
    nouveaux agents ou automatismes pendant ce lot.
-1. **Continuité exécutable MCP.** Import dans un fil Nora, provenance/historique
+1. **Continuité exécutable MCP — livrée.** Import dans un fil Nora, provenance/historique
    borné, projet et workspace autorisés, liaison stable, reprise sans doublon et
    détection d'écritures étrangères. Ne pas confondre copie sauvegardée et fil
    exécutable ; pas de fusion implicite ou de transfert de raisonnement interne.
+   [Spec et limites](specs/REPRISE-CONVERSATIONS-MCP.md). Qualification synthétique
+   sans modèle ; pièces jointes conservées seulement dans le service source.
 2. **Agents et délégation.** Nora interlocutrice unique ; contrat objectif/contexte/
    preuves/limites, sous-runs durables, dépendances, annulation et reprise. Parents
    en attente sans épuiser la capacité des enfants. Rôles à décider avant ce lot.

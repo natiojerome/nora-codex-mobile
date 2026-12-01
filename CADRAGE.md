@@ -557,3 +557,21 @@ Ce stockage serveur ne réplique pas les clés ni les préférences entre plusie
 installations Nora. Les fichiers AGENTS.md/SKILL.md restent des fichiers standards.
 Spec : docs/specs/SEPARATION-COMPLETE-PROFILS.md ; revue :
 docs/reviews/2026-12-01-separation-profils.md.
+
+
+### 1 décembre — reprise exécutable des conversations MCP
+Depuis une conversation du compte, « Poursuivre dans Nora » affiche un aperçu et
+ouvre un fil lié à l'original, avec reçu stable après retry/perte de connexion.
+Projet relu, workspace autorisé, modèle local et lecture seule initiale. Instantané
+séparé des missions : 64 derniers messages, 64 000 caractères, dates conservées ;
+les anciens messages ne sont pas publiés à nouveau. Système/outils/interrompus
+exclus du contexte de reprise. Premier contexte natif restauré sans checkpoint.
+Source vérifiée avant soumission et exécution ; pas de fusion implicite ou de bail
+couvrant le run LLM. Pièces jointes non importées, original toujours consultable.
+77 backend, 26 PostgreSQL, 18 suites UI et qualification native sans modèle réussis.
+Parcours MCP réel synthétique qualifié puis archivé/nettoyé ; les 10 conversations
+existantes et leurs 44 messages sont identiques au MCP. Sauvegardes privées et
+déploiement coordonné, audit HTTPS 37 routes × 4 formats, QA révoquée.
+Spec : docs/specs/REPRISE-CONVERSATIONS-MCP.md ; auto-revue :
+docs/reviews/2026-12-01-reprise-conversations-mcp.md ; preuves :
+qualification/conversation-import. Suite : agents/délégation selon le plan.

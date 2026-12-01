@@ -12,7 +12,9 @@ datées ; un ancien écran ou test ne qualifie pas une fonctionnalité future.
 - Compte MCP dans Nora, onboarding fournisseur, connexions privées et profils
   simultanés. Cookie validé puis portée requête ; jamais un compte choisi dans le body.
 - Conversations durables, titre/modèle/mode par fil, bibliothèque et sauvegarde MCP,
-  corbeille/restauration. Les brouillons sans message ne sont pas publiés.
+  corbeille/restauration, import/reprise MCP par instantané borné et liaison unique.
+  Contrôle de source avant modèle ; aucun ancien message republié. Pièces jointes
+  non importées, aucune fusion automatique. Les brouillons vides ne sont pas publiés.
 - Projets MCP versionnés, workspaces dédiés et instructions standards.
 - Skills natifs, création/import avec aperçu, activation, personnalités héritées
   et snapshot des instructions par mission.
@@ -39,7 +41,7 @@ appareils de cette installation, sans réplication entre installations.
 
 ## À poursuivre
 
-Import/reprise exécutable de Conversations MCP, agents/délégation, routage/budgets,
+Agents/délégation, routage/budgets,
 automatisations horaires/événements et exécuteurs non LLM, télémétrie contexte/
 quotas/resets, voix continue, notifications et application mobile, autres capacités
 MCP/CLI et mutations UFW/Caddy. Installation complète sur nouvelle VM et restauration

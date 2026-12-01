@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Install the private Codex setup broker and update an idle worker, preserving all state."""
 from runtime_dependencies import runtime_dependencies
+from compatibility import require_import_compatibility
 from pathlib import Path
 from datetime import datetime, timezone
 import os, json, shlex, subprocess, shutil, uuid, socket, http.client, time, fcntl
@@ -100,6 +101,7 @@ WantedBy=multi-user.target
             run("systemctl","restart","nora-worker")
             run("systemctl","is-active","--quiet","nora-worker")
         except Exception:
+            require_import_compatibility(previous)
             identities=Path("/etc/nora/engine/identities.json")
             if identities.exists() and not (Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
                 run("systemctl","stop","nora-engine-setup","nora-worker")

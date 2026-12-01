@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Additive runtime migration and API release with private backup and code rollback."""
 from runtime_dependencies import runtime_dependencies
+from compatibility import require_import_compatibility
 from private_state import private_directory
 from pathlib import Path
 from datetime import datetime, timezone
@@ -59,6 +60,7 @@ def main():
    print(json.dumps({"release":str(release),"previous":previous,"backup":str(archive),"migration":"additive"}))
   except Exception:
    if stopped:
+    require_import_compatibility(previous)
     profiles=Path("/var/lib/nora/web/account/profiles")
     if profiles.exists() and any(profiles.iterdir()) and not (Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
      run("systemctl","stop","nora-api")

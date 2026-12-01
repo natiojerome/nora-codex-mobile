@@ -79,7 +79,7 @@ nouvelle génération LLM. Installation complète sur nouvelle VM non exécutée
 Preuves : qualification/audit-2026-12-01.
 
 
-\nContrôle des dépendances de production : cross-spawn 7.0.6, transitif du client
+Contrôle des dépendances de production : cross-spawn 7.0.6, transitif du client
 MCP, était signalé par npm audit. Version verrouillée portée à 7.1.2, sans changer
 la version du SDK ni les autres dépendances. L'avis vise l'exécution de batchs
 Windows et précise que les autres plateformes ne sont pas affectées ; ne pas

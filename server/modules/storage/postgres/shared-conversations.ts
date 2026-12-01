@@ -10,7 +10,8 @@ import type {
 import { transaction } from "./database.js";
 const status = (r: Record<string, unknown> | undefined): SharedStatus => ({
   automatic: r?.automatic === true,
-  publishedMessages: Number(r?.published_messages ?? 0),
+  publishedMessages:
+    Number(r?.published_messages ?? 0) + Number(r?.imported_messages ?? 0),
   enabled: r?.enabled === true,
   remoteId: (r?.remote_id as string) ?? null,
   published: Number(r?.published ?? 0),
@@ -36,13 +37,13 @@ export class PostgresSharedConversations implements SharedConversations {
     return transaction(this.pool, async (db) => {
       await this.owner(db, sessionId, accountId);
       const { rows } = await db.query(
-        "SELECT b.*,(SELECT COALESCE(sum(CASE WHEN part='exchange' THEN 2 ELSE 1 END),0) FROM nora_runtime.shared_outbox o WHERE o.session_id=b.session_id AND o.done AND o.mission_id IS NOT NULL) AS published_messages FROM nora_runtime.shared_conversations b WHERE session_id=$1",
+        "SELECT b.*,COALESCE((SELECT (snapshot->>'through')::int FROM nora_runtime.conversation_imports WHERE session_id=b.session_id),0) AS imported_messages,(SELECT COALESCE(sum(CASE WHEN part='exchange' THEN 2 ELSE 1 END),0) FROM nora_runtime.shared_outbox o WHERE o.session_id=b.session_id AND o.done AND o.mission_id IS NOT NULL) AS published_messages FROM nora_runtime.shared_conversations b WHERE session_id=$1",
         [sessionId],
       );
       if (rows[0] && rows[0].account_id !== accountId)
         throw new DomainError("CONFLICT", "Copie liée à un autre compte.");
       const content = await db.query(
-        "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE session_id=$1) AS present",
+        "SELECT (EXISTS(SELECT 1 FROM nora_runtime.missions WHERE session_id=$1) OR EXISTS(SELECT 1 FROM nora_runtime.conversation_imports WHERE session_id=$1)) AS present",
         [sessionId],
       );
       return { ...status(rows[0]), draft: !content.rows[0].present };
@@ -125,7 +126,7 @@ export class PostgresSharedConversations implements SharedConversations {
           metadata: SharedClaim["job"]["metadata"] | null = null;
         const local = await this.owner(db, b.session_id, b.account_id);
         const content = await db.query(
-          "SELECT EXISTS(SELECT 1 FROM nora_runtime.missions WHERE session_id=$1) AS present",
+          "SELECT (EXISTS(SELECT 1 FROM nora_runtime.missions WHERE session_id=$1) OR EXISTS(SELECT 1 FROM nora_runtime.conversation_imports WHERE session_id=$1)) AS present",
           [b.session_id],
         );
         const shouldArchive =
@@ -168,7 +169,7 @@ export class PostgresSharedConversations implements SharedConversations {
             const candidates = await db.query(
               `SELECT * FROM (
               SELECT m.*, 'user'::text AS part, m.created_at AS message_at FROM nora_runtime.missions m WHERE m.session_id=$1
-              AND NOT EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.mission_id=m.id AND o.part IN ('exchange','user'))
+              AND (m.status NOT IN ('queued','running') OR NOT EXISTS(SELECT 1 FROM nora_runtime.conversation_imports WHERE session_id=m.session_id)) AND NOT EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.mission_id=m.id AND o.part IN ('exchange','user'))
               UNION ALL
               SELECT m.*, 'assistant'::text AS part, m.updated_at AS message_at FROM nora_runtime.missions m WHERE m.session_id=$1 AND m.status='succeeded' AND m.result IS NOT NULL
               AND EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.mission_id=m.id AND o.part='user' AND o.done)

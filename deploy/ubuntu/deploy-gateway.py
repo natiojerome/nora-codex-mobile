@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Deploy only the browser gateway; preserve API, worker, sessions and account state."""
 from runtime_dependencies import runtime_dependencies
+from compatibility import require_import_compatibility
 import fcntl, hashlib, json, os, pathlib, shutil, subprocess, time, urllib.request, uuid
 from datetime import datetime, timezone
 
@@ -46,6 +47,7 @@ def main():
             except Exception: pass
             time.sleep(.3)
         if not healthy:
+            require_import_compatibility(previous)
             profiles=pathlib.Path("/var/lib/nora/web/account/profiles")
             if profiles.exists() and any(profiles.iterdir()) and not (pathlib.Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
                 subprocess.run(["systemctl","stop","nora-web"],check=True)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Deploy an idle worker without replacing the engine/voice brokers or private state."""
 from runtime_dependencies import runtime_dependencies
+from compatibility import require_import_compatibility
 from pathlib import Path
 from datetime import datetime, timezone
 import fcntl, json, os, shutil, subprocess, time, uuid
@@ -41,6 +42,7 @@ def main():
             print(json.dumps({"release":str(release),"previous":previous,"workerActive":True,"brokersChanged":False}))
         except Exception:
             if stopped:
+                require_import_compatibility(previous)
                 if previous: activate(previous)
                 else: link.unlink(missing_ok=True)
                 if before is None: dropin.unlink(missing_ok=True)

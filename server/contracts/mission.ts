@@ -13,6 +13,7 @@ export interface EngineSelection {
   effort: string | null;
 }
 export interface Conversation {
+  imported?: import("./conversation-import.js").ImportedHistory | null;
   policy?: ExecutionPolicy | null;
   project: ProjectContext | null;
   id: string;

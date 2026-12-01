@@ -348,3 +348,18 @@ test("Data gateway: owner cookie and origin required, no arbitrary tool proxy, v
     await rm(folder, { recursive: true, force: true });
   }
 });
+
+test("MCP reply size is bounded before parsing an untrusted history response", async () => {
+  const data = new McpData(
+    () => ({
+      url: "https://mcps.natio.re/projects",
+      token: "nmc_" + "x".repeat(43),
+    }),
+    "https://mcps.natio.re",
+    async () => new Response("x".repeat(4 * 1024 * 1024 + 1)),
+  );
+  await assert.rejects(
+    () => data.call("projects_search", {}),
+    (e) => e instanceof DataFailure && e.code === "DATA_INVALID",
+  );
+});

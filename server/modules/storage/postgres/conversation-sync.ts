@@ -27,7 +27,7 @@ export class PostgresConversationSync implements ConversationSynchronization {
   }
   async status(accountId: string): Promise<ConversationSyncStatus> {
     const { rows } = await this.pool.query(
-      `SELECT b.*, s.deleted_at, EXISTS(SELECT 1 FROM nora_runtime.missions m WHERE m.session_id=s.id) AS has_messages, EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.session_id=b.session_id AND NOT o.done) AS outbox_pending,
+      `SELECT b.*, s.deleted_at, EXISTS(SELECT 1 FROM nora_runtime.conversation_imports i WHERE i.session_id=s.id) AS imported, (EXISTS(SELECT 1 FROM nora_runtime.missions m WHERE m.session_id=s.id) OR EXISTS(SELECT 1 FROM nora_runtime.conversation_imports i WHERE i.session_id=s.id)) AS has_messages, EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.session_id=b.session_id AND NOT o.done) AS outbox_pending,
       (b.title IS DISTINCT FROM s.title OR (b.project_ref->>'id') IS DISTINCT FROM (s.project->>'id')) AS metadata_pending,
       (SELECT count(*) FROM nora_runtime.missions m
       WHERE m.session_id=b.session_id AND (NOT EXISTS(SELECT 1 FROM nora_runtime.shared_outbox o WHERE o.mission_id=m.id AND (o.part='exchange' OR o.part='user' AND o.done))
@@ -59,6 +59,7 @@ export class PostgresConversationSync implements ConversationSynchronization {
       ),
       bindings: rows.map((r) => ({
         sessionId: String(r.session_id),
+        imported: !!r.imported,
         remoteId: r.remote_id as string | null,
         draft: !r.has_messages,
         deleted: Boolean(r.deleted_at),

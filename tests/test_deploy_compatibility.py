@@ -1,0 +1,35 @@
+import importlib.util
+from pathlib import Path
+from types import SimpleNamespace
+import tempfile
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("compatibility", Path(__file__).resolve().parents[1] / "deploy/ubuntu/compatibility.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+class CompatibilityTests(unittest.TestCase):
+    def test_existing_imports_block_older_code(self):
+        with patch.object(module.subprocess, "run", side_effect=[SimpleNamespace(stdout="conversation_imports"), SimpleNamespace(stdout="t")]):
+            with self.assertRaises(SystemExit):
+                module.require_import_compatibility("/absent-fixture-release")
+
+    def test_empty_or_missing_import_table_allows_additive_rollback(self):
+        for replies in [[""], ["conversation_imports", "f"]]:
+            with patch.object(module.subprocess, "run", side_effect=[SimpleNamespace(stdout=v) for v in replies]):
+                module.require_import_compatibility("/absent-fixture-release")
+
+    def test_capable_release_needs_no_database_probe(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "dist/server/modules/storage/postgres/conversation-imports.js"
+            file.parent.mkdir(parents=True)
+            file.touch()
+            with patch.object(module.subprocess, "run") as query:
+                module.require_import_compatibility(folder)
+                query.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

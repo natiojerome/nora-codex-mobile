@@ -66,6 +66,19 @@ export async function request<T>(
       )
         document.dispatchEvent(new Event("nora-auth-expired"));
       const message: Record<string, string> = {
+        IMPORT_SOURCE_CHANGED:
+          "Cette conversation a changé sur le compte. Consulte l’original ; aucune fusion automatique n’est faite.",
+        IMPORT_BUSY:
+          "Une réponse ou une sauvegarde est en cours. Attends sa fin puis réessaie.",
+        IMPORT_TRASH:
+          "Ce fil est déjà dans ta corbeille. Restaure-le pour le poursuivre.",
+        IMPORT_EMPTY:
+          "Aucun échange texte terminé ne peut être repris dans ce fil.",
+        IMPORT_PROJECT:
+          "Le projet de cette conversation est inaccessible ou non pris en charge.",
+        IMPORT_TOO_LARGE:
+          "La conversation est trop volumineuse pour être importée.",
+
         VOICE_BUSY:
           "La reconnaissance vocale est occupée. Réessaie dans quelques instants.",
         VOICE_UNAVAILABLE:
@@ -77,6 +90,8 @@ export async function request<T>(
           "Le dossier de ce projet n’a pas pu être vérifié. Il a été conservé sans modification.",
         WORKSPACE_UNAVAILABLE:
           "Le workspace du projet est indisponible. Réessaie la même création ; aucun fil personnel ne sera créé en secours.",
+        DATA_ARCHIVED:
+          "Cette conversation est archivée sur le compte. Elle reste consultable mais sa reprise est suspendue.",
         DATA_CONNECTION_REQUIRED: "Autorise ce service dans Connexions.",
         DATA_AUTH_REQUIRED:
           "Cet accès MCP a expiré ou a été révoqué. Rétablis-le dans Connexions.",

@@ -420,7 +420,7 @@ try {
   await capture("shared-history");
   await expect(
     page.getByRole("heading", {
-      name: "Conversation du compte · lecture seule",
+      name: "Conversation du compte",
       exact: true,
     }),
   ).toBeVisible();

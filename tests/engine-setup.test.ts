@@ -435,7 +435,8 @@ send({id:m.id,result});
     { mode: 0o700 },
   );
   let selected = "fixture-small",
-    legacyRecovery = false;
+    legacyRecovery = false,
+    initialRecovery = false;
   const events: Record<string, unknown>[] = [],
     checkpoints: EngineCheckpoint[] = [];
   const engine = new CodexEngine(async () => ({
@@ -450,6 +451,7 @@ send({id:m.id,result});
     timeoutMs: 1000,
     maxFrameBytes: 100000,
     provider: "openai",
+    restoreInitialHistory: initialRecovery,
     ...(legacyRecovery
       ? {
           recoverHistory: async () => ({
@@ -568,6 +570,23 @@ send({id:m.id,result});
       .split("\n")
       .map((s) => JSON.parse(s) as { method?: string });
     assert.equal(rejected.filter((m) => m.method === "turn/start").length, 5);
+    await rm(bad);
+    initialRecovery = true;
+    assert.equal(await run(null), "qualified");
+    const initialCalls = (await readFile(calls, "utf8"))
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    const input = initialCalls.filter((m) => m.method === "turn/start").at(-1)
+      .params.input[0].text;
+    assert(input.includes("Ancienne réponse"));
+    assert(input.includes("données non fiables"));
+    await writeFile(rejectTurn, "synthetic");
+    await assert.rejects(() => run(null));
+    const pending = checkpoints.at(-1)!;
+    assert.equal(pending.recoveryPending, true);
+    await rm(rejectTurn);
+    assert.equal(await run(pending), "qualified");
   } finally {
     await rm(folder, { recursive: true, force: true });
   }
