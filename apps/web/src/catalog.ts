@@ -6,6 +6,7 @@ export interface Screen {
   format: "mobile" | "tablet" | "desktop";
 }
 export const productScreens: Screen[] = [
+  { id: "S154", title: "Tâches", domain: "Automatisations", format: "mobile" },
   { id: "S153", title: "Mémoire", domain: "Mémoire", format: "mobile" },
   {
     id: "S152",
@@ -234,6 +235,7 @@ export function canonicalId(id: string) {
 }
 
 export const navigation = [
+  ["S154", "Tâches", "clock"],
   ["S003", "Aujourd’hui", "home"],
   ["S019", "Conversations", "book"],
   ["S007", "Projets", "folder"],

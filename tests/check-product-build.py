@@ -1,6 +1,8 @@
 """Deployment guard qualification: no service, filesystem root or network mutation."""
 import importlib.util
 import json
+import re
+import fnmatch
 from pathlib import Path
 import tempfile
 import unittest
@@ -26,6 +28,16 @@ class ProductBuildTests(unittest.TestCase):
     def save(self):
         (self.source / "assets/catalog.json").write_text(json.dumps(self.routes))
         (self.source / "assets/coverage.json").write_text(json.dumps(self.coverage))
+
+    def test_all_browser_routes_are_served_by_the_product_proxy(self):
+        root=Path(__file__).resolve().parents[1]
+        source=(root/"apps/web/src/route-paths.ts").read_text()
+        routes=re.findall(r'^\s*S\d+:\s*"([^"]+)"',source,re.M)
+        matcher=re.search(r"@product path (.+)",(root/"deploy/caddy/preview.caddy").read_text()).group(1).split()
+        self.assertGreater(len(routes),30)
+        for route in routes:
+            path=re.sub(r":[a-z]+","fixture",route)
+            self.assertTrue(any(fnmatch.fnmatchcase(path,p) for p in matcher),path)
 
     def test_accepts_current_product_and_real_build(self):
         self.assertEqual(module.validate_product_build(self.source), self.routes)

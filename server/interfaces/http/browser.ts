@@ -809,6 +809,62 @@ export function buildBrowser(options: {
       .parse(req.body);
     return upstream("PATCH", "/v1/execution", body, undefined, res);
   });
+  app.get("/ui/automations", (_req, res) =>
+    upstream("GET", "/v1/automations", undefined, undefined, res),
+  );
+  app.get("/ui/automations/:id", (req, res) =>
+    upstream(
+      "GET",
+      "/v1/automations/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id,
+      undefined,
+      undefined,
+      res,
+    ),
+  );
+  app.put("/ui/automations/:id", (req, res) =>
+    upstream(
+      "PUT",
+      "/v1/automations/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id,
+      req.body,
+      undefined,
+      res,
+    ),
+  );
+  app.post("/ui/automations/:id/run", (req, res) =>
+    upstream(
+      "POST",
+      "/v1/automations/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id +
+        "/run",
+      req.body,
+      z.uuid().parse(req.headers["idempotency-key"]),
+      res,
+    ),
+  );
+  app.post("/ui/automations/:id/seen", (req, res) =>
+    upstream(
+      "POST",
+      "/v1/automations/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id +
+        "/seen",
+      req.body,
+      undefined,
+      res,
+    ),
+  );
+  app.post("/ui/automation-runs/:id/seen", (req, res) =>
+    upstream(
+      "POST",
+      "/v1/automation-runs/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id +
+        "/seen",
+      req.body,
+      undefined,
+      res,
+    ),
+  );
   app.get("/ui/routing-limits", (_req, res) =>
     upstream("GET", "/v1/routing-limits", undefined, undefined, res),
   );

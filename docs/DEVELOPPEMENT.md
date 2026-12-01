@@ -46,3 +46,15 @@ Pour une modification SQL, HTTP ou worker, ajouter `npm run test:postgres`.
 Pour une modification du déploiement ou de la sandbox, suivre
 [la qualification de l’installation](QUALIFICATION.md). Les appels modèle réels
 restent explicites ; ils ne font pas partie de la CI courante.
+
+
+## Déploiement de l'horloge
+Avant toute mise à jour des exécuteurs, arrêter nora-automations, puis vérifier
+l'absence de run actif et sauvegarder l'état privé/la base. Les scripts de
+déploiement refusent une horloge active. Déployer API/broker/worker/gateway/web
+compatibles, appliquer deploy/ubuntu/update-product-routes.py si les routes
+ont changé, puis exécuter deploy/ubuntu/deploy-automations.py en opérateur root.
+Ce dernier installe le MCP local et l'unité d'horloge, sans créer de tâche.
+Contrôler le service et qualifier via scripts/qualify-automations.py : fixture
+script seule, aucun appel LLM, archive du fil puis retrait de la tâche synthétique.
+Le contrôle natif/script ne remplace pas l'installation sur une seconde VM.

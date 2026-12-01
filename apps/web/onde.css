@@ -2806,3 +2806,36 @@ svg {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+.automation-row {
+  width: 100%;
+  text-align: left;
+  background: var(--surface, #fff);
+}
+.automation-summary {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  flex: 1;
+}
+.automation-summary strong,
+.automation-summary small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.automation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px;
+}
+.automation-result {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 0.875rem;
+}
+[data-screen="S154"] .content {
+  padding-bottom: 88px;
+}

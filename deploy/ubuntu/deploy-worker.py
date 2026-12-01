@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Deploy an idle worker without replacing the engine/voice brokers or private state."""
 from runtime_dependencies import runtime_dependencies
-from compatibility import require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
+from compatibility import require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
 from pathlib import Path
 from datetime import datetime, timezone
 import fcntl, json, os, shutil, subprocess, time, uuid
 
 def main():
     if os.geteuid() != 0: raise SystemExit("Root required")
+    require_automation_clock_stopped()
     root=Path(__file__).resolve().parents[2]
     if not (root/"dist/server/app/worker.js").is_file(): raise SystemExit("Build backend first")
     dependencies=runtime_dependencies(root)
@@ -42,7 +43,7 @@ def main():
             print(json.dumps({"release":str(release),"previous":previous,"workerActive":True,"brokersChanged":False}))
         except Exception:
             if stopped:
-                require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
+                require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
                 if previous: activate(previous)
                 else: link.unlink(missing_ok=True)
                 if before is None: dropin.unlink(missing_ok=True)

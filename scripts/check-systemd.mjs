@@ -8,21 +8,32 @@ const folder = await mkdtemp(path.join(os.tmpdir(), "nora-unit-check-"));
 try {
   const files = [];
   for (const name of [
+    "../ubuntu/nora-automations.service",
     "nora-firewall-observer.service",
     "nora-reverse-proxy-observer.service",
   ]) {
     const template = await readFile(path.join("deploy/systemd", name), "utf8");
+    if (
+      name.includes("nora-automations") &&
+      (!template.includes("User=nora-api\n") ||
+        !template.includes("EnvironmentFile=/etc/nora/api.env") ||
+        !template.includes("CapabilityBoundingSet=\n"))
+    )
+      throw Error(
+        "The clock must use the API identity without engine/root capabilities",
+      );
     const nodePath =
       '"' +
       process.execPath.replaceAll("\\", "\\\\").replaceAll('"', '\\"') +
       '"';
-    const file = path.join(folder, name);
+    const file = path.join(folder, path.basename(name));
     await writeFile(
       file,
-      template.replace(
-        "ExecStart=/usr/bin/node ",
-        "ExecStart=" + nodePath + " ",
-      ),
+      template
+        .replaceAll("nora-api.service", "")
+        .replaceAll("docker.service", "")
+        .replaceAll("/usr/local/bin/node", process.execPath)
+        .replace("ExecStart=/usr/bin/node ", "ExecStart=" + nodePath + " "),
     );
     files.push(file);
   }

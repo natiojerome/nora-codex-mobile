@@ -33,6 +33,8 @@ export interface ConversationSummary {
   engine: EngineSelection | null;
 }
 export interface MissionInput {
+  automationRunId?: string;
+  scriptId?: "workspace-summary";
   engine?: EngineSelection;
   displayPrompt?: string;
   workspace: string;

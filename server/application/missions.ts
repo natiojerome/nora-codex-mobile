@@ -30,6 +30,12 @@ export class Missions {
     const fingerprint = createHash("sha256")
       .update(
         JSON.stringify({
+          ...(input.automationRunId
+            ? {
+                automationRunId: input.automationRunId,
+                ...(input.scriptId ? { scriptId: input.scriptId } : {}),
+              }
+            : {}),
           workspace: input.workspace,
           prompt: input.prompt,
           sessionId: input.sessionId ?? null,

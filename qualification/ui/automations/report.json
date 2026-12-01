@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "createAndLostReplySingleDefinition": true,
+    "pauseManualRunAndRealHistoryShape": true,
+    "conflictKeepsDraftAndExplicitReread": true,
+    "explicitAgentModelAndNoFreeInheritance": true,
+    "fourFormatsOverlayAndNoHorizontalOverflow": true,
+    "archiveConfirmationAndPreservedHistory": true,
+    "unavailableDistinctFromEmpty": true
+  },
+  "errors": []
+}

@@ -45,6 +45,38 @@ export class PostgresMissions {
           throw new DomainError("NOT_FOUND", "Conversation supprimée.");
         return saved;
       }
+      if (input.scriptId && !input.automationRunId)
+        throw new DomainError("INVALID", "Occurrence requise.");
+      if (input.automationRunId) {
+        const run = await db.query(
+          "SELECT r.*,a.version AS current_version,a.archived FROM nora_runtime.automation_runs r JOIN nora_runtime.automations a ON a.id=r.task_id WHERE r.id=$1 FOR UPDATE OF a,r",
+          [input.automationRunId],
+        );
+        const r = run.rows[0],
+          d = r?.definition;
+        if (
+          !r ||
+          r.status !== "pending" ||
+          r.archived ||
+          r.version !== r.current_version
+        )
+          throw new DomainError(
+            "NOT_FOUND",
+            "Occurrence désactivée ou remplacée.",
+          );
+        const action = d.action;
+        if (
+          input.sessionId !== d.sessionId ||
+          input.workspace !== d.workspace ||
+          input.prompt !== d.prompt ||
+          input.policy !== "read-only" ||
+          (action.kind === "script"
+            ? input.scriptId !== action.scriptId || !!input.engine
+            : !!input.scriptId ||
+              JSON.stringify(input.engine) !== JSON.stringify(action.engine))
+        )
+          throw new DomainError("INVALID", "Snapshot d’occurrence invalide.");
+      }
       const sessionId = input.sessionId ?? randomUUID();
       let effectiveEngine = input.engine;
       let policy = input.policy;
@@ -63,6 +95,27 @@ export class PostgresMissions {
         effectiveEngine ??= sessions.rows[0].engine ?? undefined;
         policy ??= sessions.rows[0].policy ?? undefined;
         project = !!sessions.rows[0].project;
+        if (
+          input.automationRunId &&
+          (
+            await db.query(
+              "SELECT 1 FROM nora_runtime.missions WHERE session_id=$1 AND status IN('queued','running','needs_reconciliation') LIMIT 1",
+              [sessionId],
+            )
+          ).rowCount
+        )
+          throw new DomainError(
+            "CONFLICT",
+            "Conversation occupée ; occurrence en attente.",
+          );
+        if (
+          input.automationRunId &&
+          sessions.rows[0].workspace !== input.workspace
+        )
+          throw new DomainError(
+            "NOT_FOUND",
+            "Le dossier du fil a changé. Modifie la tâche.",
+          );
         if (sessions.rows[0].workspace !== input.workspace)
           throw new DomainError(
             "CONFLICT",
@@ -91,9 +144,10 @@ export class PostgresMissions {
         },
         db,
       );
+      if (input.scriptId) effectiveEngine = undefined;
       const id = randomUUID();
       await db.query(
-        "INSERT INTO nora_runtime.missions(id,session_id,workspace,prompt,policy,max_attempts,engine,display_prompt,persona) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        "INSERT INTO nora_runtime.missions(id,session_id,workspace,prompt,policy,max_attempts,engine,display_prompt,persona,automation_run_id,script_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
         [
           id,
           sessionId,
@@ -104,6 +158,8 @@ export class PostgresMissions {
           effectiveEngine ? JSON.stringify(effectiveEngine) : null,
           input.displayPrompt ?? null,
           persona ? JSON.stringify(persona) : null,
+          input.automationRunId ?? null,
+          input.scriptId ?? null,
         ],
       );
       await db.query(
@@ -111,13 +167,20 @@ export class PostgresMissions {
         [
           sessionId,
           input.displayPrompt ?? input.prompt,
-          effectiveEngine ? JSON.stringify(effectiveEngine) : null,
+          effectiveEngine && !input.automationRunId
+            ? JSON.stringify(effectiveEngine)
+            : null,
         ],
       );
       await db.query(
         "INSERT INTO nora_runtime.requests(key,fingerprint,mission_id) VALUES($1,$2,$3)",
         [key, fingerprint, id],
       );
+      if (input.automationRunId)
+        await db.query(
+          "UPDATE nora_runtime.automation_runs SET status='dispatched',mission_id=$2 WHERE id=$1",
+          [input.automationRunId, id],
+        );
       await event(db, id, "mission.created", {
         sessionId,
         workspace: input.workspace,

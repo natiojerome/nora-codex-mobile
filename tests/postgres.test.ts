@@ -1,3 +1,4 @@
+import { qualifyAutomations } from "./automations-postgres.js";
 import { qualifyRouting } from "./routing-postgres.js";
 import { qualifyDelegation } from "./delegation-postgres.js";
 import { PostgresConversationImports } from "../server/modules/storage/postgres/conversation-imports.js";
@@ -96,9 +97,22 @@ test(
         "013_dev_team.sql",
         "014_team_settings.sql",
         "015_routing_limits.sql",
+        "016_automations.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Automations: calendars, durable outbox, RLS, shared capacity, scripts without LLM and API budget",
+        async () => {
+          await reset();
+          try {
+            await qualifyAutomations(pool, admin, path.join(folder, "one"));
+          } finally {
+            await admin.query("TRUNCATE nora_runtime.automations CASCADE");
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Routing budgets: concurrent reservations, RLS, included subscription and provider cooldown",
         async () => {

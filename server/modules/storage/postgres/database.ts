@@ -23,6 +23,12 @@ export async function transaction<T>(
 }
 export function missionRow(row: Record<string, unknown>): Mission {
   return {
+    ...(row.automation_run_id
+      ? { automationRunId: String(row.automation_run_id) }
+      : {}),
+    ...(row.script_id
+      ? { scriptId: row.script_id as "workspace-summary" }
+      : {}),
     ...(row.persona
       ? { persona: row.persona as NonNullable<Mission["persona"]> }
       : {}),

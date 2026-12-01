@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "scriptOnly": true,
+  "checks": {
+    "clockIndependentFromBrowser": true,
+    "actualSharedQueueAndWorker": true,
+    "scriptWithoutModel": true,
+    "idempotentManualRun": true,
+    "scheduleNotMoved": true,
+    "noApiReservation": true,
+    "boundedDirectoryCounters": true,
+    "testThreadArchived": true,
+    "qaRevoked": true,
+    "syntheticTaskRemoved": true,
+    "deployedMcpReadWithRealSdk": true
+  },
+  "errors": []
+}

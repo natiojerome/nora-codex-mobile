@@ -38,7 +38,7 @@ export function openNavigation() {
     {
       label: "Pilotage et configuration",
       kind: "config",
-      ids: ["S037", "S055", "S061", "S079"],
+      ids: ["S154", "S037", "S055", "S061"],
     },
   ];
   dialog().innerHTML = `<header class="navigation-head"><div><h2 id="navigation-title">Explorer</h2></div><button class="iconbutton" data-action="menu-close" aria-label="Fermer le menu" autofocus>${icon("close", 20)}</button></header><div class="navigation-body"><nav class="menu-groups" aria-label="Menu principal">${groups

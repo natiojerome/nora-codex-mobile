@@ -20,7 +20,7 @@ export function desktopNavigation() {
   const groups = [
     ["Ton espace", ["S003", "S007", "S019"]],
     ["Avec Nora", ["S150", "S151", "S109"]],
-    ["Pilotage", ["S037", "S055", "S061"]],
+    ["Pilotage", ["S154", "S037", "S055", "S061"]],
   ] as const;
   const recent = conversations.items.slice(0, 4);
   return `<aside class="desktop-sidebar" aria-label="Navigation desktop"><header class="desktop-identity"><span class="user-initial">${esc(preferences().name.slice(0, 1))}</span><div><small>Ton espace</small><strong>${esc(preferences().name)}</strong></div></header><nav aria-label="Menu principal desktop">${groups

@@ -83,3 +83,17 @@ par cette API. Les prompts et réponses utiles font partie de l'état privé loc
 
 Ces réglages ne sont ni un plafond monétaire, ni un fallback payant automatique.
 Spec détaillée : specs/ROUTAGE-QUOTAS-BUDGETS.md.
+
+
+## Tâches récurrentes (API v1)
+Profil dérivé de X-Nora-Profile authentifié ; aucun compte dans les corps métier.
+GET /v1/automations ; GET /v1/automations/:id (définition/version et 50 occurrences).
+PUT /v1/automations/:id : expectedVersion + definition ; UUID de création stable.
+POST /v1/automations/:id/run : corps {}, Idempotency-Key UUID, horaire inchangé.
+POST /v1/automation-runs/:id/seen ou /v1/automations/:id/seen : résultat/tout lu.
+Passerelle privée /ui avec mêmes suffixes et scope de session contrôlé.
+
+Pause/reprise/archive/restauration via définition complète et CAS. Horaire et
+fuseau explicites, lecture seule et action agent fixe ou script catalogue.
+Les résultats rejoignent leur conversation ; annulation d'une mission dispatchée
+par POST /v1/missions/:id/cancel. Détail : specs/TACHES-RECURRENTES.md.

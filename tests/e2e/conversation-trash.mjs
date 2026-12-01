@@ -163,6 +163,7 @@ try {
     page.getByText("Brouillon non sauvegardé", { exact: true }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(origin + "/conversations/" + id);
   await page.goto(origin + "/conversations");
   await expect(page.locator(".conversation-entry")).toHaveCount(0);
   expect(missions).toHaveLength(0);

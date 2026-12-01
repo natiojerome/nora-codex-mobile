@@ -23,6 +23,14 @@ class CompatibilityTests(unittest.TestCase):
         for replies in [[""],["routing_limits","f"]]:
             with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_routing_compatibility("/absent-fixture-release")
 
+    def test_automation_rollback_and_active_clock(self):
+        with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="automations"),SimpleNamespace(stdout="t")]):
+            with self.assertRaises(SystemExit):module.require_automation_compatibility("/absent-fixture-release")
+        with patch.object(module.subprocess,"run",return_value=SimpleNamespace(returncode=0)):
+            with self.assertRaises(SystemExit):module.require_automation_clock_stopped()
+        with patch.object(module.subprocess,"run",return_value=SimpleNamespace(returncode=3)):
+            module.require_automation_clock_stopped()
+
     def test_existing_imports_block_older_code(self):
         with patch.object(module.subprocess, "run", side_effect=[SimpleNamespace(stdout="conversation_imports"), SimpleNamespace(stdout="t")]):
             with self.assertRaises(SystemExit):

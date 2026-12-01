@@ -12,6 +12,7 @@ import {
 export type Routing =
   { mode: "inherit" } | { mode: "free" } | { mode: "fixed"; engine: Selection };
 let dialog: {
+  fixedOnly: boolean;
   owner: string;
   location: string;
   provider: Selection["provider"];
@@ -43,10 +44,10 @@ export function renderTeamModel() {
   }
   showOverlay(
     "team-model",
-    "Modèle du spécialiste",
-    `<div class="model-filters"><button class="button soft" data-action="team-model-inherit">Hériter du fil</button><button class="button soft" data-action="team-model-free">Gratuit strict</button></div><p class="hint">Gratuit strict : choix OpenRouter avec tarif nul, outils et contexte suffisant. Aucun repli payant.</p><label class="field"><span>Fournisseur</span><select id="team-model-provider">${state.engine?.providers.map((p) => `<option value="${p.id}" ${p.id === d.provider ? "selected" : ""}>${esc(p.name)}${p.connected ? "" : " · non connecté"}</option>`).join("")}</select></label>${d.error ? `<p role="alert">${esc(d.error)}</p>` : ""}${d.busy ? '<p role="status">Chargement des modèles…</p>' : catalogControls() + `<p id="model-count">${d.models.length} modèles</p><div id="model-results" class="model-results">${modelRows(d.models, d.provider, d.selected?.id ?? "", "team-model-pick")}</div>`}${d.selected ? `<label class="field"><span>Raisonnement</span><select id="team-model-effort">${d.selected.efforts.length ? d.selected.efforts.map((v) => `<option value="${esc(v)}" ${v === d.effort ? "selected" : ""}>${esc(v)}</option>`).join("") : '<option value="">Automatique</option>'}</select></label>` : ""}`,
+    d.fixedOnly ? "Modèle de la tâche" : "Modèle du spécialiste",
+    `${d.fixedOnly ? "" : `<div class="model-filters"><button class="button soft" data-action="team-model-inherit">Hériter du fil</button><button class="button soft" data-action="team-model-free">Gratuit strict</button></div><p class="hint">Gratuit strict : choix OpenRouter avec tarif nul, outils et contexte suffisant. Aucun repli payant.</p>`}<label class="field"><span>Fournisseur</span><select id="team-model-provider">${state.engine?.providers.map((p) => `<option value="${p.id}" ${p.id === d.provider ? "selected" : ""}>${esc(p.name)}${p.connected ? "" : " · non connecté"}</option>`).join("")}</select></label>${d.error ? `<p role="alert">${esc(d.error)}</p>` : ""}${d.busy ? '<p role="status">Chargement des modèles…</p>' : catalogControls() + `<p id="model-count">${d.models.length} modèles</p><div id="model-results" class="model-results">${modelRows(d.models, d.provider, d.selected?.id ?? "", "team-model-pick")}</div>`}${d.selected ? `<label class="field"><span>Raisonnement</span><select id="team-model-effort">${d.selected.efforts.length ? d.selected.efforts.map((v) => `<option value="${esc(v)}" ${v === d.effort ? "selected" : ""}>${esc(v)}</option>`).join("") : '<option value="">Automatique</option>'}</select></label>` : ""}`,
     {
-      footer: `<button class="button soft" data-action="team-model-back">Retour au profil</button><button class="button primary" data-action="team-model-confirm" ${d.busy || !d.selected || d.selected.tools === false ? "disabled" : ""}>Choisir</button>`,
+      footer: `<button class="button soft" data-action="team-model-back">${d.fixedOnly ? "Retour à la tâche" : "Retour au profil"}</button><button class="button primary" data-action="team-model-confirm" ${d.busy || !d.selected || d.selected.tools === false ? "disabled" : ""}>Choisir</button>`,
     },
   );
 }
@@ -90,12 +91,14 @@ async function load() {
 export async function openTeamModel(
   current: Routing,
   done: (value: Routing | null) => void,
+  fixedOnly = false,
 ) {
   const initial =
     current.mode === "fixed"
       ? current.engine
       : (selection() ?? state.engine?.profile);
   dialog = {
+    fixedOnly,
     owner: state.account?.account?.id ?? "",
     location: location.pathname + location.search,
     provider: initial?.provider ?? "chatgpt",
@@ -146,8 +149,9 @@ export function teamModelAction(action: string, target: HTMLElement) {
     return;
   }
   let value: Routing | undefined;
-  if (action === "team-model-inherit") value = { mode: "inherit" };
-  if (action === "team-model-free") value = { mode: "free" };
+  if (!d.fixedOnly && action === "team-model-inherit")
+    value = { mode: "inherit" };
+  if (!d.fixedOnly && action === "team-model-free") value = { mode: "free" };
   if (
     action === "team-model-confirm" &&
     d.selected &&

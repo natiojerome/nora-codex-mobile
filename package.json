@@ -17,16 +17,19 @@
     "start:worker": "node dist/server/app/worker.js",
     "migrate": "node dist/server/app/migrate.js",
     "qualify:codex": "node dist/scripts/qualify-codex.js",
-    "build:modules": "tsc -b packages/admin-core mcps/firewall mcps/reverse-proxy",
+    "build:modules": "tsc -b packages/admin-core mcps/firewall mcps/reverse-proxy mcps/automations",
     "mcp:firewall": "npm run start --workspace @nora/firewall",
     "mcp:reverse-proxy": "npm run start --workspace @nora/reverse-proxy",
     "build:web": "npm run build --workspace @nora/web",
     "build:backend": "npm run build:modules && tsc && node scripts/copy-assets.mjs",
     "test:ui": "node scripts/test-ui.mjs",
-    "test:onboarding": "node tests/e2e/onboarding.mjs"
+    "test:onboarding": "node tests/e2e/onboarding.mjs",
+    "mcp:automations": "npm run start --workspace @nora/automations",
+    "start:automations": "node dist/server/app/automations.js"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
     "fastify": "5.12.8",
     "pg": "8.23.1",
     "yaml": "2.9.1",

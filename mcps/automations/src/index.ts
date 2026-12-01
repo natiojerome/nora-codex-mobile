@@ -1,0 +1,148 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
+export type Request = (
+  method: string,
+  path: string,
+  body?: unknown,
+  key?: string,
+) => Promise<unknown>;
+const id = z.uuid();
+const definition = z.strictObject({
+  name: z.string().min(1).max(120),
+  prompt: z.string().min(1).max(16000),
+  sessionId: id,
+  schedule: z.strictObject({
+    frequency: z.enum([
+      "half_hourly",
+      "hourly",
+      "daily",
+      "weekdays",
+      "weekly",
+      "monthly",
+    ]),
+    timezone: z.string().min(1).max(100),
+    time: z.string().optional(),
+    minute: z.number().int().min(0).max(59).optional(),
+    weekday: z.number().int().min(0).max(6).optional(),
+    dayOfMonth: z.number().int().min(1).max(28).optional(),
+  }),
+  action: z.discriminatedUnion("kind", [
+    z.strictObject({
+      kind: z.literal("script"),
+      scriptId: z.literal("workspace-summary"),
+    }),
+    z.strictObject({
+      kind: z.literal("agent"),
+      engine: z.strictObject({
+        provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
+        model: z.string().min(1).max(200),
+        effort: z.string().max(30).nullable(),
+      }),
+    }),
+  ]),
+  active: z.boolean(),
+  archived: z.boolean(),
+  notify: z.boolean(),
+});
+export function createServer(request: Request) {
+  const server = new McpServer({ name: "nora-automations", version: "0.1.0" });
+  const register = <T extends z.ZodRawShape>(
+    name: string,
+    description: string,
+    schema: z.ZodObject<T>,
+    readOnly: boolean,
+    work: (value: z.infer<typeof schema>) => Promise<unknown>,
+  ) => {
+    server.registerTool(
+      name,
+      {
+        description,
+        inputSchema: schema,
+        annotations: {
+          readOnlyHint: readOnly,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
+      },
+      async (input) => {
+        try {
+          return {
+            content: [
+              {
+                type: "text" as const,
+                text: JSON.stringify(await work(input)),
+              },
+            ],
+          };
+        } catch (e) {
+          const code =
+            e instanceof Error &&
+            /^(INVALID|CONFLICT|NOT_FOUND|UNAVAILABLE|UNAUTHENTICATED)$/.test(
+              e.message,
+            )
+              ? e.message
+              : "UNAVAILABLE";
+          return {
+            isError: true,
+            content: [
+              {
+                type: "text" as const,
+                text: JSON.stringify({ error: { code } }),
+              },
+            ],
+          };
+        }
+      },
+    );
+  };
+  register(
+    "automation_list",
+    "List this account's scheduled tasks, next date and unread results.",
+    z.strictObject({}),
+    true,
+    () => request("GET", "/v1/automations"),
+  );
+  register(
+    "automation_get",
+    "Read task definition/version and its last 50 actual occurrences.",
+    z.strictObject({ id }),
+    true,
+    (v) => request("GET", "/v1/automations/" + v.id),
+  );
+  register(
+    "schedule_create",
+    "Create a recurring readonly task with an explicit timezone/calendar and existing conversation. UUID is the stable operation ID; read it after an uncertain reply. Never invent hours or enable a routine without the user's request.",
+    z.strictObject({ id, definition }),
+    false,
+    (v) =>
+      request("PUT", "/v1/automations/" + v.id, {
+        expectedVersion: 0,
+        definition: v.definition,
+      }),
+  );
+  register(
+    "automation_update",
+    "Update, pause, resume or archive a task using its last read version. Full definition required; pausing does not cancel an already dispatched run.",
+    z.strictObject({
+      id,
+      expectedVersion: z.number().int().positive(),
+      definition,
+    }),
+    false,
+    (v) =>
+      request("PUT", "/v1/automations/" + v.id, {
+        expectedVersion: v.expectedVersion,
+        definition: v.definition,
+      }),
+  );
+  register(
+    "automation_run",
+    "Request one run without changing the schedule. Reuse operationId on uncertain response. Existing capacity/budgets apply.",
+    z.strictObject({ id, operationId: id }),
+    false,
+    (v) =>
+      request("POST", "/v1/automations/" + v.id + "/run", {}, v.operationId),
+  );
+  return server;
+}

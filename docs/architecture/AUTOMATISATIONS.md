@@ -1,6 +1,8 @@
 # Automatisations : horaires et événements
 
-Statut : conception retenue, moteur et MCP non implémentés dans ce lot.
+Statut : première tranche horaire implémentée ; service autonome, MCP stdio et UI.
+Contrat et limites : [Tâches récurrentes](../specs/TACHES-RECURRENTES.md).
+Les événements/webhooks et compositions avancées ci-dessous restent une cible.
 
 Un service d’automatisation indépendant de Nora/harness et des LLM, supervisé par
 systemd, stocke les définitions et les échéances. Un MCP séparé `nora-automations`
@@ -56,3 +58,13 @@ les paramètres. Ne pas promettre la fiabilité d’un modèle avant évaluation
 Les définitions seront versionnées et exportables ; les secrets restent des
 références vers un coffre ou des fichiers privés. Les événements sensibles,
 corps de webhooks et journaux auront une politique de rétention explicite.
+
+
+## Première tranche effective
+server/app/automations.ts est l'horloge supervisée par nora-automations.service ;
+le backend reste dans server/ pendant la transition monorepo. mcps/automations
+est un workspace distinct. Occurrences vers la file existante ; script livré
+workspace-summary sans LLM, agents readonly avec modèle figé. Pas de scripts
+utilisateur, de push ou d'événements dans ce lot. Historique et notifications
+locales accessibles depuis /taches. Les références locales nécessitent une
+adaptation pour un autre harness.

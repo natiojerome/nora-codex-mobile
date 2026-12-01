@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Additive runtime migration and API release with private backup and code rollback."""
 from runtime_dependencies import runtime_dependencies
-from compatibility import require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
+from compatibility import require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
 from private_state import private_directory
 from pathlib import Path
 from datetime import datetime, timezone
@@ -9,6 +9,7 @@ import fcntl,gzip,json,os,shutil,subprocess,time,urllib.request,uuid,pwd
 
 def main():
  if os.geteuid()!=0:raise SystemExit("Root required")
+ require_automation_clock_stopped()
  root=Path(__file__).resolve().parents[2]
  if not (root/"dist/server/app/api.js").is_file():raise SystemExit("Build backend first")
  dependencies=runtime_dependencies(root)
@@ -60,7 +61,7 @@ def main():
    print(json.dumps({"release":str(release),"previous":previous,"backup":str(archive),"migration":"additive"}))
   except Exception:
    if stopped:
-    require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
+    require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
     profiles=Path("/var/lib/nora/web/account/profiles")
     if profiles.exists() and any(profiles.iterdir()) and not (Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
      run("systemctl","stop","nora-api")

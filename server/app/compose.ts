@@ -1,3 +1,6 @@
+import { automationTools } from "../application/automation-tools.js";
+import { PostgresAutomations } from "../modules/storage/postgres/automations.js";
+import { executeAutomationScript } from "../modules/automation-scripts/workspace-summary.js";
 import { routingResolver } from "../modules/storage/postgres/routing-resolver.js";
 import { PostgresRoutingLimits } from "../modules/storage/postgres/routing-limits.js";
 import { LocalEngineSetup } from "../modules/engine-setup/client.js";
@@ -110,6 +113,7 @@ export function composeData(config: Config) {
     profiles,
     imports: new PostgresConversationImports(pool),
     team: new PostgresDevTeam(pool),
+    automations: new PostgresAutomations(pool),
     routingLimits: new PostgresRoutingLimits(pool, config.NORA_MAX_ATTEMPTS),
     delegation: new PostgresDelegation(pool),
     preferences: new PostgresProfilePreferences(pool),
@@ -244,13 +248,17 @@ export async function composeWorker(config: Config) {
           }
         : config;
 
+      const scriptHistory = await data.pool.query(
+        "SELECT 1 FROM nora_runtime.missions WHERE session_id=$1 AND script_id IS NOT NULL AND status='succeeded' AND result IS NOT NULL AND created_at<=$2 LIMIT 1",
+        [mission.sessionId, mission.createdAt],
+      );
       const options = {
         ...(await engineOptions(
           selectedConfig,
           mission.engine,
           mission.persona?.instructions,
         )),
-        restoreInitialHistory: !!imported,
+        restoreInitialHistory: !!imported || !!scriptHistory.rowCount,
         recoverHistory: async () => {
           const page = await data.store.list(undefined, 100, mission.sessionId);
           const previous = page.items
@@ -296,6 +304,7 @@ export async function composeWorker(config: Config) {
         (service) => credentials.get(service) ?? null,
       );
       const tools = [
+        ...(accountId ? automationTools(data.automations, accountId) : []),
         ...(credentials.has("projects") ? projectReadTools(remoteData) : []),
         ...(credentials.has("memory") ? memoryReadTools(remoteData) : []),
       ];
@@ -322,6 +331,7 @@ export async function composeWorker(config: Config) {
     {
       capabilities: engine.capabilities,
       execute: async (input) => {
+        if (input.mission.scriptId) return executeAutomationScript(input);
         try {
           const result = await engine.execute(input);
           await data.routingLimits

@@ -171,3 +171,11 @@ Hetzner propre à ce projet. Voir [le cadrage de cette machine](../../infra/dev/
 Le serveur dédié nora-dev est provisionné et accessible ; Nora est publiée sur
 https://dev.natio.re/. Développement/tests sur ce serveur, miroir local pour le push.
 Aucune migration de services existants n’est implicite.
+
+
+## Tranche horaire du 1 décembre 2026
+MCP effectif supplémentaire : mcps/automations, exports et dépendances propres.
+L'horloge autonome est server/app/automations.ts pendant la transition ; domaine
+calendaire pur server/core/schedule.ts, outbox/application et stockage PostgreSQL
+séparés. Exécuteur déterministe fermé dans server/modules/automation-scripts.
+Aucun déplacement du backend vers services/ ni dossier futur vide créé.

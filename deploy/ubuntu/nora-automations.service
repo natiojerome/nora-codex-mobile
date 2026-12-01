@@ -1,0 +1,27 @@
+[Unit]
+Description=Nora recurring task clock
+After=network-online.target docker.service nora-api.service
+Wants=network-online.target
+[Service]
+Type=simple
+User=nora-api
+WorkingDirectory=/opt/nora/worker-current
+EnvironmentFile=/etc/nora/api.env
+ExecStart=/usr/local/bin/node /opt/nora/worker-current/dist/server/app/automations.js
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectProc=invisible
+ReadWritePaths=/tmp
+MemoryMax=128M
+MemorySwapMax=128M
+TasksMax=32
+CapabilityBoundingSet=
+[Install]
+WantedBy=multi-user.target

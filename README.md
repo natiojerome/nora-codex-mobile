@@ -84,7 +84,7 @@ conservées et les scripts ne sont pas exécutés. L’utilisation effective par
 - Reprises bornées en lecture seule ; écriture d'issue incertaine soumise à réconciliation explicite.
 - Adaptateur Codex app-server 0.167.0 : exécution, reprise native d'un fil, interruption et refus des validations non prises en charge.
 - Installation native Ubuntu : API/worker/passerelle sous systemd, PostgreSQL Docker, Caddy et UFW.
-- Interface Onde : 37 routes produit, conversations, projets, équipe et réglages en overlays.
+- Interface Onde : 38 routes produit, conversations, projets, équipe et réglages en overlays.
 - Code TypeScript strict, frontières de dépendances contrôlées et tests reproductibles.
 
 Les services de données restent séparés dans nora-mcps. Conversations sauvegardées
@@ -93,7 +93,7 @@ explicite ; le Coffre reste hors contexte modèle. Dictée native ChatGPT, équi
 de sept spécialistes et délégation durable sont raccordées au harness. Modèle
 hérité, fixe ou gratuit strict par spécialiste, quotas source et limites de
 départs de runs API par profil : [contrat](docs/specs/ROUTAGE-QUOTAS-BUDGETS.md).
-Pas de plafond monétaire garanti, de fallback payant automatique, de routines,
+Pas de plafond monétaire garanti, de fallback payant automatique,
 de workflows événementiels, de voix continue ni de notifications push à ce stade.
 Les sous-agents natifs Codex restent désactivés ; Nora orchestre les sous-runs.
 
@@ -170,3 +170,15 @@ sont régénérables et exclus de Git ; les sources des visuels et les PDF reste
 [Prompts](https://dev.natio.re/prompts) · [Fournisseurs](https://dev.natio.re/reglages/fournisseurs).
 URLs lisibles, anciens favoris compatibles ; sidebar et contexte adaptés au desktop.
 Contrat : [URLs et desktop](docs/specs/URLS-ET-DESKTOP.md).
+
+
+## Tâches récurrentes
+Menu Tâches : créer/modifier en overlay, horaires et fuseaux explicites, pause,
+reprise, exécution immédiate, archive et historique. Conversation choisie, modèle
+fixe pour une demande à Nora ou script livré de résumé du dossier sans LLM.
+Lecture seule dans cette tranche ; calendrier sans chevauchement ni rafale après
+panne, limites de file/API conservées. Résultats non lus signalés localement ;
+pas de push ou de shell utilisateur. Horloge indépendante :
+npm run start:automations, unité nora-automations.service.
+[MCP réutilisable](mcps/automations/README.md) ·
+[Spec](docs/specs/TACHES-RECURRENTES.md).

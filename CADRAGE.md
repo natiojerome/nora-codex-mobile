@@ -1,11 +1,12 @@
 # Nora — cadrage fonctionnel
 
-État courant (1 décembre 2026) : Onde publié, 37 routes produit, comptes/profils
+État courant (1 décembre 2026) : Onde publié, 38 routes produit, comptes/profils
 isolés, fournisseurs, conversations et sauvegarde MCP, file, projets, dictée native,
 skills, personnalités, mémoire et préférences serveur raccordés.
 Le [bilan actuel](docs/BILAN-2026-12-01.md) distingue les fonctions livrées de leurs
 limites. La délégation durable et le routage par spécialiste sont raccordés ;
-les automatisations, la voix continue et la parité complète Codex restent à livrer.
+les tâches horaires readonly sont raccordées. Événements/webhooks, voix continue
+et parité complète Codex restent à livrer.
 Les états datés des anciennes maquettes sont historiques.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 
@@ -601,3 +602,14 @@ par profil en départs de runs API/jour UTC, réservations transactionnelles,
 tentatives lecture seule bornées et pauses fournisseur sur erreurs structurées.
 Ce compteur ne garantit pas un budget monétaire. Spec :
 docs/specs/ROUTAGE-QUOTAS-BUDGETS.md. Les routines et événements restent futurs.
+
+
+## 1 décembre 2026 — tâches horaires
+Horloge autonome, MCP stdio dédié, définitions/occurrences isolées par compte,
+calendriers et fuseaux explicites. Rattrapage borné, aucune rafale/chevauchement,
+outbox vers la file existante. Agent avec modèle propre sans modifier celui du
+fil, ou résumé déterministe du dossier sans LLM. Pause, reprise, exécution
+immédiate, archive et historique en overlay ; résultats non lus dans Nora.
+Aucune routine utilisateur activée par l'installation. Lecture seule et un seul
+script livré, sans shell libre, push ou événements à ce stade. Contrat :
+docs/specs/TACHES-RECURRENTES.md.

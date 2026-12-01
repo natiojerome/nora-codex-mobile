@@ -1257,3 +1257,52 @@ erreur/écriture et session QA révoquée. Les 10 conversations et 44 messages
 existants restent identiques aux copies MCP ; quatre anciens fils vides toujours
 archivés. Captures synthétiques nouvelles dans qualification/ui/routing ; rapports
 assainis dans qualification/routing/https-ui.json et conversation-sync.json.
+
+
+## 1 décembre 2026 — tâches récurrentes horaires
+86 tests backend passés, 29 PostgreSQL sur base temporaire, 21 suites UI sans
+modèle. Types/486 frontières, formatage, build, 6 tests de rollback, 4 de provision
+privée, 4 de bundle, unités systemd et catalogue portable contrôlés.
+MCP testé avec un vrai client SDK/stdio : profil fixé, schémas stricts, clés stables,
+erreurs expurgées. Calendrier : gap/fold DST, décalage fractionnaire, jours ouvrés,
+cas mensuel sautant le mois du gap. File/outbox : deux horloges, reçus, reprise,
+rattrapage, non-chevauchement, rotation de lots et fil occupé. Modèle du fil
+préservé ; déplacement de dossier bloqué, pause/archive après suppression autorisées.
+Script sur vraie fixture fichier/dossier/lien : compteurs, non-lecture des contenus,
+annulation et zéro moteur/quota API. Reprise de contexte préparée après résultat.
+
+UI : création/pause/run/archive et historique, choix explicite du modèle, brouillon
+en conflit, réponse perdue réconciliée en lecture, quatre formats et menu mobile
+sans scroll ajouté. Corbeille : attente du retour de navigation après Escape
+avant de charger la bibliothèque, pour éviter deux navigations concurrentes.
+Les essais agent sont synthétiques ; aucune génération LLM réelle dans ce lot.
+Script unique readonly, pas de shell utilisateur, d'écriture automatique, de push
+ou de webhook/événement. Historique UI borné à50, conservation SQL sans purge.
+
+Spec : specs/TACHES-RECURRENTES.md ; auto-revue :
+reviews/2026-12-01-taches-recurrentes.md. Preuves qualification/automations et
+qualification/ui/automations.
+
+
+Contrôle déployé : API/broker/worker/gateway/assets et horloge actifs après
+sauvegardes privées état/base et migration016. Le premier essai réel a révélé le
+contrôle strict du propriétaire des préférences ; unité corrigée pour nora-api,
+api.env et aucune capacité Unix. Les deux fixtures bloquées ont été retirées.
+Essai suivant réussi : script réellement envoyé par l'horloge à la file/worker,
+résultat lisible, aucun appel moteur ni réservation API, clé manuelle idempotente
+et horaire inchangé. Fil QA archivé et tâche synthétique retirée, session révoquée.
+Le MCP installé a également répondu avec un vrai client SDK, profil fixe.
+Aucune routine utilisateur activée.
+
+L'audit réel a aussi révélé la route /taches manquante dans le matcher Caddy :
+ajout ciblé avec sauvegarde privée, validation et rechargement. Un quatrième test
+de bundle contrôle maintenant la couverture de toutes les routes UI par le proxy.
+Les autres réglages du site restent préservés.
+
+
+Audit HTTPS final : 38 routes ×4 formats, conversation sur5 largeurs, zéro
+erreur/écriture et session QA révoquée. Les10 conversations/44 messages existants
+restent identiques aux copies MCP. Quatre anciennes copies vides toujours
+archivées. Captures synthétiques nouvelles dans qualification/ui/automations ;
+rapports assainis dans qualification/automations. Aucun secret brut ni nouvelle
+routine utilisateur conservés par la qualification.

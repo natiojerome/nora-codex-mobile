@@ -39,3 +39,16 @@ def require_routing_compatibility(previous: str | None) -> None:
         return
     if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.routing_limits) OR EXISTS(SELECT 1 FROM nora_runtime.dev_team_settings t CROSS JOIN LATERAL jsonb_each(t.overrides) a WHERE a.value->'routing'->>'mode' IN ('fixed','free'))") != "f":
         raise SystemExit("Rollback blocked: previous release cannot enforce model routing and API limits")
+
+
+def require_automation_clock_stopped() -> None:
+    result=subprocess.run(["systemctl","is-active","--quiet","nora-automations"],check=False,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    if result.returncode==0:raise SystemExit("Stop nora-automations before changing execution services")
+
+def require_automation_compatibility(previous: str | None) -> None:
+    if previous and (Path(previous)/"dist/server/modules/storage/postgres/automations.js").is_file():return
+    def query(sql: str) -> str:
+        return subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc",sql],check=True,capture_output=True,text=True).stdout.strip()
+    if not query("SELECT to_regclass('nora_runtime.automations')"):return
+    if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.automations) OR EXISTS(SELECT 1 FROM nora_runtime.missions WHERE script_id IS NOT NULL)")!="f":
+        raise SystemExit("Rollback blocked: previous release cannot preserve recurring tasks or deterministic scripts")

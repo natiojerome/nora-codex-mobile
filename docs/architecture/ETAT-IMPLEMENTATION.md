@@ -61,3 +61,12 @@ les tarifs gratuits ; la file réserve un départ API atomiquement et applique l
 pauses. Quotas App Server réels et usage du dernier contexte, overlay et choix du
 modèle/niveau par spécialiste. Aucun plafond monétaire, fallback payant, DAG ou
 automatisation ajoutés. Voir specs/ROUTAGE-QUOTAS-BUDGETS.md.
+
+
+## Tâches récurrentes, tranche du 1 décembre
+Horloge indépendante server/app/automations.ts, core/schedule.ts sans SDK,
+application/automation-cycle.ts et port Automations, dépôt PostgreSQL et migration
+016 sous RLS. Script borné dans modules/automation-scripts, bypass du moteur et
+des réservations API ; missions agent readonly ordinaires avec snapshot. MCP
+mcps/automations autonome et routes privées /ui/automations, page Onde /taches.
+Les scripts utilisateur/événements et mutations automatiques restent futurs.

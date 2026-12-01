@@ -1,4 +1,12 @@
 import {
+  prepareAutomations,
+  renderAutomations,
+  automationAction,
+  automationInput,
+  closeAutomations,
+  resetAutomations,
+} from "./automations.js";
+import {
   usageAction,
   renderUsage,
   refreshTelemetry,
@@ -281,6 +289,7 @@ export function render() {
   renderPageOverlay();
   renderResume();
   renderDevTeam();
+  renderAutomations();
   renderTeamModel();
   renderUsage();
   renderDelegation();
@@ -309,6 +318,10 @@ document.addEventListener("click", (event) => {
   const name = target.dataset.action!;
   if (name.startsWith("usage-")) {
     void usageAction(name, render).catch(error);
+    return;
+  }
+  if (name.startsWith("automation-")) {
+    void automationAction(name, target, render).catch(error);
     return;
   }
   if (name.startsWith("team-model-")) {
@@ -439,6 +452,7 @@ document.addEventListener("click", (event) => {
     closeConnections();
     closeResume();
     closeDevTeam();
+    closeAutomations();
     closeTeamModel();
     closeUsage();
     closeDelegation();
@@ -496,6 +510,10 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
+  if (form.id === "automation-form") {
+    void automationAction("automation-save", form, render).catch(error);
+    return;
+  }
   if (form.id === "conversation-delete-form") {
     void submitConversationTrash(render).catch(error);
     return;
@@ -667,6 +685,7 @@ async function navigate() {
   )
     await prepareEngineRoute(r.id);
   await prepareDataRoute(r, render);
+  if (r.id === "S154" && state.authenticated) await prepareAutomations(render);
   if (r.id === "S150" && state.authenticated) await prepareDevTeam(render);
   if (ticket !== navigationGeneration) return;
   if (r.id === "S113") state.promptTab = "active";
@@ -833,6 +852,13 @@ document.addEventListener(
   true,
 );
 document.addEventListener("change", (event) => {
+  if (
+    event.target instanceof HTMLElement &&
+    event.target.closest("#automation-form")
+  ) {
+    automationInput(event.target);
+    return;
+  }
   if (event.target instanceof HTMLElement)
     void teamModelChange(event.target).catch(error);
   const memoryTarget = event.target;
@@ -888,6 +914,15 @@ setInterval(() => {
   void pollEngine(render);
   void pollConversationSync(render);
 }, 2000);
+setInterval(() => {
+  if (
+    state.authenticated &&
+    !document.hidden &&
+    route().id === "S154" &&
+    !document.querySelector("dialog[open]")
+  )
+    void prepareAutomations(render, true);
+}, 15000);
 initNavigation();
 initViewport();
 initRouter(() => {
@@ -968,6 +1003,7 @@ document.addEventListener("nora-auth-expired", () => {
   closeConnections();
   closeResume();
   resetDevTeam();
+  resetAutomations();
   closeTeamModel();
   resetUsage();
   closeDelegation();
@@ -992,6 +1028,7 @@ document.querySelector("#settings")?.addEventListener("cancel", () => {
   closeConnections();
   closeResume();
   closeDevTeam();
+  closeAutomations();
   closeTeamModel();
   closeUsage();
   closeDelegation();

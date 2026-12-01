@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "backend": {
+    "passed": 86,
+    "separatePgGroup": true
+  },
+  "postgres": {
+    "passed": 29,
+    "temporaryDatabase": true
+  },
+  "ui": {
+    "passedSuites": 21,
+    "modelCalls": 0
+  },
+  "native": {
+    "passed": true,
+    "modelCalls": 0,
+    "isolatedFixtures": true,
+    "checks": {
+      "distinctUidAndHome": true,
+      "providersStartDisconnected": true,
+      "skillInstallationPrivate": true,
+      "foreignWorkspaceRefused": true,
+      "nativeCommandPositiveControl": true,
+      "nativeOwnWorkspaceWriteAllowed": true,
+      "nativeForeignHomeReadDenied": true,
+      "supplementaryGroupsCleared": true,
+      "voiceRequiresOwnLogin": true
+    }
+  },
+  "checks": {
+    "typesAndBoundaries": 486,
+    "format": true,
+    "build": true,
+    "mcpRealStdioAndStrictScope": true,
+    "calendarDstGapFoldAndMonthlyGap": true,
+    "fairOutboxBatches": true,
+    "profileAndConversationModelPreserved": true,
+    "rollbackCompatibilityTests": 6,
+    "privateStateTests": 4,
+    "bundleTests": 4,
+    "systemdTemplates": true,
+    "proxyRouteCoverage": true
+  }
+}
