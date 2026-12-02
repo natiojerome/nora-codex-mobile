@@ -26,7 +26,7 @@ export function eventRuleTools(
       source: {
         type: "object",
         properties: {
-          kind: { enum: ["conversation", "task"] },
+          kind: { enum: ["conversation", "task", "webhook"] },
           id: { type: "string", format: "uuid" },
         },
         required: ["kind", "id"],

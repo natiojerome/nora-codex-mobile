@@ -1,8 +1,8 @@
 # nora-automations
 
-MCP local stdio, indépendant du client LLM. Huit outils : automation_list,
+MCP local stdio, indépendant du client LLM. Dix outils : automation_list,
 automation_get, schedule_create, automation_update, automation_run,
-event_rule_list, event_rule_get, event_rule_put. L'horloge
+event_rule_list, event_rule_get, event_rule_put, webhook_list, webhook_get. L'horloge
 indépendante est nora-automations.service ; le MCP ne doit pas rester ouvert pour
 que les échéances fonctionnent.
 
@@ -54,8 +54,14 @@ Développement : npm run build:modules ; npm run mcp:automations.
 
 Événements internes : schedule peut être null (aucun minuteur). event_rule_put
 prend un ID stable, expectedVersion et la définition complète : name,
-source={kind:conversation|task,id}, status=succeeded|failed|cancelled,
+source={kind:conversation|task|webhook,id}, status=succeeded|failed|cancelled,
 targetTaskId, cooldownSeconds (60–86400), active, archived. Lire avant modifier.
 Les sources et cibles appartiennent au profil fixé. Aucune émission/relecture
 arbitraire d’événement ; règles futures seulement et refus visibles via get.
 [Contrat événementiel](../../docs/specs/EVENEMENTS-INTERNES.md).
+
+Sources webhook : webhook_list/get retournent uniquement les métadonnées et les
+50 dernières réceptions. Aucune clé de signature ou payload, aucune émission
+publique via MCP. Les règles webhook utilisent status=succeeded (événement reçu).
+Créer/configurer/générer la clé depuis l’onglet Webhooks de /taches, puis activer
+explicitement source et règle. [Contrat](../../docs/specs/WEBHOOKS-ENTRANTS.md).

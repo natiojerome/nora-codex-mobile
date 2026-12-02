@@ -6,6 +6,9 @@ export const esc = (value: unknown) =>
     .replaceAll('"', "&quot;");
 export { icon } from "./design-kit.js";
 export const statuses: Record<string, string> = {
+  pending: "En attente",
+  skipped: "Ignorée",
+  blocked: "Bloquée",
   queued: "En attente",
   running: "En cours",
   succeeded: "Terminée",

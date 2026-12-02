@@ -71,6 +71,24 @@ export class PostgresMissions {
               [r.event_rule_id],
             )
           ).rows[0];
+          if (rule?.definition.source.kind === "webhook") {
+            const source = (
+              await db.query(
+                "SELECT s.version,s.definition,e.webhook_version FROM nora_runtime.webhook_sources s JOIN nora_runtime.domain_events e ON e.webhook_source_id=s.id WHERE e.id=$1",
+                [r.source_event_id],
+              )
+            ).rows[0];
+            if (
+              !source ||
+              source.version !== source.webhook_version ||
+              !source.definition.active ||
+              source.definition.archived
+            )
+              throw new DomainError(
+                "NOT_FOUND",
+                "Source désactivée ou remplacée.",
+              );
+          }
           if (
             !rule ||
             rule.version !== r.event_rule_version ||

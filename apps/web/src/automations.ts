@@ -1,4 +1,10 @@
-import { rulesMode, eventTabs, eventRulesContent } from "./event-rules.js";
+import { webhooksContent } from "./webhooks.js";
+import {
+  hooksMode,
+  rulesMode,
+  eventTabs,
+  eventRulesContent,
+} from "./event-rules.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
 import { href } from "./router.js";
@@ -184,6 +190,11 @@ export async function prepareAutomations(render: () => void, force = false) {
 }
 export function automationsPage(meta: Screen) {
   if (!state.authenticated) return access();
+  if (hooksMode())
+    return frame(meta, webhooksContent(), {
+      title: "Tâches",
+      subtitle: "Automatisations",
+    });
   if (rulesMode())
     return frame(meta, eventRulesContent(), {
       title: "Tâches",

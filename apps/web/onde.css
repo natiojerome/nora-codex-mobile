@@ -2839,3 +2839,27 @@ svg {
 [data-screen="S154"] .content {
   padding-bottom: 88px;
 }
+
+/* Automation overlay state badges. */
+#settings .chiprow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#settings .chiprow .chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+#settings .webhook-receipt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

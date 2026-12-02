@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "scriptOnly": true,
+  "checks": {
+    "actualHttpsSignedRawIngress": true,
+    "invalidSignatureRejected": true,
+    "concurrentDuplicateOneEvent": true,
+    "actualClockQueueAndScript": true,
+    "keyOperationIdempotent": true,
+    "rotationRevokesOldKeyAndPauses": true,
+    "noPayloadOrSigningKeyInHistory": true,
+    "privateApiNotExposed": true,
+    "noLlmOrApiFallback": true,
+    "testThreadsArchived": true,
+    "qaRevoked": true,
+    "syntheticRulesRemoved": true,
+    "syntheticTasksRemoved": true,
+    "syntheticSourcesRemoved": true,
+    "noApiReservation": true,
+    "deployedMcpWebhooksReadable": true
+  },
+  "errors": []
+}

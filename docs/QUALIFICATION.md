@@ -1346,3 +1346,53 @@ images/polices identiques à la release, /taches accessible directement. Zéro
 erreur/écriture et session QA révoquée. Les10 conversations/44 messages existants
 restent identiques aux copies MCP. Rapports assainis dans qualification/events ;
 les captures de règles sont synthétiques, les anciennes preuves sont conservées.
+
+
+## 2 décembre 2026 — webhooks entrants
+92 tests backend passés (groupe PG séparé),31 PostgreSQL temporaires,23 suites UI.
+Contrats : specs/WEBHOOKS-ENTRANTS.md ; auto-revue explicite :
+reviews/2026-12-02-webhooks.md. Aucun modèle réel appelé pour cette tranche.
+
+Signatures : octets exacts, identité/temps Standard, secret distinct par source
+et génération, rejet SHA1 GitHub ; empreinte GitHub stable malgré un delivery ID
+modifié. Filtrage strict du payload Standard et absence de corps dans les métadonnées.
+MCP réel SDK/stdio :10 outils, lecture sources sans outil de clé.
+PG/HTTP : réception publique signée sans Bearer, anciennes routes privées protégées,
+profils reçus refusés, taille413, concurrence/doublon avec même événement, conflit
+d’identité, rotation idempotente et pause, invalidation pending, source/cible/versions,
+RLS, minute/jour bornés et script fermé via la file sans LLM.
+
+UI : création après réponse perdue sans doublon, génération après réponse perdue
+avec même opération, activation explicite, secret masqué sans localStorage,
+CAS/brouillon/relecture, profil étranger, historique et indisponibilité sans faux vide.
+Petites largeurs320/390 et tablette/desktop768/1440 ; règle de source webhook nommée,
+statut Reçue, badges séparés, détails longs sans débordement. Régression23 suites
+puis passages ciblés Webhooks/Règles/Tâches après correction d’espacement.
+
+Types et532 frontières, formatage/build,8 tests de compatibilité,5 tests de
+provision privée et unités systemd contrôlés. Le maître local est créé une seule
+fois ; droits/propriétaire/symlink/contenu corrompu sont refusés. Migration018
+additive et garde de rollback. Pas de purge SQL, historique50,20 sources/profil ;
+GitHub sans horodatage signé, deux corps identiques dédupliqués par source.
+
+
+Déploiement après sauvegardes privées état/base et maître de signature. Migration018,
+services actifs et matcher Caddy /hooks/* ajouté par mise à jour ciblée avec
+sauvegarde/validation/reload. API privée non exposée. Clé maître0600/répertoire0700
+nora-api, copie privée identique, nora-web et nora-engine ne peuvent pas la lire.
+Maître préservé lors de la mise à jour suivante. L’horloge garde nora-api sans
+capacité Unix et ne nécessite aucun chat ouvert.
+
+Qualification réelle : POST HTTPS signé, signature invalide401, deux livraisons
+concurrentes → un événement, règle → horloge → file → script réussi, zéro moteur
+ou réservation API. Opération de clé idempotente, rotation révoquant l’ancien
+secret et mettant la source en pause ; historique sans payload/clé, MCP installé
+lisible via SDK. Fixtures retirées et fil QA archivé ; cookie QA révoqué. Aucun
+webhook fournisseur ou règle utilisateur créé automatiquement.
+
+Audit HTTPS38 routes×4 formats, conversation sur5 largeurs,62 assets JS/CSS/images/
+polices identiques à la release, dépassement32KiB refusé413 en HTTPS. Les10
+conversations/44 messages restent identiques aux copies MCP. Rapports expurgés
+dans qualification/webhooks ; captures synthétiques dans qualification/ui/webhooks.
+GitHub protocole testé avec des livraisons signées synthétiques, sans abonnement
+créé dans un vrai dépôt GitHub. La qualification live utilise Standard Webhooks.

@@ -100,7 +100,7 @@ const client=new Client({name:'operator-events-qualification',version:'1'},{capa
 try{
  await client.connect(new StdioClientTransport({command:'/usr/local/bin/node',args:['/opt/nora/mcps/automations/current/dist/main.js'],env:{NORA_AUTOMATIONS_PROFILE:process.env.NORA_QA_PROFILE,NORA_API_TOKEN_FILE:'/etc/nora/web-api-token',NORA_AUTOMATIONS_API:'http://127.0.0.1:8787'},stderr:'pipe'}));
  const tools=await client.listTools(),value=await client.callTool({name:'event_rule_list',arguments:{}});
- if(tools.tools.length!==8||value.isError)throw Error();console.log(JSON.stringify({passed:true}));
+ if(tools.tools.length!==10||value.isError)throw Error();console.log(JSON.stringify({passed:true}));
 }finally{await client.close();}
 '''
 mcp=subprocess.run(["node","--input-type=module"],input=mcp_source,text=True,capture_output=True,cwd=root,env={**os.environ,"NORA_QA_PROFILE":owner},timeout=30)

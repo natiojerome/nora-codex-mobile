@@ -94,7 +94,7 @@ de sept spécialistes et délégation durable sont raccordées au harness. Modè
 hérité, fixe ou gratuit strict par spécialiste, quotas source et limites de
 départs de runs API par profil : [contrat](docs/specs/ROUTAGE-QUOTAS-BUDGETS.md).
 Pas de plafond monétaire garanti, de fallback payant automatique,
-de webhooks externes, de voix continue ni de notifications push à ce stade.
+de voix continue ni de notifications push à ce stade.
 Les règles événementielles internes sont raccordées aux tâches existantes.
 Les sous-agents natifs Codex restent désactivés ; Nora orchestre les sous-runs.
 
@@ -188,4 +188,11 @@ npm run start:automations, unité nora-automations.service.
 Tranche événements internes : règles par profil dans Tâches → Règles et MCP,
 fin logique de mission/conversation ou tâche vers tâche existante, tâches sans
 minuteur, historique des refus et limites de causalité. Voir
-[le contrat événementiel](docs/specs/EVENEMENTS-INTERNES.md). Webhooks externes et workflows libres restent futurs.
+[le contrat événementiel](docs/specs/EVENEMENTS-INTERNES.md). Workflows libres et nouveaux protocoles restent futurs.
+
+
+2 décembre — Webhooks Standard/GitHub entrants : sources par profil, clés humaines
+privées, signatures, déduplication et réception bornée vers règles/file existantes.
+UI /taches onglet Webhooks, MCP lecture sans secrets. Métadonnées type/ID seulement ;
+aucun corps transmis au modèle, pas d’abonnement externe créé automatiquement.
+Voir docs/specs/WEBHOOKS-ENTRANTS.md.

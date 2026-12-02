@@ -1,3 +1,5 @@
+import { webhookReadTools } from "../application/webhook-tools.js";
+import { PostgresWebhooks } from "../modules/storage/postgres/webhooks.js";
 import { eventRuleTools } from "../application/event-rule-tools.js";
 import { PostgresEventRules } from "../modules/storage/postgres/event-rules.js";
 import { automationTools } from "../application/automation-tools.js";
@@ -55,7 +57,10 @@ import {
   codexCapabilities,
 } from "../modules/engines/codex/engine.js";
 import { engineOptions, type Config } from "./config.js";
-export function composeData(config: Config) {
+export function composeData(
+  config: Config,
+  webhookKeys?: import("../contracts/webhooks.js").WebhookKeys,
+) {
   const profiles = new RequestProfile();
   const rawPool = new Pool({
     connectionString: config.NORA_DATABASE_URL,
@@ -117,6 +122,7 @@ export function composeData(config: Config) {
     team: new PostgresDevTeam(pool),
     automations: new PostgresAutomations(pool),
     eventRules: new PostgresEventRules(pool),
+    webhooks: new PostgresWebhooks(pool, webhookKeys),
     routingLimits: new PostgresRoutingLimits(pool, config.NORA_MAX_ATTEMPTS),
     delegation: new PostgresDelegation(pool),
     preferences: new PostgresProfilePreferences(pool),
@@ -307,6 +313,7 @@ export async function composeWorker(config: Config) {
         (service) => credentials.get(service) ?? null,
       );
       const tools = [
+        ...(accountId ? webhookReadTools(data.webhooks, accountId) : []),
         ...(accountId
           ? eventRuleTools(
               data.eventRules,

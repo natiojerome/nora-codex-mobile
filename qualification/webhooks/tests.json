@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "backend": {
+    "passed": 92,
+    "separatePgGroup": true
+  },
+  "postgres": {
+    "passed": 31,
+    "temporaryDatabase": true,
+    "processTimezone": "Asia/Tokyo",
+    "utcDailyQuotaComparedInSql": true
+  },
+  "ui": {
+    "passedSuites": 23,
+    "modelCalls": 0,
+    "focusedAutomationReruns": 3
+  },
+  "native": {
+    "passed": true,
+    "modelCalls": 0,
+    "isolatedFixtures": true,
+    "checks": {
+      "distinctUidAndHome": true,
+      "providersStartDisconnected": true,
+      "skillInstallationPrivate": true,
+      "foreignWorkspaceRefused": true,
+      "nativeCommandPositiveControl": true,
+      "nativeOwnWorkspaceWriteAllowed": true,
+      "nativeForeignHomeReadDenied": true,
+      "supplementaryGroupsCleared": true,
+      "voiceRequiresOwnLogin": true
+    }
+  },
+  "checks": {
+    "typesAndBoundaries": 532,
+    "format": true,
+    "build": true,
+    "mcpRealStdioAndStrictScope": true,
+    "mcpTools": 10,
+    "noModelSecretTools": true,
+    "rollbackCompatibilityTests": 8,
+    "privateStateTests": 5,
+    "systemdTemplates": true,
+    "rawByteSignaturesAndReplay": true,
+    "sourceRotationPauseAndPendingInvalidation": true,
+    "profileIsolationAndIdempotentQueue": true,
+    "perMinuteAndDailyBudgets": true,
+    "sourceUuidCaseCanonicalized": true,
+    "metadataRemainsReadableWithoutMaster": true
+  }
+}

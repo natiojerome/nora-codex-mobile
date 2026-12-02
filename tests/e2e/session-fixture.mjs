@@ -34,7 +34,7 @@ export function sessionFixture(
       match = /^\/ui\/sessions\/([a-f0-9-]{36})$/.exec(url.pathname),
       list = url.pathname === "/ui/sessions",
       restore = /^\/ui\/sessions\/([a-f0-9-]{36})\/restore$/.exec(url.pathname);
-    if (url.pathname === "/ui/event-rules") {
+    if (url.pathname === "/ui/event-rules" || url.pathname === "/ui/webhooks") {
       await route.fulfill({ json: [] });
       return true;
     }

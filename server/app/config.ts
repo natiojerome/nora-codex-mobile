@@ -6,6 +6,7 @@ const positive = (fallback: number) =>
   z.coerce.number().int().positive().default(fallback);
 const optionalInt = z.coerce.number().int().nonnegative().optional();
 const envSchema = z.object({
+  NORA_WEBHOOK_KEY_FILE: z.string().optional(),
   NORA_PERSONAS_ROOT: z.string().default("/var/lib/nora/personas"),
   NORA_DATABASE_URL: z.string().url(),
   NORA_API_HOST: z.string().default("127.0.0.1"),

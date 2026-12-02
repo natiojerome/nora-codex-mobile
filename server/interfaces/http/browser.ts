@@ -809,6 +809,38 @@ export function buildBrowser(options: {
       .parse(req.body);
     return upstream("PATCH", "/v1/execution", body, undefined, res);
   });
+  app.get("/ui/webhooks", (_req, res) =>
+    upstream("GET", "/v1/webhooks", undefined, undefined, res),
+  );
+  app.get("/ui/webhooks/:id", (req, res) =>
+    upstream(
+      "GET",
+      "/v1/webhooks/" + z.strictObject({ id: z.uuid() }).parse(req.params).id,
+      undefined,
+      undefined,
+      res,
+    ),
+  );
+  app.put("/ui/webhooks/:id", (req, res) =>
+    upstream(
+      "PUT",
+      "/v1/webhooks/" + z.strictObject({ id: z.uuid() }).parse(req.params).id,
+      req.body,
+      undefined,
+      res,
+    ),
+  );
+  app.post("/ui/webhooks/:id/key", (req, res) =>
+    upstream(
+      "POST",
+      "/v1/webhooks/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id +
+        "/key",
+      req.body,
+      undefined,
+      res,
+    ),
+  );
   app.get("/ui/event-rules", (_req, res) =>
     upstream("GET", "/v1/event-rules", undefined, undefined, res),
   );

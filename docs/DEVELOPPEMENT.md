@@ -66,3 +66,17 @@ fermés, chaîne A→B puis cycle B→A refusé, zéro appel LLM. Les fixtures s
 archivées puis retirées sous garde, les sessions QA révoquées. La compatibilité
 refuse un retour à un ancien binaire dès qu’existent règles, runs événementiels
 ou tâches sans minuteur. Aucun webhook public n’est installé.
+
+
+## Déploiement des webhooks
+NORA_WEBHOOK_KEY_FILE est configuré pour l’API par deploy-runtime.py et configure.py,
+clé /var/lib/nora/webhooks/master-key privée0600, répertoire0700 nora-api. Ne
+jamais recréer/remplacer ce fichier pour une simple mise à jour : les signatures
+existantes en dépendent. L’inclure dans les sauvegardes privées, pas Git.
+Migration018 et API/worker/gateway/web compatibles avant exposition Caddy ;
+deploy/ubuntu/update-webhook-route.py ajoute uniquement /hooks/* vers loopback
+avec limite32768, sauvegarde/validation/reload et restauration du site en cas d’erreur.
+Garder les règles, authentifications, headers et autres proxies existants.
+Qualification opérateur : scripts/qualify-webhooks.py, HTTPS signé → script fermé,
+zéro LLM, fixtures archivées/retirées et QA révoquée. Exécution root requise pour
+les contrôles privés, sans imprimer de clé/cookie/payload.

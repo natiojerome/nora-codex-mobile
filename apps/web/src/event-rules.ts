@@ -6,7 +6,7 @@ import { icon } from "./design-kit.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 export interface RuleDraft {
   name: string;
-  source: { kind: "conversation" | "task"; id: string };
+  source: { kind: "conversation" | "task" | "webhook"; id: string };
   status: "succeeded" | "failed" | "cancelled";
   targetTaskId: string;
   cooldownSeconds: number;
@@ -48,10 +48,11 @@ interface ThreadChoice {
   id: string;
   title: string;
 }
-let mode: "tasks" | "rules" = "tasks",
+let mode: "tasks" | "rules" | "hooks" = "tasks",
   rules: Rule[] | null = null,
   tasks: TaskChoice[] = [],
   threads: ThreadChoice[] = [],
+  hooks: { id: string; name: string; archived: boolean }[] = [],
   owner = "",
   loading = false,
   error = "",
@@ -107,18 +108,27 @@ const reason: Record<string, string> = {
   COOLDOWN: "Délai minimum non écoulé.",
   TARGET_DISABLED: "Tâche cible en pause ou archivée.",
   OVERLAP: "Tâche cible déjà en cours.",
+  SOURCE_CHANGED: "Webhook suspendu ou modifié.",
   ROOT_TARGET_ALREADY_RUN: "Déjà déclenchée dans cette chaîne.",
 };
 const sourceLabel = (d: RuleDraft) =>
   d.source.kind === "task"
     ? (tasks.find((t) => t.id === d.source.id)?.name ?? "Tâche indisponible")
-    : (threads.find((t) => t.id === d.source.id)?.title ??
-      "Conversation indisponible");
+    : d.source.kind === "webhook"
+      ? (hooks.find((t) => t.id === d.source.id)?.name ??
+        "Webhook indisponible")
+      : (threads.find((t) => t.id === d.source.id)?.title ??
+        "Conversation indisponible");
 const targetLabel = (d: RuleDraft) =>
   tasks.find((t) => t.id === d.targetTaskId)?.name ?? "Tâche indisponible";
 export const rulesMode = () => mode === "rules";
+export const hooksMode = () => mode === "hooks";
+export function selectWebhookTab() {
+  mode = "hooks";
+  closeEventRules();
+}
 export function eventTabs() {
-  return `<div id="automation-toolbar" class="page-toolbar"><div class="segment" aria-label="Automatisations"><button data-action="rule-tab-tasks" aria-pressed="${mode === "tasks"}" class="${mode === "tasks" ? "active" : ""}">Tâches</button><button data-action="rule-tab-rules" aria-pressed="${mode === "rules"}" class="${mode === "rules" ? "active" : ""}">Règles</button></div><button class="iconbutton" data-action="${mode === "rules" ? "rule-refresh" : "automation-refresh"}" aria-label="Actualiser les automatisations">${icon("refresh", 18)}</button></div>`;
+  return `<div id="automation-toolbar" class="page-toolbar"><div class="segment" aria-label="Automatisations"><button data-action="rule-tab-tasks" aria-pressed="${mode === "tasks"}" class="${mode === "tasks" ? "active" : ""}">Tâches</button><button data-action="rule-tab-rules" aria-pressed="${mode === "rules"}" class="${mode === "rules" ? "active" : ""}">Règles</button><button data-action="rule-tab-hooks" aria-pressed="${mode === "hooks"}" class="${mode === "hooks" ? "active" : ""}">Webhooks</button></div><button class="iconbutton" data-action="${mode === "rules" ? "rule-refresh" : mode === "hooks" ? "webhook-refresh" : "automation-refresh"}" aria-label="Actualiser les automatisations">${icon("refresh", 18)}</button></div>`;
 }
 export function closeEventRules() {
   dialogEpoch++;
@@ -131,6 +141,7 @@ export function resetEventRules() {
   rules = null;
   tasks = [];
   threads = [];
+  hooks = [];
   loading = false;
   mode = "tasks";
   error = "";
@@ -150,15 +161,17 @@ export async function prepareEventRules(render: () => void, force = false) {
   const own = account(),
     ticket = ++generation;
   try {
-    const [list, choices, sessions] = await Promise.all([
+    const [list, choices, sessions, sources] = await Promise.all([
       request<Rule[]>("/event-rules"),
       request<TaskChoice[]>("/automations"),
       request<{ items: ThreadChoice[] }>("/sessions?limit=100"),
+      request<{ id: string; name: string; archived: boolean }[]>("/webhooks"),
     ]);
     if (own === account() && ticket === generation) {
       rules = list;
       tasks = choices;
       threads = sessions.items;
+      hooks = sources;
     }
   } catch (e) {
     if (ticket === generation)
@@ -187,7 +200,7 @@ export function eventRulesContent() {
                   `<button class="route-row automation-row" data-action="rule-open" data-id="${r.id}"><span class="rowicon">${icon("activity", 20)}</span><span class="automation-summary"><strong>${esc(r.name)}</strong><small>${r.archived ? "Archivée" : r.active ? "Active" : "En pause"} · ${esc(sourceLabel(r))} → ${esc(targetLabel(r))}</small></span>${icon("chevron", 16)}</button>`,
               )
               .join("")
-          : '<section class="empty-state"><h2>Aucune règle</h2><p>Quand une mission se termine, déclencher une tâche.</p></section>') +
+          : '<section class="empty-state"><h2>Aucune règle</h2><p>Un événement déclenche une tâche.</p></section>') +
     `<button class="creation-fab" data-action="rule-new" aria-label="Ajouter une règle">${icon("plus", 24)}</button>`
   );
 }
@@ -202,7 +215,10 @@ function capture() {
       kind: String(data.get("sourceKind")) as RuleDraft["source"]["kind"],
       id: String(data.get("sourceId") ?? ""),
     },
-    status: String(data.get("status")) as RuleDraft["status"],
+    status:
+      String(data.get("sourceKind")) === "webhook"
+        ? "succeeded"
+        : (String(data.get("status")) as RuleDraft["status"]),
     targetTaskId: String(data.get("targetTaskId") ?? ""),
     cooldownSeconds: Number(data.get("cooldownSeconds")),
     active: data.has("active"),
@@ -214,6 +230,8 @@ export function eventRuleInput(target: HTMLElement, change = false) {
   capture();
   if (change && (target as HTMLSelectElement).name === "sourceKind" && dialog) {
     dialog.draft.source.id = "";
+    if (dialog.draft.source.kind === "webhook")
+      dialog.draft.status = "succeeded";
     renderEventRules();
   }
 }
@@ -256,12 +274,16 @@ export function renderEventRules() {
         ? tasks
             .filter((t) => !t.archived)
             .map((t) => ({ id: t.id, name: t.name }))
-        : threads.map((t) => ({ id: t.id, name: t.title }));
+        : r.source.kind === "webhook"
+          ? hooks
+              .filter((t) => !t.archived)
+              .map((t) => ({ id: t.id, name: t.name }))
+          : threads.map((t) => ({ id: t.id, name: t.title }));
     showOverlay(
       "event-rule",
       d.version ? "Modifier la règle" : "Nouvelle règle",
-      `<form id="event-rule-form" ${d.busy ? 'inert aria-busy="true"' : ""}>${d.error ? `<p role="alert">${esc(d.error)}</p>` : ""}<label class="field"><span>Nom</span><input name="name" value="${esc(r.name)}" maxlength="120" required></label><label class="field"><span>Source</span><select name="sourceKind"><option value="task" ${r.source.kind === "task" ? "selected" : ""}>Une tâche</option><option value="conversation" ${r.source.kind === "conversation" ? "selected" : ""}>Une conversation</option></select></label><label class="field"><span>${r.source.kind === "task" ? "Tâche source" : "Conversation source"}</span><select name="sourceId" required>${choices(sources, r.source.id)}</select></label><label class="field"><span>Quand la mission est</span><select name="status">${[
-        ["succeeded", "Terminée"],
+      `<form id="event-rule-form" ${d.busy ? 'inert aria-busy="true"' : ""}>${d.error ? `<p role="alert">${esc(d.error)}</p>` : ""}<label class="field"><span>Nom</span><input name="name" value="${esc(r.name)}" maxlength="120" required></label><label class="field"><span>Source</span><select name="sourceKind"><option value="task" ${r.source.kind === "task" ? "selected" : ""}>Une tâche</option><option value="conversation" ${r.source.kind === "conversation" ? "selected" : ""}>Une conversation</option><option value="webhook" ${r.source.kind === "webhook" ? "selected" : ""}>Un webhook</option></select></label><label class="field"><span>${r.source.kind === "task" ? "Tâche source" : r.source.kind === "webhook" ? "Webhook source" : "Conversation source"}</span><select name="sourceId" required>${choices(sources, r.source.id)}</select></label><label class="field"><span>${r.source.kind === "webhook" ? "Événement" : "Quand la mission est"}</span><select name="status" ${r.source.kind === "webhook" ? "disabled" : ""}>${[
+        ["succeeded", r.source.kind === "webhook" ? "Reçue" : "Terminée"],
         ["failed", "En échec"],
         ["cancelled", "Annulée"],
       ]
@@ -288,7 +310,7 @@ export function renderEventRules() {
     showOverlay(
       "event-rule",
       r.name,
-      `${d.error ? `<p role="alert">${esc(d.error)}</p>` : ""}<div class="chiprow"><span class="chip">${r.archived ? "Archivée" : r.active ? "Active" : "En pause"}</span><span class="chip">${esc(statuses[r.status] ?? r.status)}</span></div><p>${esc(sourceLabel(r))} → ${esc(targetLabel(r))}</p><p class="hint">Délai minimum : ${r.cooldownSeconds} s · chaînes limitées et sans cycles.</p><div class="automation-actions"><button class="button soft" data-action="rule-edit" ${d.busy ? "disabled" : ""}>Modifier</button><button class="button soft" data-action="rule-toggle" ${d.busy || r.archived ? "disabled" : ""}>${r.active ? "Suspendre" : "Réactiver"}</button><button class="button soft" data-action="rule-archive" ${d.busy ? "disabled" : ""}>${r.archived ? "Restaurer" : "Archiver"}</button></div><button class="route-row" data-action="rule-target">Ouvrir la tâche cible ${icon("chevron", 16)}</button><h3>Historique · 50 dernières</h3>${d.deliveries.length ? d.deliveries.map((e) => `<section class="card"><strong>${e.status === "enqueued" ? "Déclenchée" : "Ignorée"}</strong><small> · ${esc(date(e.createdAt))}</small><p class="hint">${esc(e.reason ? (reason[e.reason] ?? e.reason) : (statuses[e.runStatus ?? ""] ?? e.runStatus ?? "En attente"))}</p><a href="${href("S021", { session: e.event.data.sessionId, mission: e.event.data.missionId })}">Voir la mission source</a></section>`).join("") : '<p class="hint">Aucun événement correspondant depuis l’activation.</p>'}`,
+      `${d.error ? `<p role="alert">${esc(d.error)}</p>` : ""}<div class="chiprow"><span class="chip">${r.archived ? "Archivée" : r.active ? "Active" : "En pause"}</span><span class="chip">${esc(r.source.kind === "webhook" ? "Reçue" : (statuses[r.status] ?? r.status))}</span></div><p>${esc(sourceLabel(r))} → ${esc(targetLabel(r))}</p><p class="hint">Délai minimum : ${r.cooldownSeconds} s · chaînes limitées et sans cycles.</p><div class="automation-actions"><button class="button soft" data-action="rule-edit" ${d.busy ? "disabled" : ""}>Modifier</button><button class="button soft" data-action="rule-toggle" ${d.busy || r.archived ? "disabled" : ""}>${r.active ? "Suspendre" : "Réactiver"}</button><button class="button soft" data-action="rule-archive" ${d.busy ? "disabled" : ""}>${r.archived ? "Restaurer" : "Archiver"}</button></div><button class="route-row" data-action="rule-target">Ouvrir la tâche cible ${icon("chevron", 16)}</button><h3>Historique · 50 dernières</h3>${d.deliveries.length ? d.deliveries.map((e) => `<section class="card"><strong>${e.status === "enqueued" ? "Déclenchée" : "Ignorée"}</strong><small> · ${esc(date(e.createdAt))}</small><p class="hint">${esc(e.reason ? (reason[e.reason] ?? e.reason) : (statuses[e.runStatus ?? ""] ?? e.runStatus ?? "En attente"))}</p>${e.event.data.sessionId && e.event.data.missionId ? '<a href="' + href("S021", { session: e.event.data.sessionId, mission: e.event.data.missionId }) + '">Voir la mission source</a>' : "<small>Source webhook</small>"}</section>`).join("") : '<p class="hint">Aucun événement correspondant depuis l’activation.</p>'}`,
       {
         footer:
           '<button class="button soft" data-action="rule-history-refresh">Actualiser</button>',

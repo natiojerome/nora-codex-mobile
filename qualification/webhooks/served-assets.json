@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "assetCount": 62,
+  "routes": 38,
+  "directTasksRoute": true,
+  "httpsOversizeRejected": true,
+  "modelCalls": 0
+}

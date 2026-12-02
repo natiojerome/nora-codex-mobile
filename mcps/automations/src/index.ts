@@ -148,7 +148,10 @@ export function createServer(request: Request) {
   );
   const ruleDefinition = z.strictObject({
     name: z.string().trim().min(1).max(120),
-    source: z.strictObject({ kind: z.enum(["conversation", "task"]), id }),
+    source: z.strictObject({
+      kind: z.enum(["conversation", "task", "webhook"]),
+      id,
+    }),
     status: z.enum(["succeeded", "failed", "cancelled"]),
     targetTaskId: id,
     cooldownSeconds: z.number().int().min(60).max(86400),
@@ -183,6 +186,20 @@ export function createServer(request: Request) {
         expectedVersion: v.expectedVersion,
         definition: v.definition,
       }),
+  );
+  register(
+    "webhook_list",
+    "List webhook sources without signing keys.",
+    z.strictObject({}),
+    true,
+    () => request("GET", "/v1/webhooks"),
+  );
+  register(
+    "webhook_get",
+    "Read source and50 receipts without payload or key.",
+    z.strictObject({ id }),
+    true,
+    (v) => request("GET", "/v1/webhooks/" + v.id),
   );
   return server;
 }

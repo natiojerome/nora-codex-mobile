@@ -108,3 +108,29 @@ Définition : voir specs/EVENEMENTS-INTERNES.md. Les passerelles correspondantes
 sont /ui/event-rules ; cookie/origine/compte sont vérifiés comme les tâches.
 Aucun endpoint POST /events ni injection/replay public. Les tâches acceptent
 schedule:null pour les événements ou le lancement manuel. MCP :8 outils.
+
+
+## Webhooks entrants (v1)
+Administration authentifiée : GET /v1/webhooks, GET /v1/webhooks/:id (50 reçus),
+PUT /v1/webhooks/:id {expectedVersion,definition}, POST /v1/webhooks/:id/key
+{expectedVersion,operationId}. Définition : nom, protocol standard|github,
+eventType exact, active/archived. Protocole fixe après création. Génération
+uniquement via action humaine, réponse {source,secret} no-store ; jamais en GET
+ou outils modèle. Réessayer la même opération en cas de réponse perdue.
+Passerelle cookie/origine/compte : mêmes routes sous /ui/webhooks.
+
+POST /hooks/:id est la seule entrée publique. application/json brut32KiB max,
+sans compression ; Standard Webhooks ou GitHub sha256 selon la source. Réponse
+{receiptId,eventId,duplicate,status},202 nouveau/200 doublon, sans promesse de
+succès de tâche.401 signature,400 format,409 pause/conflit d’identité,413 taille,
+429 admission/budget (Retry-After),503 indisponibilité. Aucun profil dans l’entrée.
+Type inattendu authentifié : reçu ignored sans événement routable.
+[Contrat et limites](specs/WEBHOOKS-ENTRANTS.md). Exemples de signature ci-dessous.
+
+Standard : JSON {"type":"monitor.down","resourceId":"srv_12"} ; en-têtes
+webhook-id (stable pour chaque événement), webhook-timestamp (secondes Unix
+de tentative), webhook-signature = v1, + base64(HMAC-SHA256(clé décodée après
+whsec_, id + '.' + timestamp + '.' + corps exact)). Horloge ±5min.
+GitHub : URL publique, Content type application/json, secret fourni par Nora,
+événements choisis côté GitHub ; filtre Nora ex. issues.opened.
+Payload jamais injecté dans un prompt, seuls type et identifiant ressource bornés.

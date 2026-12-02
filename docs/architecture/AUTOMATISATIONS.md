@@ -3,7 +3,8 @@
 Statut : première tranche horaire implémentée ; service autonome, MCP stdio et UI.
 Contrat et limites : [Tâches récurrentes](../specs/TACHES-RECURRENTES.md).
 Les événements internes sont raccordés : [contrat](../specs/EVENEMENTS-INTERNES.md).
-Webhooks et compositions avancées restent une cible.
+Webhooks Standard/GitHub livrés : [contrat](../specs/WEBHOOKS-ENTRANTS.md).
+Compositions avancées restent une cible.
 
 Un service d’automatisation indépendant de Nora/harness et des LLM, supervisé par
 systemd, stocke les définitions et les échéances. Un MCP séparé `nora-automations`
@@ -14,7 +15,7 @@ recevoir lui-même tous les événements.
 ## Déclencheurs et exécution
 
 - Horaire récurrent avec fuseau IANA explicite.
-- Webhook authentifié, validé et borné (futur).
+- Webhook Standard/GitHub authentifié, validé et borné.
 - Événement interne typé, par exemple fin de mission.
 - Action manuelle depuis Nora ou un autre client MCP autorisé.
 
@@ -88,3 +89,14 @@ expiration24h. Pas de replay des refus ou des événements antérieurs à l’ar
 Cible/version/permissions figées ; les agents automatiques ont seulement les
 outils de lecture des tâches/règles. L’historique affiché est borné à50 reçus ;
 la rétention SQL n’a pas encore de purge automatique.
+
+
+## Réception externe
+Sources webhook par profil, clés humaines dérivées d’un maître privé API,
+réceptions/outbox atomiques et dédupliquées, métadonnées sans corps. L’horloge
+existante route les événements webhook vers les règles de source webhook, puis
+la file et les exécuteurs existants. Les plafonds causaux continuent sur les
+événements de terminaison des cibles. Aucun moteur dans la requête HTTP.
+MCP :10 outils, ajout de webhook_list/get sans secrets ; gestion des sources et
+clés dans la session humaine uniquement. Pas de transport sortant ni d’abonnement
+automatique à un fournisseur.

@@ -1,3 +1,5 @@
+import { registerWebhooks, webhookCode } from "./webhooks.js";
+import { WebhookFailure } from "../../contracts/webhooks.js";
 import { registerEventRules } from "./event-rules.js";
 import { registerAutomations } from "./automations.js";
 import { registerRoutingLimits } from "./routing-limits.js";
@@ -52,6 +54,7 @@ const hash = (value: string) => createHash("sha256").update(value).digest();
 export function buildApi(
   missions: Missions,
   options: {
+    webhooks?: import("../../contracts/webhooks.js").Webhooks;
     eventRules?: import("../../contracts/event-rules.js").EventRules;
     automations?: import("../../contracts/automations.js").Automations;
     routingLimits?: Parameters<typeof registerRoutingLimits>[1];
@@ -87,10 +90,16 @@ export function buildApi(
   });
   if (options.profileScope)
     app.addHook("onRequest", (req, _res, done) => {
+      if (req.routeOptions.config.publicWebhook) {
+        options.profileScope!.run(undefined, done);
+        return;
+      }
       const value = req.headers["x-nora-profile"];
       const id = value === undefined ? undefined : z.uuid().parse(value);
       options.profileScope!.run(id, done);
     });
+  if (options.webhooks && options.profileScope)
+    registerWebhooks(app, options.webhooks, options.profileScope);
   if (options.eventRules && options.profileScope)
     registerEventRules(app, options.eventRules, options.profileScope);
   if (options.automations && options.profileScope)
@@ -109,6 +118,7 @@ export function buildApi(
       .header("Cache-Control", "no-store")
       .header("X-Content-Type-Options", "nosniff")
       .header("X-Robots-Tag", "noindex, nofollow");
+    if (req.routeOptions.config.publicWebhook) return;
     if (req.url === "/health" && req.method === "GET") return;
     const token =
       /^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1] ?? "";
@@ -131,6 +141,11 @@ export function buildApi(
       });
   });
   app.setErrorHandler((error, _req, res) => {
+    if (error instanceof WebhookFailure)
+      return res
+        .header("Retry-After", "60")
+        .code(webhookCode(error.code))
+        .send({ error: { code: error.code } });
     if (error instanceof ImportFailure)
       return res.code(409).send({ error: { code: error.code } });
     if (error instanceof z.ZodError)
@@ -400,4 +415,10 @@ export function buildApi(
   if (options.preferences && options.profileScope)
     registerProfilePreferences(app, options.preferences, options.profileScope);
   return app;
+}
+
+declare module "fastify" {
+  interface FastifyContextConfig {
+    publicWebhook?: boolean;
+  }
 }

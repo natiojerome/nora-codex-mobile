@@ -61,3 +61,12 @@ def require_events_compatibility(previous: str | None) -> None:
     if not query("SELECT to_regclass('nora_runtime.event_rules')"):return
     if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.event_rules) OR EXISTS(SELECT 1 FROM nora_runtime.automation_runs WHERE source_event_id IS NOT NULL) OR EXISTS(SELECT 1 FROM nora_runtime.automations WHERE definition->'schedule'='null'::jsonb)")!="f":
         raise SystemExit("Rollback blocked: previous release cannot preserve event rules or event-only tasks")
+
+
+def require_webhook_compatibility(previous: str | None) -> None:
+    if previous and (Path(previous)/"dist/server/modules/storage/postgres/webhooks.js").is_file(): return
+    def query(sql: str) -> str:
+        return subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc",sql],check=True,capture_output=True,text=True).stdout.strip()
+    if not query("SELECT to_regclass('nora_runtime.webhook_sources')"): return
+    if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.webhook_sources) OR EXISTS(SELECT 1 FROM nora_runtime.domain_events WHERE webhook_source_id IS NOT NULL) OR EXISTS(SELECT 1 FROM nora_runtime.event_rules WHERE definition->'source'->>'kind'='webhook')") != "f":
+        raise SystemExit("Rollback blocked: previous release cannot preserve webhook sources or events")

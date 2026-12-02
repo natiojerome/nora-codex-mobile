@@ -55,8 +55,8 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
 5. **Flows événementiels — tranche interne livrée.** Règles conversation/tâche,
    statuts terminaux, tâches sans minuteur, reçus et limites de chaîne.
    [Contrat](specs/EVENEMENTS-INTERNES.md). Causalité, déduplication/outbox et
-   bornes anti-boucle livrées. Restent les webhooks authentifiés et leur réception
-   externe qualifiée. Exécuteurs du lot4 réutilisés.
+   bornes anti-boucle livrées. Webhooks Standard/GitHub authentifiés et réception
+   externe bornée livrés : [contrat](specs/WEBHOOKS-ENTRANTS.md). Exécuteurs du lot4 réutilisés.
 6. **Voix continue, notifications et mobile.** Micro réel, interruptions, réseau et
    arrière-plan ; PWA/Capacitor selon capacités qualifiées. Garder la saisie manuelle.
    Le délai de démarrage et le transport du chat restent des sujets mesurés,

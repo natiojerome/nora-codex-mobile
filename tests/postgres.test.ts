@@ -1,3 +1,4 @@
+import { qualifyWebhooks } from "./webhooks-postgres.js";
 import { qualifyEvents } from "./events-postgres.js";
 import { qualifyAutomations } from "./automations-postgres.js";
 import { qualifyRouting } from "./routing-postgres.js";
@@ -100,9 +101,24 @@ test(
         "015_routing_limits.sql",
         "016_automations.sql",
         "017_internal_events.sql",
+        "018_webhooks.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Webhooks: authenticated raw ingress, deduplication, rotation, RLS, budgets and script queue",
+        async () => {
+          await reset();
+          try {
+            await qualifyWebhooks(pool, admin, path.join(folder, "one"));
+          } finally {
+            await admin.query(
+              "TRUNCATE nora_runtime.webhook_sources,nora_runtime.webhook_daily,nora_runtime.event_roots,nora_runtime.event_rules,nora_runtime.automations CASCADE",
+            );
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Internal events: atomic completion, RLS, idempotency, retries, cycles, depth and causal budget",
         async () => {

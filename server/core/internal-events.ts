@@ -35,6 +35,7 @@ export function eventPrompt(prompt: string, event: DomainEvent) {
       sourceSessionId: event.data.sessionId,
       sourceTaskId: event.data.taskId,
       rootId: event.data.rootId,
+      ...(event.data.webhook ? { webhook: event.data.webhook } : {}),
     }) +
     "."
   );
@@ -50,7 +51,8 @@ export function validateEventRule(v: EventRuleDraft) {
     !v.name.trim() ||
     v.name.length > 120 ||
     !v.source ||
-    !["task", "conversation"].includes(v.source.kind) ||
+    !["task", "conversation", "webhook"].includes(v.source.kind) ||
+    (v.source.kind === "webhook" && v.status !== "succeeded") ||
     !uuid(v.source.id) ||
     !uuid(v.targetTaskId) ||
     !["succeeded", "failed", "cancelled"].includes(v.status) ||

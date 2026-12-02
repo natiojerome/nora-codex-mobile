@@ -29,19 +29,30 @@ function envelope(r: Record<string, unknown>): DomainEvent {
   return {
     specversion: "1.0",
     id: String(r.id),
-    source: "urn:nora:missions",
-    type: ("nora.mission." + r.status) as DomainEvent["type"],
-    subject: String(r.mission_id),
+    source: r.webhook_source_id ? "urn:nora:webhooks" : "urn:nora:missions",
+    type: (r.webhook_source_id
+      ? "nora.webhook.received"
+      : "nora.mission." + r.status) as DomainEvent["type"],
+    subject: String(r.webhook_source_id ?? r.mission_id),
     time: iso(r.created_at),
     datacontenttype: "application/json",
     data: {
-      missionId: String(r.mission_id),
-      sessionId: String(r.session_id),
+      missionId: r.mission_id ? String(r.mission_id) : null,
+      sessionId: r.session_id ? String(r.session_id) : null,
       taskId: r.task_id ? String(r.task_id) : null,
       status: r.status as DomainEvent["data"]["status"],
       attempt: Number(r.attempt),
       rootId: String(r.root_id),
       taskPath: r.task_path as string[],
+      ...(r.webhook_source_id
+        ? {
+            webhook: {
+              sourceId: String(r.webhook_source_id),
+              eventType: String(r.webhook_type),
+              resourceId: r.webhook_resource_id as string | null,
+            },
+          }
+        : {}),
     },
   };
 }
@@ -125,19 +136,26 @@ export class PostgresEventRules implements EventRules, EventRouter {
         )
       ).rows[0];
       const source =
-        value.source.kind === "task"
+        value.source.kind === "webhook"
           ? (
               await db.query(
-                "SELECT id FROM nora_runtime.automations WHERE id=$1 AND account_id=$2 AND NOT archived",
+                "SELECT id FROM nora_runtime.webhook_sources WHERE id=$1 AND account_id=$2 AND NOT (definition->>'archived')::boolean",
                 [value.source.id, owner],
               )
             ).rows[0]
-          : (
-              await db.query(
-                "SELECT id FROM nora_runtime.sessions WHERE id=$1 AND NOT internal AND deleted_at IS NULL AND COALESCE(profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton))=$2",
-                [value.source.id, owner],
-              )
-            ).rows[0];
+          : value.source.kind === "task"
+            ? (
+                await db.query(
+                  "SELECT id FROM nora_runtime.automations WHERE id=$1 AND account_id=$2 AND NOT archived",
+                  [value.source.id, owner],
+                )
+              ).rows[0]
+            : (
+                await db.query(
+                  "SELECT id FROM nora_runtime.sessions WHERE id=$1 AND NOT internal AND deleted_at IS NULL AND COALESCE(profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton))=$2",
+                  [value.source.id, owner],
+                )
+              ).rows[0];
       if ((!target || !source) && !disabling)
         throw new DomainError(
           "NOT_FOUND",
@@ -172,9 +190,11 @@ export class PostgresEventRules implements EventRules, EventRouter {
           const d = r.definition as EventRuleDraft;
           if (
             d.status !== e.status ||
-            (d.source.kind === "task"
-              ? d.source.id !== e.task_id
-              : d.source.id !== e.session_id)
+            (d.source.kind === "webhook"
+              ? d.source.id !== e.webhook_source_id
+              : d.source.kind === "task"
+                ? d.source.id !== e.task_id
+                : d.source.id !== e.session_id)
           )
             continue;
           if (
@@ -204,7 +224,7 @@ export class PostgresEventRules implements EventRules, EventRouter {
               [d.targetTaskId],
             )
           ).rowCount;
-          let reason = eventRefusal({
+          let reason: string | null = eventRefusal({
             target: d.targetTaskId,
             path: e.task_path,
             rootCount: root.runs,
@@ -216,6 +236,21 @@ export class PostgresEventRules implements EventRules, EventRouter {
             targetEnabled: !!target && target.active && !target.archived,
             busy,
           });
+          if (e.webhook_source_id) {
+            const source = (
+              await db.query(
+                "SELECT version,definition FROM nora_runtime.webhook_sources WHERE id=$1",
+                [e.webhook_source_id],
+              )
+            ).rows[0];
+            if (
+              !source ||
+              source.version !== e.webhook_version ||
+              !source.definition.active ||
+              source.definition.archived
+            )
+              reason = "SOURCE_CHANGED";
+          }
           if (
             !reason &&
             (

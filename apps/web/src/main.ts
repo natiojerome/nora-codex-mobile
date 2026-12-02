@@ -1,4 +1,13 @@
 import {
+  prepareWebhooks,
+  renderWebhooks,
+  webhookAction,
+  webhookInput,
+  closeWebhooks,
+  resetWebhooks,
+} from "./webhooks.js";
+import { hooksMode, selectWebhookTab } from "./event-rules.js";
+import {
   rulesMode,
   prepareEventRules,
   renderEventRules,
@@ -300,6 +309,7 @@ export function render() {
   renderDevTeam();
   renderAutomations();
   renderEventRules();
+  renderWebhooks();
   renderTeamModel();
   renderUsage();
   renderDelegation();
@@ -330,13 +340,28 @@ document.addEventListener("click", (event) => {
     void usageAction(name, render).catch(error);
     return;
   }
+  if (name === "rule-tab-hooks") {
+    closeAutomations();
+    selectWebhookTab();
+    render();
+    void prepareWebhooks(render).catch(error);
+    return;
+  }
+  if (name.startsWith("webhook-")) {
+    closeAutomations();
+    closeEventRules();
+    void webhookAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("rule-")) {
+    closeWebhooks();
     closeAutomations();
     void eventRuleAction(name, target, render).catch(error);
     return;
   }
   if (name.startsWith("automation-")) {
     closeEventRules();
+    closeWebhooks();
     void automationAction(name, target, render).catch(error);
     return;
   }
@@ -470,6 +495,7 @@ document.addEventListener("click", (event) => {
     closeDevTeam();
     closeAutomations();
     closeEventRules();
+    closeWebhooks();
     closeTeamModel();
     closeUsage();
     closeDelegation();
@@ -527,6 +553,10 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
+  if (form.id === "webhook-form") {
+    void webhookAction("webhook-save", form, render).catch(error);
+    return;
+  }
   if (form.id === "event-rule-form") {
     void eventRuleAction("rule-save", form, render).catch(error);
     return;
@@ -596,6 +626,13 @@ document.addEventListener("submit", (event) => {
   }
 });
 document.addEventListener("input", (event) => {
+  if (
+    event.target instanceof HTMLElement &&
+    event.target.closest("#webhook-form")
+  ) {
+    webhookInput(event.target);
+    return;
+  }
   if (
     event.target instanceof HTMLElement &&
     event.target.closest("#event-rule-form")
@@ -716,6 +753,8 @@ async function navigate() {
   if (r.id === "S154" && state.authenticated) await prepareAutomations(render);
   if (r.id === "S154" && state.authenticated && rulesMode())
     await prepareEventRules(render);
+  if (r.id === "S154" && state.authenticated && hooksMode())
+    await prepareWebhooks(render);
   if (r.id === "S150" && state.authenticated) await prepareDevTeam(render);
   if (ticket !== navigationGeneration) return;
   if (r.id === "S113") state.promptTab = "active";
@@ -884,6 +923,13 @@ document.addEventListener(
 document.addEventListener("change", (event) => {
   if (
     event.target instanceof HTMLElement &&
+    event.target.closest("#webhook-form")
+  ) {
+    webhookInput(event.target);
+    return;
+  }
+  if (
+    event.target instanceof HTMLElement &&
     event.target.closest("#event-rule-form")
   ) {
     eventRuleInput(event.target, true);
@@ -958,9 +1004,11 @@ setInterval(() => {
     route().id === "S154" &&
     !document.querySelector("dialog[open]")
   )
-    void (rulesMode()
-      ? prepareEventRules(render, true)
-      : prepareAutomations(render, true));
+    void (hooksMode()
+      ? prepareWebhooks(render, true)
+      : rulesMode()
+        ? prepareEventRules(render, true)
+        : prepareAutomations(render, true));
 }, 15000);
 initNavigation();
 initViewport();
@@ -1044,6 +1092,7 @@ document.addEventListener("nora-auth-expired", () => {
   resetDevTeam();
   resetAutomations();
   resetEventRules();
+  resetWebhooks();
   closeTeamModel();
   resetUsage();
   closeDelegation();
@@ -1070,6 +1119,7 @@ document.querySelector("#settings")?.addEventListener("cancel", () => {
   closeDevTeam();
   closeAutomations();
   closeEventRules();
+  closeWebhooks();
   closeTeamModel();
   closeUsage();
   closeDelegation();

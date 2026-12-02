@@ -2,7 +2,7 @@
 """Native services + containerized PostgreSQL. No public API exposure."""
 import datetime, json, os, pathlib, pwd, secrets, shutil, subprocess, sys, re
 from urllib.parse import urlparse
-from private_state import private_directory
+from private_state import private_directory,private_key
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ETC = pathlib.Path('/etc/nora')
 def run(args, **kwargs):
@@ -67,6 +67,7 @@ run(['usermod','-aG',engine.pw_name,api.pw_name])
 for path,mode,uid,gid in [('/var/lib/nora',0o755,0,0),('/var/lib/nora/engine-profiles',0o755,0,0),('/var/lib/nora/codex',0o700,engine.pw_uid,engine.pw_gid),('/srv/nora/projects',0o755,0,0),('/srv/nora/projects/demo',0o750,engine.pw_uid,engine.pw_gid),('/var/lib/nora/web',0o700,web.pw_uid,web.pw_gid)]:
     dest=pathlib.Path(path);dest.mkdir(parents=True,exist_ok=True);dest.chmod(mode);os.chown(dest,uid,gid)
 private_directory(pathlib.Path('/var/lib/nora/personas'),api.pw_uid,api.pw_gid)
+private_key(pathlib.Path('/var/lib/nora/webhooks/master-key'),api.pw_uid,api.pw_gid)
 private(ETC/'api-token',cfg['token'],api.pw_uid)
 private(ETC/'web-api-token',cfg['token'],web.pw_uid)
 # Immutable deployment snapshot; mutable state and credentials stay outside it.
@@ -92,7 +93,7 @@ base='postgresql://{user}:{password}@127.0.0.1:'+str(cfg['dbPort'])+'/nora'
 migration_env={**os.environ,'NORA_MIGRATION_DATABASE_URL':base.format(user='nora_owner',password=cfg['adminPassword']),'NORA_RUNTIME_DATABASE_PASSWORD':cfg['appPassword'],'NORA_CAPACITY':str(cfg['capacity'])}
 run([shutil.which('node'),str(current/'dist/server/app/migrate.js')],env=migration_env,cwd=current)
 common={'PATH':'/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin','NORA_DATABASE_URL':base.format(user='nora_app',password=cfg['appPassword']),'NORA_WORKSPACES_ROOT':'/srv/nora/projects','NORA_CODEX_HOME':'/var/lib/nora/codex','NORA_INSTRUCTIONS_FILE':'/opt/nora/current/profile/instructions.md','NORA_CAPACITY':cfg['capacity'],'NORA_DB_POOL_SIZE':2,'NORA_MAX_ATTEMPTS':1,'NORA_ALLOW_WORKSPACE_WRITE':'false'}
-envfile('api.env',{**common,'NORA_API_HOST':'127.0.0.1','NORA_API_TOKEN_FILE':str(ETC/'api-token')})
+envfile('api.env',{**common,'NORA_WEBHOOK_KEY_FILE':'/var/lib/nora/webhooks/master-key','NORA_API_HOST':'127.0.0.1','NORA_API_TOKEN_FILE':str(ETC/'api-token')})
 worker={**common,'NORA_CODEX_BIN':shutil.which('codex'),'NORA_CODEX_UID':engine.pw_uid,'NORA_CODEX_GID':engine.pw_gid}
 provider=ETC/'provider.json'
 if provider.exists():

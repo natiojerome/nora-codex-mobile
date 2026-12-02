@@ -1,7 +1,7 @@
 export type CompletionStatus = "succeeded" | "failed" | "cancelled";
 export interface EventRuleDraft {
   name: string;
-  source: { kind: "conversation" | "task"; id: string };
+  source: { kind: "conversation" | "task" | "webhook"; id: string };
   status: CompletionStatus;
   targetTaskId: string;
   cooldownSeconds: number;
@@ -17,19 +17,24 @@ export interface EventRule extends EventRuleDraft {
 export interface DomainEvent {
   specversion: "1.0";
   id: string;
-  source: "urn:nora:missions";
-  type: `nora.mission.${CompletionStatus}`;
+  source: "urn:nora:missions" | "urn:nora:webhooks";
+  type: `nora.mission.${CompletionStatus}` | "nora.webhook.received";
   subject: string;
   time: string;
   datacontenttype: "application/json";
   data: {
-    missionId: string;
-    sessionId: string;
+    missionId: string | null;
+    sessionId: string | null;
     taskId: string | null;
     status: CompletionStatus;
     attempt: number;
     rootId: string;
     taskPath: string[];
+    webhook?: {
+      sourceId: string;
+      eventType: string;
+      resourceId: string | null;
+    };
   };
 }
 export interface EventDelivery {

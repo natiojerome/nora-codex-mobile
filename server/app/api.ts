@@ -1,9 +1,15 @@
+import { HmacWebhookKeys } from "../modules/webhooks/signatures.js";
 import { loadConfig, readPrivate } from "./config.js";
 import { composeData } from "./compose.js";
 import { buildApi } from "../interfaces/http/api.js";
 async function main() {
   const config = loadConfig(),
-    data = composeData(config);
+    data = composeData(
+      config,
+      config.NORA_WEBHOOK_KEY_FILE
+        ? new HmacWebhookKeys(await readPrivate(config.NORA_WEBHOOK_KEY_FILE))
+        : undefined,
+    );
   const api = buildApi(data.missions, {
     personas: data.personas,
     shared: data.shared,
@@ -16,6 +22,7 @@ async function main() {
     routingLimits: data.routingLimits,
     automations: data.automations,
     eventRules: data.eventRules,
+    webhooks: data.webhooks,
     delegation: data.delegation,
     profileQuery: (sql, values) => data.pool.query(sql, values),
     token: await readPrivate(config.NORA_API_TOKEN_FILE),

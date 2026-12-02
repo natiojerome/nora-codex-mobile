@@ -48,7 +48,7 @@ test("Automation MCP stdio: owner fixed by configuration, strict tools, operatio
   try {
     await client.connect(transport);
     const tools = await client.listTools();
-    assert.equal(tools.tools.length, 8);
+    assert.equal(tools.tools.length, 10);
     assert(tools.tools.some((t) => t.name === "schedule_create"));
     assert.notEqual(
       (await client.callTool({ name: "automation_list", arguments: {} }))
@@ -114,6 +114,16 @@ test("Automation MCP stdio: owner fixed by configuration, strict tools, operatio
       true,
     );
     assert.equal(seen.at(-1)?.url, "/v1/event-rules/" + id);
+    assert.notEqual(
+      (await client.callTool({ name: "webhook_list", arguments: {} })).isError,
+      true,
+    );
+    assert.equal(seen.at(-1)?.url, "/v1/webhooks");
+    assert(
+      !tools.tools.some(
+        (t) => t.name.includes("webhook") && t.name.includes("key"),
+      ),
+    );
     fail = true;
     const result = await client.callTool({
       name: "automation_get",

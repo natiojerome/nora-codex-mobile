@@ -17,6 +17,21 @@ class PrivateStateTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.uid, self.gid = os.getuid(), os.getgid()
 
+    def test_private_key_created_once_and_never_adopted(self):
+        key = self.root / "keys" / "master"
+        module.private_key(key, self.uid, self.gid)
+        before = key.read_bytes()
+        module.private_key(key, self.uid, self.gid)
+        self.assertEqual(key.read_bytes(), before)
+        key.chmod(0o644)
+        with self.assertRaises(ValueError): module.private_key(key, self.uid, self.gid)
+        key.chmod(0o600)
+        key.write_text("corrupt")
+        with self.assertRaises(ValueError): module.private_key(key, self.uid, self.gid)
+        key.unlink()
+        key.symlink_to(self.root / "missing")
+        with self.assertRaises(ValueError): module.private_key(key, self.uid, self.gid)
+
     def test_create_and_preserve_existing_state(self):
         state = self.root / "personas"
         module.private_directory(state, self.uid, self.gid)

@@ -37,6 +37,12 @@ class CompatibilityTests(unittest.TestCase):
         for replies in [[""],["event_rules","f"]]:
             with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_events_compatibility("/absent-fixture-release")
 
+    def test_webhooks_block_incompatible_previous_release(self):
+        with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="webhook_sources"),SimpleNamespace(stdout="t")]):
+            with self.assertRaises(SystemExit): module.require_webhook_compatibility("/absent-fixture-release")
+        for replies in [[""],["webhook_sources","f"]]:
+            with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_webhook_compatibility("/absent-fixture-release")
+
     def test_existing_imports_block_older_code(self):
         with patch.object(module.subprocess, "run", side_effect=[SimpleNamespace(stdout="conversation_imports"), SimpleNamespace(stdout="t")]):
             with self.assertRaises(SystemExit):

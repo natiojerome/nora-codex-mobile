@@ -72,7 +72,7 @@ const client=new Client({name:'operator-qualification',version:'1'},{capabilitie
 try{
  await client.connect(new StdioClientTransport({command:'/usr/local/bin/node',args:['/opt/nora/mcps/automations/current/dist/main.js'],env:{NORA_AUTOMATIONS_PROFILE:process.env.NORA_QA_PROFILE,NORA_API_TOKEN_FILE:'/etc/nora/web-api-token',NORA_AUTOMATIONS_API:'http://127.0.0.1:8787'},stderr:'pipe'}));
  const tools=await client.listTools(),value=await client.callTool({name:'automation_list',arguments:{}});
- if(tools.tools.length!==8||value.isError)throw Error();
+ if(tools.tools.length!==10||value.isError)throw Error();
  console.log(JSON.stringify({passed:true,tools:8}));
 }finally{await client.close();}
 '''
