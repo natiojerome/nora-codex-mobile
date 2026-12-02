@@ -59,9 +59,11 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
    externe bornée livrés : [contrat](specs/WEBHOOKS-ENTRANTS.md). Exécuteurs du lot4 réutilisés.
 6. **Notifications/PWA — première tranche livrée.** Centre par profil, Web Push
    opt-in, sessions/abonnements isolés, reprise bornée et liens authentifiés.
-   [Contrat et validation téléphone](specs/NOTIFICATIONS-PUSH.md). Restent la voix
-   continue et les capacités mobiles natives. Micro réel, interruptions, réseau et
-   arrière-plan ; PWA/Capacitor selon capacités qualifiées. Garder la saisie manuelle.
+   [Contrat et validation téléphone](specs/NOTIFICATIONS-PUSH.md). Tests manuels
+   reçus sur téléphone et portable, confirmés le2 décembre. Réception métier et
+   verrouillage/app fermée/reprise réseau encore à distinguer de ces tests.
+   Voix continue et interruptions laissées de côté par décision de Jérôme ; dictée
+   et saisie manuelle conservées. Capacités mobiles natives/Capacitor restent distinctes.
    Le délai de démarrage et le transport du chat restent des sujets mesurés,
    sans ajouter une connexion persistante non demandée dans l'audit actuel.
 7. **Autres capacités CLI/MCP et fichiers.** Matrice de couverture par fonction,
@@ -90,3 +92,13 @@ Tests modèle réels opt-in et budgétés. Préserver les données et le design 
 La qualification d'un fichier de skill ne prouve pas l'exécution de ses scripts.
 La présence des outils Nora Core dans le chat de développement ne prouve pas
 leur intégration dans le nouveau produit.
+
+
+## Priorité confirmée — 2 décembre 2026
+
+Consolider conversations et coordination des spécialistes. Premier lot :
+[suivi de l'équipe dans la conversation](specs/SUIVI-EQUIPE-CONVERSATION.md),
+actualisation bornée, phases lisibles, modèle effectif et lecture humaine préservée.
+Étape suivante : audit ciblé de la reprise des lectures d'historique et événements
+lors des changements rapides de fil et des pertes réseau ; reproduire avant de
+modifier. Aucun nouveau mode vocal ni changement de moteur/fournisseur implicite.

@@ -90,7 +90,11 @@ let phase = "waiting",
   lose = false,
   hold = false,
   release,
-  failEvents = false;
+  failEvents = false,
+  parentReads = 0,
+  failParent = false,
+  holdParent = false,
+  releaseParent;
 const report = {
   passed: false,
   fixtureOnly: true,
@@ -101,6 +105,7 @@ const report = {
 const ctx = await browser.newContext({ viewport: { width: 320, height: 568 } }),
   page = await ctx.newPage();
 page.on("pageerror", (e) => report.errors.push(e.message));
+const otherIds = [randomUUID(), randomUUID()];
 const context = () => ({
   parentId: null,
   specialist: null,
@@ -125,7 +130,7 @@ const context = () => ({
       resultTruncated: false,
     },
     {
-      id: randomUUID(),
+      id: otherIds[0],
       agentId: "atlas",
       name: "Atlas",
       role: "Architecture",
@@ -136,7 +141,7 @@ const context = () => ({
       errorCode: null,
     },
     {
-      id: randomUUID(),
+      id: otherIds[1],
       agentId: "milo",
       name: "Milo",
       role: "Backend",
@@ -183,7 +188,16 @@ await ctx.route("**/ui/**", async (r) => {
     }
     return send({ items: [mission], nextAfter: null });
   }
-  if (p === "/ui/missions/" + parentId + "/delegation") return send(context());
+  if (p === "/ui/missions/" + parentId + "/delegation") {
+    parentReads++;
+    const snapshot = context();
+    if (holdParent) {
+      holdParent = false;
+      await new Promise((resolve) => (releaseParent = resolve));
+    }
+    if (failParent) return send({ error: { code: "UNAVAILABLE" } }, 503);
+    return send(snapshot);
+  }
   for (const [id, child] of children) {
     if (p === "/ui/missions/" + id) {
       expect(req.headers()["x-nora-account"]).toBe(owner);
@@ -192,7 +206,11 @@ await ctx.route("**/ui/**", async (r) => {
     if (p === "/ui/missions/" + id + "/events") {
       expect(req.headers()["x-nora-account"]).toBe(owner);
       if (failEvents) {
-        failEvents = false;
+        ((failEvents = false),
+          (parentReads = 0),
+          (failParent = false),
+          (holdParent = false),
+          releaseParent);
         return send({ error: { code: "UNAVAILABLE" } }, 503);
       }
       return send({
@@ -256,8 +274,148 @@ const reviewFirst = async () => {
 };
 try {
   await mkdir(folder, { recursive: true });
-  await page.goto(origin + "/conversations/" + sessionId);
+  await page.clock.install({ time: new Date("2026-12-02T10:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-02T10:00:01Z"));
+  await page.addInitScript(() =>
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => window.__hidden ?? false,
+    }),
+  );
+  await page.goto(origin + "/conversations");
+  await expect(page.locator('[data-screen="S019"]')).toBeVisible();
+  await page
+    .locator('.content a[href="/conversations/' + sessionId + '"]')
+    .click();
+  await page
+    .locator("#prompt")
+    .fill("Brouillon à conserver pendant la coordination");
   await open();
+  children.get(firstId).status = "running";
+  const reads = parentReads;
+  await page.clock.runFor(6000);
+  await expect.poll(() => parentReads).toBeGreaterThan(reads);
+  await expect(page.locator("#settings article").first()).toContainText(
+    "En cours",
+  );
+  await expect(page.locator("#settings article").first()).toContainText(
+    "fixture",
+  );
+  await page.getByText("Rapport", { exact: true }).first().click();
+  await page.clock.runFor(6000);
+  await expect(page.locator("#settings details[open]")).toHaveCount(1);
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon à conserver pendant la coordination",
+  );
+  report.checks.automaticReadAndOpenReportDraftPreserved = true;
+  await page.evaluate(() => (window.__hidden = true));
+  const hiddenReads = parentReads;
+  await page.clock.runFor(16000);
+  expect(parentReads).toBe(hiddenReads);
+  await page.evaluate(() => (window.__hidden = false));
+  await page.clock.runFor(6000);
+  await expect.poll(() => parentReads).toBeGreaterThan(hiddenReads);
+  report.checks.hiddenPagePausesAndVisibleResumes = true;
+  failParent = true;
+  await page.clock.runFor(6000);
+  await expect(page.locator('#settings [role="alert"]')).toBeVisible();
+  await expect(page.locator("#settings")).toContainText("Iris");
+  failParent = false;
+  await page.clock.runFor(6000);
+  await expect(page.locator('#settings [role="alert"]')).toHaveCount(0);
+  report.checks.failedReadKeepsReportsAndRecovers = true;
+  holdParent = true;
+  releaseParent = undefined;
+  const beforeHold = parentReads;
+  await page.clock.runFor(6000);
+  await expect.poll(() => typeof releaseParent).toBe("function");
+  await page.clock.runFor(16000);
+  expect(parentReads).toBe(beforeHold + 1);
+  children.get(firstId).status = "succeeded";
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await expect(page.locator("#settings article").first()).toContainText(
+    "Terminé",
+  );
+  releaseParent();
+  releaseParent = undefined;
+  await page.clock.runFor(1);
+  await expect(page.locator("#settings article").first()).toContainText(
+    "Terminé",
+  );
+  report.checks.noOverlappingPollOrLateOverwriteOfManualRead = true;
+  children.get(firstId).status = "needs_reconciliation";
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await reviewFirst();
+  await page.locator("#delegation-effects-verified").check();
+  const reviewReads = parentReads;
+  await page.clock.runFor(16000);
+  expect(parentReads).toBe(reviewReads);
+  await expect(page.locator("#delegation-effects-verified")).toBeChecked();
+  expect(reconciles).toHaveLength(0);
+  report.checks.humanReviewPausesAutomaticReadsAndNeverMutates = true;
+  await page
+    .getByRole("button", { name: "Retour à l’équipe", exact: true })
+    .click();
+  holdParent = true;
+  releaseParent = undefined;
+  await page.clock.runFor(6000);
+  await expect.poll(() => typeof releaseParent).toBe("function");
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  releaseParent();
+  releaseParent = undefined;
+  const closedReads = parentReads;
+  await page.clock.runFor(16000);
+  await expect(page.locator("#settings")).not.toBeVisible();
+  expect(parentReads).toBe(closedReads);
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon à conserver pendant la coordination",
+  );
+  report.checks.closedWindowNeverReopensOnLateReply = true;
+  await open();
+  holdParent = true;
+  releaseParent = undefined;
+  await page.clock.runFor(6000);
+  await expect.poll(() => typeof releaseParent).toBe("function");
+  await page.goBack();
+  releaseParent();
+  releaseParent = undefined;
+  await expect(page.locator('[data-screen="S019"]')).toBeVisible();
+  await expect(page.locator("#settings")).not.toBeVisible();
+  const afterBack = parentReads;
+  await page.clock.runFor(6000);
+  expect(parentReads).toBe(afterBack);
+  await page
+    .locator('.content a[href="/conversations/' + sessionId + '"]')
+    .click();
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Brouillon à conserver pendant la coordination",
+  );
+  await expect(page.locator(".bubble.nora .message-status")).toContainText(
+    "En attente de l’équipe",
+  );
+  report.checks.navigationIgnoresLateReplyAndKeepsThreadDraft = true;
+  await open();
+  phase = "ready";
+  children.get(firstId).status = "succeeded";
+  children.get(secondId).status = "succeeded";
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  const doneReads = parentReads;
+  await page.clock.runFor(16000);
+  expect(parentReads).toBe(doneReads);
+  await expect(page.locator("#settings")).toContainText(
+    "Résultats prêts pour Nora",
+  );
+  report.checks.readyPhaseStopsAutomaticReads = true;
+  phase = "waiting";
+  children.get(firstId).status = "needs_reconciliation";
+  children.get(secondId).status = "needs_reconciliation";
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  children.get(firstId).engine = {
+    ...profile,
+    model: "fixture-" + "model-with-a-very-long-identifier-".repeat(5),
+  };
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await page.clock.resume();
   await page.getByText("Rapport", { exact: true }).first().click();
   await expect(page.locator("#settings")).toContainText(
     "Rapport <script>window.pwned=1</script>",
@@ -265,6 +423,9 @@ try {
   expect(await page.evaluate(() => window.pwned)).toBeUndefined();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: width < 600 ? 568 : 900 });
+    await page
+      .locator("#settings .overlay-body")
+      .evaluate((el) => (el.scrollTop = 0));
     await page.screenshot({
       path: folder + "/overview-" + width + ".png",
       fullPage: true,
@@ -293,6 +454,9 @@ try {
     expect(g.right).toBeLessThanOrEqual(g.width);
     expect(g.top).toBeGreaterThanOrEqual(0);
     expect(g.bottom).toBeLessThanOrEqual(g.height);
+    await page
+      .locator("#settings .overlay-body")
+      .evaluate((el) => (el.scrollTop = 0));
     await page.screenshot({
       path: folder + "/verification-" + width + ".png",
       fullPage: true,
@@ -391,6 +555,7 @@ try {
   console.log(JSON.stringify(report));
 } finally {
   release?.();
+  releaseParent?.();
   await ctx.close();
   await browser.close();
   await new Promise((r) => server.close(r));

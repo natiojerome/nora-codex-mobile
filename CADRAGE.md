@@ -647,3 +647,10 @@ ne doit pas être présentée comme une configuration moteur manquante. Les anci
 champs sont projetés vers le contrat actuel avec sauvegarde brute locale et
 réconciliation des reçus, sans vider le navigateur. Voir
 docs/specs/DEMARRAGE-PROFIL.md et docs/reviews/DEMARRAGE-PROFIL.md.
+
+
+2 décembre — Décision : voix continue et interruptions laissées de côté à la
+demande de Jérôme ; la dictée actuelle reste disponible. Priorité à la fiabilité
+des conversations et à la coordination de l'équipe. Premier lot : suivi automatique
+borné du travail délégué, modèle effectif visible, phases parent cohérentes et
+préservation des rapports/brouillons. Voir docs/specs/SUIVI-EQUIPE-CONVERSATION.md.

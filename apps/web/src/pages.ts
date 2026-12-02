@@ -27,7 +27,7 @@ import { type Screen } from "./catalog.js";
 import { state } from "./state.js";
 import { route, href, goBack, closePrompts } from "./router.js";
 import { prompts, preferences, archived } from "./store.js";
-import { esc, statuses } from "./ui.js";
+import { esc } from "./ui.js";
 import { icon } from "./design-kit.js";
 import {
   action,
@@ -37,6 +37,7 @@ import {
   access,
   frame,
   missionRows,
+  missionStatus,
   sessionTitle,
   message,
   selected,
@@ -85,7 +86,7 @@ function conversation() {
 function detail() {
   const m = selected();
   return m
-    ? `<span class="badge">${esc(statuses[m.status] ?? m.status)}</span><h2>${esc(m.prompt)}</h2><p>${esc(stamp(m.createdAt))}</p>${m.result ? `<article class="doc"><p class="result-text">${esc(m.result)}</p></article>` : note(m.errorCode ? "La demande s’est interrompue : " + m.errorCode : "Le résultat n’est pas encore disponible.")}${link("S021", "Ouvrir la conversation", "book", { session: m.sessionId, mission: m.id })}${link("S040", "Ouvrir le journal", "terminal", { mission: m.id })}${busy(m) ? action("cancel", "Arrêter cette demande", "stop") : action("retry", "Relancer cette demande", "refresh")}`
+    ? `<span class="badge">${esc(missionStatus(m))}</span><h2>${esc(m.prompt)}</h2><p>${esc(stamp(m.createdAt))}</p>${m.result ? `<article class="doc"><p class="result-text">${esc(m.result)}</p></article>` : note(m.errorCode ? "La demande s’est interrompue : " + m.errorCode : "Le résultat n’est pas encore disponible.")}${link("S021", "Ouvrir la conversation", "book", { session: m.sessionId, mission: m.id })}${link("S040", "Ouvrir le journal", "terminal", { mission: m.id })}${busy(m) ? action("cancel", "Arrêter cette demande", "stop") : action("retry", "Relancer cette demande", "refresh")}`
     : empty(
         "Aucune demande sélectionnée",
         "Retrouve une demande dans Activité.",

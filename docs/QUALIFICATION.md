@@ -1507,3 +1507,36 @@ sauvegarde brute conservée et66 assets servis identiques au build. Préférence
 synthétiques interceptées par le vrai validateur HTTP et un stockage mémoire :
 aucune écriture des préférences utilisateur réelles ni génération modèle.
 Session QA révoquée. Rapports qualification/ui/profile-startup/*.json.
+
+## Suivi de l'équipe dans la conversation — 2 décembre 2026
+
+Premier lot de consolidation après décision de différer la voix continue et les
+interruptions. Le test avant correctif reste à une seule lecture du suivi après
+six secondes : la fenêtre ne se mettait pas à jour automatiquement.
+
+Actualisation de contexte à cinq secondes minimum pendant consultation, sans
+chevauchement automatique, pause page masquée/fenêtre quittée/autre compte/revue
+humaine/action manuelle ; arrêt ready sans enfant actif. Numéro de lecture pour
+ignorer une ancienne réponse face à une lecture manuelle, garde compte/route et
+instance de fenêtre. Derniers rapports conservés sur erreur, rapports ouverts
+préservés, pas de rendu si réponse identique. Modèle effectif visible s'il est
+fourni ; libellés de délégation/synthèse cohérents dans chat/listes/détail, états
+terminaux conservés. Réconciliation et permissions inchangées.
+
+Types/558 frontières, formatage, build complet,96 tests backend (1 opt-in ignoré)
+et26 suites UI passent. Quatorze contrôles de délégation, dont huit nouveaux de
+suivi : transitions, brouillon/rapport ouvert, visibilité, erreur/reprise,
+non-chevauchement et lecture manuelle prioritaire, revue humaine sans écriture,
+fermeture et navigation tardives, arrêt ready. Modèle long et géométrie contrôlés
+sur320/390/768/1440px, captures synthétiques conservées dans
+qualification/ui/team-followup. Auto-revue dans docs/reviews/SUIVI-EQUIPE-CONVERSATION.md,
+contrat dans docs/specs/SUIVI-EQUIPE-CONVERSATION.md. Frontend uniquement : aucune
+modification API/SQL/worker/broker ni qualification PostgreSQL supplémentaire.
+
+Statique publié atomiquement avec release précédente conservée et services non
+redémarrés. HTTPS390/1440px : transition automatique d'un spécialiste vers succès,
+arrêt de la lecture terminale et brouillon conservé à la fermeture ;66 assets
+identiques au build. États et endpoints de délégation interceptés synthétiquement,
+aucune nouvelle exécution de spécialiste réelle revendiquée,0écriture métier et
+0appel modèle. Session QA révoquée. Rapports browser/checks/live.json dans
+qualification/ui/team-followup.

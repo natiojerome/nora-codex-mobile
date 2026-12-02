@@ -58,6 +58,7 @@ import {
 } from "./dev-team.js";
 import {
   delegationAction,
+  pollDelegation,
   renderDelegation,
   closeDelegation,
 } from "./delegation.js";
@@ -1068,6 +1069,9 @@ document.addEventListener("change", (event) => {
   if (input instanceof HTMLSelectElement && input.id === "engine-model")
     changeEngineModel(input.value, render);
 });
+setInterval(() => {
+  void pollDelegation();
+}, 1000);
 setInterval(() => {
   void pollEngine(render);
   void pollConversationSync(render);

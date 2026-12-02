@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "backendPassed": 96,
+  "backendOptInSkipped": 1,
+  "uiSuites": 26,
+  "delegationChecks": 14,
+  "typesBoundariesFormatBuild": true,
+  "modelCalls": 0,
+  "databaseUnchanged": true
+}

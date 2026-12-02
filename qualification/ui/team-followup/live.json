@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "deployed": true,
+  "syntheticDelegationIntercepted": true,
+  "businessWrites": 0,
+  "modelCalls": 0,
+  "checks": {
+    "assets": 66,
+    "automaticTransitionAndDraft390": true,
+    "automaticTransitionAndDraft1440": true
+  },
+  "errors": []
+}

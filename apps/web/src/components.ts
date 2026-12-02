@@ -82,13 +82,24 @@ export function missionRows(list: Mission[]) {
   return list
     .map(
       (m) =>
-        `<a class="mission-entry" href="${href("S021", { session: m.sessionId, mission: m.id })}"><span class="rowicon">${icon(busy(m) ? "activity" : "file", 20)}</span><span class="rowmain"><strong>${esc(m.displayPrompt ?? m.prompt)}</strong><small>${esc(stamp(m.createdAt))}</small></span><span class="badge ${m.status === "failed" ? "bad" : ""}">${esc(statuses[m.status] ?? m.status)}</span></a>`,
+        `<a class="mission-entry" href="${href("S021", { session: m.sessionId, mission: m.id })}"><span class="rowicon">${icon(busy(m) ? "activity" : "file", 20)}</span><span class="rowmain"><strong>${esc(m.displayPrompt ?? m.prompt)}</strong><small>${esc(stamp(m.createdAt))}</small></span><span class="badge ${m.status === "failed" ? "bad" : ""}">${esc(missionStatus(m))}</span></a>`,
     )
     .join("");
 }
+export function missionStatus(m: Mission) {
+  if (busy(m)) {
+    if (m.delegationPhase === "planned") return "Délégation en préparation";
+    if (m.delegationPhase === "waiting") return "En attente de l’équipe";
+    if (m.delegationPhase === "ready")
+      return m.status === "running"
+        ? "Synthèse en cours"
+        : "Synthèse en attente";
+  }
+  return statuses[m.status] ?? m.status;
+}
 export function message(m: Mission, user: boolean) {
   const id = esc(m.id),
-    status = statuses[m.status] ?? m.status;
+    status = missionStatus(m);
   const elapsed =
     !user && !busy(m) && m.updatedAt
       ? Math.max(
@@ -108,9 +119,15 @@ export function message(m: Mission, user: boolean) {
           ? "La demande a échoué. Le détail est disponible dans Activité."
           : m.status === "needs_reconciliation"
             ? "Une vérification est nécessaire avant toute nouvelle tentative."
-            : m.status === "queued"
-              ? "Ta demande est en file d’attente."
-              : "Je m’en occupe…"));
+            : busy(m) && m.delegationPhase === "waiting"
+              ? "J’attends les rapports de l’équipe."
+              : busy(m) && m.delegationPhase === "ready"
+                ? "Les rapports sont prêts pour la synthèse."
+                : busy(m) && m.delegationPhase === "planned"
+                  ? "Je prépare le travail à confier à l’équipe."
+                  : m.status === "queued"
+                    ? "Ta demande est en file d’attente."
+                    : "Je m’en occupe…"));
   return `<article data-mission="${id}" class="bubble ${user ? "user" : "nora"}">${user ? `<span class="user-initial">${esc(preferences().name.slice(0, 1))}</span>` : avatar("nora", "message-avatar")}<header class="message-head"><strong title="${esc(user ? preferences().name : "Nora")}">${esc(user ? preferences().name : "Nora")}</strong><time datetime="${esc(user ? m.createdAt : (m.updatedAt ?? m.createdAt))}" title="${esc(stamp(user ? m.createdAt : (m.updatedAt ?? m.createdAt)))} · ${esc(state.engine?.profile?.timezone ?? "Heure locale")}">${esc(messageDate(user ? m.createdAt : (m.updatedAt ?? m.createdAt)))}</time><div class="message-actions">${user && !m.scriptId ? `<button aria-label="Relancer la demande" data-action="retry" data-mission="${id}">${icon("refresh", 15)}</button>` : ""}<button aria-label="Copier le message" data-action="copy" data-mission="${id}" data-who="${user ? "user" : "nora"}">${icon("copy", 15)}</button></div></header><div class="message-body">${!user && progress.get(m.id)?.restored ? `<small class="history-restored">Historique restauré : ${progress.get(m.id)!.restored!.exchanges} échanges${progress.get(m.id)!.restored!.truncated ? " · historique limité" : ""}.</small>` : ""}${esc(text)}${!user && m.status === "needs_reconciliation" ? `<div class="message-status"><button class="button soft" data-action="review-effects" data-mission="${id}">Vérifier les actions</button></div>` : ""}${!user && busy(m) ? `<div class="message-status">${esc(status)} ${action("cancel", "Arrêter", "stop")}</div>` : ""}</div>${!user ? `<footer class="message-meta ${m.engine && m.engine.model.length > 30 ? "long-model" : ""}">${m.scriptId ? `<span>Script</span><span class="message-model">Résumé du dossier</span>` : m.engine ? `<span>${esc(m.engine.provider === "chatgpt" ? "ChatGPT" : m.engine.provider === "openai-api" ? "OpenAI API" : "OpenRouter")}</span><span class="message-model" title="${esc(m.engine.model)}">${esc(m.engine.model)}</span>` : ""}${elapsed !== null ? `<span title="Durée totale, attente comprise">${elapsed} s</span>` : ""}${progress.get(m.id)?.tokens != null ? `<span class="message-tokens" title="${esc(fullNumber(progress.get(m.id)!.tokens!))} tokens" aria-label="${esc(fullNumber(progress.get(m.id)!.tokens!))} tokens utilisés">${esc(compactNumber(progress.get(m.id)!.tokens!))} tok</span>` : ""}${m.result ? `<button data-action="voice-read" data-mission="${id}" aria-label="${voice.speaking ? "Arrêter la lecture" : "Lire la réponse"}">${icon(voice.speaking ? "stop" : "speaker", 14)}</button>` : ""}</footer>` : ""}</article>`;
 }
 export function composer(global = false) {

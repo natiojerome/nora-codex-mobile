@@ -2942,3 +2942,7 @@ svg {
   height: 36px;
   flex-shrink: 0;
 }
+
+.delegation-model {
+  overflow-wrap: anywhere;
+}
