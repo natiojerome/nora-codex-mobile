@@ -77,7 +77,7 @@ try {
   await page.locator("#model-search").fill("gpt-6.2-sol");
   await page.locator('[data-model="gpt-6.2-sol"]').click();
   await page.locator("#conversation-model-form select").selectOption("low");
-  await page.locator("#conversation-model-form button").click();
+  await page.locator("#conversation-model-form button.primary").click();
   await expect(page.locator(".engine-model-label")).toHaveText("gpt-6.2-sol");
   await page
     .locator("#prompt")

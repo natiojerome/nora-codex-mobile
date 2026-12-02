@@ -30,3 +30,14 @@ index.html, controls.css et controls.js : prototype local interactif, sans frame
 ## Qualification de cette proposition
 
 28 combinaisons vue/format :320×568,390×844,768×900 et1440×900 ; aucune largeur de page ou sheet hors écran. Navigation locale, chargement de60 à120 lignes, recherche parmi220 projets, sélection clavier et restitution du focus vérifiés. Focus et modèle/projet restent des exemples en mémoire, sans sauvegarde métier. Publication isolée /lab/controles,236 fichiers préexistants identiques, aucun service redémarré. Contrôle HTTPS sans requête /ui et maintien de la vue après rechargement. Contrôles de base du dépôt (types/frontières/format/build/96 backend,1 opt-in ignoré) passés ; pas de nouvelle intégration produit revendiquée.
+
+## Validation et intégration produit
+
+Direction validée par Jérôme puis intégration autorisée (« Oui lets go »).
+Le prototype isolé ci-dessus garde ses exemples historiques. Le produit réutilise
+ses principes avec les données existantes et des gardes de navigation/profil ;
+pas de délai simulé, ni de récents inventés. Le choix de projet affiche quelques
+résultats réellement renvoyés puis query/cursor. Contrat et preuves :
+[spec](../../../docs/specs/CONTROLES-ONDE-INTEGRATION.md),
+[auto-revue](../../../docs/reviews/CONTROLES-ONDE-INTEGRATION.md),
+qualification/ui/controls-integration.

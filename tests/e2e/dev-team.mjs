@@ -369,8 +369,9 @@ try {
   report.checks.specialistModelAndFreeRoutePersistWithoutChangingDefaults = true;
   await page.locator('[data-action="usage-open"]').click();
   await expect(page.locator("#settings")).toContainText("7 j");
-  await expect(page.locator("#settings")).toContainText("67% restants");
+  await expect(page.locator("#settings")).toContainText("67%");
   await expect(page.locator("#settings")).not.toContainText("5 h");
+  await page.locator('[data-action="usage-limits"]').click();
   await page.locator("#usage-api-budget").fill("8");
   await page.waitForTimeout(6500);
   await expect(page.locator("#usage-api-budget")).toHaveValue("8");
@@ -386,6 +387,7 @@ try {
   await expect(page.locator("#settings")).toContainText(
     "Quotas non communiqués",
   );
+  await page.locator('[data-action="usage-limits"]').click();
   await expect(page.locator("#usage-api-budget")).toHaveValue("8");
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await mkdir("qualification/ui/routing", { recursive: true });

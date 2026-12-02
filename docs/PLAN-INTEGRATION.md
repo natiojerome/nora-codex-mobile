@@ -9,7 +9,7 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
 
 | Domaine | État vérifié | Prochain résultat utile |
 |---|---|---|
-| Interface | Onde, 39 routes produit, overlays, mobile/desktop et URLs lisibles | Conserver ce socle, qualifier les nouveaux parcours sans maquettes de secours |
+| Interface | Onde, 39 routes, contrôles compacts, sheets de choix, mobile/desktop et URLs lisibles | Conserver ce socle, qualifier les nouveaux parcours sans maquettes de secours |
 | Comptes | Onboarding MCP/fournisseur, profils simultanés et accès privés | Administration/récupération d'accès à cadrer seulement si nécessaire |
 | Conversations | Fils, titres, modèle/mode par fil, historique, reprise, corbeille | Reprise MCP et délégation durable livrées |
 | Sauvegarde MCP | Automatique dès connexion et rattrapage des fils locaux, outbox/reçus, exactitude vérifiée | Snapshot borné et contrôle des changements livrés ; pas de fusion automatique |
@@ -102,3 +102,12 @@ actualisation bornée, phases lisibles, modèle effectif et lecture humaine pré
 Étape suivante : audit ciblé de la reprise des lectures d'historique et événements
 lors des changements rapides de fil et des pertes réseau ; reproduire avant de
 modifier. Aucun nouveau mode vocal ni changement de moteur/fournisseur implicite.
+
+## Contrôles Onde — intégration du 2 décembre
+
+Les cinq ajustements approuvés sont raccordés aux contrats existants : bandeau de
+ressources, focus ardoise, selects en sheets, pied de pagination des modèles et
+création courte avec projet facultatif/recherche MCP paginée. Les limites du profil
+restent séparées des mesures. [Spec](specs/CONTROLES-ONDE-INTEGRATION.md),
+[auto-revue](reviews/CONTROLES-ONDE-INTEGRATION.md). Aucun changement du moteur,
+des permissions, de la file ou des préférences versionnées.

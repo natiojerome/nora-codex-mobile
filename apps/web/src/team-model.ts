@@ -142,6 +142,17 @@ export function teamModelAction(action: string, target: HTMLElement) {
     closeTeamModel();
     return;
   }
+  if (action === "team-model-more") {
+    updateModelList(
+      d.models,
+      d.provider,
+      d.selected?.id ?? "",
+      "team-model-pick",
+      document.querySelector<HTMLDialogElement>("#settings")!,
+      true,
+    );
+    return;
+  }
   if (action === "team-model-pick") {
     d.selected = d.models.find((m) => m.id === target.dataset.model);
     d.effort = d.selected?.defaultEffort ?? null;

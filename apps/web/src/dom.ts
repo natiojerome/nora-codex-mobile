@@ -1,3 +1,4 @@
+import { prepareSelects } from "./select-sheet.js";
 // Patch existing nodes so polling preserves focus, scroll, decoded images and form state.
 function key(node: Node): string | null {
   if (!(node instanceof Element)) return null;
@@ -62,5 +63,6 @@ function reconcile(parent: Node, next: Node) {
 export function applyHtml(root: Element, markup: string) {
   const template = document.createElement("template");
   template.innerHTML = markup;
+  prepareSelects(template.content);
   reconcile(root, template.content);
 }

@@ -654,3 +654,11 @@ demande de Jérôme ; la dictée actuelle reste disponible. Priorité à la fiab
 des conversations et à la coordination de l'équipe. Premier lot : suivi automatique
 borné du travail délégué, modèle effectif visible, phases parent cohérentes et
 préservation des rapports/brouillons. Voir docs/specs/SUIVI-EQUIPE-CONVERSATION.md.
+
+
+2 décembre — Contrôles Onde approuvés puis intégrés au produit : ressources
+compactes avec détails/limites séparés, focus ardoise, selects en sheets accessibles,
+pagination des modèles séparée et nouvelle conversation avec projet facultatif
+et recherche paginée. Les valeurs sont celles des services existants ; aucun
+exemple du prototype ni champ de préférences ajouté. Voir
+docs/specs/CONTROLES-ONDE-INTEGRATION.md.

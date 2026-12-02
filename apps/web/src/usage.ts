@@ -1,3 +1,5 @@
+import { compactNumber, shortTimestamp } from "./format.js";
+import { icon } from "./design-kit.js";
 import { route } from "./router.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
@@ -34,6 +36,7 @@ let telemetry: Telemetry | null = null,
   pending = false;
 let openedAt = "",
   epoch = 0;
+let view: "resources" | "limits" = "resources";
 let dialog = false,
   error = "",
   saving = false;
@@ -81,13 +84,25 @@ function context() {
 export function usageBadge() {
   const c = context();
   const q =
-    identity === key()
-      ? telemetry?.limits
+    identity === key() && telemetry?.available
+      ? telemetry.limits
           .filter((l) => l.id === "codex" || l.id === selection()?.model)
           .flatMap((l) => l.windows)
           .sort((a, b) => a.remainingPercent - b.remainingPercent)[0]
       : null;
-  return `<button class="usage-badge" data-action="usage-open" aria-label="Contexte, quotas et limites" title="Dernier contexte transmis et quota restant le plus contraint">C ${c ? c.percent + "%" : "—"} · Q ${q ? Math.round(q.remainingPercent) + "%" : "—"}</button>`;
+  const zone = state.engine?.profile?.timezone ?? "UTC";
+  const day = (value: Date) =>
+    new Intl.DateTimeFormat("fr-FR", { timeZone: zone }).format(value);
+  const reset = q?.resetsAt
+    ? day(new Date(q.resetsAt)) === day(new Date())
+      ? new Intl.DateTimeFormat("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: zone,
+        }).format(new Date(q.resetsAt))
+      : shortTimestamp(q.resetsAt, zone)
+    : "—";
+  return `<button class="usage-badge" data-action="usage-open" aria-label="Contexte utilisé : ${c ? c.percent + "%" : "non communiqué"}. Quota restant : ${q ? Math.round(q.remainingPercent) + "%" : "non communiqué"}. Reset : ${esc(reset)}. Ouvrir les détails" title="Contexte utilisé et quota restant le plus contraint"><span><i class="resource-dot"></i>Contexte <b>${c ? c.percent + "%" : "—"}</b></span><span><i class="resource-dot"></i>Quota <b>${q ? Math.round(q.remainingPercent) + "%" : "—"}</b></span><span class="resource-reset">Reset ${esc(reset)} ${icon("chevron", 12)}</span></button>`;
 }
 export function closeUsage() {
   dialog = false;
@@ -160,22 +175,49 @@ export function renderUsage() {
       draft.attempts;
   }
   const c = context();
+  const resources =
+    `<section class="resource-metric"><header><h3>Contexte utilisé</h3><strong>${c ? c.percent + "%" : "—"}</strong></header>${c ? `<progress max="100" value="${Math.min(100, c.percent)}" aria-label="Contexte utilisé"></progress><p>${compactNumber(c.input)} / ${compactNumber(c.window)} tokens</p><small>Dernier contexte transmis à ce modèle.</small>` : "<p>Non communiqué par le fournisseur.</p>"}</section>` +
+    (telemetry?.available && telemetry.limits.some((l) => l.windows.length)
+      ? telemetry.limits
+          .map((l) =>
+            l.windows
+              .map(
+                (w) =>
+                  `<section class="resource-metric"><header><h3>${esc(l.name ?? l.id)} · ${duration(w.minutes)}</h3><strong>${Math.round(w.remainingPercent)}%</strong></header><progress max="100" value="${w.remainingPercent}" aria-label="Quota restant"></progress><small>Quota restant</small><p>Reset ${esc(date(w.resetsAt))}</p></section>`,
+              )
+              .join(""),
+          )
+          .join("")
+      : '<section class="resource-metric"><header><h3>Quotas</h3><strong>—</strong></header><p>Quotas non communiqués actuellement.</p></section>') +
+    (telemetry?.fetchedAt
+      ? `<p class="hint">Lecture ${esc(date(telemetry.fetchedAt))}</p>`
+      : "");
   showOverlay(
     "usage",
-    "Contexte et quotas",
+    view === "resources" ? "Contexte et quotas" : "Limites du profil",
     (error ? `<p role="alert">${esc(error)}</p>` : "") +
-      `<section class="card"><strong>Dernier contexte transmis</strong><p>${c ? `${c.percent}% · ${c.input.toLocaleString("fr-FR")} / ${c.window.toLocaleString("fr-FR")} tokens` : "Non communiqué par le fournisseur."}</p></section><section class="card"><strong>Quotas du fournisseur</strong>${telemetry?.available ? telemetry.limits.map((l) => `<div><strong>${esc(l.name ?? l.id)}</strong>${l.windows.map((w) => `<p>${duration(w.minutes)} · ${Math.round(w.remainingPercent)}% restants<br><small>Reset ${esc(date(w.resetsAt))}</small></p>`).join("")}</div>`).join("") : "<p>Quotas non communiqués actuellement.</p>"}${telemetry?.fetchedAt ? `<small>Lecture ${esc(date(telemetry.fetchedAt))}</small>` : ""}</section>` +
-      (limits
-        ? `<section class="card"><strong>Limites du profil</strong>${limits.apiAttemptsPerDay !== null && limits.reservedToday >= limits.apiAttemptsPerDay ? '<p role="status">Plafond API atteint : les prochains départs attendent le reset ou une modification de la limite.</p>' : ""}<p>${limits.reservedToday} départ(s) de run API réservé(s) aujourd’hui · reset ${esc(date(limits.resetsAt))} (jour UTC).</p>${limits.cooldowns.map((d) => `<p>Pause ${esc(d.provider)} jusqu’au ${esc(date(d.until))}.</p>`).join("")}<label class="field"><span>Départs de runs API maximum / jour</span><input id="usage-api-budget" type="number" min="0" max="10000" value="${draft?.api ?? ""}" placeholder="Pas de plafond configuré" ${saving ? "disabled" : ""}></label><label class="field"><span>Tentatives maximum · lecture seule</span><input id="usage-retries" type="number" min="1" max="${limits.maxReadOnlyAttempts ?? 3}" value="${draft?.attempts ?? 1}" ${saving ? "disabled" : ""}></label><p class="hint">Figé au premier départ. Les écritures incertaines ne sont jamais rejouées automatiquement.</p><label class="checkrow"><input id="usage-paid-routing" type="checkbox" ${draft?.paid ? "checked" : ""} ${saving ? "disabled" : ""}>Autoriser de nouvelles routes facturées</label><p class="hint">Un plafond positif est requis pour ces routes. Un run peut comporter plusieurs requêtes et appels d’outils. Le compteur inclut les API gratuites et les départs incertains. ChatGPT abonnement est distinct. Ce plafond compte des tentatives ; il ne garantit pas un montant en dollars.</p></section>`
-        : '<p role="status">Limites indisponibles.</p>'),
+      (view === "resources"
+        ? resources
+        : limits
+          ? `<section class="card"><strong>Limites du profil</strong>${limits.apiAttemptsPerDay !== null && limits.reservedToday >= limits.apiAttemptsPerDay ? '<p role="status">Plafond API atteint : les prochains départs attendent le reset ou une modification de la limite.</p>' : ""}<p>${limits.reservedToday} départ(s) de run API réservé(s) aujourd’hui · reset ${esc(date(limits.resetsAt))} (jour UTC).</p>${limits.cooldowns.map((d) => `<p>Pause ${esc(d.provider)} jusqu’au ${esc(date(d.until))}.</p>`).join("")}<label class="field"><span>Départs de runs API maximum / jour</span><input id="usage-api-budget" type="number" min="0" max="10000" value="${draft?.api ?? ""}" placeholder="Pas de plafond configuré" ${saving ? "disabled" : ""}></label><label class="field"><span>Tentatives maximum · lecture seule</span><input id="usage-retries" type="number" min="1" max="${limits.maxReadOnlyAttempts ?? 3}" value="${draft?.attempts ?? 1}" ${saving ? "disabled" : ""}></label><p class="hint">Figé au premier départ. Les écritures incertaines ne sont jamais rejouées automatiquement.</p><label class="checkrow"><input id="usage-paid-routing" type="checkbox" ${draft?.paid ? "checked" : ""} ${saving ? "disabled" : ""}>Autoriser de nouvelles routes facturées</label><p class="hint">Un plafond positif est requis pour ces routes. Un run peut comporter plusieurs requêtes et appels d’outils. Le compteur inclut les API gratuites et les départs incertains. ChatGPT abonnement est distinct. Ce plafond compte des tentatives ; il ne garantit pas un montant en dollars.</p></section>`
+          : '<p role="status">Limites indisponibles.</p>'),
     {
-      footer: `<button class="button soft" data-action="usage-refresh" ${saving || pending ? "disabled" : ""}>Actualiser</button>${limits ? `<button class="button primary" data-action="usage-save" ${saving ? "disabled" : ""}>${saving ? "Enregistrement…" : "Enregistrer"}</button>` : ""}`,
+      leading:
+        view === "limits"
+          ? `<button type="button" class="iconbutton" data-action="usage-back" aria-label="Retour aux ressources">${icon("back", 20)}</button>`
+          : "",
+      footer:
+        view === "resources"
+          ? `<button class="button soft" data-action="usage-refresh" ${pending ? "disabled" : ""}>${pending ? "Actualisation…" : "Actualiser"}</button>${limits ? '<button class="button soft" data-action="usage-limits">Limites du profil</button>' : ""}`
+          : `<button class="button primary" data-action="usage-save" ${saving || !limits ? "disabled" : ""}>${saving ? "Enregistrement…" : "Enregistrer"}</button>`,
     },
   );
 }
+
 export async function usageAction(action: string, render: () => void) {
   if (action === "usage-open") {
     epoch++;
+    view = "resources";
     dialog = true;
     error = "";
     openedAt = location.pathname + location.search;
@@ -188,6 +230,12 @@ export async function usageAction(action: string, render: () => void) {
     identity = key();
     renderUsage();
     await refreshTelemetry(render, true);
+    return;
+  }
+  if (action === "usage-limits" || action === "usage-back") {
+    renderUsage(); // capture current edits before changing the view
+    view = action === "usage-limits" ? "limits" : "resources";
+    renderUsage();
     return;
   }
   if (action === "usage-refresh") {

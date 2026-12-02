@@ -1561,3 +1561,32 @@ Publication atomique indépendante : https://dev.natio.re/lab/controles/,
 236 fichiers préexistants identiques, release précédente conservée et services
 non redémarrés. HTTPS vérifié sans appel /ui et vue préservée au rechargement.
 Validation graphique utilisateur attendue avant modification des contrôles produit.
+
+
+## Intégration des contrôles Onde — 2 décembre 2026
+
+Après validation de la proposition, les cinq contrôles utilisent les données et
+contrats existants : ressources compactes et détails, limites séparées, focus
+ardoise, sheets de choix, pied de pagination et projet facultatif avec recherche
+MCP paginée. Les modèles du fil restent distincts du défaut du profil ; aucune
+valeur illustrée, aucun délai simulé et aucun champ de préférences ajouté.
+
+Types/frontières (558), format, build et96 tests backend passent (1 opt-in ignoré).
+Les27 suites UI passent ; les dernières corrections de libellé accessible et de
+pagination des spécialistes ont ensuite été revérifiées avec les suites ciblées
+controls-integration et dev-team, ainsi que les contrôles de base complets.
+La suite dédiée couvre un catalogue300 modèles,220 projets, clavier/annulation,
+FormData, groupes/disabled, fermeture du parent, réponses tardives, modèle du fil,
+préservation des brouillons et des projets choisis, service indisponible et
+quatre formats320/390/768/1440. Captures synthétiques, rapports et bilan des
+régressions dans qualification/ui/controls-integration. Aucun appel LLM.
+
+Statique publié atomiquement sur https://dev.natio.re ; release précédente et labs
+conservés, aucun service redémarré. HTTPS authentifié en lecture seule :68 assets
+conformes au build, quatre formats, bandeau sans débordement, ressources/limites,
+sheet de fournisseur et création/projet/Retour. Aucune écriture métier ou
+requête bloquée ; session QA révoquée. Le vérificateur reproductible est
+scripts/qualify-ui-readonly.py --controls (opérateur root, credentials par pipe).
+Pas de nouvelle qualification téléphone physique, modèle ou PostgreSQL revendiquée.
+[Spec](specs/CONTROLES-ONDE-INTEGRATION.md) et
+[auto-revue](reviews/CONTROLES-ONDE-INTEGRATION.md).

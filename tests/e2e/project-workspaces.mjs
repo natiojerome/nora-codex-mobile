@@ -260,7 +260,7 @@ try {
     .click();
   await expect(page.locator("#settings")).toBeVisible();
   await page.locator('[data-action="model-pick"][data-model="large"]').click();
-  await page.locator("#conversation-model-form button").click();
+  await page.locator("#conversation-model-form button.primary").click();
   await expect(page.locator(".engine-model-label")).toHaveText("large");
   await page.reload();
   await expect(page.locator(".engine-model-label")).toHaveText("large");
@@ -376,9 +376,11 @@ try {
   await page
     .getByRole("button", { name: "Nouvelle conversation", exact: true })
     .click();
+  await page.locator('[data-action="thread-project-choose"]').click();
   await page
     .locator('#conversation-project-form input[value="' + project.id + '"]')
-    .check();
+    .locator("..")
+    .click();
   await page
     .getByRole("button", { name: "Créer la conversation", exact: true })
     .click();
@@ -390,7 +392,9 @@ try {
   await page
     .getByRole("button", { name: "Nouvelle conversation", exact: true })
     .click();
-  await page.locator('#conversation-project-form input[value=""]').check();
+  await expect(
+    page.locator('#conversation-project-form input[name="projectId"]'),
+  ).toHaveValue("");
   await page
     .getByRole("button", { name: "Créer la conversation", exact: true })
     .click();
@@ -406,7 +410,8 @@ try {
     .click();
   await page
     .locator('#conversation-project-form input[value="' + project.id + '"]')
-    .check();
+    .locator("..")
+    .click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: width < 768 ? 568 : 900 });
     await page.screenshot({
@@ -464,6 +469,7 @@ try {
   await expect(page.locator("#conversation-project-form")).toBeVisible();
   expect(threads.size).toBe(beforePrompt);
   expect(posts.length).toBe(beforeSends);
+  await page.locator('[data-action="thread-project-choose"]').click();
   await page.locator("#thread-project-search").fill("aucune-correspondance");
   await expect(
     page.getByText("Aucun projet trouvé.", { exact: true }),
@@ -476,7 +482,8 @@ try {
   ).toBeVisible();
   await page
     .locator('.thread-project-choice input[value="' + project.id + '"]')
-    .check();
+    .locator("..")
+    .click();
   await page
     .getByRole("button", { name: "Créer la conversation", exact: true })
     .click();

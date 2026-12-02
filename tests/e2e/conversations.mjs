@@ -358,7 +358,7 @@ try {
   await expect(page.locator(".model-picker")).toBeVisible();
   await page.locator('[data-action="model-pick"][data-model="large"]').click();
   await page.locator("#conversation-model-form select").selectOption("high");
-  await page.locator("#conversation-model-form button").click();
+  await page.locator("#conversation-model-form button.primary").click();
   await expect(page.locator(".engine-model-label")).toHaveText("large");
   await page.locator('#composer [type="submit"]').click();
   await expect.poll(() => posts.length).toBe(1);
@@ -394,7 +394,7 @@ try {
   await expect(page.locator("#model-results .model-card")).toHaveCount(1);
   await page.locator("#model-search").fill("");
   await page.locator('[data-model="free"]').click();
-  await page.locator("#conversation-model-form button").click();
+  await page.locator("#conversation-model-form button.primary").click();
   await expect(page.locator(".engine-model-label")).toHaveText("free");
   await page.locator("#prompt").fill("Autre demande");
   await page.locator('#composer [type="submit"]').click();

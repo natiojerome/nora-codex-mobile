@@ -93,7 +93,7 @@ export function modelRows(
         )
         .join("") +
         (items.length > limit
-          ? `<button type="button" class="button soft model-more" data-action="${action === "engine-pick" ? "engine-more" : "model-more"}">Afficher ${Math.min(60, items.length - limit)} modèles de plus</button>`
+          ? `<footer class="catalog-pager"><div class="catalog-pager-info"><span>${Math.min(limit, items.length)} sur ${items.length} modèles</span><progress max="${items.length}" value="${Math.min(limit, items.length)}" aria-label="Modèles affichés"></progress></div><button type="button" class="button soft model-more" data-action="${action.replace(/-pick$/, "-more")}">Voir les ${Math.min(60, items.length - limit)} suivants ${icon("chevron", 16)}</button></footer>`
           : "")
     : `<p class="empty-state">Aucun modèle ne correspond à ces filtres.</p>`;
 }
@@ -139,6 +139,15 @@ function selectionBody() {
 }
 async function load() {
   const ticket = ++generation;
+  const owner = state.account?.account?.id;
+  const openedAt = location.pathname + location.search;
+  const cacheKey = owner + ":" + provider;
+  const current = () =>
+    ticket === generation &&
+    owner === state.account?.account?.id &&
+    openedAt === location.pathname + location.search &&
+    d.open &&
+    d.dataset.overlay === "model";
   loading = true;
   const d = document.querySelector<HTMLDialogElement>("#settings")!;
   d.className = "model-picker";
@@ -147,24 +156,24 @@ async function load() {
     "aria-label",
     scope === "default" ? "Modèle par défaut" : "Modèle de cette conversation",
   );
-  d.innerHTML = shell();
+  applyHtml(d, shell());
   if (!d.open) d.showModal();
   try {
     if (!state.engine?.providers.find((p) => p.id === provider)?.connected) {
       loading = false;
       models = [];
       selected = undefined;
-      d.innerHTML = shell();
+      applyHtml(d, shell());
       return;
     }
-    const hit = cache.get(provider);
+    const hit = cache.get(cacheKey);
     const value =
       hit && hit.at > Date.now() - 60000
         ? hit.models
         : await request<Model[]>("/engine/models?provider=" + provider);
-    if (ticket !== generation) return;
+    if (!current()) return;
     models = value;
-    cache.set(provider, { at: Date.now(), models });
+    cache.set(cacheKey, { at: Date.now(), models });
     selected =
       models.find((m) => m.id === currentSelection()?.model) ??
       models.find((m) => m.isDefault) ??
@@ -174,11 +183,11 @@ async function load() {
         ? (currentSelection()?.effort ?? selected?.defaultEffort ?? "")
         : (selected?.defaultEffort ?? "");
     loading = false;
-    d.innerHTML = shell();
+    applyHtml(d, shell());
   } catch (error) {
-    if (ticket !== generation) return;
+    if (!current()) return;
     loading = false;
-    d.innerHTML = shell();
+    applyHtml(d, shell());
     d.querySelector("#model-catalog")!.innerHTML =
       `<p role="alert">${esc((error as Error).message)}</p><button class="button soft" data-go="S055">Gérer les fournisseurs</button>`;
   }
@@ -241,9 +250,8 @@ export async function modelAction(
     const d = document.querySelector<HTMLDialogElement>("#settings")!;
     updateModelList(models, provider, selected?.id ?? "", "model-pick", d);
     d.querySelector("#model-selection")!.innerHTML = selectionBody();
-    d.querySelector<HTMLButtonElement>(
-      '[type="submit"],form button',
-    )!.disabled = !selected;
+    d.querySelector<HTMLButtonElement>("form button.primary")!.disabled =
+      !selected;
     return;
   }
   render();
@@ -252,7 +260,10 @@ export function filterPicker() {
   const d = document.querySelector<HTMLDialogElement>("#settings");
   if (d?.open && d.classList.contains("model-picker")) {
     const host = d.querySelector<HTMLElement>("#model-results");
-    if (host) host.dataset.limit = "60";
+    if (host) {
+      host.dataset.limit = "60";
+      host.scrollTop = 0;
+    }
     updateModelList(models, provider, selected?.id ?? "", "model-pick", d);
   }
 }

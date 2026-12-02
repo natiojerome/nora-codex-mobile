@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "dependencyBoundaries": 558,
+  "backendPassed": 96,
+  "backendOptInSkipped": 1,
+  "fullUiSuitesPassed": 27,
+  "finalFocusedSuites": [
+    "controls-integration",
+    "dev-team"
+  ],
+  "modelCalls": 0,
+  "postgresRequired": false,
+  "commands": [
+    "npm run check",
+    "npm run format:check",
+    "npm run build",
+    "npm test",
+    "npm run test:ui"
+  ],
+  "captures": 32
+}

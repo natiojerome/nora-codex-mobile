@@ -1,3 +1,4 @@
+import { initSelectSheets } from "./select-sheet.js";
 import {
   prepareNotifications,
   renderNotifications,
@@ -1089,6 +1090,7 @@ setInterval(() => {
         ? prepareEventRules(render, true)
         : prepareAutomations(render, true));
 }, 15000);
+initSelectSheets();
 initNavigation();
 initViewport();
 initRouter(() => {

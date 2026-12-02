@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "deployed": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "errors": [],
+  "checks": {
+    "assetsMatchBuild": 68,
+    "controls320": true,
+    "controls390": true,
+    "controls768": true,
+    "controls1440": true
+  },
+  "qaRevoked": true
+}

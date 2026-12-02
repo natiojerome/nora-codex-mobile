@@ -207,7 +207,7 @@ try {
     .click();
   await page.locator('[data-model="large"]').click();
   await page.locator("#conversation-model-form select").selectOption("high");
-  await page.locator("#conversation-model-form button").click();
+  await page.locator("#conversation-model-form button.primary").click();
   await expect
     .poll(() => updates.some((p) => p.engine?.model === "large"))
     .toBe(true);
@@ -242,7 +242,7 @@ try {
     "Défaut des nouvelles conversations",
   );
   await page.locator('[data-model="medium"]').click();
-  await page.locator("#conversation-model-form button").click();
+  await page.locator("#conversation-model-form button.primary").click();
   await expect(page.locator(".default-model-card")).toContainText("medium");
   expect(defaultWrites).toBe(1);
   await page.goto(origin + "/#/S021?session=" + first);

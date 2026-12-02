@@ -16,6 +16,7 @@ for (const file of [
   "aurore.css",
   "onde.css",
   "desktop.css",
+  "controls.css",
 ])
   await cp(
     new URL(file, import.meta.url),
