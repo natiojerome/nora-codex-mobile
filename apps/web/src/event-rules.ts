@@ -164,7 +164,7 @@ export async function prepareEventRules(render: () => void, force = false) {
     const [list, choices, sessions, sources] = await Promise.all([
       request<Rule[]>("/event-rules"),
       request<TaskChoice[]>("/automations"),
-      request<{ items: ThreadChoice[] }>("/sessions?limit=100"),
+      request<{ items: ThreadChoice[] }>("/sessions"),
       request<{ id: string; name: string; archived: boolean }[]>("/webhooks"),
     ]);
     if (own === account() && ticket === generation) {

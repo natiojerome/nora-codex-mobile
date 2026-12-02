@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 const suites = [
+  "navigation-races",
   "notifications",
   "webhooks",
   "event-rules",

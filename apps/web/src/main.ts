@@ -741,13 +741,18 @@ async function navigate() {
   closeConversationTrash();
   if (overlayKind() === "conversation-project") closeOverlay();
   const ticket = ++navigationGeneration;
+  const owner = state.account?.account?.id;
+  const current = () =>
+    ticket === navigationGeneration && owner === state.account?.account?.id;
   if (!catalog.length) return;
   const legacyMenu = route().id === "S006";
   if (legacyMenu) history.replaceState(history.state, "", href("S003"));
   normalizeLocation();
   const r = route();
-  if (state.authenticated && (promptRouteIds.has(r.id) || r.id === "S079"))
+  if (state.authenticated && (promptRouteIds.has(r.id) || r.id === "S079")) {
     await refreshStore();
+    if (!current()) return;
+  }
   if (r.id === "S019") selectConversationList(r.trash);
   const inPrompts = promptRouteIds.has(r.id);
   if (inPrompts && !navigatingPrompt)
@@ -770,23 +775,36 @@ async function navigate() {
     ["S055", "S060", "S121"].includes(r.id)
   )
     await prepareEngineRoute(r.id);
+  if (!current()) return;
   await prepareDataRoute(r, render);
+  if (!current()) return;
   if (state.authenticated) {
     if (r.id === "S155") await prepareNotifications(render);
     else void prepareNotifications(render);
+    if (!current()) return;
     await resumeNotificationIntent();
+    if (!current()) return;
   }
   if (r.id === "S154" && state.authenticated) await prepareAutomations(render);
+  if (!current()) return;
   if (r.id === "S154" && state.authenticated && rulesMode())
     await prepareEventRules(render);
+  if (!current()) return;
   if (r.id === "S154" && state.authenticated && hooksMode())
     await prepareWebhooks(render);
+  if (!current()) return;
   if (r.id === "S150" && state.authenticated) await prepareDevTeam(render);
-  if (ticket !== navigationGeneration) return;
+  if (!current()) return;
   if (r.id === "S113") state.promptTab = "active";
   if (r.id === "S122" && state.authenticated) {
     history.replaceState({ nora: true }, "", href("S019", { session: "" }));
     await navigate();
+    if (
+      navigationGeneration !== ticket + 1 ||
+      owner !== state.account?.account?.id ||
+      route().id !== "S019"
+    )
+      return;
     await openConversationProject("create");
     return;
   }
@@ -796,17 +814,24 @@ async function navigate() {
     id ??= state.session ?? pendingSession() ?? lastConversation();
     if (!id) {
       await loadSessions();
+      if (!current()) return;
       id = conversations.items[0]?.id;
     }
     if (!id) {
       history.replaceState({ nora: true }, "", href("S019", { session: "" }));
       await navigate();
+      if (
+        navigationGeneration !== ticket + 1 ||
+        owner !== state.account?.account?.id ||
+        route().id !== "S019"
+      )
+        return;
       await openConversationProject("create");
       return;
     }
     if (isNewSession(id)) await createConversation(id);
+    if (!current()) return;
     switchDraft(id);
-    if (ticket !== navigationGeneration) return;
     history.replaceState(
       { nora: true },
       "",
@@ -817,7 +842,9 @@ async function navigate() {
     render();
     try {
       await readSession(id);
+      if (!current()) return;
     } catch (e) {
+      if (!current()) return;
       historyErrors.set(id, {
         missing: e instanceof ApiError && e.status === 404,
         message: (e as Error).message,
@@ -831,22 +858,31 @@ async function navigate() {
     switchDraft(r.session);
     try {
       await readSession(r.session);
+      if (!current()) return;
       if (["S116", "S128"].includes(r.id)) await loadHistory(r.session);
     } catch (e) {
+      if (!current()) return;
       error(e);
     }
   }
+  if (!current()) return;
   if (state.authenticated && ["S079", "S021", "S116", "S128"].includes(r.id)) {
     try {
       await loadExecution();
+      if (!current()) return;
     } catch (e) {
+      if (!current()) return;
       error(e);
     }
   }
+  if (!current()) return;
   if (!state.authenticated) resetExecution();
   await prepareSkills(r.id, render);
+  if (!current()) return;
   await prepareMemory(r.id, render);
+  if (!current()) return;
   await preparePersonas(r.id, render);
+  if (!current()) return;
   if (r.mission) state.selectedMission = r.mission;
   render();
   if (restoredScroll !== undefined)
@@ -860,7 +896,9 @@ async function navigate() {
     const session = state.session;
     try {
       await loadHistory(session);
+      if (!current()) return;
       await loadProgress();
+      if (!current()) return;
       void refreshTelemetry(render);
       if (state.session === session) {
         render();
@@ -872,14 +910,16 @@ async function navigate() {
           );
       }
     } catch (e) {
+      if (!current()) return;
       error(e);
       render();
     }
   } else if (state.authenticated && r.id === "S019") {
     try {
       await loadSessions(false, r.trash);
-      if (route().id === "S019") render();
+      if (current()) render();
     } catch (e) {
+      if (!current()) return;
       error(e);
     }
   }
@@ -887,11 +927,13 @@ async function navigate() {
   if (r.id === "S040" && !r.design) {
     try {
       await journal();
-      if (route().id === "S040") render();
+      if (current()) render();
     } catch (e) {
+      if (!current()) return;
       error(e);
     }
   }
+  if (!current()) return;
   if (history.state === null)
     history.replaceState({ nora: true }, "", location.href);
   if (legacyMenu) openNavigation();

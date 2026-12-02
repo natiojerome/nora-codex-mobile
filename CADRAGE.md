@@ -634,3 +634,9 @@ cache privé, liens vers le bon fil, préférences et reprise bornée. Aucun mes
 de chat dans les alertes OS ; activation et test humain par appareil requis.
 La validation sur téléphone réel reste distincte des tests synthétiques et
 de l’acceptation par le fournisseur push. Voir docs/specs/NOTIFICATIONS-PUSH.md.
+
+
+2 décembre — Correctif navigation : dernière destination prioritaire face aux
+chargements retardés, suppression des redirections/formulaires tardifs, requête
+Tâches/Règles alignée sur le contrat réel de la passerelle. Spécification et
+régression navigateur : docs/specs/NAVIGATION-RELIABLE.md.

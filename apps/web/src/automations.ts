@@ -172,7 +172,7 @@ export async function prepareAutomations(render: () => void, force = false) {
   try {
     const [list, threads] = await Promise.all([
       request<Task[]>("/automations"),
-      request<{ items: typeof sessions }>("/sessions?limit=100"),
+      request<{ items: typeof sessions }>("/sessions"),
     ]);
     if (token === generation && own === account()) {
       tasks = list;

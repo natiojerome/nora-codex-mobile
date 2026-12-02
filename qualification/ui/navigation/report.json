@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "noLateCreateDialog390": true,
+    "tasksNavigation390": true,
+    "noLateEmptyConversationRedirect390": true,
+    "sharedLoadCompletesAfterBack390": true,
+    "noLateCreateDialog1440": true,
+    "tasksNavigation1440": true,
+    "noLateEmptyConversationRedirect1440": true,
+    "sharedLoadCompletesAfterBack1440": true
+  },
+  "errors": []
+}

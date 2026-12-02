@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "deployed": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "errors": [],
+  "http": [],
+  "routes": [
+    {
+      "path": "/projets",
+      "width": 390
+    },
+    {
+      "path": "/conversations",
+      "width": 390
+    },
+    {
+      "path": "/agents",
+      "width": 390
+    },
+    {
+      "path": "/skills",
+      "width": 390
+    },
+    {
+      "path": "/taches",
+      "width": 390
+    },
+    {
+      "path": "/reglages",
+      "width": 390
+    },
+    {
+      "path": "/connexions",
+      "width": 390
+    },
+    {
+      "path": "/projets",
+      "width": 1440
+    },
+    {
+      "path": "/conversations",
+      "width": 1440
+    },
+    {
+      "path": "/agents",
+      "width": 1440
+    },
+    {
+      "path": "/skills",
+      "width": 1440
+    },
+    {
+      "path": "/taches",
+      "width": 1440
+    },
+    {
+      "path": "/reglages",
+      "width": 1440
+    },
+    {
+      "path": "/connexions",
+      "width": 1440
+    }
+  ],
+  "checks": {
+    "servedAssetsMatchBuild": 65,
+    "browserBack390": true,
+    "conversationIdentityAfterBack390": true,
+    "browserBack1440": true,
+    "conversationIdentityAfterBack1440": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "backend": {
+    "passed": 96,
+    "skipped": 1
+  },
+  "uiSuites": 25,
+  "navigationChecks": 8,
+  "typesAndBoundaries": true,
+  "format": true,
+  "build": true,
+  "realModelCalls": 0,
+  "postgresNotRequired": "Frontend-only correction; no API, SQL or storage change."
+}

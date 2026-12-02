@@ -1448,3 +1448,30 @@ avant activation/test humain. Restent à valider sur téléphone : écran verrou
 app fermée, perte réseau puis reprise. L’interface montre En attente / Accepté par
 le service / Refusé, sans confondre accepté et affiché. Voix continue/Capacitor
 non modifiés dans ce lot.
+
+## Correctif navigation — 2 décembre 2026
+
+Deux régressions reproduites : réponse 400 de la passerelle sur
+`/ui/sessions?limit=100` depuis Tâches/Règles ; ouverture tardive du formulaire
+Nouvelle conversation sur Projets après un changement de page pendant le
+chargement. Contrat de requête corrigé et continuations de navigation bornées
+par génération/compte, y compris les navigations imbriquées et la recherche du
+fil à reprendre. Les caches partagés continuent de rafraîchir la route courante
+lorsqu'on revient pendant un chargement.
+
+Spécification `docs/specs/NAVIGATION-RELIABLE.md`, auto-revue (auteur, pas revue
+indépendante) `docs/reviews/NAVIGATION-RELIABLE.md`. Types/558 frontières,
+formatage, build complet et96 tests backend passent (1 test opt-in ignoré).
+Passe finale25 suites UI réussie, dont8 contrôles de course sur390/1440px :
+aucun formulaire ou redirect tardif, Tâches/Règles, retour arrière pendant une
+lecture en cours. Preuves `qualification/ui/navigation/{report,checks}.json`.
+Pas de test PostgreSQL supplémentaire : frontend uniquement, aucun contrat API,
+schéma SQL ou stockage modifié.
+
+Déploiement statique atomique avec ancienne release conservée, aucun service
+redémarré. Contrôle HTTPS authentifié en lecture seule : menu7 destinations sur
+390/1440px, Tâches/Règles, retour navigateur et identité du fil conservée après
+aller-retour ;65 assets servis identiques au build. Aucun statut HTTP en erreur,
+aucune erreur JS et aucune écriture métier ou génération modèle. Session QA
+révoquée par logout. Preuve `qualification/ui/navigation/live.json` ; aucune
+conversation ni capture utilisateur enregistrée dans ce rapport.
