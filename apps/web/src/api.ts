@@ -124,7 +124,11 @@ export async function request<T>(
           (res.status === 401
             ? "Connecte-toi à ton compte pour accéder à Nora."
             : res.status === 400
-              ? "Le moteur refuse cette demande. Vérifie la taille du texte et les options."
+              ? path.startsWith("/preferences")
+                ? "Ces réglages de profil ne sont pas compatibles. La copie locale est conservée."
+                : method === "GET"
+                  ? "Les données de cette page n’ont pas pu être chargées."
+                  : "Certaines informations envoyées ne sont pas valides."
               : res.status === 413
                 ? "Le contenu est trop volumineux pour cette installation."
                 : res.status === 429

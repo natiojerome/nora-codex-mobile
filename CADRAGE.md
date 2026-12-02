@@ -640,3 +640,10 @@ de l’acceptation par le fournisseur push. Voir docs/specs/NOTIFICATIONS-PUSH.m
 chargements retardés, suppression des redirections/formulaires tardifs, requête
 Tâches/Règles alignée sur le contrat réel de la passerelle. Spécification et
 régression navigateur : docs/specs/NAVIGATION-RELIABLE.md.
+
+
+2 décembre — Reprise navigateur : une synchronisation de préférences refusée
+ne doit pas être présentée comme une configuration moteur manquante. Les anciens
+champs sont projetés vers le contrat actuel avec sauvegarde brute locale et
+réconciliation des reçus, sans vider le navigateur. Voir
+docs/specs/DEMARRAGE-PROFIL.md et docs/reviews/DEMARRAGE-PROFIL.md.

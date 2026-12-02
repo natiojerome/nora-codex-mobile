@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "backendPassed": 96,
+  "backendOptInSkipped": 1,
+  "uiSuites": 26,
+  "focusedStartupScenarios": 8,
+  "finalFocusedProfileIsolation": true,
+  "typesBoundariesFormatBuild": true,
+  "actualHttpPreferenceValidator": true,
+  "realModelCalls": 0,
+  "databaseUnchanged": true
+}

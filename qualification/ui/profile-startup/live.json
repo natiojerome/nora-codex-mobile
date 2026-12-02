@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "deployed": true,
+  "syntheticPreferencesIntercepted": true,
+  "realBusinessWrites": 0,
+  "modelCalls": 0,
+  "engineReads": 4,
+  "rejectedPreferences": 0,
+  "checks": {
+    "assets": 66,
+    "configuredEngineReached390": true,
+    "configuredEngineReached1440": true,
+    "rawBackupPreserved": true,
+    "singleImportAcrossReloads": true
+  },
+  "errors": []
+}

@@ -1475,3 +1475,35 @@ aller-retour ;65 assets servis identiques au build. Aucun statut HTTP en erreur,
 aucune erreur JS et aucune écriture métier ou génération modèle. Session QA
 révoquée par logout. Preuve `qualification/ui/navigation/live.json` ; aucune
 conversation ni capture utilisateur enregistrée dans ce rapport.
+
+## Démarrage avec ancien stockage navigateur — 2 décembre 2026
+
+Blocage reproduit avec le vrai validateur HTTP ProfilePreferences : un champ
+ancien dans l'import local est refusé avec INVALID400 ; l'exception de reprise
+interrompt sessionState avant loadEngine. L'interface authentifiée sans état
+moteur affiche alors Configurer Nora. Les précédents contrôles HTTPS avec un
+navigateur neuf ne reproduisaient pas cet état. Le stockage réel du navigateur
+utilisateur n'a pas été lu.
+
+Reprise rendue non bloquante pour la découverte du moteur, projection des anciens
+champs vers le contrat serveur avec sauvegarde brute locale immuable. Ancien
+import réparé après reçu absent et rejet explicite400 uniquement, sous nouvelle
+clé ; issue inconnue/reçu présent restent réconciliés sans changement de clé ni
+rejeu. L'erreur400 de synchronisation ne prétend plus être un refus moteur.
+Voir docs/specs/DEMARRAGE-PROFIL.md et docs/reviews/DEMARRAGE-PROFIL.md (auto-revue).
+
+Types/558 frontières, formatage, build complet,96 tests backend et26 suites UI
+passent. Après renforcement des gardes de types anciens, dernier build contrôlé
+par8 scénarios démarrage et reprise ciblée complète de l'isolation des profils :
+ancien document, ancien import refusé, lecture indisponible, issue inconnue,
+reçu déjà présent, rien d'importable, réponse réparée perdue et types incorrects.
+Sauvegardes et rechargements sans doublon vérifiés. Aucun changement backend/SQL,
+pas de qualification PostgreSQL supplémentaire nécessaire.
+
+Déploiement statique atomique sans redémarrage des services, release précédente
+conservée. HTTPS390/1440px avec anciennes préférences synthétiques, véritable
+moteur configuré lu4 fois, arrivée au QG après rechargements, un seul import,
+sauvegarde brute conservée et66 assets servis identiques au build. Préférences
+synthétiques interceptées par le vrai validateur HTTP et un stockage mémoire :
+aucune écriture des préférences utilisateur réelles ni génération modèle.
+Session QA révoquée. Rapports qualification/ui/profile-startup/*.json.

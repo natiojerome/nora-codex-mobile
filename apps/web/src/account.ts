@@ -3,7 +3,7 @@ import { avatar } from "./avatars.js";
 import { appHeader } from "./chrome.js";
 import { request, bindRequestProfile } from "./api.js";
 import { state } from "./state.js";
-import { esc } from "./ui.js";
+import { esc, notify } from "./ui.js";
 import { icon } from "./design-kit.js";
 import { go } from "./router.js";
 export interface SessionState {
@@ -54,8 +54,18 @@ export async function sessionState() {
   bindRequestProfile(session.authenticated ? session.account?.id : undefined);
   state.account = session;
   state.authenticated = session.authenticated;
-  if (session.authenticated)
-    await hydrateStore(session.profilePreferences === true);
+  if (session.authenticated) {
+    try {
+      await hydrateStore(session.profilePreferences === true);
+    } catch (e) {
+      // Preference recovery must not prevent engine discovery or make an
+      // already configured account look like an unfinished installation.
+      if (!state.authenticated) throw e;
+      notify(
+        "Synchronisation du profil à vérifier dans Réglages. Tes données locales sont conservées.",
+      );
+    }
+  }
   return session;
 }
 export function onboarding() {

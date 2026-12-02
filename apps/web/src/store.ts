@@ -1,4 +1,5 @@
-import { request } from "./api.js";
+import { legacyProfile } from "./legacy-profile.js";
+import { ApiError, request } from "./api.js";
 import { notify } from "./ui.js";
 let defaultName = "Toi";
 export function setDefaultName(value: string) {
@@ -103,19 +104,55 @@ export function pendingProfileChanges(target = prefix) {
     return [];
   }
 }
+function backup(key: string, value: unknown) {
+  if (localStorage.getItem(key) === null)
+    localStorage.setItem(key, JSON.stringify(value));
+}
 export async function hydrateStore(enabled: boolean) {
   serverEnabled = enabled;
   if (!enabled) return;
   const target = prefix;
   let remote = await request<Stored>("/preferences");
   const pending = pendingProfileChanges();
-  for (const op of pending) {
+  for (const original of pending) {
+    let op = original;
     try {
       const receipt = await request<{ applied: boolean }>(
         "/preferences/operations/" + op.id,
       );
-      if (!receipt.applied)
-        await request("/preferences/operations", "POST", op);
+      if (!receipt.applied) {
+        try {
+          await request("/preferences/operations", "POST", op);
+        } catch (e) {
+          if (
+            !(e instanceof ApiError) ||
+            e.status !== 400 ||
+            e.code !== "INVALID" ||
+            op.operation.type !== "import"
+          )
+            throw e;
+          const operation = {
+            type: "import",
+            data: legacyProfile(op.operation.data),
+          };
+          if (JSON.stringify(operation) === JSON.stringify(op.operation))
+            throw e;
+          // An explicit validation rejection cannot have committed. Keep its
+          // original payload and give the corrected document a NEW receipt key.
+          backup(target + "legacy-backup:" + op.id, op);
+          const corrected = { id: crypto.randomUUID(), operation };
+          localStorage.setItem(
+            target + "pending-operations",
+            JSON.stringify(
+              pendingProfileChanges(target).map((v) =>
+                v.id === op.id ? corrected : v,
+              ),
+            ),
+          );
+          op = corrected;
+          await request("/preferences/operations", "POST", op);
+        }
+      }
       localStorage.setItem(
         target + "pending-operations",
         JSON.stringify(
@@ -129,18 +166,27 @@ export async function hydrateStore(enabled: boolean) {
     }
   }
   if (pending.length) remote = await request<Stored>("/preferences");
-  if (!localStorage.getItem(target + "legacy-migrated")) {
-    const data = {
-      prompts: prompts(),
-      preferences: read<Partial<Preferences>>("preferences", {}),
-      archived: archived(),
+  if (
+    !localStorage.getItem(target + "legacy-migrated") &&
+    !pendingProfileChanges(target).some((op) => op.operation.type === "import")
+  ) {
+    const original = {
+      prompts: read<unknown>("prompts", []),
+      preferences: read<unknown>("preferences", {}),
+      archived: read<unknown>("archived", []),
     };
+    const data = legacyProfile(original);
+    if (
+      ["prompts", "preferences", "archived"].some(
+        (key) => localStorage.getItem(target + key) !== null,
+      )
+    )
+      backup(target + "legacy-backup", original);
     if (
       data.prompts.length ||
       Object.keys(data.preferences).length ||
       data.archived.length
     ) {
-      localStorage.setItem(target + "legacy-backup", JSON.stringify(data));
       await persist({ type: "import", data });
       remote = await request<Stored>("/preferences");
     }

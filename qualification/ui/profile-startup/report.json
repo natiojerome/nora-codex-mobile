@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "legacy": true,
+    "pending": true,
+    "unavailable": true,
+    "unknown": true,
+    "receipt": true,
+    "invalid-only": true,
+    "repair-lost": true,
+    "malformed-types": true
+  },
+  "errors": []
+}
