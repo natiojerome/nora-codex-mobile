@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "isolatedSyntheticProfile": true,
+  "realDevicesContacted": 0,
+  "checks": {
+    "actualClockQueueScriptAndNotification": true,
+    "singleOccurrenceAndNotification": true,
+    "correctMissionAndConversation": true,
+    "foreignProfileDenied": true,
+    "readPersisted": true,
+    "preferencesCas": true,
+    "pushDisabledByDefault": true,
+    "noLlmOrProviderFallback": true,
+    "fixtureArchived": true,
+    "syntheticNotificationsPreferencesAndTaskRemoved": true,
+    "noApiReservation": true,
+    "noRealPushSubscriptionTouched": true
+  },
+  "errors": []
+}

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from push_state import push_keys
 """Native services + containerized PostgreSQL. No public API exposure."""
 import datetime, json, os, pathlib, pwd, secrets, shutil, subprocess, sys, re
 from urllib.parse import urlparse
@@ -68,6 +69,7 @@ for path,mode,uid,gid in [('/var/lib/nora',0o755,0,0),('/var/lib/nora/engine-pro
     dest=pathlib.Path(path);dest.mkdir(parents=True,exist_ok=True);dest.chmod(mode);os.chown(dest,uid,gid)
 private_directory(pathlib.Path('/var/lib/nora/personas'),api.pw_uid,api.pw_gid)
 private_key(pathlib.Path('/var/lib/nora/webhooks/master-key'),api.pw_uid,api.pw_gid)
+push_keys(pathlib.Path('/var/lib/nora/web/push-vapid.json'),web.pw_uid,web.pw_gid,ROOT)
 private(ETC/'api-token',cfg['token'],api.pw_uid)
 private(ETC/'web-api-token',cfg['token'],web.pw_uid)
 # Immutable deployment snapshot; mutable state and credentials stay outside it.
@@ -109,7 +111,7 @@ run(['apparmor_parser','-r',str(profile)])
 unit('nora-api',api.pw_name,'api.env','api','/tmp /var/lib/nora/personas','128M')
 unit('nora-worker','root','worker.env','worker','/tmp /var/lib/nora/codex /var/lib/nora/engine-profiles /srv/nora/projects','512M','CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL CAP_DAC_READ_SEARCH')
 if (current/'dist/server/app/web.js').exists():
-    envfile('web.env',{'PATH':common['PATH'],'NORA_WEB_ORIGIN':cfg['origin'],'NORA_WEB_TOKEN_FILE':str(ETC/'web-api-token'),'NORA_WEB_STATE':'/var/lib/nora/web'})
+    envfile('web.env',{'NORA_PUSH_KEY_FILE':'/var/lib/nora/web/push-vapid.json','PATH':common['PATH'],'NORA_WEB_ORIGIN':cfg['origin'],'NORA_WEB_TOKEN_FILE':str(ETC/'web-api-token'),'NORA_WEB_STATE':'/var/lib/nora/web'})
     unit('nora-web',web.pw_name,'web.env','web','/tmp /var/lib/nora/web','128M')
 if (release/'public/index.html').exists():
     public=pathlib.Path('/var/www/neo-nora');public.parent.mkdir(parents=True,exist_ok=True)

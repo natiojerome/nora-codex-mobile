@@ -66,6 +66,8 @@ async function backend(r) {
     p = u.pathname,
     method = req.method(),
     send = (json, status = 200) => r.fulfill({ json, status });
+  if (p === "/ui/notifications")
+    return send({ items: [], unread: 0, next: null, through: "0" });
   if (p === "/ui/session")
     return send({
       authenticated: true,

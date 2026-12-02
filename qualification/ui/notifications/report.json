@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "readableCenterCompactBellAndFourFormats": true,
+    "openRightConversationWithoutGeneration": true,
+    "serverFilterAndReadThrough": true,
+    "preferencesLostReplyAndConflictDraft": true,
+    "latePermissionAfterCloseDoesNotSubscribe": true,
+    "explicitPermissionNormalizedSubscriptionTestAndDisable": true,
+    "foreignIntentNeverOpensOtherProfile": true,
+    "unavailableDistinctFromEmpty": true
+  },
+  "errors": []
+}

@@ -78,6 +78,8 @@ async function context() {
       u = new URL(req.url()),
       p = u.pathname,
       send = (json, status = 200) => route.fulfill({ json, status });
+    if (p === "/ui/notifications")
+      return send({ items: [], unread: 0, next: null, through: "0" });
     if (p === "/ui/session")
       return send({
         authenticated: true,

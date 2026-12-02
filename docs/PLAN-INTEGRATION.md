@@ -9,7 +9,7 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
 
 | Domaine | État vérifié | Prochain résultat utile |
 |---|---|---|
-| Interface | Onde, 38 routes produit, overlays, mobile/desktop et URLs lisibles | Conserver ce socle, qualifier les nouveaux parcours sans maquettes de secours |
+| Interface | Onde, 39 routes produit, overlays, mobile/desktop et URLs lisibles | Conserver ce socle, qualifier les nouveaux parcours sans maquettes de secours |
 | Comptes | Onboarding MCP/fournisseur, profils simultanés et accès privés | Administration/récupération d'accès à cadrer seulement si nécessaire |
 | Conversations | Fils, titres, modèle/mode par fil, historique, reprise, corbeille | Reprise MCP et délégation durable livrées |
 | Sauvegarde MCP | Automatique dès connexion et rattrapage des fils locaux, outbox/reçus, exactitude vérifiée | Snapshot borné et contrôle des changements livrés ; pas de fusion automatique |
@@ -57,7 +57,10 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
    [Contrat](specs/EVENEMENTS-INTERNES.md). Causalité, déduplication/outbox et
    bornes anti-boucle livrées. Webhooks Standard/GitHub authentifiés et réception
    externe bornée livrés : [contrat](specs/WEBHOOKS-ENTRANTS.md). Exécuteurs du lot4 réutilisés.
-6. **Voix continue, notifications et mobile.** Micro réel, interruptions, réseau et
+6. **Notifications/PWA — première tranche livrée.** Centre par profil, Web Push
+   opt-in, sessions/abonnements isolés, reprise bornée et liens authentifiés.
+   [Contrat et validation téléphone](specs/NOTIFICATIONS-PUSH.md). Restent la voix
+   continue et les capacités mobiles natives. Micro réel, interruptions, réseau et
    arrière-plan ; PWA/Capacitor selon capacités qualifiées. Garder la saisie manuelle.
    Le délai de démarrage et le transport du chat restent des sujets mesurés,
    sans ajouter une connexion persistante non demandée dans l'audit actuel.

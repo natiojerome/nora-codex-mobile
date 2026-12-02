@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "vapidOwnedByWeb": true,
+  "privateKeyMode": true,
+  "privateDirectory": true,
+  "privateBackupMatches": true,
+  "engineCannotRead": true,
+  "apiCannotRead": true
+}

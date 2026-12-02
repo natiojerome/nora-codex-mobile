@@ -1,0 +1,459 @@
+import { request } from "./api.js";
+import { state } from "./state.js";
+import { frame, access } from "./components.js";
+import type { Screen } from "./catalog.js";
+import { esc, notify } from "./ui.js";
+import { icon } from "./design-kit.js";
+import { go } from "./router.js";
+import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
+import { setNotificationUnread } from "./notification-state.js";
+interface Item {
+  id: string;
+  seq: string;
+  kind: string;
+  sessionId: string | null;
+  missionId: string | null;
+  title: string;
+  status: string | null;
+  createdAt: string;
+  readAt: string | null;
+}
+interface Pref {
+  completed: boolean;
+  failed: boolean;
+  attention: boolean;
+  pushEnabled: boolean;
+}
+let settingsEpoch = 0;
+let owner = "",
+  generation = 0,
+  loading = false,
+  error = "",
+  items: Item[] | null = null,
+  unread = 0,
+  through = "0",
+  next: string | null = null,
+  filter = false;
+let settings: {
+  owner: string;
+  location: string;
+  version: number;
+  value: Pref;
+  server: { available: boolean; publicKey: string | null };
+  browser: { active: boolean; devices: number; lastTest: string | null };
+  busy: boolean;
+  error: string;
+  needsRead: boolean;
+  testId: string;
+} | null = null;
+const account = () => state.account?.account?.id ?? "";
+const labels: Record<string, string> = {
+  completed: "Mission terminée",
+  failed: "Mission interrompue",
+  attention: "Vérification nécessaire",
+  test: "Test de notification",
+};
+const supported = () =>
+  isSecureContext &&
+  "Notification" in window &&
+  "serviceWorker" in navigator &&
+  "PushManager" in window;
+const registration = () =>
+  navigator.serviceWorker.register("/sw.js", { scope: "/" });
+export function closeNotifications() {
+  settingsEpoch++;
+  settings = null;
+  if (overlayKind() === "notifications") closeOverlay();
+}
+export function resetNotifications() {
+  generation++;
+  owner = "";
+  items = null;
+  error = "";
+  loading = false;
+  unread = 0;
+  through = "0";
+  next = null;
+  setNotificationUnread(0);
+  closeNotifications();
+}
+export async function prepareNotifications(
+  render: () => void,
+  force = false,
+  more = false,
+) {
+  if (!state.authenticated) return;
+  if (owner !== account()) {
+    resetNotifications();
+    owner = account();
+  }
+  if ((loading && !force) || (items && !force && !more)) return;
+  loading = true;
+  error = "";
+  const own = owner,
+    ticket = ++generation;
+  try {
+    const result = await request<{
+      items: Item[];
+      unread: number;
+      through: string;
+      next: string | null;
+    }>("/notifications" + (more && next ? "?before=" + next : ""));
+    if (own === account() && ticket === generation) {
+      items = more
+        ? [
+            ...(items ?? []),
+            ...result.items.filter(
+              (n) => !items?.some((old) => old.id === n.id),
+            ),
+          ]
+        : result.items;
+      unread = result.unread;
+      if (!more) through = result.through;
+      next = result.next;
+      setNotificationUnread(unread, owner);
+    }
+  } catch (e) {
+    if (ticket === generation)
+      error = e instanceof Error ? e.message : "Notifications indisponibles.";
+  } finally {
+    if (ticket === generation) {
+      loading = false;
+      render();
+    }
+  }
+}
+export function notificationsPage(meta: Screen) {
+  if (!state.authenticated) return access();
+  const current = owner === account() ? items : null;
+  return frame(
+    meta,
+    `<div id="notification-toolbar" class="page-toolbar"><div class="segment"><button data-action="notification-all" class="${!filter ? "active" : ""}" aria-pressed="${!filter}">Tout</button><button data-action="notification-unread" class="${filter ? "active" : ""}" aria-pressed="${filter}">Non lues${unread ? " · " + (unread > 99 ? "99+" : unread) : ""}</button></div><button class="iconbutton" data-action="notification-settings" aria-label="Réglages des notifications">${icon("sliders", 20)}</button><button class="iconbutton" data-action="notification-refresh" aria-label="Actualiser les notifications">${icon("refresh", 18)}</button></div>${error ? `<p role="alert">${esc(error)}</p>` : ""}${
+      loading && !current
+        ? '<p role="status">Chargement…</p>'
+        : error && !current
+          ? ""
+          : current?.filter((n) => !filter || !n.readAt).length
+            ? `<button class="button soft" data-action="notification-read-all">Tout marquer comme lu</button>${current
+                .filter((n) => !filter || !n.readAt)
+                .map(
+                  (n) =>
+                    `<button class="route-row notification-row ${n.readAt ? "" : "is-unread"}" data-action="notification-open" data-id="${n.id}"><span class="rowicon">${icon(n.kind === "attention" ? "shield" : n.kind === "failed" ? "activity" : "bell", 20)}</span><span class="notification-summary"><strong>${esc(n.kind === "attention" && n.status !== "needs_reconciliation" ? "État mis à jour" : (labels[n.kind] ?? "Notification"))}</strong><span>${esc(n.title)}</span><small>${esc(new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(n.createdAt)))}</small></span>${icon("chevron", 16)}</button>`,
+                )
+                .join("")}`
+            : '<section class="empty-state"><h2>Tout est à jour</h2><p>Les résultats et demandes de vérification de Nora apparaîtront ici.</p></section>'
+    }${next ? '<button class="button soft" data-action="notification-more">Afficher la suite</button>' : ""}`,
+    { subtitle: "Résultats et vérifications" },
+  );
+}
+export async function openNotification(id: string) {
+  const own = account(),
+    item = await request<Item>("/notifications/" + id);
+  if (own !== account()) return;
+  await request("/notifications/" + id + "/read", "POST", {}).catch(() => {});
+  if (own !== account()) return;
+  if (item.sessionId)
+    go("S021", {
+      session: item.sessionId,
+      ...(item.missionId ? { mission: item.missionId } : {}),
+    });
+  else go("S155");
+}
+export function rememberNotificationIntent() {
+  const id = new URL(location.href).searchParams.get("notification");
+  if (id && /^[a-f0-9-]{36}$/i.test(id))
+    sessionStorage.setItem("nora.notificationIntent", id);
+}
+export async function resumeNotificationIntent() {
+  if (!state.authenticated) return;
+  const id = sessionStorage.getItem("nora.notificationIntent");
+  if (!id) return;
+  sessionStorage.removeItem("nora.notificationIntent");
+  try {
+    await openNotification(id);
+  } catch {
+    notify("Notification indisponible pour ce profil.");
+    go("S155");
+  }
+}
+function capture() {
+  const f = document.querySelector<HTMLFormElement>(
+    "#notification-settings-form",
+  );
+  if (!f || !settings || settings.busy) return;
+  const data = new FormData(f);
+  settings.value = {
+    completed: data.has("completed"),
+    failed: data.has("failed"),
+    attention: data.has("attention"),
+    pushEnabled: data.has("pushEnabled"),
+  };
+}
+export function notificationInput(target: HTMLElement) {
+  if (target.closest("#notification-settings-form")) capture();
+}
+async function loadSettings() {
+  const ticket = ++settingsEpoch;
+  showOverlay(
+    "notifications",
+    "Notifications",
+    '<p role="status">Chargement…</p>',
+  );
+  const own = account(),
+    dialogLocation = location.pathname + location.search;
+  try {
+    const [pref, server, browser] = await Promise.all([
+      request<{ version: number; value: Pref }>("/notifications/preferences"),
+      request<{ available: boolean; publicKey: string | null }>("/push/key"),
+      request<{ active: boolean; devices: number; lastTest: string | null }>(
+        "/push/browser",
+      ),
+    ]);
+    if (
+      ticket !== settingsEpoch ||
+      own !== account() ||
+      dialogLocation !== location.pathname + location.search
+    )
+      return;
+    settings = {
+      location: dialogLocation,
+      owner: own,
+      ...pref,
+      server,
+      browser,
+      busy: false,
+      error: "",
+      needsRead: false,
+      testId: crypto.randomUUID(),
+    };
+    renderNotifications();
+  } catch (e) {
+    if (
+      ticket === settingsEpoch &&
+      own === account() &&
+      dialogLocation === location.pathname + location.search
+    )
+      showOverlay(
+        "notifications",
+        "Notifications",
+        '<p role="alert">' +
+          esc(e instanceof Error ? e.message : "Réglages indisponibles.") +
+          "</p>",
+        {
+          footer:
+            '<button class="button soft" data-action="notification-settings">Réessayer</button>',
+        },
+      );
+  }
+}
+const testLabels: Record<string, string> = {
+  pending: "Test en attente.",
+  sending: "Envoi du test…",
+  accepted: "Test accepté par le service push. Vérifie ton appareil.",
+  rejected: "Test refusé. Désactive puis réactive cet appareil.",
+  expired: "Test expiré.",
+  skipped: "Test non envoyé : réglages, lecture ou session modifiés.",
+};
+export function renderNotifications() {
+  const d = settings;
+  if (!d) return;
+  if (
+    d.owner !== account() ||
+    d.location !== location.pathname + location.search
+  ) {
+    closeNotifications();
+    return;
+  }
+  const permission = supported() ? Notification.permission : "unsupported";
+  const status = !supported()
+    ? "Ce navigateur ne permet pas les alertes ici. Sur iPhone, ajoute Nora à l’écran d’accueil."
+    : permission === "denied"
+      ? "Autorisation refusée. Modifie les réglages de notifications du navigateur."
+      : !d.server.available
+        ? "Le service push n’est pas disponible."
+        : d.browser.active
+          ? "Cet appareil est activé."
+          : "Cet appareil n’est pas activé.";
+  showOverlay(
+    "notifications",
+    "Notifications",
+    `${d.error ? `<p role="alert">${esc(d.error)}</p>` : ""}<form id="notification-settings-form" ${d.busy ? 'inert aria-busy="true"' : ""}>${[
+      ["completed", "Mission terminée"],
+      ["failed", "Échec"],
+      ["attention", "Vérification nécessaire"],
+      ["pushEnabled", "Autoriser les alertes push du profil"],
+    ]
+      .map(
+        ([key, label]) =>
+          `<label class="checkrow"><input type="checkbox" name="${key}" ${d.value[key as keyof Pref] ? "checked" : ""}>${label}</label>`,
+      )
+      .join(
+        "",
+      )}</form><hr><h3>Sur cet appareil</h3><p class="hint">${esc(status)}</p><p class="hint">Les alertes sur écran verrouillé restent génériques. Le contenu est consultable après connexion.</p><div class="automation-actions">${supported() && d.server.available && permission !== "denied" ? `<button class="button soft" data-action="notification-device" ${d.busy ? "disabled" : ""}>${d.browser.active ? "Désactiver cet appareil" : "Activer sur cet appareil"}</button>` : ""}${d.browser.active ? `<button class="button soft" data-action="notification-test" ${d.busy || !d.value.pushEnabled ? "disabled" : ""}>Envoyer un test</button>` : ""}<button class="button soft" data-action="notification-device-refresh" ${d.busy ? "disabled" : ""}>Vérifier l’état</button></div>${d.browser.lastTest ? `<p role="status">${esc(testLabels[d.browser.lastTest] ?? "État du test indisponible.")}</p>` : ""}<p class="hint">Nora peut être installée depuis le menu du navigateur : Ajouter à l’écran d’accueil. L’affichage dépend aussi des réglages et de la connexion du téléphone.</p>`,
+    {
+      footer: `${d.needsRead ? '<button class="button soft" data-action="notification-reread">Relire</button>' : ""}<button class="button primary" data-action="notification-save" ${d.busy || d.needsRead ? "disabled" : ""}>${d.busy ? "Enregistrement…" : "Enregistrer"}</button>`,
+    },
+  );
+}
+async function device(d: NonNullable<typeof settings>) {
+  if (d.browser.active) {
+    await request("/push/browser", "DELETE");
+    const sub = await (await registration()).pushManager.getSubscription();
+    await sub?.unsubscribe().catch(() => {});
+    return;
+  }
+  // Permission must be requested directly from the user gesture.
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted")
+    throw Error("Les notifications n’ont pas été autorisées.");
+  if (settings !== d || d.owner !== account()) return;
+  const reg = await registration();
+  await navigator.serviceWorker.ready;
+  if (settings !== d || d.owner !== account()) return;
+  const old = await reg.pushManager.getSubscription();
+  if (old) await old.unsubscribe();
+  const key = d.server.publicKey!;
+  const bytes = Uint8Array.from(
+    atob(
+      key.replaceAll("-", "+").replaceAll("_", "/") +
+        "=".repeat((4 - (key.length % 4)) % 4),
+    ),
+    (c) => c.charCodeAt(0),
+  );
+  const sub = await reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: bytes,
+  });
+  if (settings !== d || d.owner !== account()) {
+    await sub.unsubscribe().catch(() => {});
+    return;
+  }
+  try {
+    await request("/push/browser", "PUT", {
+      expectedVersion: d.version,
+      subscription: { endpoint: sub.endpoint, keys: sub.toJSON().keys },
+    });
+  } catch (e) {
+    const status = await request<{ active: boolean }>("/push/browser").catch(
+      () => null,
+    );
+    if (!status?.active) {
+      await sub.unsubscribe().catch(() => {});
+      throw e;
+    }
+  }
+}
+export async function notificationAction(
+  action: string,
+  target: HTMLElement,
+  render: () => void,
+) {
+  if (owner !== account()) return;
+  if (action === "notification-all" || action === "notification-unread") {
+    filter = action === "notification-unread";
+    await prepareNotifications(render, true);
+    return;
+  }
+  if (action === "notification-refresh" || action === "notification-more") {
+    await prepareNotifications(render, true, action === "notification-more");
+    return;
+  }
+  if (action === "notification-open") {
+    await openNotification(target.dataset.id!);
+    await prepareNotifications(render, true);
+    return;
+  }
+  if (action === "notification-read-all") {
+    await request("/notifications/read", "POST", { through });
+    await prepareNotifications(render, true);
+    return;
+  }
+  if (action === "notification-settings") {
+    await loadSettings();
+    return;
+  }
+  const d = settings;
+  if (!d || d.busy || d.owner !== account()) return;
+  if (action === "notification-device-refresh") {
+    const browser = await request<typeof d.browser>("/push/browser");
+    if (settings === d && d.owner === account()) {
+      d.browser = browser;
+      renderNotifications();
+    }
+    return;
+  }
+  if (action === "notification-reread") {
+    const latest = await request<{ version: number }>(
+      "/notifications/preferences",
+    );
+    if (settings === d) {
+      d.version = latest.version;
+      d.needsRead = false;
+      d.error = "Version relue. Vérifie tes choix.";
+      renderNotifications();
+    }
+    return;
+  }
+  capture();
+  d.busy = true;
+  d.error = "";
+  renderNotifications();
+  try {
+    if (action === "notification-save") {
+      await request("/notifications/preferences", "PUT", {
+        expectedVersion: d.version,
+        value: d.value,
+      }).catch(async (e) => {
+        const current = await request<{ value: Pref }>(
+          "/notifications/preferences",
+        ).catch(() => null);
+        if (
+          current &&
+          Object.keys(d.value).every(
+            (k) => current.value[k as keyof Pref] === d.value[k as keyof Pref],
+          )
+        )
+          return;
+        d.needsRead = true;
+        throw e;
+      });
+      if (settings === d) {
+        closeNotifications();
+        notify("Préférences enregistrées.");
+      }
+    } else if (action === "notification-device") {
+      await device(d);
+      if (settings === d) {
+        await loadSettings();
+        if (settings && settings.owner === d.owner) {
+          settings.value.completed = d.value.completed;
+          settings.value.failed = d.value.failed;
+          settings.value.attention = d.value.attention;
+          renderNotifications();
+        }
+      }
+    } else if (action === "notification-test") {
+      await request("/push/test", "POST", { operationId: d.testId });
+      if (settings === d) {
+        d.browser.lastTest = "pending";
+        d.testId = crypto.randomUUID();
+        notify(
+          "Test mis en attente. L’acceptation ne garantit pas son affichage.",
+        );
+      }
+    }
+  } catch (e) {
+    if (settings === d)
+      d.error =
+        e instanceof DOMException
+          ? "Le navigateur n’a pas activé les alertes. Vérifie ses autorisations et sa connexion au service push."
+          : e instanceof Error
+            ? e.message
+            : "Action indisponible.";
+  } finally {
+    if (settings === d) {
+      d.busy = false;
+      renderNotifications();
+    }
+  }
+}

@@ -69,6 +69,8 @@ try {
         contentType: "application/json",
         body: JSON.stringify(v),
       });
+    if (u.pathname === "/ui/notifications")
+      return send({ items: [], unread: 0, next: null, through: "0" });
     if (u.pathname === "/ui/session")
       return send({
         authenticated,

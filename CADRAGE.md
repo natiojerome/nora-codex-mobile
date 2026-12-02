@@ -1,6 +1,6 @@
 # Nora — cadrage fonctionnel
 
-État courant (1 décembre 2026) : Onde publié, 38 routes produit, comptes/profils
+État courant (1 décembre 2026) : Onde publié, 39 routes produit, comptes/profils
 isolés, fournisseurs, conversations et sauvegarde MCP, file, projets, dictée native,
 skills, personnalités, mémoire et préférences serveur raccordés.
 Le [bilan actuel](docs/BILAN-2026-12-01.md) distingue les fonctions livrées de leurs
@@ -627,3 +627,10 @@ privées, signatures, déduplication et réception bornée vers règles/file exi
 UI /taches onglet Webhooks, MCP lecture sans secrets. Métadonnées type/ID seulement ;
 aucun corps transmis au modèle, pas d’abonnement externe créé automatiquement.
 Voir docs/specs/WEBHOOKS-ENTRANTS.md.
+
+
+2 décembre — Centre de notifications par profil et Web Push opt-in, PWA sans
+cache privé, liens vers le bon fil, préférences et reprise bornée. Aucun message
+de chat dans les alertes OS ; activation et test humain par appareil requis.
+La validation sur téléphone réel reste distincte des tests synthétiques et
+de l’acceptation par le fournisseur push. Voir docs/specs/NOTIFICATIONS-PUSH.md.

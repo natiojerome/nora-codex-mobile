@@ -23,6 +23,7 @@ async function main() {
     automations: data.automations,
     eventRules: data.eventRules,
     webhooks: data.webhooks,
+    notifications: data.notifications,
     delegation: data.delegation,
     profileQuery: (sql, values) => data.pool.query(sql, values),
     token: await readPrivate(config.NORA_API_TOKEN_FILE),

@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Nora",
+  "short_name": "Nora",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f7f6",
+  "theme_color": "#f2f7f6",
+  "icons": [
+    {
+      "src": "/assets/drone.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

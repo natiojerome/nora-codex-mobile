@@ -80,3 +80,20 @@ Garder les règles, authentifications, headers et autres proxies existants.
 Qualification opérateur : scripts/qualify-webhooks.py, HTTPS signé → script fermé,
 zéro LLM, fixtures archivées/retirées et QA révoquée. Exécution root requise pour
 les contrôles privés, sans imprimer de clé/cookie/payload.
+
+
+## Push/PWA
+web-push4.0.0 est épinglé (déclarations3.6.4 compatibles avec les fonctions utilisées).
+La passerelle lance un dispatcher borné après listen et l'arrête avec son service.
+Clé privée /var/lib/nora/web/push-vapid.json, nora-web0600 ; NORA_PUSH_KEY_FILE
+dans web.env, générée une fois par deploy-gateway/configure, sans écraser un état
+existant. L'inclure dans la sauvegarde privée. Le maître ne part ni à l'API ni
+au moteur. Seule la clé publique est envoyée au navigateur.
+
+Migration019, API/gateway compatibles, UI /notifications, manifest et /sw.js ;
+mettre à jour le matcher produit Caddy avec update-product-routes.py. Le SW n'a
+pas de cache privé ou fetch handler ; changements de JS vus au prochain chargement.
+Tester par scripts/qualify-notifications.py en opérateur root : profil UUID aléatoire,
+tâche script notify=true, centre/CAS/lecture/isolement, zéro LLM et zéro appareil
+réel contacté, nettoyage borné. Ne jamais activer un abonnement réel pendant les
+tests automatisés. L'affichage réel se valide sur le téléphone par l'utilisateur.

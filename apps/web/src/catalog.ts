@@ -6,6 +6,12 @@ export interface Screen {
   format: "mobile" | "tablet" | "desktop";
 }
 export const productScreens: Screen[] = [
+  {
+    id: "S155",
+    title: "Notifications",
+    domain: "Notifications",
+    format: "mobile",
+  },
   { id: "S154", title: "Tâches", domain: "Automatisations", format: "mobile" },
   { id: "S153", title: "Mémoire", domain: "Mémoire", format: "mobile" },
   {

@@ -1,4 +1,15 @@
 import {
+  prepareNotifications,
+  renderNotifications,
+  notificationAction,
+  notificationInput,
+  closeNotifications,
+  resetNotifications,
+  rememberNotificationIntent,
+  resumeNotificationIntent,
+} from "./notifications.js";
+rememberNotificationIntent();
+import {
   prepareWebhooks,
   renderWebhooks,
   webhookAction,
@@ -310,6 +321,7 @@ export function render() {
   renderAutomations();
   renderEventRules();
   renderWebhooks();
+  renderNotifications();
   renderTeamModel();
   renderUsage();
   renderDelegation();
@@ -338,6 +350,10 @@ document.addEventListener("click", (event) => {
   const name = target.dataset.action!;
   if (name.startsWith("usage-")) {
     void usageAction(name, render).catch(error);
+    return;
+  }
+  if (name.startsWith("notification-")) {
+    void notificationAction(name, target, render).catch(error);
     return;
   }
   if (name === "rule-tab-hooks") {
@@ -496,6 +512,7 @@ document.addEventListener("click", (event) => {
     closeAutomations();
     closeEventRules();
     closeWebhooks();
+    closeNotifications();
     closeTeamModel();
     closeUsage();
     closeDelegation();
@@ -553,6 +570,10 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
+  if (form.id === "notification-settings-form") {
+    void notificationAction("notification-save", form, render).catch(error);
+    return;
+  }
   if (form.id === "webhook-form") {
     void webhookAction("webhook-save", form, render).catch(error);
     return;
@@ -750,6 +771,11 @@ async function navigate() {
   )
     await prepareEngineRoute(r.id);
   await prepareDataRoute(r, render);
+  if (state.authenticated) {
+    if (r.id === "S155") await prepareNotifications(render);
+    else void prepareNotifications(render);
+    await resumeNotificationIntent();
+  }
   if (r.id === "S154" && state.authenticated) await prepareAutomations(render);
   if (r.id === "S154" && state.authenticated && rulesMode())
     await prepareEventRules(render);
@@ -923,6 +949,13 @@ document.addEventListener(
 document.addEventListener("change", (event) => {
   if (
     event.target instanceof HTMLElement &&
+    event.target.closest("#notification-settings-form")
+  ) {
+    notificationInput(event.target);
+    return;
+  }
+  if (
+    event.target instanceof HTMLElement &&
     event.target.closest("#webhook-form")
   ) {
     webhookInput(event.target);
@@ -1093,6 +1126,7 @@ document.addEventListener("nora-auth-expired", () => {
   resetAutomations();
   resetEventRules();
   resetWebhooks();
+  resetNotifications();
   closeTeamModel();
   resetUsage();
   closeDelegation();
@@ -1120,6 +1154,7 @@ document.querySelector("#settings")?.addEventListener("cancel", () => {
   closeAutomations();
   closeEventRules();
   closeWebhooks();
+  closeNotifications();
   closeTeamModel();
   closeUsage();
   closeDelegation();
@@ -1153,3 +1188,16 @@ document.addEventListener("nora-open-automation", (event) => {
   target.dataset.id = (event as CustomEvent<{ id: string }>).detail.id;
   void automationAction("automation-open", target, render).catch(error);
 });
+
+setInterval(() => {
+  if (
+    state.authenticated &&
+    !document.hidden &&
+    !document.querySelector("dialog[open]")
+  )
+    void prepareNotifications(render, true);
+}, 15000);
+if (isSecureContext && "serviceWorker" in navigator)
+  void navigator.serviceWorker
+    .register("/sw.js", { scope: "/" })
+    .catch(() => {});

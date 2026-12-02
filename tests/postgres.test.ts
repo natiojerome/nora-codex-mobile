@@ -1,3 +1,4 @@
+import { qualifyNotifications } from "./notifications-postgres.js";
 import { qualifyWebhooks } from "./webhooks-postgres.js";
 import { qualifyEvents } from "./events-postgres.js";
 import { qualifyAutomations } from "./automations-postgres.js";
@@ -102,9 +103,24 @@ test(
         "016_automations.sql",
         "017_internal_events.sql",
         "018_webhooks.sql",
+        "019_notifications.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Notifications: atomic emission, opt-in, RLS, leases, preferences and bounded retries",
+        async () => {
+          await reset();
+          try {
+            await qualifyNotifications(pool, admin, path.join(folder, "one"));
+          } finally {
+            await admin.query(
+              "TRUNCATE nora_runtime.notification_preferences,nora_runtime.push_subscriptions,nora_runtime.notifications CASCADE",
+            );
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Webhooks: authenticated raw ingress, deduplication, rotation, RLS, budgets and script queue",
         async () => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Additive runtime migration and API release with private backup and code rollback."""
 from runtime_dependencies import runtime_dependencies
-from compatibility import require_webhook_compatibility, require_events_compatibility, require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
+from compatibility import require_notification_compatibility, require_webhook_compatibility, require_events_compatibility, require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
 from private_state import private_directory,private_key
 from pathlib import Path
 from datetime import datetime, timezone
@@ -67,7 +67,7 @@ def main():
    print(json.dumps({"release":str(release),"previous":previous,"backup":str(archive),"migration":"additive"}))
   except Exception:
    if stopped:
-    require_webhook_compatibility(previous); require_events_compatibility(previous); require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
+    require_notification_compatibility(previous); require_webhook_compatibility(previous); require_events_compatibility(previous); require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
     profiles=Path("/var/lib/nora/web/account/profiles")
     if profiles.exists() and any(profiles.iterdir()) and not (Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
      run("systemctl","stop","nora-api")

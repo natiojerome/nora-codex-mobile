@@ -1,3 +1,4 @@
+import { registerNotifications } from "./notifications.js";
 import { registerWebhooks, webhookCode } from "./webhooks.js";
 import { WebhookFailure } from "../../contracts/webhooks.js";
 import { registerEventRules } from "./event-rules.js";
@@ -54,6 +55,7 @@ const hash = (value: string) => createHash("sha256").update(value).digest();
 export function buildApi(
   missions: Missions,
   options: {
+    notifications?: import("../../contracts/notifications.js").Notifications;
     webhooks?: import("../../contracts/webhooks.js").Webhooks;
     eventRules?: import("../../contracts/event-rules.js").EventRules;
     automations?: import("../../contracts/automations.js").Automations;
@@ -98,6 +100,8 @@ export function buildApi(
       const id = value === undefined ? undefined : z.uuid().parse(value);
       options.profileScope!.run(id, done);
     });
+  if (options.notifications && options.profileScope)
+    registerNotifications(app, options.notifications, options.profileScope);
   if (options.webhooks && options.profileScope)
     registerWebhooks(app, options.webhooks, options.profileScope);
   if (options.eventRules && options.profileScope)

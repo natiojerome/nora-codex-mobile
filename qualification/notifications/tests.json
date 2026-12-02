@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "backend": {
+    "passed": 96,
+    "separatePgGroup": true
+  },
+  "postgres": {
+    "passed": 32,
+    "temporaryDatabase": true,
+    "processTimezone": "Asia/Tokyo"
+  },
+  "ui": {
+    "passedSuites": 24,
+    "modelCalls": 0,
+    "focusedNotificationRerun": true
+  },
+  "native": {
+    "passed": true,
+    "modelCalls": 0,
+    "isolatedFixtures": true,
+    "checks": {
+      "distinctUidAndHome": true,
+      "providersStartDisconnected": true,
+      "skillInstallationPrivate": true,
+      "foreignWorkspaceRefused": true,
+      "nativeCommandPositiveControl": true,
+      "nativeOwnWorkspaceWriteAllowed": true,
+      "nativeForeignHomeReadDenied": true,
+      "supplementaryGroupsCleared": true,
+      "voiceRequiresOwnLogin": true
+    }
+  },
+  "checks": {
+    "typesAndBoundaries": 558,
+    "format": true,
+    "build": true,
+    "rollbackTests": 9,
+    "privateStateTests": 5,
+    "vapidProvisionTests": 2,
+    "systemdTemplates": true,
+    "actualVapidAes128gcmRequestNoNetwork": true,
+    "swGenericPayloadAndSameOriginClick": true,
+    "browserSessionRevocationAndExpiry": true,
+    "atomicNoBackfillAndProfileIsolation": true,
+    "readThroughAndLatestPreferenceBeforeSend": true,
+    "leaseRetryCapAndNoOldMessagesAfterReenable": true
+  },
+  "manualPhone": {
+    "permissionActivated": "not-tested-by-operator",
+    "realPushProviderContacted": false,
+    "lockScreenAppClosedOfflineResume": "pending-user-device-validation"
+  }
+}

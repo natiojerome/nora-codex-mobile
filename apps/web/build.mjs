@@ -9,6 +9,8 @@ const assets = new URL("./dist/assets/", import.meta.url);
 await mkdir(assets, { recursive: true });
 for (const file of [
   "index.html",
+  "sw.js",
+  "manifest.webmanifest",
   "styles.css",
   "layout.css",
   "aurore.css",

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+from push_state import push_keys
+import pwd
 """Deploy only the browser gateway; preserve API, worker, sessions and account state."""
 from runtime_dependencies import runtime_dependencies
-from compatibility import require_webhook_compatibility, require_events_compatibility, require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
+from compatibility import require_notification_compatibility, require_webhook_compatibility, require_events_compatibility, require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
 import fcntl, hashlib, json, os, pathlib, shutil, subprocess, time, urllib.request, uuid
 from datetime import datetime, timezone
 
@@ -10,6 +12,13 @@ def main():
     require_automation_clock_stopped()
     root = pathlib.Path(__file__).resolve().parents[2]
     dependencies=runtime_dependencies(root)
+    web_user=pwd.getpwnam("nora-web")
+    key_path=pathlib.Path("/var/lib/nora/web/push-vapid.json")
+    push_keys(key_path,web_user.pw_uid,web_user.pw_gid,root)
+    env_path=pathlib.Path("/etc/nora/web.env")
+    content=env_path.read_text()
+    if "NORA_PUSH_KEY_FILE=" not in content:env_path.write_text(content.rstrip()+"\nNORA_PUSH_KEY_FILE="+str(key_path)+"\n")
+
     with open("/run/lock/nora-web-deploy.lock", "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         source = root / "dist/server"
@@ -48,7 +57,7 @@ def main():
             except Exception: pass
             time.sleep(.3)
         if not healthy:
-            require_webhook_compatibility(previous); require_events_compatibility(previous); require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
+            require_notification_compatibility(previous); require_webhook_compatibility(previous); require_events_compatibility(previous); require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
             profiles=pathlib.Path("/var/lib/nora/web/account/profiles")
             if profiles.exists() and any(profiles.iterdir()) and not (pathlib.Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
                 subprocess.run(["systemctl","stop","nora-web"],check=True)

@@ -84,7 +84,7 @@ conservées et les scripts ne sont pas exécutés. L’utilisation effective par
 - Reprises bornées en lecture seule ; écriture d'issue incertaine soumise à réconciliation explicite.
 - Adaptateur Codex app-server 0.167.0 : exécution, reprise native d'un fil, interruption et refus des validations non prises en charge.
 - Installation native Ubuntu : API/worker/passerelle sous systemd, PostgreSQL Docker, Caddy et UFW.
-- Interface Onde : 38 routes produit, conversations, projets, équipe et réglages en overlays.
+- Interface Onde : 39 routes produit, conversations, projets, équipe et réglages en overlays.
 - Code TypeScript strict, frontières de dépendances contrôlées et tests reproductibles.
 
 Les services de données restent séparés dans nora-mcps. Conversations sauvegardées
@@ -94,7 +94,7 @@ de sept spécialistes et délégation durable sont raccordées au harness. Modè
 hérité, fixe ou gratuit strict par spécialiste, quotas source et limites de
 départs de runs API par profil : [contrat](docs/specs/ROUTAGE-QUOTAS-BUDGETS.md).
 Pas de plafond monétaire garanti, de fallback payant automatique,
-de voix continue ni de notifications push à ce stade.
+de voix continue à ce stade.
 Les règles événementielles internes sont raccordées aux tâches existantes.
 Les sous-agents natifs Codex restent désactivés ; Nora orchestre les sous-runs.
 
@@ -196,3 +196,10 @@ privées, signatures, déduplication et réception bornée vers règles/file exi
 UI /taches onglet Webhooks, MCP lecture sans secrets. Métadonnées type/ID seulement ;
 aucun corps transmis au modèle, pas d’abonnement externe créé automatiquement.
 Voir docs/specs/WEBHOOKS-ENTRANTS.md.
+
+
+2 décembre — Centre de notifications par profil et Web Push opt-in, PWA sans
+cache privé, liens vers le bon fil, préférences et reprise bornée. Aucun message
+de chat dans les alertes OS ; activation et test humain par appareil requis.
+La validation sur téléphone réel reste distincte des tests synthétiques et
+de l’acceptation par le fournisseur push. Voir docs/specs/NOTIFICATIONS-PUSH.md.

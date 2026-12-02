@@ -25,6 +25,7 @@ import type { AccountAccess } from "../../contracts/account.js";
 import { z } from "zod";
 import { BrowserAuth } from "./browser-auth.js";
 export function buildBrowser(options: {
+  pushPublicKey?: string;
   origin: string;
   auth: BrowserAuth;
   apiToken: string;
@@ -50,6 +51,21 @@ export function buildBrowser(options: {
     logger: false,
     bodyLimit: options.bodyBytes ?? 1048576,
   });
+  const revokeSession = async (token: string | undefined) => {
+    const binding = await options.auth.binding(token);
+    await options.auth.logout(token);
+    if (binding && options.pushPublicKey)
+      await fetch(options.apiOrigin + "/v1/push/browser", {
+        method: "DELETE",
+        headers: {
+          Authorization: "Bearer " + options.apiToken,
+          "X-Nora-Profile": binding.owner,
+          "X-Nora-Browser-Binding": binding.hash,
+        },
+        redirect: "error",
+        signal: AbortSignal.timeout(1500),
+      }).catch(() => {});
+  };
   const accounts = options.accounts;
   if (options.profiles)
     app.addHook("onRequest", (req, res, done) => {
@@ -272,7 +288,7 @@ export function buildBrowser(options: {
           result.account.id,
           await options.auth.profiles(options.auth.token(req.headers.cookie)),
         );
-        await options.auth.logout(options.auth.token(req.headers.cookie));
+        await revokeSession(options.auth.token(req.headers.cookie));
         res.header("Set-Cookie", options.auth.cookie(session));
       }
       return result;
@@ -336,9 +352,9 @@ export function buildBrowser(options: {
           result.account.id,
           await options.auth.profiles(options.auth.token(req.headers.cookie)),
         );
-        await options.auth.logout(previous);
+        await revokeSession(previous);
         if ((await accounts.poll(flowId, browser)).status !== "connected") {
-          await options.auth.logout(session);
+          await revokeSession(session);
           return { status: "expired" };
         }
         res.header("Set-Cookie", options.auth.cookie(session));
@@ -373,7 +389,7 @@ export function buildBrowser(options: {
           result.account.id,
           await options.auth.profiles(options.auth.token(req.headers.cookie)),
         );
-        await options.auth.logout(options.auth.token(req.headers.cookie));
+        await revokeSession(options.auth.token(req.headers.cookie));
         res.header("Set-Cookie", options.auth.cookie(session));
       }
       return result;
@@ -419,7 +435,7 @@ export function buildBrowser(options: {
   app.post("/ui/logout", async (req, res) => {
     const browser = loginBrowser(req.headers.cookie);
     if (browser) accounts?.cancel(browser);
-    await options.auth.logout(options.auth.token(req.headers.cookie));
+    await revokeSession(options.auth.token(req.headers.cookie));
     res.header("Set-Cookie", [
       "__Host-nora-session=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0",
       "__Host-nora-login=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0",
@@ -809,6 +825,113 @@ export function buildBrowser(options: {
       .parse(req.body);
     return upstream("PATCH", "/v1/execution", body, undefined, res);
   });
+  app.get("/ui/push/key", () => ({
+    available: !!options.pushPublicKey,
+    publicKey: options.pushPublicKey ?? null,
+  }));
+  app.get("/ui/notifications", (req, res) => {
+    const q = z
+      .strictObject({
+        unread: z.literal("true").optional(),
+        before: z
+          .string()
+          .regex(/^[0-9]{1,18}$/)
+          .optional(),
+      })
+      .parse(req.query);
+    return upstream(
+      "GET",
+      "/v1/notifications?" +
+        new URLSearchParams({
+          ...(q.before ? { before: q.before } : {}),
+          ...(q.unread ? { unread: q.unread } : {}),
+        }).toString(),
+      undefined,
+      undefined,
+      res,
+    );
+  });
+  app.get("/ui/notifications/preferences", (_req, res) =>
+    upstream("GET", "/v1/notifications/preferences", undefined, undefined, res),
+  );
+  app.put("/ui/notifications/preferences", (req, res) =>
+    upstream("PUT", "/v1/notifications/preferences", req.body, undefined, res),
+  );
+  app.post("/ui/notifications/read", (req, res) =>
+    upstream("POST", "/v1/notifications/read", req.body, undefined, res),
+  );
+  app.get("/ui/notifications/:id", (req, res) =>
+    upstream(
+      "GET",
+      "/v1/notifications/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id,
+      undefined,
+      undefined,
+      res,
+    ),
+  );
+  app.post("/ui/notifications/:id/read", (req, res) =>
+    upstream(
+      "POST",
+      "/v1/notifications/" +
+        z.strictObject({ id: z.uuid() }).parse(req.params).id +
+        "/read",
+      req.body,
+      undefined,
+      res,
+    ),
+  );
+  for (const method of ["GET", "PUT", "DELETE", "POST"] as const) {
+    app.route({
+      method,
+      url: method === "POST" ? "/ui/push/test" : "/ui/push/browser",
+      handler: async (req, res) => {
+        const binding = await options.auth.binding(
+          options.auth.token(req.headers.cookie),
+        );
+        if (!binding)
+          return res.code(401).send({ error: { code: "UNAUTHENTICATED" } });
+        const response = await fetch(
+          options.apiOrigin +
+            (method === "POST" ? "/v1/push/test" : "/v1/push/browser"),
+          {
+            method,
+            headers: {
+              Authorization: "Bearer " + options.apiToken,
+              "X-Nora-Profile": binding.owner,
+              "X-Nora-Browser-Binding": binding.hash,
+              ...(method === "PUT" || method === "POST"
+                ? { "Content-Type": "application/json" }
+                : {}),
+            },
+            ...(method === "PUT"
+              ? {
+                  body: JSON.stringify({
+                    ...z
+                      .strictObject({
+                        expectedVersion: z.number().int().nonnegative(),
+                        subscription: z.unknown(),
+                      })
+                      .parse(req.body),
+                    expiresAt: binding.expiresAt,
+                  }),
+                }
+              : method === "POST"
+                ? {
+                    body: JSON.stringify(
+                      z.strictObject({ operationId: z.uuid() }).parse(req.body),
+                    ),
+                  }
+                : {}),
+            redirect: "error",
+            signal: AbortSignal.timeout(15000),
+          },
+        );
+        res.code(response.status);
+        return response.json();
+      },
+    });
+  }
   app.get("/ui/webhooks", (_req, res) =>
     upstream("GET", "/v1/webhooks", undefined, undefined, res),
   );

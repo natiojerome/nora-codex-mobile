@@ -134,3 +134,25 @@ whsec_, id + '.' + timestamp + '.' + corps exact)). Horloge ±5min.
 GitHub : URL publique, Content type application/json, secret fourni par Nora,
 événements choisis côté GitHub ; filtre Nora ex. issues.opened.
 Payload jamais injecté dans un prompt, seuls type et identifiant ressource bornés.
+
+
+## Notifications et push
+GET /v1/notifications?before=seq&unread=true :50/page, compteur non lues, borne
+through affichée et next. GET /v1/notifications/:id ; POST /:id/read {} ;
+POST /v1/notifications/read {through}. Profil imposé par scope, liens du même
+profil seulement. GET/PUT /v1/notifications/preferences, CAS {expectedVersion,value}
+avec completed,failed,attention,pushEnabled. Historique préservé ; effets futurs.
+Passerelle authentifiée /ui/notifications, cookies/origine/intention de compte.
+
+GET/PUT/DELETE /ui/push/browser ; PUT {expectedVersion,subscription:{endpoint,keys}}
+et POST /ui/push/test {operationId}. La passerelle impose son hash/expiration de
+session, jamais ceux d'un argument navigateur. GET /ui/push/key : disponibilité et
+clé VAPID publique seulement. Les routes API correspondantes exigent Bearer,
+scope compte et X-Nora-Browser-Binding ; expiration imposée par la passerelle.
+Aucun abonnement/endpoint/clé navigateur en GET ou outil modèle.
+
+Dispatcher : POST /v1/push/outbox/claim {}, /:id/ready {token},
+/:id/finish {token,outcome,retryAfter?}, réservés au service sans scope utilisateur,
+inaccessibles depuis le navigateur/Caddy. Lease/token, erreurs typées et états
+accepted/rejected/skipped/expired. Accepté ne signifie pas affiché sur téléphone.
+Voir specs/NOTIFICATIONS-PUSH.md.

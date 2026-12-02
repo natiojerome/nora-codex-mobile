@@ -1,3 +1,10 @@
+import { runPushCycle } from "../application/push-cycle.js";
+import {
+  webPushSender,
+  vapidSchema,
+} from "../modules/notifications/web-push.js";
+import { pushQueue } from "../modules/notifications/api-client.js";
+import { setTimeout as delay } from "node:timers/promises";
 import { LocalProjectWorkspaceClient } from "../modules/engine-setup/workspaces-client.js";
 import { LocalSkills } from "../modules/engine-setup/skills-client.js";
 import { LocalNativeVoice } from "../modules/engine-setup/voice-client.js";
@@ -21,6 +28,11 @@ async function main() {
   const token = await readPrivate(
     process.env.NORA_WEB_TOKEN_FILE ?? "/etc/nora/web-api-token",
   );
+  const pushKeys = process.env.NORA_PUSH_KEY_FILE
+    ? vapidSchema.parse(
+        JSON.parse(await readPrivate(process.env.NORA_PUSH_KEY_FILE)),
+      )
+    : null;
   const legacy = accounts.legacyAccount();
   if (legacy) {
     const response = await fetch("http://127.0.0.1:8787/v1/profiles/legacy", {
@@ -58,6 +70,7 @@ async function main() {
   const currentProfile = () => accounts.state().account?.id;
   const app = buildBrowser({
     origin,
+    ...(pushKeys ? { pushPublicKey: pushKeys.publicKey } : {}),
     auth,
     accounts,
     profiles: accounts,
@@ -84,7 +97,32 @@ async function main() {
     ),
     apiOrigin: "http://127.0.0.1:8787",
   });
+  const stopPush = new AbortController();
+  let dispatcher = Promise.resolve();
+  app.addHook("onClose", async () => {
+    stopPush.abort();
+    await dispatcher;
+  });
   await app.listen({ host: "127.0.0.1", port: 8788 });
+  dispatcher = pushKeys
+    ? (async () => {
+        const queue = pushQueue("http://127.0.0.1:8787", token),
+          sender = webPushSender(pushKeys, origin);
+        while (!stopPush.signal.aborted) {
+          try {
+            await runPushCycle(queue, sender, (hash, owner) =>
+              auth.validBinding(hash, owner),
+            );
+          } catch {
+            console.error('{"event":"push_cycle_failed"}');
+          }
+          await delay(5000, undefined, { signal: stopPush.signal }).catch(
+            () => {},
+          );
+        }
+      })()
+    : Promise.resolve();
+
   for (const signal of ["SIGTERM", "SIGINT"])
     process.once(signal, () => {
       void app.close();

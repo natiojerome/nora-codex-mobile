@@ -90,6 +90,32 @@ export class BrowserAuth {
     );
     return value.knownProfiles ?? (value.accountId ? [value.accountId] : []);
   }
+  async binding(session: string | undefined) {
+    if (!session || !(await this.valid(session))) return null;
+    const r = record.parse(
+      JSON.parse(await readFile(this.file("sessions", session), "utf8")),
+    );
+    return r.accountId
+      ? {
+          hash: digest(session),
+          owner: r.accountId,
+          expiresAt: new Date(r.expiresAt).toISOString(),
+        }
+      : null;
+  }
+  async validBinding(hash: string, owner: string) {
+    if (!/^[a-f0-9]{64}$/.test(hash)) return false;
+    try {
+      const r = record.parse(
+        JSON.parse(
+          await readFile(path.join(this.folder, "sessions", hash), "utf8"),
+        ),
+      );
+      return r.expiresAt > Date.now() && r.accountId === owner;
+    } catch {
+      return false;
+    }
+  }
   async logout(session: string | undefined) {
     if (session) await unlink(this.file("sessions", session)).catch(() => {});
   }

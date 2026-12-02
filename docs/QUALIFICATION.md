@@ -1396,3 +1396,55 @@ conversations/44 messages restent identiques aux copies MCP. Rapports expurgés
 dans qualification/webhooks ; captures synthétiques dans qualification/ui/webhooks.
 GitHub protocole testé avec des livraisons signées synthétiques, sans abonnement
 créé dans un vrai dépôt GitHub. La qualification live utilise Standard Webhooks.
+
+
+## 2 décembre 2026 — centre de notifications et push
+96 tests backend et32 PostgreSQL sur base temporaire, y compris TZ=Asia/Tokyo.
+Unités : allowlist/URL, vraie génération de requête VAPID/aes128gcm sans réseau,
+preuve de session navigateur et invalidation après logout/expiration, cycle qui
+revérifie les autorisations et ne confirme pas une réponse inconnue. SW simulé :
+contenu générique, tag dédupliqué, aucune injection de payload, clic même origine.
+PG : source atomique/rollback/déduplication, aucune reprise historique à l'opt-in,
+CAS, RLS, lecture bornée face à une nouvelle entrée, lease/token/reprise/5 essais,
+préférences, mute/re-enable sans reprise des anciens jobs et abonnement remplacé.
+Les instances de moteur sont simulées, aucune génération réelle dans ce lot.
+
+Parcours UI de notifications : centre lisible et cloche alignée320/390/768/1440,
+bon fil sans génération, filtre serveur/lecture, réponse perdue et brouillon CAS,
+permission tardive après fermeture sans abonnement, normalisation toJSON,
+activation/test/désactivation explicites et lien d'un autre profil sans fuite.
+Spécification specs/NOTIFICATIONS-PUSH.md et auto-revue explicite
+reviews/2026-12-02-notifications.md. L'affichage écran verrouillé/app fermée/réseau
+du téléphone utilisateur reste à qualifier après son geste d'activation.
+
+
+Régression complète24 suites UI, puis nouveau passage Notifications après barre
+d’outils sur une seule ligne et conservation des choix lors d’activation/vérification
+d’appareil. Alignement titre/auteur du chat rétabli avec la cloche. Types558
+frontières, formatage/build,9 tests de rollback,5 état privé,2 provision VAPID et
+unités systemd passés. La provision VAPID ne remplace jamais une clé existante.
+
+Déploiement sauvegardé état/base et maîtres privés, migration019, API/worker/gateway/
+UI actifs et matcher /notifications Caddy validé/rechargé. Clé VAPID nora-web0600,
+répertoire0700 et copie privée identique ; ni nora-engine ni nora-api ne la lisent.
+Le dispatcher est supervisé avec la passerelle, sans LLM.
+
+Essai réel : profil UUID synthétique isolé, horloge → file → script → notification
+unique, mission/conversation correctes, lecture persistante, CAS et profil étranger
+refusé. Zéro LLM/réservation API et zéro abonnement réel utilisé. Le premier
+nettoyage a détecté le champ accountId manquant à DELETE session ; contrat corrigé,
+fixture précédente archivée/nettoyée et nouveau cycle complet réussi. Notifications,
+préférences et tâche synthétiques retirées ; fil technique archivé hors comptes
+utilisateurs. Aucun appareil utilisateur contacté.
+
+Contrôle HTTPS39 routes×4 formats, conversation sur5 largeurs,65 assets identiques
+et manifest/SW correctement servis, sans cache privé. Les10 conversations et44
+messages existants sont identiques aux copies MCP. Rapports qualification/notifications
+et captures synthétiques qualification/ui/notifications. L’audit QA est révoqué.
+
+Le push est raccordé au transport VAPID/aes128gcm et aux préférences/sessions,
+mais aucune acceptation réelle d’un fournisseur ni réception OS n’est revendiquée
+avant activation/test humain. Restent à valider sur téléphone : écran verrouillé,
+app fermée, perte réseau puis reprise. L’interface montre En attente / Accepté par
+le service / Refusé, sans confondre accepté et affiché. Voix continue/Capacitor
+non modifiés dans ce lot.

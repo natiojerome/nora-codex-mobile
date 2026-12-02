@@ -70,3 +70,11 @@ def require_webhook_compatibility(previous: str | None) -> None:
     if not query("SELECT to_regclass('nora_runtime.webhook_sources')"): return
     if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.webhook_sources) OR EXISTS(SELECT 1 FROM nora_runtime.domain_events WHERE webhook_source_id IS NOT NULL) OR EXISTS(SELECT 1 FROM nora_runtime.event_rules WHERE definition->'source'->>'kind'='webhook')") != "f":
         raise SystemExit("Rollback blocked: previous release cannot preserve webhook sources or events")
+
+def require_notification_compatibility(previous: str | None) -> None:
+    if previous and (Path(previous)/"dist/server/modules/storage/postgres/notifications.js").is_file():return
+    def query(sql: str) -> str:
+        return subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc",sql],check=True,capture_output=True,text=True).stdout.strip()
+    if not query("SELECT to_regclass('nora_runtime.notifications')"):return
+    if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.notifications) OR EXISTS(SELECT 1 FROM nora_runtime.push_subscriptions) OR EXISTS(SELECT 1 FROM nora_runtime.notification_preferences)")!="f":
+        raise SystemExit("Rollback blocked: previous release cannot preserve notification state or push subscriptions")

@@ -1,0 +1,148 @@
+{
+  "vapidKeyPrivateBackup": true,
+  "masterKeyPrivateBackup": true,
+  "publicIngressOnly": true,
+  "passed": true,
+  "privateStateBackup": true,
+  "privateSqlBackup": true,
+  "components": [
+    {
+      "component": "deploy-runtime.py",
+      "result": {
+        "release": "/opt/nora/api-releases/20261202T050653647568",
+        "previous": "/opt/nora/api-releases/20261202T003023705221",
+        "backup": "/var/backups/nora/20261202T050653647568/runtime.sql.gz",
+        "migration": "additive"
+      }
+    },
+    {
+      "component": "deploy-engine.py",
+      "result": {
+        "at": "20261202T050656122574",
+        "release": "/opt/nora/engine-releases/20261202T050656122574",
+        "previous": "/opt/nora/engine-releases/20261202T003025814475",
+        "workerRestartedWhileIdle": true,
+        "apiRestarted": false,
+        "profilePreserved": true,
+        "brokerPrivateSocket": true
+      }
+    },
+    {
+      "component": "deploy-worker.py",
+      "result": {
+        "release": "/opt/nora/worker-releases/20261202T050700141482",
+        "previous": "/opt/nora/worker-releases/20261202T003028901085",
+        "workerActive": true,
+        "brokersChanged": false
+      }
+    },
+    {
+      "component": "deploy-gateway.py",
+      "result": {
+        "at": "20261202T050701760232",
+        "release": "/opt/nora/web-releases/20261202T050701760232",
+        "previous": "/opt/nora/web-releases/20261202T003030344078",
+        "accountRequired": true,
+        "webSha256": "43b5873540045b076e24e1ba9b3612658685ffb8e9ecb2079e5a684ae2fed734"
+      }
+    },
+    {
+      "component": "deploy-web.py",
+      "result": {
+        "deployed": "/var/www/nora-ui-releases/20261202T050702822203",
+        "previous": "/var/www/nora-ui-releases/20261202T003031399001",
+        "at": "20261202T050702822203",
+        "screens": 39,
+        "styleSha256": "b6524db7c26d30693686f1b56637ba250583e8d77c01a1bc049c5f77c1aef4e9",
+        "catalogSha256": "36ef8dd0c3cc0781442393e7feca5b32a8f0145525e5d638ba2245aa275d022f",
+        "mainSha256": "0eb85b57868637ce238ec382275bf69c72140782e44d7b0950f1fc038299f02e",
+        "assetsSha256": {
+          "styles.css": "b6524db7c26d30693686f1b56637ba250583e8d77c01a1bc049c5f77c1aef4e9",
+          "onde.css": "0e4c358b4698c0377a39c4612a5e7a83e5079226832edb0ec3d9c3c8605840d1",
+          "sw.js": "677ed12c5973f678e5631ab6244278ef2b084ae95ed110e6bc6b6082b8a8bd14",
+          "aurore.css": "12d376416f8d3c27f910222c41dfe9cd1c883c8a167373b9a4b6d4930d1a42eb",
+          "desktop.css": "ac397ab07a905854fd3404fed38ce4e41c0aedfbd28ed058cd43c7beddc064f4",
+          "layout.css": "586cd7048ae368f7181ad4648df86cf6c5e9b4d87058057eab8b052bbeb3a2a3",
+          "assets/composer.js": "269909029b2b5d57ab4521148cb3381b4ac389d1f90ddd4eead7f9e7a1b3f979",
+          "assets/skills-editor.js": "30a1d38f059dc77c993a98c5f4c2ced0fa54a360d97961191df4a28b88c93feb",
+          "assets/pages.js": "eba64ddb3702622083aca89ff11be8a56fe9d04cf310e45e2909d4a78e0b5e85",
+          "assets/store.js": "b95cde7e20cd80e5a7562a1f95f19184db66b3d894f38c9ca59f0f097d884348",
+          "assets/catalog.js": "7198da13e8a918dbcbfc58eb09ca4cc860a78ede80736e670c9452bc19975c0b",
+          "assets/design.css": "fdb50a9531afd83ec14468764c07f22ce5543f8a11d0206c5da86c8cd39a1a92",
+          "assets/remote-data.js": "a2b8e6c67743d772b11acb294cc7b3cd9aaf52626cfd0a60880d4814ba44f127",
+          "assets/design-kit.js": "77409dc3f2379e68360c1598bc4d31e675224565c26b5e6f9c43b912f594b3f9",
+          "assets/api.js": "9312ec2ccdcec4ae57f08ddc8a2101a2f9455dab0cfa542c6bc3ea2ef07a9ffd",
+          "assets/voice.js": "2100ce93babefb9be7c02e3407d4486d4cdac5448e3bacc4810932028f1d219b",
+          "assets/space-600.ttf": "6c0346b8d297ebdc225832833e03e884a26ad99d265ecd3924d46e1ba285ea87",
+          "assets/viewport.js": "ecce9487068342b483e6ddcafde518ca1c82fd284e3be385d50cb70049cc43e2",
+          "assets/actions.js": "878fb76da6636949c74f69cdbf86750bc695c9f085b1d9d488374b2c69cfd793",
+          "assets/execution-recovery.js": "84ccf73f1fc6ae5d7cca6cc2982a496c133ef3f1574c8fcae0846ff889fef58c",
+          "assets/dev-team.js": "9ea0a5a9b403bcf3033c1b6ad4f11dceee02d78d5f54aead3f9d60cc822c73b7",
+          "assets/avatars.png": "7f71b731c7b0137ddff6de67bf5a510c17c04c525cfbd4aa5e15be286ff18e58",
+          "assets/icons.js": "18d1999a69c9b281c47fa233ed727678a905faac4baa208316d7f919a8f48bb4",
+          "assets/space-400.ttf": "ec926d5065eaca49a48f96e312bbae0bbc5733c24215cf5dfabbdccee926fef7",
+          "assets/route-paths.js": "77457f9d76dae6e6528964ec1f2517db3690cf1411dd7f0e0b57ced00afabeb6",
+          "assets/router.js": "b8ca850ca635224c091ca01036b81aed0e1116abfd414bf625609860f78f7f9f",
+          "assets/logo.png": "93820d5c5941795e794371bb49216f340dbc9e2e5d4d73918a5f86a6ac5c76f7",
+          "assets/prompts.js": "7fe2c76b43c6e1be1174dbffb22146b141f388e578f66d14c8f42bb3b9fb9a7f",
+          "assets/identity.js": "903012c1edaf611d0b8540653188aa44bf22f7e1c57179784f2e2833c31b71c5",
+          "assets/memory.js": "1026a1a317d2daa75c834892e371e10136236d5505d3ab0ab55dab429540864d",
+          "assets/shared-publication.js": "38969d493de1ed25c116f60f6ddee9bfaaac48b042523ae7326f2bb6403fcb0e",
+          "assets/execution.js": "8f7ed1044517ede7072dcc99dc65133e11740a2abe04a67c0152d127c028582d",
+          "assets/conversations.js": "a9331f6f2ce8d92811fb4384297d02ca84172afa9d0a2a56cad21440012873b8",
+          "assets/main.js": "0eb85b57868637ce238ec382275bf69c72140782e44d7b0950f1fc038299f02e",
+          "assets/navigation.js": "ac7faf9c0508bc0ea75519553e6cd85630a3c596baf6a08f2883986fa0628658",
+          "assets/skills.js": "3194012af4c2e3743f1d4507af6210247284436c9d601eaa06bcd1fd39025dcf",
+          "assets/conversation-import.js": "0c516f687eec467bc22e4e6c7503f76d115d1fe2817e162038cf0872f5b2a8a6",
+          "assets/ui.js": "2ad85bfc3447af2e32cdabd2439e09512cf865782a9df37f752992450c990f19",
+          "assets/avatars.js": "16b5ee31bc790db90ea9180e413cd68790fce0d9e1ae8d095ebe83cbd65c05ed",
+          "assets/components.js": "4ae56ea79bbd0ab5241adde5fce7b89f976e686e4731031ab9d10d617a23fa80",
+          "assets/team-model.js": "9237e32c60bb5478a1a10b4f67888d3ef38fc82cdb98b2dce74bce3face44183",
+          "assets/overlays.js": "a699d8b56102c2928d087c4866e1f0e2cc9d79f8f7de538431b6bd44de1aa9a9",
+          "assets/engine-setup.js": "e54246c34f635e7deb4eb8bfb2e1cd5bc4d70ef7af34514fbc28fcbebd5d508c",
+          "assets/state.js": "57402aed13764ebca87910c4952f06927bf7779a157b17cc68810369b6506985",
+          "assets/event-rules.js": "4edcf9f86fb1d2ebbdeb04f02a84d537756136a367080860c221602b5473e883",
+          "assets/automations.js": "0124e139de5da405b5aad2e5c25a12923723487ef8d31e831d0ac58a6780b906",
+          "assets/usage.js": "66f072ab74a161c2c564e3f5ebfaac435d4862a926010f4509abced8b1584fc2",
+          "assets/notifications.js": "da1a1bc448f7fb6972b8ee26f6fa4d791445bb200049cb866f8c0335603219f2",
+          "assets/personas.js": "9c14195593fd30c90a07863367d016bede8a3e58f363ee4556ac76643406dd7e",
+          "assets/conversation-project.js": "b28986eee4b2f3f5d4e124543c11203cd34be34c570fb25da349955cdafe1d8b",
+          "assets/delegation.js": "60a875b3820702d80b110e04f3700f69d6499e0085be820cf2ab4b3d33a3e95b",
+          "assets/conversation-trash.js": "0e15926bcf88068bf47fc7a3a69be7f3e0715d7b00cd2453ac2d2972f227c797",
+          "assets/connections.js": "51193feea6472a0122d5451497674986f65613443597463b9ffa59995ac946c0",
+          "assets/back-navigation.js": "7f3b090081e4bb95ce2504c3c765e87bb6c43b42e2e201aa6e9cbc45454898f6",
+          "assets/account.js": "66bc0ff5edcc77f0f14965595d175a1d8180794d62870307356de9535d1bace6",
+          "assets/desktop.js": "c0efbeac554322dab826b7e56c57b76a84f81c2a426e9b4148c3368619856802",
+          "assets/webhooks.js": "c6bbd49833ddf63ea7df6f94c6fbd6d1e64fdd0fd0d6bf8b83ee79db717a63de",
+          "assets/drone.png": "124a549094742508873a99f206f5582463832d56010ea638a937214291ea6ef5",
+          "assets/native-dictation.js": "d775e3be897d0b898fff138d0ec148d581cbd284a154a7f9f1f2d734521d6a20",
+          "assets/format.js": "fa18ba18af18201cd856652d262edcc6cfaa0e3fa36ba78a22d8cd0141db4d0b",
+          "assets/space-700.ttf": "3e756954468ff1cb302dae0414262e72f76a67d87bef3fa1f3226cd0fb9b2d85",
+          "assets/models.js": "232a4b6552c7131db4536bb6c8ab3c1d1fd6557e8ec26990481ae2e544f02305",
+          "assets/dom.js": "b0ac78897cb7ca3d4c815a64beeadde0219bfa69bf3d82ef221e945a6e462d24",
+          "assets/chrome.js": "afaa13ff4d0ed4d277c0b74b698dc8c56641f81299871636432af088d4dd9afe",
+          "assets/notification-state.js": "18be9b26cb6c01ed4aba04561e1cd3b620f24aa349a1a79711407d9f0233d26f"
+        }
+      }
+    },
+    {
+      "component": "deploy-automations.py",
+      "result": {
+        "passed": true,
+        "clockActive": true,
+        "taskDefinitionsCreated": 0,
+        "modelCalls": 0
+      }
+    },
+    {
+      "component": "update-product-routes.py",
+      "result": {
+        "passed": true,
+        "changed": true,
+        "onlyProductRoutes": true,
+        "privateBackup": true
+      }
+    }
+  ],
+  "userTasksActivated": 0
+}

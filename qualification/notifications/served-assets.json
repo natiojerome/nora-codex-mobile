@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "assetCount": 65,
+  "routes": 39,
+  "notificationsRoute": true,
+  "pwaManifestAndSquareIcon": true,
+  "serviceWorkerMimeAndNoPrivateCache": true,
+  "modelCalls": 0
+}

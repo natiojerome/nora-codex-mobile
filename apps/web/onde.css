@@ -2863,3 +2863,82 @@ svg {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.notification-trigger {
+  position: relative;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.notification-count {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  min-width: 14px;
+  text-align: center;
+}
+.notification-summary {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.notification-summary > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notification-summary strong {
+  font-size: 0.9375rem;
+}
+.notification-summary small {
+  color: var(--muted);
+}
+.notification-row.is-unread {
+  border-inline-start: 3px solid var(--accent);
+}
+#notification-toolbar {
+  gap: 8px;
+}
+
+.app-header:has(.notification-trigger) {
+  grid-template-columns: 44px minmax(0, 1fr) 36px 36px;
+  gap: 12px;
+}
+@media (min-width: 1100px) {
+  .runtime-shell > .actual .app-header:has(.notification-trigger) {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+}
+
+#notification-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+#notification-toolbar .segment {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#notification-toolbar .segment button {
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+#notification-toolbar .segment button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+#notification-toolbar > .iconbutton {
+  width: 32px;
+  min-width: 32px;
+  height: 36px;
+  flex-shrink: 0;
+}

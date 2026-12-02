@@ -1,3 +1,4 @@
+import { PostgresNotifications } from "../modules/storage/postgres/notifications.js";
 import { webhookReadTools } from "../application/webhook-tools.js";
 import { PostgresWebhooks } from "../modules/storage/postgres/webhooks.js";
 import { eventRuleTools } from "../application/event-rule-tools.js";
@@ -123,6 +124,7 @@ export function composeData(
     automations: new PostgresAutomations(pool),
     eventRules: new PostgresEventRules(pool),
     webhooks: new PostgresWebhooks(pool, webhookKeys),
+    notifications: new PostgresNotifications(pool),
     routingLimits: new PostgresRoutingLimits(pool, config.NORA_MAX_ATTEMPTS),
     delegation: new PostgresDelegation(pool),
     preferences: new PostgresProfilePreferences(pool),
