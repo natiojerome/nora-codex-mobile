@@ -1,0 +1,208 @@
+{
+  "passed": true,
+  "illustrative": true,
+  "geometry": [
+    {
+      "width": 320,
+      "view": "chat",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 320,
+      "view": "resources",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 320,
+      "view": "form",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 320,
+      "view": "effort",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 320,
+      "view": "new",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 320,
+      "view": "projects",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 320,
+      "view": "models",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 390,
+      "view": "chat",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 390,
+      "view": "resources",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 390,
+      "view": "form",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 390,
+      "view": "effort",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 390,
+      "view": "new",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 390,
+      "view": "projects",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 390,
+      "view": "models",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 768,
+      "view": "chat",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 768,
+      "view": "resources",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 768,
+      "view": "form",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 768,
+      "view": "effort",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 768,
+      "view": "new",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 768,
+      "view": "projects",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 768,
+      "view": "models",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 1440,
+      "view": "chat",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 1440,
+      "view": "resources",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 1440,
+      "view": "form",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 1440,
+      "view": "effort",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 1440,
+      "view": "new",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 1440,
+      "view": "projects",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    },
+    {
+      "width": 1440,
+      "view": "models",
+      "fits": true,
+      "sheetFits": true,
+      "horizontal": false
+    }
+  ],
+  "errors": [],
+  "manualChecks": {
+    "modelPagination60To120": true,
+    "projectSearch220ToTwoMatches": true,
+    "keyboardRadioAndReturnFocus": true
+  }
+}

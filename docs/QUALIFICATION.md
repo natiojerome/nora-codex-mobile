@@ -1540,3 +1540,24 @@ identiques au build. États et endpoints de délégation interceptés synthétiq
 aucune nouvelle exécution de spécialiste réelle revendiquée,0écriture métier et
 0appel modèle. Session QA révoquée. Rapports browser/checks/live.json dans
 qualification/ui/team-followup.
+
+## Proposition des contrôles Onde — 2 décembre 2026
+
+Exploration isolée design/explorations/onde-controls : bandeau contexte/quotas,
+détails en sheet, focus ardoise, selects custom accessibles, pied de pagination
+et création de conversation avec projet facultatif/recherche. Données de modèle,
+quota, conversation et projets illustratives ; aucune intégration validée par ce
+livrable. L'interface produit reste celle précédemment publiée.
+
+Prototype HTML/CSS/JS sans framework, assets approuvés et licence de police locale.
+Qualification Playwright CLI :28 combinaisons vue/format sur320×568,390×844,
+768×900,1440×900 ; largeur et dialog dans l'écran, pas d'erreur JS. Pagination60→120,
+recherche sur220 projets et choix par clavier avec focus rendu vérifiés.
+Types/frontières/format/build et96 tests backend passent (1 opt-in ignoré),
+aucune nouvelle exécution modèle. Captures/rapports dans
+output/playwright/onde-controls ; revue et limites d'intégration dans BRIEF.md.
+
+Publication atomique indépendante : https://dev.natio.re/lab/controles/,
+236 fichiers préexistants identiques, release précédente conservée et services
+non redémarrés. HTTPS vérifié sans appel /ui et vue préservée au rechargement.
+Validation graphique utilisateur attendue avant modification des contrôles produit.
