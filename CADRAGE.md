@@ -693,3 +693,5 @@ Quatre portraits de coordination Prisme/Sillage, chacun féminin et masculin ; A
 
 ## 3 décembre — intégration validée et audit
 Humains et bots uniquement ; parité de la planche, Lin au carré noir et six choix Nora dont Prisme féminin. Menu partagé, retour/contextes explicites et modèle du fil distinct du défaut global ; audit40entrées×4formats et33suites métier qualifiés, derniers tests Prompts/identité/Onde/continuité repassés. Pas de nouvelle permission, connexion ou automatisation activée. Publication et preuves finales suivies dans docs/QUALIFICATION.md et output/playwright/global-audit ; tests physiques microphone/notifications toujours distincts.
+
+Publication de ce lot confirmée en HTTPS :79assets vérifiés et160combinaisons vue/format, préférences réelles synthétiques nettoyées, inventaires et credentials existants préservés. Source c3e43ae ; preuves dans output/playwright/global-audit.

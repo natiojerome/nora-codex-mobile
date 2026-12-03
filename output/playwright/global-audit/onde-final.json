@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checks": {
+    "numericDatesInlineWithAuthor": true,
+    "readableFullWidthBubblesAndNoFooterScroll": true,
+    "compactTokenThresholds": true,
+    "promptsModalRequiresAuthentication": true,
+    "largeTextAndScopedPromptCrud": true,
+    "promptsModalKeepsBackdropScrollAndDrafts": true,
+    "promptLibraryWithoutGlobalComposer": true,
+    "uncertainExecutionClosedWithoutAnotherRun": true,
+    "executionGlobalAndConversationInheritance": true,
+    "contextualBackAndDirectReload": true,
+    "alignedOverlayActionsFourFormats": true,
+    "realProductGeometrySixFormats": true,
+    "fullWidthAutogrow": true,
+    "scopedQuickPromptsWithoutNetworkOrSend": true,
+    "fixedHeaderAndMenuFocus": true,
+    "attachmentsOverlayAndSessionRetained": true,
+    "connectedRoutesResponsive": true,
+    "nonConversationPagesHaveNoComposer": true
+  },
+  "errors": []
+}

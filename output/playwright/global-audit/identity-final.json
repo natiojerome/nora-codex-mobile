@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-03T22:46:05.703Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "errors": [],
+  "screens": [
+    "output/playwright/onboarding-identity/provider-320.png",
+    "output/playwright/onboarding-identity/provider-390.png",
+    "output/playwright/onboarding-identity/provider-768.png",
+    "output/playwright/onboarding-identity/provider-1440.png",
+    "output/playwright/onboarding-identity/authorization-320.png",
+    "output/playwright/onboarding-identity/authorization-390.png",
+    "output/playwright/onboarding-identity/authorization-768.png",
+    "output/playwright/onboarding-identity/authorization-1440.png",
+    "output/playwright/onboarding-identity/model-320.png",
+    "output/playwright/onboarding-identity/model-390.png",
+    "output/playwright/onboarding-identity/model-768.png",
+    "output/playwright/onboarding-identity/model-1440.png",
+    "output/playwright/onboarding-identity/identity-320.png",
+    "output/playwright/onboarding-identity/identity-390.png",
+    "output/playwright/onboarding-identity/identity-768.png",
+    "output/playwright/onboarding-identity/identity-1440.png",
+    "output/playwright/onboarding-identity/ready-320.png",
+    "output/playwright/onboarding-identity/ready-390.png",
+    "output/playwright/onboarding-identity/ready-768.png",
+    "output/playwright/onboarding-identity/ready-1440.png"
+  ],
+  "checks": {
+    "consistentProgressAndResumeWithoutSecrets": true,
+    "failedIdentityNeverCompletesEngineAndLatestRetryWins": true,
+    "persistedAcrossCleanBrowserAndUserContentUnchanged": true,
+    "activePromptsUseExplicitConversationContext": true,
+    "otherProfileDefaultsAndExistingAccountNoReonboarding": true,
+    "loggedOutIdentityNotLeaked": true
+  }
+}

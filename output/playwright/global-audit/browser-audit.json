@@ -1,0 +1,6208 @@
+{
+  "at": "2026-12-03T22:37:03.658Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "errors": [],
+  "screens": [
+    "output/playwright/onboarding-identity/provider-320.png",
+    "output/playwright/onboarding-identity/provider-390.png",
+    "output/playwright/onboarding-identity/provider-768.png",
+    "output/playwright/onboarding-identity/provider-1440.png",
+    "output/playwright/onboarding-identity/authorization-320.png",
+    "output/playwright/onboarding-identity/authorization-390.png",
+    "output/playwright/onboarding-identity/authorization-768.png",
+    "output/playwright/onboarding-identity/authorization-1440.png",
+    "output/playwright/onboarding-identity/model-320.png",
+    "output/playwright/onboarding-identity/model-390.png",
+    "output/playwright/onboarding-identity/model-768.png",
+    "output/playwright/onboarding-identity/model-1440.png",
+    "output/playwright/onboarding-identity/identity-320.png",
+    "output/playwright/onboarding-identity/identity-390.png",
+    "output/playwright/onboarding-identity/identity-768.png",
+    "output/playwright/onboarding-identity/identity-1440.png",
+    "output/playwright/onboarding-identity/ready-320.png",
+    "output/playwright/onboarding-identity/ready-390.png",
+    "output/playwright/onboarding-identity/ready-768.png",
+    "output/playwright/onboarding-identity/ready-1440.png"
+  ],
+  "checks": {
+    "consistentProgressAndResumeWithoutSecrets": true,
+    "failedIdentityNeverCompletesEngineAndLatestRetryWins": true,
+    "persistedAcrossCleanBrowserAndUserContentUnchanged": true,
+    "fortyViewsMobileDesktopAndContextualDialogs": true,
+    "headerControlsAndInternalDestinations": true,
+    "noSelectionFallbackAndMenuKeyboard": true,
+    "memoryPersonalityReachableAndMenuContext": true,
+    "otherProfileDefaultsAndExistingAccountNoReonboarding": true,
+    "loggedOutIdentityNotLeaked": true
+  },
+  "viewAudit": [
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S156",
+      "width": 320,
+      "heading": [
+        "Outils"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 3
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S156",
+      "width": 390,
+      "heading": [
+        "Outils"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 3
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S156",
+      "width": 768,
+      "heading": [
+        "Outils"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 3
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S156",
+      "width": 1440,
+      "heading": [
+        "Outils"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 3
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S155",
+      "width": 320,
+      "heading": [
+        "Notifications"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S155",
+      "width": 390,
+      "heading": [
+        "Notifications"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S155",
+      "width": 768,
+      "heading": [
+        "Notifications"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S155",
+      "width": 1440,
+      "heading": [
+        "Notifications"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S154",
+      "width": 320,
+      "heading": [
+        "Tâches"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S154",
+      "width": 390,
+      "heading": [
+        "Tâches"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S154",
+      "width": 768,
+      "heading": [
+        "Tâches"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S154",
+      "width": 1440,
+      "heading": [
+        "Tâches"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S153",
+      "width": 320,
+      "heading": [
+        "Mémoire"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S153",
+      "width": 390,
+      "heading": [
+        "Mémoire"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S153",
+      "width": 768,
+      "heading": [
+        "Mémoire"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S153",
+      "width": 1440,
+      "heading": [
+        "Mémoire"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S152",
+      "width": 320,
+      "heading": [
+        "Personnalité de Éclat des étoiles et des projets"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S152",
+      "width": 390,
+      "heading": [
+        "Personnalité de Éclat des étoiles et des projets"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S152",
+      "width": 768,
+      "heading": [
+        "Personnalité de Éclat des étoiles et des projets"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S152",
+      "width": 1440,
+      "heading": [
+        "Personnalité de Éclat des étoiles et des projets"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S151",
+      "width": 320,
+      "heading": [
+        "Skills"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S151",
+      "width": 390,
+      "heading": [
+        "Skills"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S151",
+      "width": 768,
+      "heading": [
+        "Skills"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S151",
+      "width": 1440,
+      "heading": [
+        "Skills"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S150",
+      "width": 320,
+      "heading": [
+        "Agents"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S150",
+      "width": 390,
+      "heading": [
+        "Agents"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S150",
+      "width": 768,
+      "heading": [
+        "Agents"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S150",
+      "width": 1440,
+      "heading": [
+        "Agents"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S001",
+      "width": 320,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S001",
+      "width": 390,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S001",
+      "width": 768,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S001",
+      "width": 1440,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S002",
+      "width": 320,
+      "heading": [
+        "Configuration terminée"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S002",
+      "width": 390,
+      "heading": [
+        "Configuration terminée"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S002",
+      "width": 768,
+      "heading": [
+        "Configuration terminée"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 373,
+          "y": 13,
+          "w": 694,
+          "h": 64,
+          "right": 1067,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 971,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 1011,
+            "bottom": 65
+          },
+          {
+            "x": 1019,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 1059,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S002",
+      "width": 1440,
+      "heading": [
+        "Configuration terminée"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S003",
+      "width": 320,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S003",
+      "width": 390,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S003",
+      "width": 768,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S003",
+      "width": 1440,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S004",
+      "width": 320,
+      "heading": [
+        "Recherche globale"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S004",
+      "width": 390,
+      "heading": [
+        "Recherche globale"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S004",
+      "width": 768,
+      "heading": [
+        "Recherche globale"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S004",
+      "width": 1440,
+      "heading": [
+        "Recherche globale"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S006",
+      "width": 320,
+      "heading": [
+        "Aujourd’hui",
+        "Explorer"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S006",
+      "width": 390,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S006",
+      "width": 768,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S006",
+      "width": 1440,
+      "heading": [
+        "Aujourd’hui"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S007",
+      "width": 320,
+      "heading": [
+        "Projets"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S007",
+      "width": 390,
+      "heading": [
+        "Projets"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S007",
+      "width": 768,
+      "heading": [
+        "Projets"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S007",
+      "width": 1440,
+      "heading": [
+        "Projets"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S008",
+      "width": 320,
+      "heading": [
+        "Projets",
+        "Nouveau projet"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S008",
+      "width": 390,
+      "heading": [
+        "Projets",
+        "Nouveau projet"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S008",
+      "width": 768,
+      "heading": [
+        "Projets",
+        "Nouveau projet"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S008",
+      "width": 1440,
+      "heading": [
+        "Projets",
+        "Nouveau projet"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S009",
+      "width": 320,
+      "heading": [
+        "Vue du projet"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S009",
+      "width": 390,
+      "heading": [
+        "Vue du projet"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S009",
+      "width": 768,
+      "heading": [
+        "Vue du projet"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S009",
+      "width": 1440,
+      "heading": [
+        "Vue du projet"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S010",
+      "width": 320,
+      "heading": [
+        "Objectifs et jalons"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S010",
+      "width": 390,
+      "heading": [
+        "Objectifs et jalons"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S010",
+      "width": 768,
+      "heading": [
+        "Objectifs et jalons"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S010",
+      "width": 1440,
+      "heading": [
+        "Objectifs et jalons"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S011",
+      "width": 320,
+      "heading": [
+        "Blocages"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S011",
+      "width": 390,
+      "heading": [
+        "Blocages"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S011",
+      "width": 768,
+      "heading": [
+        "Blocages"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S011",
+      "width": 1440,
+      "heading": [
+        "Blocages"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S012",
+      "width": 320,
+      "heading": [
+        "Réglages du projet",
+        "Modifier le projet",
+        "Choisis un projet"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S012",
+      "width": 390,
+      "heading": [
+        "Réglages du projet",
+        "Modifier le projet",
+        "Choisis un projet"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S012",
+      "width": 768,
+      "heading": [
+        "Réglages du projet",
+        "Modifier le projet",
+        "Choisis un projet"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S012",
+      "width": 1440,
+      "heading": [
+        "Réglages du projet",
+        "Modifier le projet",
+        "Choisis un projet"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S019",
+      "width": 320,
+      "heading": [
+        "Conversations"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S019",
+      "width": 390,
+      "heading": [
+        "Conversations"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S019",
+      "width": 768,
+      "heading": [
+        "Conversations"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S019",
+      "width": 1440,
+      "heading": [
+        "Conversations"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S021",
+      "width": 320,
+      "heading": [
+        "Le projet Nora garde son nom Nora."
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S021",
+      "width": 390,
+      "heading": [
+        "Le projet Nora garde son nom Nora."
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S021",
+      "width": 768,
+      "heading": [
+        "Le projet Nora garde son nom Nora."
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S021",
+      "width": 1440,
+      "heading": [
+        "Le projet Nora garde son nom Nora."
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S037",
+      "width": 320,
+      "heading": [
+        "Activité"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S037",
+      "width": 390,
+      "heading": [
+        "Activité"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S037",
+      "width": 768,
+      "heading": [
+        "Activité"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S037",
+      "width": 1440,
+      "heading": [
+        "Activité"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S039",
+      "width": 320,
+      "heading": [
+        "Détail d’un run"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S039",
+      "width": 390,
+      "heading": [
+        "Détail d’un run"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S039",
+      "width": 768,
+      "heading": [
+        "Détail d’un run"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S039",
+      "width": 1440,
+      "heading": [
+        "Détail d’un run"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S040",
+      "width": 320,
+      "heading": [
+        "Outils et journal"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S040",
+      "width": 390,
+      "heading": [
+        "Outils et journal"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S040",
+      "width": 768,
+      "heading": [
+        "Outils et journal"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S040",
+      "width": 1440,
+      "heading": [
+        "Outils et journal"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S055",
+      "width": 320,
+      "heading": [
+        "Fournisseurs et modèles"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S055",
+      "width": 390,
+      "heading": [
+        "Fournisseurs et modèles"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S055",
+      "width": 768,
+      "heading": [
+        "Fournisseurs et modèles"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S055",
+      "width": 1440,
+      "heading": [
+        "Fournisseurs et modèles"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S061",
+      "width": 320,
+      "heading": [
+        "Connexions MCP"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S061",
+      "width": 390,
+      "heading": [
+        "Connexions MCP"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S061",
+      "width": 768,
+      "heading": [
+        "Connexions MCP"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S061",
+      "width": 1440,
+      "heading": [
+        "Connexions MCP"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 1
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S079",
+      "width": 320,
+      "heading": [
+        "Réglages"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S079",
+      "width": 390,
+      "heading": [
+        "Réglages"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S079",
+      "width": 768,
+      "heading": [
+        "Réglages"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S079",
+      "width": 1440,
+      "heading": [
+        "Réglages"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S083",
+      "width": 320,
+      "heading": [
+        "Appareils et sessions"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S083",
+      "width": 390,
+      "heading": [
+        "Appareils et sessions"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S083",
+      "width": 768,
+      "heading": [
+        "Appareils et sessions"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S083",
+      "width": 1440,
+      "heading": [
+        "Appareils et sessions"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S085",
+      "width": 320,
+      "heading": [
+        "Capacités du moteur"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S085",
+      "width": 390,
+      "heading": [
+        "Capacités du moteur"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S085",
+      "width": 768,
+      "heading": [
+        "Capacités du moteur"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S085",
+      "width": 1440,
+      "heading": [
+        "Capacités du moteur"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S089",
+      "width": 320,
+      "heading": [
+        "Export et changement"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S089",
+      "width": 390,
+      "heading": [
+        "Export et changement"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S089",
+      "width": 768,
+      "heading": [
+        "Export et changement"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S089",
+      "width": 1440,
+      "heading": [
+        "Export et changement"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S109",
+      "width": 320,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompts",
+        "Aucun prompt enregistré"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S109",
+      "width": 390,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompts",
+        "Aucun prompt enregistré"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S109",
+      "width": 768,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompts",
+        "Aucun prompt enregistré"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S109",
+      "width": 1440,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompts",
+        "Aucun prompt enregistré"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S110",
+      "width": 320,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Nouveau prompt"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S110",
+      "width": 390,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Nouveau prompt"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S110",
+      "width": 768,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Nouveau prompt"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S110",
+      "width": 1440,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Nouveau prompt"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S111",
+      "width": 320,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Modifier le prompt",
+        "Choisis un prompt à modifier"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S111",
+      "width": 390,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Modifier le prompt",
+        "Choisis un prompt à modifier"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S111",
+      "width": 768,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Modifier le prompt",
+        "Choisis un prompt à modifier"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S111",
+      "width": 1440,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Modifier le prompt",
+        "Choisis un prompt à modifier"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S112",
+      "width": 320,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompt",
+        "Prompt introuvable"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S112",
+      "width": 390,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompt",
+        "Prompt introuvable"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S112",
+      "width": 768,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompt",
+        "Prompt introuvable"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S112",
+      "width": 1440,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompt",
+        "Prompt introuvable"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S113",
+      "width": 320,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompts",
+        "Aucun prompt enregistré"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S113",
+      "width": 390,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompts",
+        "Aucun prompt enregistré"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S113",
+      "width": 768,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompts",
+        "Aucun prompt enregistré"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S113",
+      "width": 1440,
+      "heading": [
+        "Conversation du 3 déc., 14:00",
+        "Prompts",
+        "Aucun prompt enregistré"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S115",
+      "width": 320,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Pièces jointes"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S115",
+      "width": 390,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Pièces jointes"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S115",
+      "width": 768,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Pièces jointes"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S115",
+      "width": 1440,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Pièces jointes"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S116",
+      "width": 320,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Cette conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S116",
+      "width": 390,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Cette conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S116",
+      "width": 768,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Cette conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S116",
+      "width": 1440,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Cette conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S121",
+      "width": 320,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Choisir le modèle"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S121",
+      "width": 390,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Choisir le modèle"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S121",
+      "width": 768,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Choisir le modèle"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S121",
+      "width": 1440,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Choisir le modèle"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S122",
+      "width": 320,
+      "heading": [
+        "Conversations",
+        "Nouvelle conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S122",
+      "width": 390,
+      "heading": [
+        "Conversations"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S122",
+      "width": 768,
+      "heading": [
+        "Conversations",
+        "Nouvelle conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S122",
+      "width": 1440,
+      "heading": [
+        "Conversations"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S125",
+      "width": 320,
+      "heading": [
+        "Lien expiré"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S125",
+      "width": 390,
+      "heading": [
+        "Lien expiré"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S125",
+      "width": 768,
+      "heading": [
+        "Lien expiré"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 1078,
+          "h": 64,
+          "right": 1383,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1331,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1371,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S125",
+      "width": 1440,
+      "heading": [
+        "Lien expiré"
+      ],
+      "dialog": 0,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 288,
+          "h": 64,
+          "right": 304,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 208,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 248,
+            "bottom": 65
+          },
+          {
+            "x": 256,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 296,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S128",
+      "width": 320,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Cette conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 16,
+          "y": 13,
+          "w": 358,
+          "h": 64,
+          "right": 374,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 278,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 318,
+            "bottom": 65
+          },
+          {
+            "x": 326,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 366,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S128",
+      "width": 390,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Cette conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 32,
+          "y": 13,
+          "w": 704,
+          "h": 64,
+          "right": 736,
+          "bottom": 77
+        },
+        "controls": [
+          {
+            "x": 640,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 680,
+            "bottom": 65
+          },
+          {
+            "x": 688,
+            "y": 25,
+            "w": 40,
+            "h": 40,
+            "right": 728,
+            "bottom": 65
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S128",
+      "width": 768,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Cette conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    },
+    {
+      "header": {
+        "bounds": {
+          "x": 305,
+          "y": 38,
+          "w": 814,
+          "h": 64,
+          "right": 1119,
+          "bottom": 102
+        },
+        "controls": [
+          {
+            "x": 1067,
+            "y": 50,
+            "w": 40,
+            "h": 40,
+            "right": 1107,
+            "bottom": 90
+          }
+        ],
+        "fits": true,
+        "square": true,
+        "separate": true
+      },
+      "id": "S128",
+      "width": 1440,
+      "heading": [
+        "Le projet Nora garde son nom Nora.",
+        "Cette conversation"
+      ],
+      "dialog": 1,
+      "prerequisiteError": 0
+    }
+  ],
+  "unavailableEndpoints": [
+    "/ui/tools",
+    "/ui/mcp/policy",
+    "/ui/memories",
+    "/ui/personas",
+    "/ui/team",
+    "/ui/skills",
+    "/ui/projects",
+    "/ui/projects/b0000000-0000-4000-8000-000000000001"
+  ]
+}

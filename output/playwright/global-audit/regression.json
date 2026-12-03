@@ -1,0 +1,493 @@
+{
+  "passed": true,
+  "modelCallsDuringQualification": 0,
+  "boundaries": 621,
+  "backend": {
+    "passed": 114,
+    "optInSkipped": 1
+  },
+  "temporaryPostgres": {
+    "passed": 33,
+    "timezone": "Asia/Tokyo"
+  },
+  "uiSuites": [
+    {
+      "suite": "mcp-connections",
+      "passed": true,
+      "checks": {
+        "realSdkDiscoveryAndExplicitSelection": true,
+        "searchedProjectScopeAndFourFormats": true,
+        "suspendReloadResumeRotateAndInventory": true,
+        "cancelAndDeleteWithoutAffectingBuiltins": true,
+        "failureVisibleAndUnsafeUrlRejected": true,
+        "lostCreationReconciledWithoutRepeatingCredentialWrite": true,
+        "conflictPreservesDraftUntilExplicitReread": true
+      }
+    },
+    {
+      "suite": "unified-mcp",
+      "passed": true,
+      "checks": {
+        "sameOverlayAndHistoricalReadMigration": true,
+        "inventoryNoDuplicatesAndActionPolicy": true,
+        "accountRotationDisconnectReconnectNoGrantResurrection": true,
+        "separateProfiles": true
+      }
+    },
+    {
+      "suite": "capabilities",
+      "passed": true,
+      "checks": {
+        "originsCountsAndLongCatalogue": true,
+        "searchAliasEscapeAndUnknownPermissions": true,
+        "fixedHeaderFourFormats": true,
+        "optInAndPartialFailureNoInventedAccess": true,
+        "nativeAndTeamSkillsDistinct": true,
+        "resetInvalidatesConnectionCacheAndPolicy": true,
+        "lateInventoryCannotReplaceNewView": true,
+        "noModelOrBusinessAction": true
+      }
+    },
+    {
+      "suite": "conversation-recovery",
+      "passed": true,
+      "checks": {
+        "pagingSurvivesHeadRefresh": true,
+        "currentFailureAndOnlineRecoveryKeepHistoryAndDraft": true,
+        "eventsCoalesceAndNeverRegressOnDuplicateSequence": true,
+        "oldDetailCannotRestoreOldModel": true,
+        "oldMissionSnapshotCannotReplaceCompletedResult": true,
+        "eventFailureVisibilityPauseAndImmediateRecovery": true,
+        "engineReadFailurePreservesConfiguredProfile": true,
+        "fastNavigationKeepsDraftModelAttachmentsAndReadingPoint": true,
+        "fetchFailureAndOnlineRecoverLatestMessagesWithoutSending": true,
+        "completionDuringPendingPageStillReadsFinalEvents": true,
+        "offlineGapAcrossMultiplePagesIsFilledWithoutLosingOldCursor": true,
+        "backgroundAcknowledgementConsumesOnlySentDraft": true,
+        "staleUnauthorizedResponseAfterProfileABAIsIgnored": true,
+        "expiredProfileCannotBeRepopulatedByPendingReads": true
+      }
+    },
+    {
+      "suite": "controls-integration",
+      "passed": true,
+      "checks": {
+        "resourcesAndLimitsSeparateWithPreservedDraft": true,
+        "lateCatalogDoesNotReplaceNewDialog": true,
+        "selectClosesWhenParentDialogCloses": true,
+        "customSelectCancelKeyboardFiltersPaginationAndConversationOnlyModel": true,
+        "specialistCataloguePagerUsesItsOwnController": true,
+        "searchDisabledGroupsFormContractAndClosedOnSourceChange": true,
+        "scrollWheelTouchKeyboardLastChoiceAndFixedHeader": true,
+        "projectOptionalLazySearchPaginationSelectionPreservedAndFailure": true
+      }
+    },
+    {
+      "suite": "profile-startup",
+      "passed": true,
+      "checks": {
+        "legacy": true,
+        "pending": true,
+        "unavailable": true,
+        "unknown": true,
+        "receipt": true,
+        "invalid-only": true,
+        "repair-lost": true,
+        "malformed-types": true
+      }
+    },
+    {
+      "suite": "navigation-races",
+      "passed": true,
+      "checks": {
+        "noLateCreateDialog390": true,
+        "tasksNavigation390": true,
+        "noLateEmptyConversationRedirect390": true,
+        "sharedLoadCompletesAfterBack390": true,
+        "noLateCreateDialog1440": true,
+        "tasksNavigation1440": true,
+        "noLateEmptyConversationRedirect1440": true,
+        "sharedLoadCompletesAfterBack1440": true
+      }
+    },
+    {
+      "suite": "notifications",
+      "passed": true,
+      "checks": {
+        "readableCenterCompactBellAndFourFormats": true,
+        "openRightConversationWithoutGeneration": true,
+        "serverFilterAndReadThrough": true,
+        "preferencesLostReplyAndConflictDraft": true,
+        "latePermissionAfterCloseDoesNotSubscribe": true,
+        "explicitPermissionNormalizedSubscriptionTestAndDisable": true,
+        "foreignIntentNeverOpensOtherProfile": true,
+        "unavailableDistinctFromEmpty": true
+      }
+    },
+    {
+      "suite": "webhooks",
+      "passed": true,
+      "checks": {
+        "lostCreateReconciledWithoutSecondSource": true,
+        "humanKeyRotationSameOperationAndExplicitActivation": true,
+        "fixedThreeTabsAndOverlayFourFormats": true,
+        "casDraftPreservedAndReread": true,
+        "namedWebhookInRuleEditorWithReceivedState": true,
+        "foreignProfileAndCancelNeverExposeKey": true,
+        "unavailableDistinctFromEmpty": true
+      }
+    },
+    {
+      "suite": "event-rules",
+      "passed": true,
+      "checks": {
+        "explicitRuleAndLostResponseReconciled": true,
+        "namedSourcesActualHistoryAndCycleReason": true,
+        "casDraftAndExplicitReread": true,
+        "mobileDesktopOverlayAndFixedToolbar": true,
+        "pauseArchiveAndTargetNavigation": true,
+        "noInventedScheduleForEventOnlyTask": true,
+        "unavailableDistinctFromEmpty": true
+      }
+    },
+    {
+      "suite": "automations",
+      "passed": true,
+      "checks": {
+        "createAndLostReplySingleDefinition": true,
+        "pauseManualRunAndRealHistoryShape": true,
+        "conflictKeepsDraftAndExplicitReread": true,
+        "explicitAgentModelAndNoFreeInheritance": true,
+        "fourFormatsOverlayAndNoHorizontalOverflow": true,
+        "archiveConfirmationAndPreservedHistory": true,
+        "unavailableDistinctFromEmpty": true
+      }
+    },
+    {
+      "suite": "onboarding",
+      "passed": true,
+      "checks": {}
+    },
+    {
+      "suite": "onboarding-identity",
+      "passed": true,
+      "checks": {
+        "consistentProgressAndResumeWithoutSecrets": true,
+        "failedIdentityNeverCompletesEngineAndLatestRetryWins": true,
+        "persistedAcrossCleanBrowserAndUserContentUnchanged": true,
+        "otherProfileDefaultsAndExistingAccountNoReonboarding": true,
+        "loggedOutIdentityNotLeaked": true
+      }
+    },
+    {
+      "suite": "engine-setup",
+      "passed": true,
+      "checks": {}
+    },
+    {
+      "suite": "remote-data",
+      "passed": true,
+      "checks": {
+        "versionConflictPreservesDraft": true,
+        "projectAndGoalWrites": true,
+        "lostCreateReplaysSameReceiptAfterReload": true,
+        "reloadPersistence": true,
+        "secondBrowserReadsServerData": true,
+        "passwordClearedAndNotStored": true,
+        "sharedHistoryEscaped": true,
+        "firstMessageCreatesServerSessionAndKeepsPromptScope": true,
+        "mobileTabletDesktop": true
+      }
+    },
+    {
+      "suite": "memory",
+      "passed": true,
+      "checks": {
+        "pagination": true,
+        "provenanceHistoryAndEscaping": true,
+        "conflictRereadAndMetadataPreserved": true,
+        "explicitForget": true,
+        "creationRetryWithoutDuplicateOrBrowserStorage": true,
+        "reloadRequiresSearchAfterUncertainCreation": true,
+        "mobileTabletDesktop": true,
+        "closeDuringWriteCannotStartAnotherMutation": true,
+        "independentPermission": true
+      }
+    },
+    {
+      "suite": "shared-publication",
+      "passed": true,
+      "checks": {
+        "automaticWithoutPerThreadConsentAndExactDeduplication": true,
+        "connectionAndOfflineStateWithoutMutation": true,
+        "foreignWritesShownWithoutImplicitMerge": true
+      }
+    },
+    {
+      "suite": "continuity",
+      "passed": true,
+      "checks": {
+        "resumeReloadAndPromptReturn": true,
+        "defaultIsSeparateFromConversation": true,
+        "emptyDraftHiddenUntilFirstMessage": true,
+        "secondBrowserAndSecondMessage": true,
+        "providerOverlayAndVisibleError": true,
+        "renamePersistsAndRecoversFromFailure": true
+      }
+    },
+    {
+      "suite": "conversations",
+      "passed": true,
+      "checks": {
+        "focusAndPolling": true,
+        "perConversationModelsAndFilters": true,
+        "lateMicrophonePermissionCannotReplaceNewCapture": true,
+        "noSubmitDuringNativeCapture": true,
+        "microphoneCaptureAndDraft": true,
+        "inFlightNavigationKeepsConversation": true,
+        "mcpToolsAndActivation": true,
+        "largeCatalogBoundedAndSearchable": true,
+        "ondeFixedChromeAndAccessibleMenu": true,
+        "twelveApprovedAvatars": true,
+        "noComposerOutsideConversation": true
+      }
+    },
+    {
+      "suite": "voice-capture",
+      "passed": true,
+      "checks": {
+        "nativeSessionAcknowledgedBeforeMicrophone": true,
+        "latePermissionReleased": true,
+        "capturesIsolated": true,
+        "streamingAndFinalWithoutDuplication": true,
+        "nativeFailureClosesCapture": true,
+        "heartbeatLossClosesCapture": true,
+        "cancellationBeforeStart": true,
+        "captureAccountPreservedAfterProfileSwitch": true
+      }
+    },
+    {
+      "suite": "onde",
+      "passed": true,
+      "checks": {
+        "numericDatesInlineWithAuthor": true,
+        "readableFullWidthBubblesAndNoFooterScroll": true,
+        "compactTokenThresholds": true,
+        "promptsModalRequiresAuthentication": true,
+        "largeTextAndScopedPromptCrud": true,
+        "promptsModalKeepsBackdropScrollAndDrafts": true,
+        "promptLibraryWithoutGlobalComposer": true,
+        "uncertainExecutionClosedWithoutAnotherRun": true,
+        "executionGlobalAndConversationInheritance": true,
+        "contextualBackAndDirectReload": true,
+        "alignedOverlayActionsFourFormats": true,
+        "realProductGeometrySixFormats": true,
+        "fullWidthAutogrow": true,
+        "scopedQuickPromptsWithoutNetworkOrSend": true,
+        "fixedHeaderAndMenuFocus": true,
+        "attachmentsOverlayAndSessionRetained": true,
+        "connectedRoutesResponsive": true,
+        "nonConversationPagesHaveNoComposer": true
+      }
+    },
+    {
+      "suite": "desktop-routing",
+      "passed": true,
+      "checks": {
+        "allRoutePatternsAndMalformedPaths": true,
+        "desktopFourWidths": true,
+        "semanticPathsAndDirectRefresh": true,
+        "legacyBookmarksPreserveIdentity": true,
+        "historyBackForwardWithoutReload": true,
+        "overlayUrlsRetainConversation": true,
+        "mobileUnchanged": true
+      }
+    },
+    {
+      "suite": "skills",
+      "passed": true,
+      "checks": {
+        "realRouteAndLoadedState": true,
+        "searchFiltersAndEscaping": true,
+        "desiredStateAndNoPathsInMutation": true,
+        "reloadPersistence": true,
+        "conflictReloadWithoutOverwrite": true,
+        "unknownOutcomeNoAutomaticReplay": true,
+        "detailsOverlay": true,
+        "conversationWorkspaceAndDraftSurviveReload": true,
+        "mobileDesktopAndFixedHeader": true,
+        "unavailableDistinctFromEmpty": true
+      }
+    },
+    {
+      "suite": "personas",
+      "passed": true,
+      "checks": {
+        "installationPersistsOnServer": true,
+        "scopeInheritanceAndBaseReset": true,
+        "conflictRequiresReviewAndPreservesDraft": true,
+        "unknownWriteConfirmedWithoutReplay": true,
+        "portableMarkdownExport": true,
+        "cleanBrowserAndConversationDraftPreserved": true,
+        "mobileDesktopOverlay": true
+      }
+    },
+    {
+      "suite": "skill-packages",
+      "passed": true,
+      "checks": {
+        "createPreviewBeforeInstallAndNativeRefresh": true,
+        "importValidationEscapingAndPreservedFiles": true,
+        "unknownInstallSurvivesReloadSameOperation": true,
+        "overlayGeometryMobileDesktop": true,
+        "existingNamePreservedAndOverlayClosedOnNavigation": true,
+        "projectScopeAndFolderImportPreserveRelativePaths": true
+      }
+    },
+    {
+      "suite": "project-workspaces",
+      "passed": true,
+      "checks": {
+        "verifiedProjectCreationAndUnknownRetrySameUuid": true,
+        "refreshDraftAndSendBoundToProject": true,
+        "unknownSendReconciledSameProjectWithoutDuplicate": true,
+        "resumeFromProjectAndCleanBrowser": true,
+        "mobileDesktopAndLongProjectName": true,
+        "projectComposerOnlyInConversation": true,
+        "chooseProjectBeforeCreationAndCancelWithoutWrite": true,
+        "associateExistingThreadWithErrorAndUnknownResponseRecovery": true,
+        "promptFromLibraryChoosesProjectBeforeCreatingAndNeverSends": true,
+        "deniedProjectDoesNotCreatePersonalFallback": true
+      }
+    },
+    {
+      "suite": "conversation-trash",
+      "passed": true,
+      "checks": {
+        "emptyDraftHiddenAndNotBackedUp": true,
+        "firstMessageCreatesOneVisibleConversationAndCancelIsSafe": true,
+        "deleteConflictLostResponseTrashHistoryAndRestore": true
+      }
+    },
+    {
+      "suite": "connections-profiles",
+      "passed": true,
+      "checks": {
+        "serviceCardsAndScopedReadControls": true,
+        "confirmationCancelNoWrite": true,
+        "failedRenewalPreservesAccessAndClearsPassword": true,
+        "disconnectReloadReconnect": true,
+        "profilesABA": true,
+        "fourFormats": true
+      }
+    },
+    {
+      "suite": "full-profile-isolation",
+      "passed": true,
+      "checks": {
+        "simultaneousProfiles": true,
+        "sharedBrowserConflictPreservesDraft": true,
+        "rapidSubmitCreatesOneOperation": true,
+        "syncPollingPausesWhileHidden": true,
+        "legacyImportOnce": true,
+        "cleanBrowserReadsServerPrompts": true,
+        "lostResponseReceiptWithoutDuplicate": true,
+        "preferencesFollowAccount": true,
+        "otherProfileNeverSeesPromptsOrName": true,
+        "accountIntentHeaderEnforced": true,
+        "fourFormats": true
+      }
+    },
+    {
+      "suite": "conversation-import",
+      "passed": true,
+      "checks": {
+        "previewAndCancel": true,
+        "lossAfterCommitReusesSameThread": true,
+        "importedMessagesNotFakeMissions": true,
+        "originalDatesAndEscaping": true,
+        "copyAndReuse": true,
+        "overlayFitsSmallScreen": true,
+        "newMessageUsesImportedThread": true,
+        "reloadAndSecondDevice": true,
+        "fourFormats": true
+      }
+    },
+    {
+      "suite": "dev-team",
+      "passed": true,
+      "checks": {
+        "realProfilesAndSkillsPersist": true,
+        "conflictPreservesDraftAndRequiresReread": true,
+        "unknownResponseReconciledWithoutRepeatedPatch": true,
+        "twelvePortraitsAndFourFormats": true,
+        "unavailableDistinctFromNoProfiles": true,
+        "specialistModelAndFreeRoutePersistWithoutChangingDefaults": true,
+        "sourceQuotasAndUnavailableState": true,
+        "apiBudgetPreservesDraftAndReconcilesLostResponse": true,
+        "routingFourFormats": true
+      }
+    },
+    {
+      "suite": "team-catalog",
+      "passed": true,
+      "checks": {
+        "createConflictAndLostReplySingleIdentity": true,
+        "fourFormatsTabsAndNoOverflow": true,
+        "updateConflictShowsCompleteCurrentProfile": true,
+        "editExportAndCleanBrowserPersistence": true,
+        "deleteCancelUnknownReceiptReloadAndRestoreSameIdentity": true,
+        "separateProfiles": true,
+        "searchAndHumanoidPortraits": true
+      }
+    },
+    {
+      "suite": "delegation",
+      "passed": true,
+      "checks": {
+        "automaticReadAndOpenReportDraftPreserved": true,
+        "hiddenPagePausesAndVisibleResumes": true,
+        "failedReadKeepsReportsAndRecovers": true,
+        "noOverlappingPollOrLateOverwriteOfManualRead": true,
+        "humanReviewPausesAutomaticReadsAndNeverMutates": true,
+        "closedWindowNeverReopensOnLateReply": true,
+        "navigationIgnoresLateReplyAndKeepsThreadDraft": true,
+        "readyPhaseStopsAutomaticReads": true,
+        "readOnlyReportsAndEscapedEventsFourFormats": true,
+        "closeAndUncheckedConfirmationNeverMutate": true,
+        "versionConflictRequiresNewVerificationAndBusyPreventsDoubleSubmit": true,
+        "failedEvidenceReadCannotCloseAttempt": true,
+        "lostClosureResponseReadsStatusWithoutReplaying": true,
+        "profileExpiryClosesPrivateReview": true
+      }
+    }
+  ],
+  "uiExecution": "18 suites then 15 after compact-menu correction; final prompt-scope predicate verified by identity/Onde/continuity",
+  "targetedFinal": [
+    "identity-final",
+    "onde-final",
+    "continuity-final"
+  ],
+  "structuralAudit": {
+    "entries": 40,
+    "formats": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "viewports": 160
+  },
+  "deploymentCompatibility": 15,
+  "privateState": 5,
+  "productBundle": 4,
+  "https": {
+    "passed": true,
+    "assetHashes": 79,
+    "viewports": 160,
+    "realPreferences": true,
+    "qaSessionsRevoked": true,
+    "inventoryUnchanged": true
+  },
+  "sourceCommit": "c3e43ae"
+}
