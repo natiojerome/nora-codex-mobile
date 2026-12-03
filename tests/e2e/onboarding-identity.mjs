@@ -1,0 +1,578 @@
+import { createHash } from "node:crypto";
+import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
+import { sessionFixture } from "./session-fixture.mjs";
+import { chromium, expect } from "@playwright/test";
+import { createServer } from "node:http";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+const dist = path.resolve("apps/web/dist");
+const folder = "output/playwright/onboarding-identity";
+const live = process.argv.includes("--https");
+if (live && !process.argv.includes("--read-only"))
+  throw Error("Read-only verification required");
+let qa = null,
+  qaContext;
+if (live) {
+  let raw = "";
+  for await (const chunk of process.stdin) raw += chunk;
+  qa = JSON.parse(raw);
+  raw = "";
+}
+const server = createServer(async (req, res) => {
+  try {
+    const p = new URL(req.url, "http://localhost").pathname,
+      f = path.resolve(dist, "." + fixturePath(p));
+    if (!f.startsWith(dist + path.sep)) return res.writeHead(403).end();
+    res.setHeader(
+      "Content-Type",
+      {
+        ".js": "text/javascript",
+        ".css": "text/css",
+        ".json": "application/json",
+        ".png": "image/png",
+        ".html": "text/html",
+      }[path.extname(f)] ?? "application/octet-stream",
+    );
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data:;connect-src 'self';frame-ancestors 'none';base-uri 'none';form-action 'self'",
+    );
+    res.end(await readFile(f));
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const origin = live
+    ? "https://dev.natio.re"
+    : "http://127.0.0.1:" + server.address().port,
+  browser = await chromium.launch({ headless: true });
+const report = {
+  at: new Date().toISOString(),
+  passed: false,
+  fixtureOnly: true,
+  modelCalls: 0,
+  missionWrites: 0,
+  errors: [],
+  screens: [],
+};
+let owner = "00000000-0000-4000-8000-000000000001",
+  authenticated = true,
+  failPrefs = false,
+  lostPrefs = false,
+  engineSaves = 0,
+  prefPosts = 0;
+let chatgpt = false,
+  login = null,
+  ready = false,
+  profile = null,
+  saved = null,
+  invalidKey = true;
+try {
+  await mkdir(folder, {
+    recursive: true,
+  });
+  const ctx = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+  });
+  if (live) {
+    qaContext = ctx;
+    await ctx.addCookies([
+      {
+        name: "__Host-nora-session",
+        value: qa.token,
+        domain: "dev.natio.re",
+        path: "/",
+        secure: true,
+        httpOnly: true,
+        sameSite: "Strict",
+      },
+    ]);
+    qa.token = "";
+    const release = await (
+      await ctx.request.get(origin + "/release.json")
+    ).json();
+    for (const [asset, hash] of Object.entries(release.assetsSha256)) {
+      expect(
+        createHash("sha256")
+          .update(await readFile("apps/web/dist/" + asset))
+          .digest("hex"),
+      ).toBe(hash);
+      expect(
+        createHash("sha256")
+          .update(await (await ctx.request.get(origin + "/" + asset)).body())
+          .digest("hex"),
+      ).toBe(hash);
+    }
+    report.assetsMatchBuild = Object.keys(release.assetsSha256).length;
+  }
+  const state = () => ({
+    required: !ready,
+    ready,
+    available: true,
+    version: "0.167.0",
+    profile,
+    providers: [
+      {
+        id: "chatgpt",
+        name: "ChatGPT",
+        configured: chatgpt,
+        connected: chatgpt,
+        ...(chatgpt ? { email: "alice@example.test", plan: "plus" } : {}),
+      },
+      {
+        id: "openai-api",
+        name: "OpenAI API",
+        configured: false,
+        connected: false,
+      },
+      {
+        id: "openrouter",
+        name: "OpenRouter",
+        configured: true,
+        connected: false,
+      },
+    ],
+    login,
+  });
+  const models = [
+    {
+      id: "fixture-small",
+      name: "Small",
+      efforts: ["low", "high"],
+      defaultEffort: "low",
+      isDefault: true,
+      source: "codex",
+    },
+    {
+      id: "fixture-large",
+      name: "Large",
+      efforts: ["low", "high"],
+      defaultEffort: "low",
+      isDefault: false,
+      source: "codex",
+    },
+  ];
+  const conversation = "a0000000-0000-4000-8000-000000000001";
+  const fixtureMissions = [
+    {
+      id: "a0000000-0000-4000-8000-000000000002",
+      sessionId: conversation,
+      prompt: "Le projet Nora garde son nom Nora.",
+      result: "Bonjour Nora reste dans cet ancien contenu.",
+      status: "succeeded",
+      engine: { provider: "chatgpt", model: "fixture-large", effort: "high" },
+      createdAt: "2026-12-03T10:00:00Z",
+      updatedAt: "2026-12-03T10:00:01Z",
+      cancelRequested: false,
+    },
+  ];
+  const sessions = sessionFixture(fixtureMissions, () =>
+    profile
+      ? {
+          provider: profile.provider,
+          model: profile.model,
+          effort: profile.effort,
+        }
+      : null,
+  );
+  const { default: Fastify } = await import("fastify");
+  const { registerProfilePreferences } =
+    await import("../../dist/server/interfaces/http/profile-preferences.js");
+  const { ZodError } = await import("zod");
+  const api = Fastify(),
+    documents = new Map(),
+    receipts = new Set();
+  const document = () =>
+    documents.get(owner) ?? {
+      version: 0,
+      data: { prompts: [], preferences: {}, archived: [] },
+    };
+  api.setErrorHandler((e, _req, res) =>
+    res.code(e instanceof ZodError ? 400 : 503).send({
+      error: { code: e instanceof ZodError ? "INVALID" : "UNAVAILABLE" },
+    }),
+  );
+  registerProfilePreferences(
+    api,
+    {
+      read: async () => document(),
+      receipt: async (_owner, key) => ({ applied: receipts.has(_owner + key) }),
+      apply: async (_owner, key, op) => {
+        if (receipts.has(_owner + key)) return document();
+        const old = document();
+        const data =
+          op.type === "preferences"
+            ? {
+                ...old.data,
+                preferences: { ...old.data.preferences, ...op.patch },
+              }
+            : op.type === "import"
+              ? {
+                  ...old.data,
+                  preferences: {
+                    ...op.data.preferences,
+                    ...old.data.preferences,
+                  },
+                }
+              : old.data;
+        const value = { version: old.version + 1, data };
+        documents.set(_owner, value);
+        receipts.add(_owner + key);
+        return value;
+      },
+    },
+    { current: () => owner, run: (_id, next) => next() },
+  );
+  const backend = async (r) => {
+    if (await sessions(r)) return;
+    const p = new URL(r.request().url()).pathname;
+    const send = (body, status = 200) =>
+      r.fulfill({
+        status,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
+    if (p === "/ui/session")
+      return send({
+        authenticated,
+        profilePreferences: true,
+        accountRequired: true,
+        configured: true,
+        bootstrapReady: false,
+        account: {
+          id: owner,
+          email: "alice@example.test",
+        },
+        services: ["memory", "projects", "vault"],
+      });
+    if (p.startsWith("/ui/preferences")) {
+      const req = r.request();
+      if (req.method() === "POST") {
+        prefPosts++;
+        if (failPrefs) return send({ error: { code: "UNAVAILABLE" } }, 503);
+      }
+      const reply = await api.inject({
+        method: req.method(),
+        url: p.replace("/ui/", "/v1/"),
+        ...(req.postData() ? { payload: req.postDataJSON() } : {}),
+      });
+      if (req.method() === "POST" && lostPrefs) {
+        lostPrefs = false;
+        return r.abort();
+      }
+      return r.fulfill({
+        status: reply.statusCode,
+        contentType: "application/json",
+        body: reply.body,
+      });
+    }
+    if (p === "/ui/engine") return send(state());
+    if (p === "/ui/engine/login") {
+      login = {
+        status: "pending",
+        url: "https://auth.openai.com/codex/device",
+        code: "ABCD-1234",
+      };
+      return send(login);
+    }
+    if (p === "/ui/engine/cancel") {
+      login = { status: "cancelled" };
+      return send({ ok: true });
+    }
+    if (p === "/ui/engine/models") return send(models);
+    if (p === "/ui/engine/key")
+      return invalidKey
+        ? send({ error: { code: "INVALID_KEY" } }, 503)
+        : send({ ok: true });
+    if (p === "/ui/engine/save") {
+      engineSaves++;
+      saved = r.request().postDataJSON();
+      profile = { ...saved, version: 1, completedAt: new Date().toISOString() };
+      ready = true;
+      return send(state());
+    }
+    if (p === "/ui/capabilities")
+      return send({
+        version: 1,
+        engine: { name: "codex" },
+        voice: false,
+        interactiveApprovals: false,
+        remoteDataConnections: false,
+      });
+    if (p === "/ui/missions") {
+      if (r.request().method() === "POST") report.missionWrites++;
+      return send({ items: fixtureMissions, nextAfter: null });
+    }
+    if (p === "/ui/data/status")
+      return send({ error: { code: "DATA_UNAVAILABLE" } }, 503);
+    if (p === "/ui/session" || p === "/ui/logout")
+      return send({ authenticated: false });
+    if (p.startsWith("/ui/missions/"))
+      return send(
+        p.endsWith("/events")
+          ? { items: [], nextAfter: null }
+          : fixtureMissions[0],
+      );
+    if (r.request().method() === "GET") {
+      report.unavailableEndpoints ??= [];
+      if (!report.unavailableEndpoints.includes(p))
+        report.unavailableEndpoints.push(p);
+      return send({ error: { code: "UNAVAILABLE" } }, 503);
+    }
+    throw Error("Unexpected fixture write: " + p);
+  };
+  await ctx.route("**/ui/**", backend);
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => report.errors.push(e.message));
+  await page.clock.install();
+  await page.goto(origin);
+  const step = () => page.locator(".setup-progress [aria-current=step]");
+  async function capture(name) {
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      const labels = await page
+        .locator(".setup-progress small")
+        .evaluateAll((nodes) =>
+          nodes.map((el) => el.scrollWidth <= el.clientWidth),
+        );
+      expect(labels.every(Boolean)).toBe(true);
+      const avatar = await page.locator(".brand-avatar").boundingBox();
+      expect(avatar.width).toBeGreaterThanOrEqual(28);
+      const submit = page.locator(".setup-footer>.button");
+      const primary = (await submit.count())
+        ? await submit.boundingBox()
+        : null;
+      if (primary)
+        expect(primary.y + primary.height).toBeLessThanOrEqual(
+          width < 700 ? 668 : 900,
+        );
+
+      const file = folder + "/" + name + "-" + width + ".png";
+      await page.screenshot({ path: file, fullPage: true });
+      if (!report.screens.includes(file)) report.screens.push(file);
+    }
+  }
+  await capture("provider");
+
+  await expect(step()).toContainText("Fournisseur");
+  await expect(page.locator(".setup-progress li")).toHaveCount(4);
+  await page.locator('[data-provider="chatgpt"]').click();
+  await page
+    .getByRole("button", { name: "Connecter mon compte ChatGPT", exact: true })
+    .click();
+  await expect(page.getByText("ABCD-1234", { exact: true })).toBeVisible();
+  await expect(step()).toContainText("Fournisseur");
+  await capture("authorization");
+  chatgpt = true;
+  login = { status: "connected" };
+  await page.clock.fastForward(2500);
+  await expect(
+    page.getByRole("heading", { name: "Choisis ton modèle.", exact: true }),
+  ).toBeVisible();
+  await page
+    .locator("[data-action=engine-pick][data-model=fixture-large]")
+    .click();
+  await page.locator("select[name=effort]").selectOption("high");
+  await capture("model");
+  await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  await expect(step()).toContainText("Identité");
+  await page.locator("input[name=name]").fill("Alice");
+  await page.locator("input[name=assistantName]").fill("Écho");
+  await page.locator("input[name=assistantAvatar][value=alma]").check();
+  await page.locator("input[name=timezone]").fill("Indian/Reunion");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Tes préférences.", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("input[name=assistantName]")).toHaveValue("Écho");
+  await expect(
+    page.locator("input[name=assistantAvatar][value=alma]"),
+  ).toBeChecked();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Tes préférences.", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("input[name=assistantName]")).toHaveValue("Écho");
+  const storage = await page.evaluate(() =>
+    JSON.stringify([
+      Object.entries(localStorage),
+      Object.entries(sessionStorage),
+    ]),
+  );
+  expect(storage.includes("ABCD-1234")).toBe(false);
+  expect(storage.includes("code_verifier")).toBe(false);
+  await capture("identity");
+  report.checks = { consistentProgressAndResumeWithoutSecrets: true };
+  failPrefs = true;
+  await page
+    .getByRole("button", { name: "Valider et terminer", exact: true })
+    .click();
+  await expect(page.locator(".onboarding-copy [role=alert]")).toBeVisible();
+  expect(engineSaves).toBe(0);
+  expect(ready).toBe(false);
+  await page.locator("input[name=assistantName]").fill("Astra");
+  failPrefs = false;
+  await page
+    .getByRole("button", { name: "Valider et terminer", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Tout est prêt.", exact: true }),
+  ).toBeVisible();
+  await capture("ready");
+  expect(engineSaves).toBe(1);
+  expect(documents.get(owner).data.preferences.assistantName).toBe("Astra");
+  expect(saved.model).toBe("fixture-large");
+  expect(saved.effort).toBe("high");
+  report.checks.failedIdentityNeverCompletesEngineAndLatestRetryWins = true;
+  await page
+    .getByRole("button", { name: "Commencer avec Astra", exact: true })
+    .click();
+  await expect(page.locator(".masthead>span:not(.avatar)")).toHaveText("Astra");
+  await expect(page.locator(".masthead .avatar-alma")).toHaveCount(1);
+  await page.goto(origin + "/#/S079");
+  const longName = "Éclat des étoiles et des projets";
+  await page.locator("input[name=assistantName]").fill(longName);
+  await page.locator("input[name=assistantAvatar][value=adam]").check();
+  lostPrefs = true;
+  const before = prefPosts;
+  await page.locator("#preferences-form .button").click();
+  await expect(page.locator(".masthead>span:not(.avatar)")).toHaveText(
+    longName,
+  );
+  expect(prefPosts).toBe(before + 1);
+  const clean = await browser.newContext({
+    viewport: { width: 390, height: 700 },
+  });
+  await clean.route("**/ui/**", backend);
+  const cleanPage = await clean.newPage();
+  cleanPage.on("pageerror", (e) => report.errors.push(e.message));
+  await cleanPage.goto(origin + "/conversations/" + conversation);
+  await expect(cleanPage.locator(".bubble.nora header strong")).toHaveText(
+    longName,
+  );
+  await expect(cleanPage.locator(".bubble.nora>.avatar-adam")).toHaveCount(1);
+  await expect(cleanPage.locator("#prompt")).toHaveAttribute(
+    "placeholder",
+    "Écrire à " + longName + "…",
+  );
+  await expect(cleanPage.locator(".bubble.user .message-body")).toContainText(
+    "Le projet Nora garde son nom Nora.",
+  );
+  await expect(cleanPage.locator(".bubble.nora .message-body")).toContainText(
+    "Bonjour Nora reste dans cet ancien contenu.",
+  );
+  report.checks.persistedAcrossCleanBrowserAndUserContentUnchanged = true;
+  for (const width of [320, 390, 768, 1440]) {
+    await cleanPage.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+    expect(
+      await cleanPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const brand = await cleanPage
+      .locator(".masthead>span:not(.avatar)")
+      .boundingBox();
+    expect(brand.width).toBeGreaterThanOrEqual(40);
+    await cleanPage.screenshot({
+      path: folder + "/conversation-" + width + ".png",
+      fullPage: true,
+    });
+    await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+    await page.screenshot({
+      path: folder + "/settings-" + width + ".png",
+      fullPage: true,
+    });
+  }
+  if (process.argv.includes("--audit-all")) {
+    const catalog = JSON.parse(
+      await readFile("apps/web/dist/assets/catalog.json", "utf8"),
+    );
+    report.viewAudit = [];
+    for (const meta of catalog) {
+      for (const width of [320, 1440]) {
+        await cleanPage.setViewportSize({
+          width,
+          height: width === 320 ? 668 : 900,
+        });
+        await cleanPage.goto(
+          origin +
+            "/#/" +
+            meta.id +
+            "?session=" +
+            conversation +
+            "&mission=a0000000-0000-4000-8000-000000000002&project=b0000000-0000-4000-8000-000000000001",
+        );
+        await expect(cleanPage.locator(".app-head")).toBeVisible();
+        await expect(cleanPage.locator(".app-head h1")).not.toHaveText(
+          "Chargement…",
+        );
+        expect(
+          await cleanPage.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        const heading = await cleanPage
+          .locator("dialog[open] h2,.app-head h1")
+          .allTextContents();
+        report.viewAudit.push({
+          id: meta.id,
+          width,
+          heading,
+          dialog: await cleanPage.locator("dialog[open]").count(),
+          prerequisiteError: await cleanPage.locator("[role=alert]").count(),
+        });
+      }
+    }
+    report.checks.fortyViewsMobileDesktopAndContextualDialogs = true;
+  }
+  owner = "00000000-0000-4000-8000-000000000002";
+  await cleanPage.reload();
+  await expect(cleanPage.locator(".masthead>span:not(.avatar)")).toHaveText(
+    "Nora",
+  );
+  await expect(cleanPage.locator(".masthead .avatar-nora")).toHaveCount(1);
+  report.checks.otherProfileDefaultsAndExistingAccountNoReonboarding = true;
+  authenticated = false;
+  await cleanPage.reload();
+  await expect(cleanPage.locator(".masthead>span:not(.avatar)")).toHaveText(
+    "Nora",
+  );
+  await expect(
+    cleanPage.locator(".setup-progress [aria-current=step]"),
+  ).toContainText("Compte");
+  report.checks.loggedOutIdentityNotLeaked = true;
+  expect(report.errors).toEqual([]);
+  expect(report.missionWrites).toBe(0);
+  report.passed = true;
+  await clean.close();
+  if (live) {
+    const real = await ctx.request.get(origin + "/ui/engine");
+    expect(real.status()).toBe(200);
+    expect((await real.json()).ready).toBe(true);
+    report.deployed = true;
+    report.businessWrites = 0;
+    report.apiIntercepted = true;
+  }
+  await api.close();
+} finally {
+  if (live && qaContext) {
+    const logout = await qaContext.request.post(origin + "/ui/logout", {
+      headers: { Origin: origin },
+    });
+    report.qaSessionRevoked = logout.ok();
+    if (!report.qaSessionRevoked) report.passed = false;
+  }
+  await browser.close();
+  await new Promise((r) => server.close(r));
+  await writeFile(
+    folder + (live ? "/live.json" : "/browser.json"),
+    JSON.stringify(report, null, 2) + "\n",
+  );
+}
+console.log(JSON.stringify(report));

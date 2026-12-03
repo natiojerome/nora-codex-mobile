@@ -12,6 +12,7 @@ const suites = [
   "event-rules",
   "automations",
   "onboarding",
+  "onboarding-identity",
   "engine-setup",
   "remote-data",
   "memory",

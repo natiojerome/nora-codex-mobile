@@ -1694,3 +1694,19 @@ Régression public/Bearer/OAuth PKCE :3connexions synthétiques créées/découv
 [Spec](specs/UNIFICATION-MCP.md), [auto-revue](reviews/UNIFICATION-MCP.md), preuves output/playwright/unified-mcp/{browser,regression,deployment,live,live-browser,live-runtime,live-inventories}.json et captures synthétiques. deploy/ubuntu/deploy-unified-mcp.py réalise la transition sauvegardée ; scripts/qualify-mcp-connections.py --fixture-only limite ses mutations aux fixtures et vérifie aussi des lectures intégrées réelles.
 
 Limites inchangées : stdio/réseaux privés, clients OAuth confidentiels et outils externes supplémentaires des automatismes/sous-agents non raccordés. Pas de certification de tous les tiers/modèles ni de génération payante dans ce lot. Notifications physiques après verrouillage/fermeture/reprise réseau toujours en attente.
+
+## 3 décembre — onboarding et identité par profil
+
+[Spec](specs/ONBOARDING-IDENTITE.md), [architecture](architecture/IDENTITE-ASSISTANTE.md), [auto-revue](reviews/ONBOARDING-IDENTITE.md), [audit des 40 vues](reviews/AUDIT-IDENTITE-40-VUES.md).
+
+Compte → Fournisseur → Modèle → Identité : progression commune, reprise d’onglet sans secret, brouillon conservé à deux rafraîchissements successifs, modèle/effort vérifiés, préférences confirmées avant succès final du moteur. Connexion MCP existante conservée, aucun réonboarding forcé ni service déconnecté réactivé. Nom et quatre portraits existants choisis à la configuration et dans Réglages, par compte ; marque du logiciel et contenus utilisateur inchangés. Le nom est capturé dans les instructions des nouvelles missions ; les spécialistes réaffirment leur propre identité, même avec le contexte de la coordinatrice.
+
+Types et 610 frontières, format/build 40 routes ; 113 tests backend dont 112 passés et un opt-in ignoré ; 32 PostgreSQL sur conteneur temporaire sous TZ=Asia/Tokyo. Pool de taille un, révisions et isolation du nom vérifiés ; contrat final des spécialistes vérifié dans la délégation réelle PostgreSQL. 32 suites UI passent ; après la dernière clarification des libellés de style, suites personnalités et identité/audit repassées. Dernier correctif backend : types/format/build/backend et PostgreSQL repassés. Onze tests de compatibilité de déploiement, cinq d’état privé et quatre du bundle passent.
+
+Captures du HTML réel en 320/390/768/1440, noms longs, retour de sauvegarde perdu, erreur puis correction, second navigateur et profil différent. Contrôle géométrique Onde : titres/auteurs alignés, bulles pleine largeur, composeur, overlays et dates numériques préservés. Audit structurel de 40 vues en 320/1440 ; les états de services volontairement indisponibles ou sans sélection sont distingués des états métier remplis couverts par leurs suites. Aucun appel de génération LLM.
+
+API, passerelle, worker et statique publiés avec archive privée vérifiée ; credentials de compte inchangés, barrière temporaire retirée et horloge rétablie. Aucun nouveau SQL de migration ; préférences JSONB existantes, garde empêchant le retour à un validateur ancien incompatible. Les cinq services sont actifs.
+
+HTTPS : 76 assets identiques au build, parcours d’identité et audit synthétiques interceptés, moteur du compte existant réellement prêt, aucune écriture métier ni génération. Inventaires réels conservés : 12 outils locaux, 44 outils annoncés par les quatre MCP connectés, 5 skills natifs et 7 spécialisés. Sessions QA révoquées. Aucun compte réel créé ou renommé pour les tests. Preuves et captures dans output/playwright/onboarding-identity.
+
+Les tests ne prétendent pas qualifier tous les modèles ni la réception des notifications sur téléphone verrouillé/fermé ou après retour réseau. Ces limites restent distinctes de ce lot.

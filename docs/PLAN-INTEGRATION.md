@@ -127,3 +127,7 @@ Les outils ajoutés sont destinés aux tours interactifs de Nora ; pas de propag
 
 ## Unification MCP — 3 décembre
 Remplacer les circuits séparés par un registre, un transport SDK et un courtier communs, puis qualifier la reprise des accès existants. La clé des services intégrés reste liée au compte ; permissions d’outils et usages applicatifs distincts. [Spec](specs/UNIFICATION-MCP.md), [auto-revue](reviews/UNIFICATION-MCP.md). Les restrictions stdio/réseau privé et notifications physiques ne changent pas.
+
+## Onboarding et identité — 3 décembre
+
+Conserver l’authentification MCP unifiée, raccourcir les textes et unifier le parcours en quatre étapes. Nom et avatar propres au profil, choisis pendant la configuration puis dans Réglages ; identité transmise aux nouvelles missions sans changer les permissions. Reprise sans secret, erreurs de sauvegarde sans faux succès, isolation et absence de réonboarding forcé : [spec](specs/ONBOARDING-IDENTITE.md), [architecture](architecture/IDENTITE-ASSISTANTE.md), [auto-revue](reviews/ONBOARDING-IDENTITE.md). Audit structurel des 40 vues et suites métier distinctes ; sauvegarde privée et contrôle HTTPS avant livraison.

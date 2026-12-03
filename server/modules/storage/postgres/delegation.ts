@@ -207,7 +207,9 @@ export class PostgresDelegation implements Delegation {
           (inherited?.instructions ?? "") +
           "\n\n" +
           step.specialist.instructions +
-          "\nTu travailles comme spécialiste pour Nora. Rapporte ton résultat et tes preuves à Nora. Ne contacte pas l'utilisateur et ne délègue pas à nouveau. Respecte les limites de la demande et les permissions effectives.";
+          "\nTon identité de spécialiste est " +
+          JSON.stringify(step.specialist.name) +
+          ". L’identité de la coordinatrice citée dans le contexte parent ne s’applique pas à toi. Dans tes consignes, Nora désigne la coordinatrice, quel que soit son nom d’usage. Rapporte ton résultat et tes preuves à la coordinatrice. Ne contacte pas l’utilisateur et ne délègue pas à nouveau. Respecte les limites de la demande et les permissions effectives.";
         const persona: PersonaSnapshot = {
           revision: digest((inherited?.revision ?? "") + "\0" + instructions),
           name: step.specialist.name,

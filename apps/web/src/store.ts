@@ -17,6 +17,8 @@ export interface Prompt {
   revision?: number;
 }
 export interface Preferences {
+  assistantName: string;
+  assistantAvatar: "nora" | "alma" | "zoe" | "adam";
   name: string;
   scale: "normal" | "large";
   reduceMotion: boolean;
@@ -290,6 +292,17 @@ export function preferences(): Preferences {
   const p = read<Partial<Preferences>>("preferences", {});
   return {
     name: typeof p?.name === "string" ? p.name.slice(0, 70) : defaultName,
+    assistantName:
+      typeof p?.assistantName === "string" &&
+      p.assistantName.trim() &&
+      p.assistantName.length <= 40
+        ? p.assistantName.trim().normalize("NFC")
+        : "Nora",
+    assistantAvatar: ["nora", "alma", "zoe", "adam"].includes(
+      p?.assistantAvatar ?? "",
+    )
+      ? p.assistantAvatar!
+      : "nora",
     scale: p?.scale === "large" ? "large" : "normal",
     reduceMotion: p?.reduceMotion === true,
   };

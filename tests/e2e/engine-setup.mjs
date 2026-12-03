@@ -234,7 +234,7 @@ try {
   await shots("preferences");
   await page.getByRole("button", { name: "Valider et terminer" }).click();
   await expect(
-    page.getByRole("heading", { name: "Nora est configurée." }),
+    page.getByRole("heading", { name: "Tout est prêt." }),
   ).toBeVisible();
   expect(saved).toEqual({
     provider: "chatgpt",

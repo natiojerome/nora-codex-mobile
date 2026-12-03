@@ -94,3 +94,12 @@ def require_mcp_compatibility(previous: str | None, state: Path = Path("/var/lib
                 raise SystemExit("Rollback blocked: previous release cannot enforce unified MCP permissions")
         except (OSError,ValueError,TypeError,KeyError):
             raise SystemExit("Rollback blocked: unified MCP state cannot be verified")
+
+
+def require_identity_compatibility(previous: str | None) -> None:
+    if previous and (Path(previous)/"dist/server/core/assistant-identity.js").is_file():return
+    def query(sql: str) -> str:
+        return subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc",sql],check=True,capture_output=True,text=True).stdout.strip()
+    if not query("SELECT to_regclass('nora_runtime.profile_ui')"):return
+    if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.profile_ui WHERE data->'preferences' ?| ARRAY['assistantName','assistantAvatar'])")!="f":
+        raise SystemExit("Rollback blocked: previous release cannot preserve assistant identity preferences")

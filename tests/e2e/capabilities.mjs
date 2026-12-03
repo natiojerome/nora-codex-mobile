@@ -347,7 +347,7 @@ try {
     .getByRole("button", { name: "Actualiser les outils", exact: true })
     .click();
   await expect(page.getByRole("alert")).toContainText(
-    "Catalogue des outils Nora indisponible",
+    "Catalogue des outils indisponible",
   );
   await expect(page.locator(".capability-row")).toContainText(
     "Accès non vérifié",

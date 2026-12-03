@@ -56,6 +56,20 @@ export function legacyProfile(value: unknown): {
   return {
     prompts,
     preferences: {
+      ...(typeof preferences.assistantName === "string" &&
+      preferences.assistantName.trim() &&
+      preferences.assistantName.trim().length <= 40 &&
+      !/[\p{Cc}\p{Cf}]/u.test(preferences.assistantName)
+        ? { assistantName: preferences.assistantName.trim().normalize("NFC") }
+        : {}),
+      ...(["nora", "alma", "zoe", "adam"].includes(
+        String(preferences.assistantAvatar),
+      )
+        ? {
+            assistantAvatar:
+              preferences.assistantAvatar as Preferences["assistantAvatar"],
+          }
+        : {}),
       ...(typeof preferences.name === "string"
         ? { name: preferences.name.slice(0, 70) }
         : {}),

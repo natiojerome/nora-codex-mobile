@@ -368,7 +368,17 @@ test(
             }),
           );
           const owner = randomUUID();
+          const asProfile = <T>(id: string, work: () => Promise<T>) =>
+            new Promise<T>((resolve, reject) =>
+              data.profiles.run(id, () => void work().then(resolve, reject)),
+            );
           try {
+            await asProfile(owner, () =>
+              data.preferences.apply(owner, randomUUID(), {
+                type: "preferences",
+                patch: { assistantName: "Écho", assistantAvatar: "alma" },
+              }),
+            );
             const saved = await new Promise<
               import("../server/contracts/mission.js").Mission[]
             >((resolve, reject) => {
@@ -386,8 +396,41 @@ test(
               ),
             );
             assert.notEqual(saved[0]!.id, saved[1]!.id);
+            assert(
+              saved.every((m) =>
+                m.persona?.instructions.includes('nom d’usage est "Écho"'),
+              ),
+            );
+            const prior = saved[0]!.persona!.revision;
+            await asProfile(owner, () =>
+              data.preferences.apply(owner, randomUUID(), {
+                type: "preferences",
+                patch: { assistantName: "Astra", assistantAvatar: "zoe" },
+              }),
+            );
+            const next = await asProfile(owner, () =>
+              data.missions.submit(randomUUID(), defaults),
+            );
+            assert(
+              next.persona?.instructions.includes('nom d’usage est "Astra"'),
+            );
+            assert.notEqual(next.persona?.revision, prior);
+            assert(
+              saved[0]!.persona!.instructions.includes(
+                'nom d’usage est "Écho"',
+              ),
+            );
+            const other = await asProfile(randomUUID(), () =>
+              data.missions.submit(randomUUID(), defaults),
+            );
+            assert(
+              !other.persona?.instructions.includes('nom d’usage est "Astra"'),
+            );
           } finally {
             await data.pool.end();
+            await admin.query(
+              "TRUNCATE nora_runtime.profile_ui_operations,nora_runtime.profile_ui_deleted_prompts,nora_runtime.profile_ui",
+            );
             await reset();
           }
         },

@@ -27,6 +27,12 @@ class CompatibilityTests(unittest.TestCase):
             file.write_text("{bad")
             with self.assertRaises(SystemExit):module.require_mcp_compatibility(None,state)
 
+    def test_identity_preferences_block_old_validators(self):
+        for replies in [[""],["profile_ui","f"]]:
+            with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_identity_compatibility("/absent-fixture-release")
+        with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="profile_ui"),SimpleNamespace(stdout="t")]):
+            with self.assertRaises(SystemExit):module.require_identity_compatibility("/absent-fixture-release")
+
     def test_existing_delegations_block_old_workers(self):
         with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="t"),SimpleNamespace(stdout="t")]):
             with self.assertRaises(SystemExit):module.require_delegation_compatibility("/absent-fixture-release")

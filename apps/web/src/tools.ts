@@ -1,3 +1,4 @@
+import { assistantName } from "./assistant.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
 import { route, href } from "./router.js";
@@ -124,7 +125,7 @@ export async function prepareTools(id: string, render: () => void) {
     extraTruncated = external.value.truncated;
   } else errors.push("Catalogue des serveurs ajoutés indisponible.");
   if (tools.status === "fulfilled") definitions = tools.value.items;
-  else errors.push("Catalogue des outils Nora indisponible.");
+  else errors.push("Catalogue des outils indisponible.");
   if (mcp.status === "fulfilled") services = mcp.value.services;
   else errors.push("Catalogue MCP indisponible.");
   if (access.status === "fulfilled") policy = access.value;
@@ -138,8 +139,8 @@ function rows(): ToolRow[] {
     .map((t) => ({
       ...t,
       id: "local:" + t.name,
-      source: "Nora · local",
-      exposure: "Intégré à Nora",
+      source: "Outils locaux",
+      exposure: "Intégré",
     }));
   const remote = (services ?? [])
     .filter((s) => !extra?.some((item) => item.managedService === s.id))
@@ -168,8 +169,8 @@ function rows(): ToolRow[] {
             : alias
               ? policy
                 ? enabled
-                  ? "Nora · lecture"
-                  : "Nora · désactivé"
+                  ? assistantName() + " · lecture"
+                  : assistantName() + " · désactivé"
                 : "Accès non vérifié"
               : "MCP seulement",
         };
@@ -188,7 +189,8 @@ function rows(): ToolRow[] {
           ? "À reconnecter"
           : !t.access
             ? "Non autorisé"
-            : "Nora · " +
+            : assistantName() +
+              " · " +
               (t.access === "read" ? "lecture" : "action") +
               (s.projectIds !== null ? " · projets" : ""),
     })),
@@ -238,7 +240,7 @@ export function toolsPage(meta: Screen) {
   return frame(
     meta,
     toolbar +
-      `<div class="capability-summary"><p>Les actions de Nora et les outils annoncés par tes connexions.</p><button class="iconbutton paper" data-action="tools-refresh" aria-label="Actualiser les outils" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${errors.map((e) => `<p class="account-error" role="alert">${esc(e)}</p>`).join("")}${extraTruncated ? '<p class="capability-warning" role="status">Inventaire des serveurs ajoutés limité à1000outils. Consulte leurs connexions pour le détail.</p>' : ""}${missing.length ? `<p class="capability-warning" role="status">Inventaire MCP partiel : ${missing.map((s) => esc(labels[s.id] ?? s.id)).join(", ")}. <a href="${href("S061")}">Vérifier les connexions</a></p>` : ""}<div id="tools-results">${resultRows()}</div><details class="capability-limits"><summary>Périmètre de cet inventaire</summary><p>« MCP seulement » signifie que le serveur annonce cet outil ; Nora ne l’expose pas au modèle. Ses droits annoncés restent indicatifs.</p><p>Les outils locaux sont injectés dans les conversations interactives, si le modèle sait utiliser des outils. Les automatisations et sous-agents ont des restrictions supplémentaires. Le mode d’exécution reste celui de la demande.</p><p>Les outils internes de Codex et des fournisseurs ne sont pas énumérés par ces API. Les connexions MCP natives directes de Codex sont actuellement bloquées par la politique du moteur.</p></details>`,
+      `<div class="capability-summary"><p>Les outils locaux et ceux de tes connexions.</p><button class="iconbutton paper" data-action="tools-refresh" aria-label="Actualiser les outils" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${errors.map((e) => `<p class="account-error" role="alert">${esc(e)}</p>`).join("")}${extraTruncated ? '<p class="capability-warning" role="status">Inventaire des serveurs ajoutés limité à1000outils. Consulte leurs connexions pour le détail.</p>' : ""}${missing.length ? `<p class="capability-warning" role="status">Inventaire MCP partiel : ${missing.map((s) => esc(labels[s.id] ?? s.id)).join(", ")}. <a href="${href("S061")}">Vérifier les connexions</a></p>` : ""}<div id="tools-results">${resultRows()}</div><details class="capability-limits"><summary>Périmètre de cet inventaire</summary><p>« MCP seulement » signifie que le serveur annonce cet outil ; Nora ne l’expose pas au modèle. Ses droits annoncés restent indicatifs.</p><p>Les outils locaux sont injectés dans les conversations interactives, si le modèle sait utiliser des outils. Les automatisations et sous-agents ont des restrictions supplémentaires. Le mode d’exécution reste celui de la demande.</p><p>Les outils internes de Codex et des fournisseurs ne sont pas énumérés par ces API. Les connexions MCP natives directes de Codex sont actuellement bloquées par la politique du moteur.</p></details>`,
     { title: "Outils", subtitle: "Actions et provenance" },
   );
 }
@@ -264,6 +266,6 @@ export async function toolsAction(
   showOverlay(
     "tool-details",
     tool.name,
-    `<p>${esc(tool.description)}</p><dl class="capability-detail"><dt>Provenance</dt><dd>${esc(tool.source)}</dd><dt>Accès</dt><dd>${esc(tool.exposure)}</dd><dt>Type d’action</dt><dd>${esc(permission(tool))}</dd>${tool.alias ? `<dt>Nom utilisé par Nora</dt><dd><code>${esc(tool.alias)}</code></dd>` : ""}</dl>${tool.origin === "mcp" ? `<p class="hint">Les annotations viennent du serveur MCP et ne constituent pas une autorisation. Seules les lectures explicitement exposées et activées sont transmises à Nora.</p><a class="button soft" href="${href("S061")}">Gérer la connexion MCP</a>` : '<p class="hint">Cet outil est fourni par Nora. Il respecte les contrôles de son service ; le mode YOLO ne remplace pas ces contrôles.</p>'}`,
+    `<p>${esc(tool.description)}</p><dl class="capability-detail"><dt>Provenance</dt><dd>${esc(tool.source)}</dd><dt>Accès</dt><dd>${esc(tool.exposure)}</dd><dt>Type d’action</dt><dd>${esc(permission(tool))}</dd>${tool.alias ? `<dt>Nom transmis au modèle</dt><dd><code>${esc(tool.alias)}</code></dd>` : ""}</dl>${tool.origin === "mcp" ? `<p class="hint">Les annotations viennent du serveur MCP et ne constituent pas une autorisation. Seules les lectures explicitement exposées et activées sont transmises à Nora.</p><a class="button soft" href="${href("S061")}">Gérer la connexion MCP</a>` : '<p class="hint">Cet outil est fourni par Nora. Il respecte les contrôles de son service ; le mode YOLO ne remplace pas ces contrôles.</p>'}`,
   );
 }

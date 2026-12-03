@@ -36,7 +36,7 @@ def main():
         raise SystemExit("Run as root after building as the source owner")
     workspace = Path(__file__).resolve().parents[2]
     source = workspace / "apps/web/dist"
-    for name in ["index.html", "styles.css", "layout.css", "aurore.css", "onde.css", "desktop.css", "controls.css", "assets/remote-mcp.js", "assets/mcp-oauth-callback.js", "assets/tools.js", "assets/capability-navigation.js", "assets/select-sheet.js", "assets/conversation-recovery.js", "assets/avatars.png", "assets/main.js", "assets/catalog.json", "assets/design.css", "assets/design-kit.js", "assets/drone.png", "assets/logo.png", "assets/icons.js", "assets/identity.js", "assets/coverage.json"]:
+    for name in ["index.html", "styles.css", "layout.css", "aurore.css", "onde.css", "desktop.css", "controls.css", "assets/remote-mcp.js","assets/assistant.js","assets/assistant-settings.js","assets/setup-flow.js", "assets/mcp-oauth-callback.js", "assets/tools.js", "assets/capability-navigation.js", "assets/select-sheet.js", "assets/conversation-recovery.js", "assets/avatars.png", "assets/main.js", "assets/catalog.json", "assets/design.css", "assets/design-kit.js", "assets/drone.png", "assets/logo.png", "assets/icons.js", "assets/identity.js", "assets/coverage.json"]:
         if not (source / name).is_file():
             raise SystemExit("Build the web workspace first")
     if source.is_symlink() or any(p.is_symlink() for p in source.rglob("*")):

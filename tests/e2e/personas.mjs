@@ -349,7 +349,7 @@ try {
   page.on("pageerror", (e) => report.errors.push(e.message));
   await page.goto(origin + "/reglages");
   await page
-    .getByRole("link", { name: "Personnalité Nora", exact: true })
+    .getByRole("link", { name: "Personnalité de Nora", exact: true })
     .click();
   await expect(page).toHaveURL(origin + "/reglages/personnalite");
   await page.getByRole("button", { name: "Modifier", exact: true }).click();
@@ -461,7 +461,7 @@ try {
   await expect(page.locator("#prompt")).toHaveValue("Brouillon conservé");
   await page.goto(origin + "/reglages");
   await page
-    .getByRole("link", { name: "Personnalité Nora", exact: true })
+    .getByRole("link", { name: "Personnalité de Nora", exact: true })
     .click();
   await expect(page).toHaveURL(origin + "/reglages/personnalite");
   const clean = await browser.newContext();

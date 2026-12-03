@@ -134,3 +134,17 @@ export class PostgresProfilePreferences implements ProfilePreferences {
     });
   }
 }
+
+/** The caller uses the same scoped transaction that captures the mission snapshot. */
+export async function profileAssistantName(
+  query: Pick<Pool, "query">,
+  accountId: string | undefined,
+) {
+  const { rows } = await query.query(
+    "SELECT data->'preferences'->>'assistantName' AS name FROM nora_runtime.profile_ui WHERE account_id=COALESCE($1::uuid,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton))",
+    [accountId ?? null],
+  );
+  return typeof rows[0]?.name === "string"
+    ? (rows[0].name as string)
+    : undefined;
+}

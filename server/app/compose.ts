@@ -23,7 +23,10 @@ import { assertSourceCurrent } from "../application/conversation-import.js";
 import { ImportFailure } from "../contracts/conversation-import.js";
 import { DomainError } from "../contracts/mission.js";
 import { recoveryHistory } from "../core/imported-history.js";
-import { PostgresProfilePreferences } from "../modules/storage/postgres/profile-preferences.js";
+import {
+  PostgresProfilePreferences,
+  profileAssistantName,
+} from "../modules/storage/postgres/profile-preferences.js";
 import { callControl } from "../modules/engine-setup/socket.js";
 import type { EngineLayout } from "../modules/engines/codex/profile-layout.js";
 import { PostgresConversationLifecycle } from "../modules/storage/postgres/conversation-lifecycle.js";
@@ -96,6 +99,7 @@ export function composeData(
         resolvePersona(
           await personaFiles.base(),
           await (await personaRepository(db)).read(context),
+          await profileAssistantName(db, profiles.current()),
         ),
       config.NORA_MAX_ATTEMPTS,
     ),

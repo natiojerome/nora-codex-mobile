@@ -1,3 +1,4 @@
+import { assistantName, assistantLabel } from "./assistant.js";
 import { navigation } from "./catalog.js";
 import { icon } from "./design-kit.js";
 import { state } from "./state.js";
@@ -31,7 +32,7 @@ export function openNavigation() {
   const groups = [
     { label: "Ton espace", kind: "primary", ids: ["S003", "S007", "S019"] },
     {
-      label: "Nora et son équipe",
+      label: assistantName() + " et son équipe",
       kind: "tools",
       ids: ["S150", "S151", "S156", "S109"],
     },
@@ -44,12 +45,12 @@ export function openNavigation() {
   dialog().innerHTML = `<header class="navigation-head"><div><h2 id="navigation-title">Explorer</h2></div><button class="iconbutton" data-action="menu-close" aria-label="Fermer le menu" autofocus>${icon("close", 20)}</button></header><div class="navigation-body"><nav class="menu-groups" aria-label="Menu principal">${groups
     .map(
       (group) =>
-        `<section class="menu-${group.kind}">${group.label ? `<h3>${group.label}</h3>` : ""}<div class="navigation-grid">${group.ids
+        `<section class="menu-${group.kind}">${group.label ? `<h3>${esc(group.label)}</h3>` : ""}<div class="navigation-grid">${group.ids
           .map((id) => navigation.find((entry) => entry[0] === id))
           .filter((entry): entry is (typeof navigation)[number] => !!entry)
           .map(
             ([id, label, ico]) =>
-              `<a href="${href(id, id === "S109" ? { session: route().session ?? "" } : {})}" ${id === active ? 'aria-current="page"' : ""}>${icon(ico, 20)}<span>${esc(id === "S055" ? "Modèles" : id === "S061" ? "Connexions MCP" : label)}</span>${icon("chevron", 14)}</a>`,
+              `<a href="${href(id, id === "S109" ? { session: route().session ?? "" } : {})}" ${id === active ? 'aria-current="page"' : ""}>${icon(ico, 20)}<span>${esc(id === "S055" ? "Modèles" : id === "S061" ? "Connexions MCP" : assistantLabel(label))}</span>${icon("chevron", 14)}</a>`,
           )
           .join("")}</div></section>`,
     )

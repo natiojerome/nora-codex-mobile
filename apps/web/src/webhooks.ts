@@ -120,7 +120,7 @@ export function webhooksContent() {
                   `<button class="route-row automation-row" data-action="webhook-open" data-id="${s.id}"><span class="rowicon">${icon("link", 20)}</span><span class="automation-summary"><strong>${esc(s.name)}</strong><small>${s.archived ? "Archivé" : s.active ? "Actif" : "En pause"} · ${s.protocol === "github" ? "GitHub" : "Standard"} · ${esc(s.eventType)}</small></span>${icon("chevron", 16)}</button>`,
               )
               .join("")
-          : '<section class="empty-state"><h2>Aucun webhook</h2><p>Un service externe prévient Nora, une règle déclenche une tâche.</p></section>') +
+          : '<section class="empty-state"><h2>Aucun webhook</h2><p>Relie un service externe à tes règles de déclenchement.</p></section>') +
     `<button class="creation-fab" data-action="webhook-new" aria-label="Ajouter un webhook">${icon("plus", 24)}</button>`
   );
 }

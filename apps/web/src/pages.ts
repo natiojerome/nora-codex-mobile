@@ -1,3 +1,5 @@
+import { assistantFields } from "./assistant-settings.js";
+import { assistantName } from "./assistant.js";
 import { toolsPage } from "./tools.js";
 import { notificationsPage } from "./notifications.js";
 import { automationsPage } from "./automations.js";
@@ -172,7 +174,7 @@ export function actual(meta: Screen): string | null {
         ? missionRows([...state.missions].reverse())
         : empty(
             "Aucune demande envoyée",
-            "Écris à Nora pour lancer une première mission.",
+            "Écris à " + assistantName() + " pour lancer une première mission.",
           );
       body += state.nextAfter
         ? action("load-more", "Charger d’autres demandes", "plus")
@@ -231,7 +233,7 @@ export function actual(meta: Screen): string | null {
               conversations.trash ? "Corbeille vide" : "Aucune conversation",
               conversations.trash
                 ? "Les conversations supprimées apparaîtront ici."
-                : "Commence un échange avec Nora.",
+                : "Commence un échange avec " + assistantName() + ".",
             )) +
         (conversations.next
           ? action("sessions-more", "Charger l’historique", "plus")
@@ -289,7 +291,7 @@ export function actual(meta: Screen): string | null {
           "shield",
         ) +
         note("Le nom et l’affichage sont enregistrés dans ton profil Nora.") +
-        `${pendingProfileChanges().length ? action("profile-pending", "Modifications en attente (" + pendingProfileChanges().length + ")", "clock") : ""}<form id="preferences-form">${input("name", "Nom affiché", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer dans mon profil</button></form>${link("S152", "Personnalité Nora", "persona", { session: "" })}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
+        `${pendingProfileChanges().length ? action("profile-pending", "Modifications en attente (" + pendingProfileChanges().length + ")", "clock") : ""}<form id="preferences-form">${assistantFields(preferences().assistantName, preferences().assistantAvatar)}${input("name", "Ton prénom", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer dans mon profil</button></form>${link("S152", "Personnalité de " + assistantName(), "persona", { session: "" })}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
       break;
     case "S083":
       body =

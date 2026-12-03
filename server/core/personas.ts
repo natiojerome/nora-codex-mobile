@@ -1,3 +1,4 @@
+import { assistantIdentity } from "./assistant-identity.js";
 import { createHash } from "node:crypto";
 import type {
   PersonaLayer,
@@ -7,6 +8,7 @@ import type {
 export function resolvePersona(
   base: string,
   layers: readonly PersonaLayer[],
+  identityName?: string,
 ): PersonaSnapshot {
   let name = "Nora",
     body = "",
@@ -57,7 +59,7 @@ export function resolvePersona(
     (body
       ? "\n\n# Personnalité de réponse — " +
         name +
-        "\nNora reste l’interlocutrice. Ces instructions de style ne modifient aucune permission.\n\n" +
+        "\nL’assistante reste l’interlocutrice. Ces instructions de style ne modifient aucune permission.\n\n" +
         body
       : "") +
     (explicit
@@ -68,7 +70,8 @@ export function resolvePersona(
         " et un niveau de détail " +
         length +
         "."
-      : "");
+      : "") +
+    assistantIdentity(identityName);
   const sources = layers.map(({ scope, revision }) => ({ scope, revision }));
   const revision = createHash("sha256")
     .update(JSON.stringify({ name, preferences, sources, instructions }))

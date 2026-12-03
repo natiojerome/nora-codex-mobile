@@ -415,7 +415,7 @@ function connections() {
   return connectionPage(services, projectTools, memoryTools, busy);
 }
 function historyForm() {
-  return `<section class="card"><h2>Autoriser Conversations</h2><p>Confirme le compte MCP ${esc(state.account?.account?.email ?? "")}. Une clé du service Conversations sera créée pour cette installation. Nora l’utilise pour lire l’historique. La copie des échanges terminés exige ensuite une activation explicite dans chaque fil. Les accès existants sont conservés.</p><form id="data-history-form" class="data-form"><label class="field"><span>Mot de passe du compte MCP</span><input name="password" type="password" autocomplete="current-password" maxlength="1024" required></label><label class="check-row"><input type="checkbox" name="consent" required><span>Autoriser Conversations pour cette installation.</span></label><button class="button primary" ${busy ? "disabled" : ""}>Autoriser Conversations</button></form>${button("data-close-editor", "Annuler")}</section>`;
+  return `<section class="card"><h2>Autoriser Conversations</h2><p>Confirme le compte MCP ${esc(state.account?.account?.email ?? "")}. Une clé du service Conversations sera créée pour cette installation. Cette connexion permet de lire et sauvegarder tes conversations automatiquement. Les accès existants sont conservés.</p><form id="data-history-form" class="data-form"><label class="field"><span>Mot de passe du compte MCP</span><input name="password" type="password" autocomplete="current-password" maxlength="1024" required></label><label class="check-row"><input type="checkbox" name="consent" required><span>Autoriser Conversations pour cette installation.</span></label><button class="button primary" ${busy ? "disabled" : ""}>Autoriser Conversations</button></form>${button("data-close-editor", "Annuler")}</section>`;
 }
 export function closeDataOverlay() {
   editor = null;
@@ -467,8 +467,10 @@ export function dataPage(meta: Screen) {
     title = meta.title;
   if (meta.id === "S007")
     body = `<form id="data-search-form" class="data-form"><label class="field project-query"><span class="sr-only">Rechercher un projet</span><input name="query" type="search" placeholder="Rechercher un projet…" value="${esc(query)}" maxlength="200"></label>${select("status", "État", { "": "Tous les états", ...projectStates }, filter)}<button class="iconbutton paper" type="submit" aria-label="Rechercher">${icon("search", 20)}</button></form>${projects.length ? `<div class="project-grid">` + projects.map((p) => `<a class="project-card card" href="${href("S009", { project: p.id })}"><span class="badge">${esc(projectStates[p.status] ?? p.status)}</span><h2>${esc(p.name)}</h2><p>${esc(p.objectiveExcerpt ?? p.objective ?? "")}</p><small>${esc(stamp(p.updatedAt))}</small></a>`).join("") + `</div>` : loading ? "" : empty("Aucun projet dans cette vue", "Crée un projet ou modifie les filtres.")}${next ? button("data-more-projects", "Charger d’autres projets") : ""}`;
-  else if (meta.id === "S008") body = link("S007", "Mes projets", "folder");
-  else if (meta.id === "S012") {
+  else if (meta.id === "S008") {
+    body = link("S007", "Mes projets", "folder");
+    title = "Projets";
+  } else if (meta.id === "S012") {
     body = projectDetail("S009");
     title = "Réglages du projet";
   } else if (meta.id === "S061") body = connections();

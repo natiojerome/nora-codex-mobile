@@ -1,3 +1,4 @@
+import { assistantName } from "./assistant.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
@@ -101,14 +102,14 @@ function reviewBody(d: Dialog, r: Review) {
   const details = c
     ? `<section class="card"><strong>${r.fresh ? "État actuel" : "Dernier état lu"} · ${esc(labels[c.status] ?? c.status)}</strong><p>Version ${c.version} · ${esc(c.policy)}</p>${c.engine ? `<p class="delegation-model">${esc(providerLabel(c.engine.provider))} · ${esc(c.engine.model)}</p>` : ""}${c.errorCode ? `<p>${esc(c.errorCode)}</p>` : ""}${c.result ? `<details><summary>Rapport</summary><div class="preserve-lines">${esc(c.result)}</div></details>` : ""}</section>`
     : "";
-  return `<p class="overlay-caption">Cette tentative a pu modifier le workspace avant son interruption. Vérifie ses effets avant de la clore. La clôture ne relance aucun agent.</p>${details}<section class="card"><h3>Événements enregistrés</h3>${r.events.items.length ? r.events.items.map((e) => `<details><summary>${e.sequence} · ${esc(e.kind)}</summary><time datetime="${esc(e.createdAt)}">${esc(e.createdAt)}</time><div class="doc preserve-lines">${esc(JSON.stringify(e.data, null, 2))}</div></details>`).join("") : "<p>Aucun événement enregistré.</p>"}${r.events.nextAfter !== null ? `<button class="button soft" data-action="delegation-events-more" ${d.busy ? "disabled" : ""}>Événements suivants</button>` : ""}</section><p class="hint">Le journal aide à vérifier l’exécution. Il ne prouve pas l’absence d’effets ; inspecte aussi les fichiers concernés si nécessaire.</p>${c?.status === "needs_reconciliation" ? `<label class="checkrow"><input id="delegation-effects-verified" type="checkbox" data-child="${esc(r.id)}" data-version="${c.version}" ${r.checked ? "checked" : ""} ${d.busy || !r.fresh ? "disabled" : ""}>J’ai vérifié les effets de cette tentative.</label>` : c?.status === "cancelled" ? '<p role="status">Tentative clôturée. Aucun agent n’a été relancé ; Nora récupérera cet état.</p>' : ""}`;
+  return `<p class="overlay-caption">Cette tentative a pu modifier le workspace avant son interruption. Vérifie ses effets avant de la clore. La clôture ne relance aucun agent.</p>${details}<section class="card"><h3>Événements enregistrés</h3>${r.events.items.length ? r.events.items.map((e) => `<details><summary>${e.sequence} · ${esc(e.kind)}</summary><time datetime="${esc(e.createdAt)}">${esc(e.createdAt)}</time><div class="doc preserve-lines">${esc(JSON.stringify(e.data, null, 2))}</div></details>`).join("") : "<p>Aucun événement enregistré.</p>"}${r.events.nextAfter !== null ? `<button class="button soft" data-action="delegation-events-more" ${d.busy ? "disabled" : ""}>Événements suivants</button>` : ""}</section><p class="hint">Le journal aide à vérifier l’exécution. Il ne prouve pas l’absence d’effets ; inspecte aussi les fichiers concernés si nécessaire.</p>${c?.status === "needs_reconciliation" ? `<label class="checkrow"><input id="delegation-effects-verified" type="checkbox" data-child="${esc(r.id)}" data-version="${c.version}" ${r.checked ? "checked" : ""} ${d.busy || !r.fresh ? "disabled" : ""}>J’ai vérifié les effets de cette tentative.</label>` : c?.status === "cancelled" ? '<p role="status">Tentative clôturée. Aucun agent n’a été relancé. Cet état sera repris dans la synthèse.</p>' : ""}`;
 }
 function summary(data: Context) {
   const phase =
     data.phase === "ready"
-      ? "Résultats prêts pour Nora"
+      ? "Résultats prêts pour " + assistantName()
       : data.phase === "planned"
-        ? "Nora prépare la délégation"
+        ? assistantName() + " prépare la délégation"
         : "Travail confié à l’équipe";
   const counts = Object.entries(labels)
     .map(([status, label]) => {
@@ -146,7 +147,7 @@ export function renderDelegation() {
           )
           .join("")
       : d.data
-        ? "<p>Nora prépare les demandes confiées à l’équipe.</p>"
+        ? "<p>Préparation des demandes confiées à l’équipe.</p>"
         : "";
   showOverlay(
     "delegation",

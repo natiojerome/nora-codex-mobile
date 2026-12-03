@@ -16,6 +16,15 @@ const prompt = z.strictObject({
   revision: z.number().int().positive().optional(),
 });
 const preferences = z.strictObject({
+  assistantName: z
+    .string()
+    .trim()
+    .min(1)
+    .max(40)
+    .regex(/^[^\p{Cc}\p{Cf}]+$/u)
+    .transform((v) => v.normalize("NFC"))
+    .optional(),
+  assistantAvatar: z.enum(["nora", "alma", "zoe", "adam"]).optional(),
   name: z.string().max(70).optional(),
   scale: z.enum(["normal", "large"]).optional(),
   reduceMotion: z.boolean().optional(),

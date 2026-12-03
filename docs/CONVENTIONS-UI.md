@@ -78,3 +78,13 @@ Spécification : docs/specs/NAVIGATION-FAB-ET-TITRES.md.
 ## Outils, skills et connexions MCP
 
 Trois destinations reliées, avec les mêmes libellés sur mobile et desktop. Terminal identifie les outils locaux, puzzle les skills, prise les connexions MCP, processeur les fournisseurs/modèles. Les outils annoncés par un MCP sont distingués des lectures effectivement exposées à Nora ; les annotations ne sont pas des autorisations. Les skills natifs et les méthodes des spécialistes sont regroupés séparément. Détails en overlay ; recherche/filtres dans l’en-tête fixe.
+
+## Identité et onboarding — 3 décembre 2026
+
+Le nom de l’assistante et son portrait dépendent du profil authentifié : Nora/original par défaut, quatre portraits disponibles. Ils sont choisis dans Identité et modifiables dans Réglages. Le nom humain et le nom du profil de personnalité restent distincts. Marque du logiciel, compte MCP, identifiants techniques et textes utilisateur ne sont jamais renommés implicitement.
+
+Compte → Fournisseur → Modèle → Identité : une seule progression nommée dans le bloc d’en-tête fixe. Connexion et création de compte partagent la première étape ; la connexion fournisseur n’en ajoute pas une. Pas de nouvel onboarding imposé aux profils déjà configurés. Les explications longues restent accessibles dans des détails repliables.
+
+La validation principale des formulaires d’onboarding est dans un vrai footer, séparé du contenu défilant et associé au formulaire via form. Aucun champ recouvert. Même largeur de formulaire sur desktop ; avatars limités à 360 px. Alignements et libellés vérifiés à 320 px ; noms longs ellipsés dans l’en-tête, textes d’action accessibles conservés.
+
+[Spec](specs/ONBOARDING-IDENTITE.md), [auto-revue](reviews/ONBOARDING-IDENTITE.md).

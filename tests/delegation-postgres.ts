@@ -340,6 +340,12 @@ export async function qualifyDelegation(pool: Pool, admin: Pool) {
     const iris = children.find((child) => child.specialist.id === "iris");
     assert(iris);
     assert(iris.persona.instructions.includes("Style figé au plan."));
+    assert(
+      iris.persona.instructions.includes(
+        'Ton identité de spécialiste est "Iris"',
+      ),
+    );
+    assert(iris.persona.instructions.includes("ne s’applique pas à toi"));
     assert(!iris.persona.instructions.includes("Style modifié après le plan."));
     assert.deepEqual(iris.specialist.skills, []);
     assert.equal(

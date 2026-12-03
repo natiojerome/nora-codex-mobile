@@ -741,7 +741,13 @@ async function saveForm(form: HTMLFormElement, render: () => void) {
   } else if (form.id === "preferences-form") {
     await savePreferences({
       ...preferences(),
-      name: String(data.get("name") ?? "Jérôme")
+      assistantName: String(
+        data.get("assistantName") ?? preferences().assistantName,
+      ).trim(),
+      assistantAvatar: String(
+        data.get("assistantAvatar") ?? preferences().assistantAvatar,
+      ) as ReturnType<typeof preferences>["assistantAvatar"],
+      name: String(data.get("name") ?? "Toi")
         .trim()
         .slice(0, 70),
       scale: data.get("scale") === "large" ? "large" : "normal",

@@ -9,7 +9,10 @@ export interface StoredPrompt {
   updatedAt: string;
   revision?: number | undefined;
 }
+export type AssistantAvatar = "nora" | "alma" | "zoe" | "adam";
 export interface UiPreferences {
+  assistantName?: string | undefined;
+  assistantAvatar?: AssistantAvatar | undefined;
   name?: string | undefined;
   scale?: "normal" | "large" | undefined;
   reduceMotion?: boolean | undefined;

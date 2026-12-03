@@ -141,7 +141,7 @@ export function notificationsPage(meta: Screen) {
                     `<button class="route-row notification-row ${n.readAt ? "" : "is-unread"}" data-action="notification-open" data-id="${n.id}"><span class="rowicon">${icon(n.kind === "attention" ? "shield" : n.kind === "failed" ? "activity" : "bell", 20)}</span><span class="notification-summary"><strong>${esc(n.kind === "attention" && n.status !== "needs_reconciliation" ? "État mis à jour" : (labels[n.kind] ?? "Notification"))}</strong><span>${esc(n.title)}</span><small>${esc(new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(n.createdAt)))}</small></span>${icon("chevron", 16)}</button>`,
                 )
                 .join("")}`
-            : '<section class="empty-state"><h2>Tout est à jour</h2><p>Les résultats et demandes de vérification de Nora apparaîtront ici.</p></section>'
+            : '<section class="empty-state"><h2>Tout est à jour</h2><p>Tes résultats et demandes de vérification apparaîtront ici.</p></section>'
     }${next ? '<button class="button soft" data-action="notification-more">Afficher la suite</button>' : ""}`,
     { subtitle: "Résultats et vérifications" },
   );

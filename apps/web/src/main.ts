@@ -1,3 +1,5 @@
+import { setupInput } from "./setup-flow.js";
+import { assistantName, assistantLabel } from "./assistant.js";
 import {
   prepareRemoteMcp,
   resetRemoteMcp,
@@ -301,17 +303,21 @@ function renderPage() {
       (state.engine?.required ?? true) &&
       !["S037", "S016", "S040"].includes(r.id)
     ) {
-      document.title = "Configurer Nora";
+      document.title = "Configurer " + assistantName();
       applyHtml(enginePage());
       return;
     }
+    if (r.id === "S001" && state.engine?.ready) {
+      go("S003");
+      return;
+    }
     if (r.id === "S002" && state.engine?.ready) {
-      document.title = "Nora est configurée";
+      document.title = assistantName() + " · Configuration terminée";
       applyHtml(enginePage(undefined, true));
       return;
     }
     if (["S055", "S060", "S121"].includes(r.id)) {
-      document.title = "Fournisseurs et modèles · Nora";
+      document.title = "Fournisseurs et modèles · " + assistantName();
       applyHtml(enginePage(screenById(r.id)!));
       return;
     }
@@ -334,7 +340,7 @@ function renderPage() {
     return;
   }
   const meta = screenById(r.id)!;
-  document.title = meta.title + " · Nora";
+  document.title = assistantLabel(meta.title) + " · " + assistantName();
   const oldContent = root.querySelector<HTMLElement>(".content");
   const oldScroll = oldContent?.scrollTop ?? 0;
   const same = renderedRoute === viewKey();
@@ -731,6 +737,7 @@ document.addEventListener("submit", (event) => {
   }
 });
 document.addEventListener("input", (event) => {
+  if (event.target instanceof HTMLElement) setupInput(event.target);
   if (
     event.target instanceof HTMLElement &&
     (event.target.closest("#remote-mcp-form") ||

@@ -1,3 +1,4 @@
+import { assistantName } from "./assistant.js";
 import { openTeamModel, type Routing } from "./team-model.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
@@ -150,7 +151,9 @@ export function renderDevTeam() {
   showOverlay(
     "dev-team",
     m.name + " · " + m.role,
-    '<p class="overlay-caption">Spécialiste de Nora · permissions héritées de la demande.</p>' +
+    '<p class="overlay-caption">Spécialiste de ' +
+      esc(assistantName()) +
+      " · permissions héritées de la demande.</p>" +
       (d.error
         ? '<p role="alert" class="account-error">' + esc(d.error) + "</p>"
         : "") +
@@ -158,7 +161,11 @@ export function renderDevTeam() {
         ? '<details class="team-latest"><summary>Version actuelle du profil</summary><p class="preserve-lines">' +
           esc(d.latest.personality) +
           "</p><p>" +
-          esc(d.latest.enabled ? "Disponible pour Nora" : "Désactivé") +
+          esc(
+            d.latest.enabled
+              ? "Disponible pour " + assistantName()
+              : "Désactivé",
+          ) +
           " · " +
           esc(selected(d.latest).join(", ")) +
           "</p></details>"
@@ -167,7 +174,9 @@ export function renderDevTeam() {
       '<form id="team-profile-form" class="team-profile-form" data-agent="' +
       esc(d.id) +
       '">' +
-      '<label class="team-switch"><span><strong>Disponible pour Nora</strong><small>Les demandes déjà confiées gardent leur profil.</small></span><input type="checkbox" name="enabled" ' +
+      '<label class="team-switch"><span><strong>Disponible pour ' +
+      esc(assistantName()) +
+      '</strong><small>Les demandes déjà confiées gardent leur profil.</small></span><input type="checkbox" name="enabled" ' +
       (d.draft.enabled ? "checked" : "") +
       " " +
       disabled +

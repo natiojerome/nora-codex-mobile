@@ -934,3 +934,211 @@
   margin: 10vh auto;
   padding: 24px;
 }
+
+/* Onboarding and profile identity: shared Onde controls, fixed actions, no overlaying fields. */
+.setup-progress {
+  display: grid;
+  grid-template-columns: 0.9fr 1.25fr 0.85fr 1fr;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+.setup-progress li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  color: var(--muted);
+  border-top: 2px solid var(--line);
+  padding-top: 8px;
+}
+.setup-progress li.done {
+  border-color: var(--accent);
+}
+.setup-progress li[aria-current="step"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.setup-progress li > span {
+  display: none;
+}
+.setup-progress small {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.onboarding .page-tools {
+  padding-top: 0;
+  padding-bottom: 12px;
+}
+.onboarding-wrap {
+  max-width: 480px;
+}
+.onboarding-drone {
+  width: 64px;
+  height: 64px;
+  margin: 8px 0 16px;
+}
+.setup-details {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.setup-details summary {
+  cursor: pointer;
+  color: var(--ink);
+}
+.setup-details p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.setup-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.setup-model-summary {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--muted);
+}
+.setup-footer {
+  flex: none;
+  padding: 12px var(--page-gutter);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.setup-footer > .button {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  margin: 0 auto;
+}
+.assistant-identity-fields,
+.assistant-portraits {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.assistant-identity-fields > legend {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 0 12px;
+}
+.assistant-portraits > legend {
+  font-size: 14px;
+  padding: 0 0 8px;
+}
+.assistant-portrait-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+  max-width: 360px;
+}
+.assistant-portrait {
+  display: flex;
+  position: relative;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 4px;
+  min-width: 0;
+  cursor: pointer;
+  background: var(--paper, #fff);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.assistant-portrait .avatar {
+  width: 42px;
+  height: 42px;
+}
+.assistant-portrait > span:last-child {
+  font-size: 12px;
+  color: var(--ink);
+}
+.assistant-portrait input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.assistant-portrait:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.assistant-portrait:has(input:focus-visible) {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 3px;
+}
+.actual .app-head .app-header,
+.actual .app-head .app-header:has(.notification-trigger) {
+  grid-template-columns: 48px minmax(0, 1fr) 32px 32px;
+  gap: 8px;
+}
+.actual .app-head .app-header:not(:has(.notification-trigger)) {
+  grid-template-columns: 48px minmax(0, 1fr) 36px;
+}
+.app-header .masthead {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  padding-left: 6px;
+  gap: 0;
+}
+.app-header .masthead > span:not(.avatar) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.masthead .brand-avatar {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.masthead > span:last-child {
+  font-size: 14px;
+  line-height: 16px;
+  max-width: 100%;
+}
+.onboarding .engine-provider {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 16px;
+  gap: 10px;
+  padding: 12px;
+}
+.onboarding .engine-provider .rowicon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+}
+.onboarding .engine-provider strong {
+  font-size: 16px;
+}
+.onboarding .engine-provider small {
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (min-width: 1100px) {
+  [data-screen="S079"] #preferences-form {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(280px, 480px);
+    gap: 20px;
+    align-items: start;
+    max-width: 960px;
+  }
+  [data-screen="S079"] #preferences-form > .assistant-identity-fields {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+  [data-screen="S079"] #preferences-form > .button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
