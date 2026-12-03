@@ -1,12 +1,11 @@
+import { noraTool } from "../../contracts/nora-tools.js";
 import { z } from "zod";
 import type { RemoteData } from "../../contracts/remote-data.js";
 import type { AgentTool } from "../../contracts/agent-tool.js";
 export function projectReadTools(data: RemoteData): AgentTool[] {
   return [
     {
-      name: "nora_projects_search",
-      description:
-        "Rechercher les projets du compte MCP de l’utilisateur (lecture seule).",
+      ...noraTool("nora_projects_search"),
       inputSchema: {
         type: "object",
         properties: {
@@ -48,9 +47,7 @@ export function projectReadTools(data: RemoteData): AgentTool[] {
         ),
     },
     {
-      name: "nora_projects_overview",
-      description:
-        "Lire la fiche et les objectifs d’un projet MCP par son identifiant.",
+      ...noraTool("nora_projects_overview"),
       inputSchema: {
         type: "object",
         properties: {

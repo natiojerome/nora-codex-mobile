@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "backendPassed": 98,
+  "backendSkipped": 1,
+  "dependencyBoundaries": 565,
+  "uiSuites": 29,
+  "finalTargetedUiSuites": 6,
+  "modelCalls": 0,
+  "postgres": {
+    "passed": 32,
+    "temporaryDatabase": true,
+    "timezone": "Asia/Tokyo"
+  },
+  "fullSuitePassed": true,
+  "finalTargetedPassed": true,
+  "productBuildChecks": 4
+}

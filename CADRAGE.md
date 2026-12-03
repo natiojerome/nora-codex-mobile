@@ -1,6 +1,6 @@
 # Nora — cadrage fonctionnel
 
-État courant (1 décembre 2026) : Onde publié, 39 routes produit, comptes/profils
+État courant (3 décembre 2026) : Onde publié, 40 routes produit, comptes/profils
 isolés, fournisseurs, conversations et sauvegarde MCP, file, projets, dictée native,
 skills, personnalités, mémoire et préférences serveur raccordés.
 Le [bilan actuel](docs/BILAN-2026-12-01.md) distingue les fonctions livrées de leurs
@@ -8,6 +8,7 @@ limites. La délégation durable et le routage par spécialiste sont raccordés 
 les tâches horaires readonly et règles événementielles internes sont raccordées.
 Webhooks Standard/GitHub entrants raccordés ; voix continue et parité complète
 Codex restent à livrer.
+Inventaires distincts Outils, Skills et Connexions MCP : actions locales, outils distants annoncés, accès modèle et dépendances non vérifiées explicités. [Sémantique et sources](docs/architecture/CAPACITES.md).
 Les états datés des anciennes maquettes sont historiques.
 Références : [architecture portable](docs/ARCHITECTURE-PROPOSEE.md) et [déploiement serveur cible](docs/ARCHITECTURE-SERVEUR.md).
 

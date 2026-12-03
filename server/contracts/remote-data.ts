@@ -33,6 +33,7 @@ export interface RemoteData {
       configured: boolean;
       connected: boolean;
       tools: number;
+      truncated?: boolean;
       toolDetails?: {
         name: string;
         description: string;

@@ -1,3 +1,4 @@
+import { noraTool } from "../contracts/nora-tools.js";
 import type { AgentTool } from "../contracts/agent-tool.js";
 import type { Webhooks } from "../contracts/webhooks.js";
 import { WebhookFailure } from "../contracts/webhooks.js";
@@ -16,9 +17,7 @@ export function webhookReadTools(repo: Webhooks, owner: string): AgentTool[] {
     };
   return [
     {
-      name: "nora_webhook_list",
-      description:
-        "Lire les sources webhook de ce profil, sans clé de signature.",
+      ...noraTool("nora_webhook_list"),
       inputSchema: {
         type: "object",
         properties: {},
@@ -27,8 +26,7 @@ export function webhookReadTools(repo: Webhooks, owner: string): AgentTool[] {
       call: safe(() => repo.list(owner)),
     },
     {
-      name: "nora_webhook_get",
-      description: "Lire une source et ses50 réceptions, sans payload ni clé.",
+      ...noraTool("nora_webhook_get"),
       inputSchema: {
         type: "object",
         properties: { id: { type: "string", format: "uuid" } },

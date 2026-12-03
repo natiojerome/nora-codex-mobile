@@ -1,3 +1,5 @@
+import { capabilityNavigation } from "./capability-navigation.js";
+import { href } from "./router.js";
 import {
   openSkillEditor,
   resetSkillEditor,
@@ -25,6 +27,20 @@ interface Catalog {
   warnings: number;
   truncated: boolean;
 }
+interface TeamSkill {
+  name: string;
+  description: string;
+}
+interface TeamAgent {
+  id: string;
+  name: string;
+  role: string;
+  enabled: boolean;
+  skills: TeamSkill[];
+  selectedSkills?: string[];
+}
+let team: TeamAgent[] | null = null,
+  teamError = "";
 const scopes: Record<string, string> = {
   system: "Système",
   user: "Profil",
@@ -59,6 +75,8 @@ export function resetSkills() {
   resetSkillEditor(!state.authenticated);
   if (overlayKind() === "skill-details") closeOverlay();
   catalog = null;
+  team = null;
+  teamError = "";
   loading = false;
   busy = false;
   error = "";
@@ -86,8 +104,19 @@ async function loadSkills(render: () => void) {
     context = workspace();
   if (catalog?.workspace !== context) catalog = null;
   loading = true;
+  team = null;
+  teamError = "";
   error = "";
   render();
+  const teamRead = request<{ agents: TeamAgent[] }>("/team").then(
+    (value) => {
+      if (ticket === generation) team = value.agents;
+    },
+    () => {
+      if (ticket === generation)
+        teamError = "Catalogue des skills de l’équipe indisponible.";
+    },
+  );
   try {
     const value = await request<Catalog>(
       "/skills?workspace=" + encodeURIComponent(context),
@@ -99,6 +128,7 @@ async function loadSkills(render: () => void) {
       error = message(e);
     }
   } finally {
+    await teamRead;
     if (ticket === generation) {
       loading = false;
       if (route().id === "S151") render();
@@ -107,6 +137,28 @@ async function loadSkills(render: () => void) {
 }
 export async function reloadSkills(render: () => void) {
   await loadSkills(render);
+}
+function teamRows() {
+  const items = (team ?? [])
+    .flatMap((agent) =>
+      agent.skills.map((skill) => ({
+        agent,
+        skill,
+        enabled:
+          agent.enabled &&
+          (agent.selectedSkills ?? agent.skills.map((s) => s.name)).includes(
+            skill.name,
+          ),
+      })),
+    )
+    .filter(
+      ({ agent, skill, enabled }) =>
+        (filter === "all" || enabled === (filter === "active")) &&
+        (agent.name + " " + skill.name + " " + skill.description)
+          .toLocaleLowerCase("fr")
+          .includes(query.toLocaleLowerCase("fr")),
+    );
+  return `<section class="team-skills"><h2>Skills des spécialistes</h2>${teamError ? `<p class="hint" role="status">${esc(teamError)}</p>` : items.length ? `<div class="capability-list">${items.map(({ agent, skill, enabled }) => `<button class="capability-row" data-action="skills-team-detail" data-agent="${esc(agent.id)}" data-skill="${esc(skill.name)}"><span class="capability-copy"><strong>${esc(skill.name)}</strong><small>${esc(skill.description)}</small><span class="capability-facts"><span>${esc(agent.name)}</span><span>${enabled ? "Sélectionné" : "Inactif"}</span></span></span></button>`).join("")}</div>` : loading ? "" : `<p class="hint">Aucun skill de spécialiste dans cette sélection.</p>`}</section>`;
 }
 function rows() {
   if (!catalog) return "";
@@ -127,7 +179,7 @@ function rows() {
     : '<p class="empty-state">Aucun skill ne correspond à ces filtres.</p>';
 }
 export function skillsPage(meta: Screen) {
-  const tools = `<div id="skills-toolbar"><label class="field"><span>Rechercher un skill</span><input id="skill-search" type="search" value="${esc(query)}" placeholder="Nom ou description…"></label><div class="segment" aria-label="Filtrer les skills">${[
+  const tools = `<div id="skills-toolbar">${capabilityNavigation("S151")}<label class="field"><span>Rechercher un skill</span><input id="skill-search" type="search" value="${esc(query)}" placeholder="Nom ou description…"></label><div class="segment" aria-label="Filtrer les skills">${[
     ["all", "Tous"],
     ["active", "Actifs"],
     ["inactive", "Inactifs"],
@@ -139,23 +191,36 @@ export function skillsPage(meta: Screen) {
     .join("")}</div></div>`;
   const body =
     tools +
-    `<div class="skills-heading"><span>${catalog ? catalog.items.length + " skills" : ""}</span><button class="button soft" data-action="skills-refresh" ${loading || busy ? "disabled" : ""}>${loading ? '<span class="spinner"></span> Chargement…' : "Actualiser"}</button></div>${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}${busy ? '<p class="skill-saving" role="status"><span class="spinner"></span> Enregistrement…</p>' : ""}<div id="skills-results">${catalog ? rows() : loading ? '<p role="status" class="empty-prompts">Découverte des skills…</p>' : ""}</div>${catalog?.warnings ? '<p class="hint">Certains fichiers n’ont pas pu être chargés ou sont hors du périmètre autorisé.</p>' : ""}${catalog?.truncated ? '<p class="hint">Affichage limité à 300 skills.</p>' : ""}<p class="skill-policy">Réglage de ce profil, appliqué aux prochains chargements. Les instructions déjà présentes dans un historique restent dans ce fil.</p>`;
+    `<div class="skills-heading"><span>${catalog ? catalog.items.length + " skills natifs" : ""}</span><button class="button soft" data-action="skills-refresh" ${loading || busy ? "disabled" : ""}>${loading ? '<span class="spinner"></span> Chargement…' : "Actualiser"}</button></div>${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}${busy ? '<p class="skill-saving" role="status"><span class="spinner"></span> Enregistrement…</p>' : ""}<div id="skills-results">${catalog ? rows() : loading ? '<p role="status" class="empty-prompts">Découverte des skills…</p>' : ""}</div><div id="team-skills-results">${teamRows()}</div>${catalog?.warnings ? '<p class="hint">Certains fichiers n’ont pas pu être chargés ou sont hors du périmètre autorisé.</p>' : ""}${catalog?.truncated ? '<p class="hint">Affichage limité à 300 skills.</p>' : ""}<p class="skill-policy">Un skill est une méthode de travail, pas une connexion. Réglage de ce profil, appliqué aux prochains chargements. Les instructions déjà présentes dans un historique restent dans ce fil.</p>`;
   return frame(meta, body, {
     title: "Skills",
     creationDisabled: !catalog || loading || busy || !!error,
-    subtitle: "Catalogue de l’espace courant",
+    subtitle: "Méthodes de travail de l’espace",
   });
 }
 export function filterSkills(value: string) {
   query = value;
   const host = document.querySelector("#skills-results");
   if (host) host.innerHTML = rows();
+  const teamHost = document.querySelector("#team-skills-results");
+  if (teamHost) teamHost.innerHTML = teamRows();
 }
 export async function skillsAction(
   action: string,
   target: HTMLElement,
   render: () => void,
 ) {
+  if (action === "skills-team-detail") {
+    const agent = team?.find((a) => a.id === target.dataset.agent),
+      skill = agent?.skills.find((s) => s.name === target.dataset.skill);
+    if (agent && skill)
+      showOverlay(
+        "skill-details",
+        skill.name,
+        `<p class="overlay-caption">${esc(agent.name)} · ${esc(agent.role)}</p><p>${esc(skill.description)}</p><p class="hint">Méthode portée par le spécialiste. Sa sélection se gère dans le profil de cet agent ; elle ne donne aucun droit sur ses outils.</p><a class="button soft" href="${href("S150")}">Configurer l’équipe</a>`,
+      );
+    return;
+  }
   if (action === "skills-package-open") {
     if (catalog && !busy && !loading && !error)
       openSkillEditor(
@@ -185,7 +250,7 @@ export async function skillsAction(
     showOverlay(
       "skill-details",
       item.name,
-      `<p class="overlay-caption">${esc(scopes[item.scope] ?? scopes.unknown)} · ${item.enabled ? "Activé" : "Désactivé"}</p><p>${esc(item.description)}</p><p class="hint">Un skill fournit des instructions. L’activer ne lance aucun script et ne donne aucun droit supplémentaire. Ses outils et dépendances doivent être disponibles.</p>`,
+      `<p class="overlay-caption">${esc(scopes[item.scope] ?? scopes.unknown)} · ${item.enabled ? "Activé" : "Désactivé"}</p><p>${esc(item.description)}</p><p class="hint">Un skill fournit des instructions. L’activer ne lance aucun script et ne donne aucun droit supplémentaire. Ses outils et dépendances doivent être disponibles. Leur disponibilité n’est pas vérifiée par ce catalogue.</p><a class="button soft" href="${href("S156")}">Consulter les outils</a>`,
     );
     return;
   }

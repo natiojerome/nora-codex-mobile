@@ -1,3 +1,4 @@
+import { noraTool } from "../contracts/nora-tools.js";
 import { automationDraftSchema } from "./automation-schema.js";
 import type { AgentTool } from "../contracts/agent-tool.js";
 import type { Automations } from "../contracts/automations.js";
@@ -98,9 +99,7 @@ export function automationTools(
   const uuid = (v: unknown) => z.uuid().parse(v);
   const tools: AgentTool[] = [
     {
-      name: "nora_automation_list",
-      description:
-        "Lister les tâches du profil, échéances et résultats non lus.",
+      ...noraTool("nora_automation_list"),
       inputSchema: {
         type: "object",
         properties: {},
@@ -109,9 +108,7 @@ export function automationTools(
       call: wrap(() => repo.list(owner)),
     },
     {
-      name: "nora_automation_get",
-      description:
-        "Lire la définition/version et les dernières occurrences d’une tâche.",
+      ...noraTool("nora_automation_get"),
       inputSchema: {
         type: "object",
         properties: { id: { type: "string", format: "uuid" } },
@@ -121,9 +118,7 @@ export function automationTools(
       call: wrap((v) => repo.get(owner, uuid(v.id))),
     },
     {
-      name: "nora_schedule_create",
-      description:
-        "Créer une tâche seulement sur demande explicite. Calendrier/fuseau explicites ou schedule=null pour événements uniquement. Conversation existante et modèle explicite pour un agent. Lecture seule ; script catalogue sans LLM. Ne jamais inventer l’heure ni le fuseau. ID UUID stable ; relire après réponse incertaine.",
+      ...noraTool("nora_schedule_create"),
       inputSchema: {
         type: "object",
         properties: { id: { type: "string", format: "uuid" }, definition },
@@ -140,9 +135,7 @@ export function automationTools(
       ),
     },
     {
-      name: "nora_automation_update",
-      description:
-        "Modifier, suspendre, réactiver ou archiver une tâche après lecture de sa version. Définition complète ; ne tue pas une occurrence déjà en file.",
+      ...noraTool("nora_automation_update"),
       inputSchema: {
         type: "object",
         properties: {
@@ -163,9 +156,7 @@ export function automationTools(
       ),
     },
     {
-      name: "nora_automation_run",
-      description:
-        "Demander une occurrence immédiate sur demande utilisateur, sans déplacer l’échéance. Réutiliser la même clé UUID après réponse incertaine. Ne contourne pas les limites de file ou API.",
+      ...noraTool("nora_automation_run"),
       inputSchema: {
         type: "object",
         properties: {

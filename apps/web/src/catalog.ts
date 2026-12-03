@@ -7,6 +7,12 @@ export interface Screen {
 }
 export const productScreens: Screen[] = [
   {
+    id: "S156",
+    title: "Outils",
+    domain: "Outils et connexions",
+    format: "mobile",
+  },
+  {
     id: "S155",
     title: "Notifications",
     domain: "Notifications",
@@ -111,7 +117,7 @@ export const productScreens: Screen[] = [
   },
   {
     id: "S061",
-    title: "Mes connexions",
+    title: "Connexions MCP",
     domain: "Connexions et outils",
     format: "mobile",
   },
@@ -251,6 +257,7 @@ export const navigation = [
   ["S109", "Prompts", "quote"],
   ["S153", "Mémoire", "memory"],
   ["S055", "Modèles et fournisseurs", "cpu"],
-  ["S061", "Connexions", "plug"],
+  ["S061", "Connexions MCP", "plug"],
+  ["S156", "Outils", "terminal"],
   ["S079", "Réglages", "sliders"],
 ] as const;

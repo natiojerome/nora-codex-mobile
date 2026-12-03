@@ -1,0 +1,217 @@
+import { request } from "./api.js";
+import { state } from "./state.js";
+import { route, href } from "./router.js";
+import { frame } from "./components.js";
+import { esc } from "./ui.js";
+import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
+import { icon } from "./design-kit.js";
+import { capabilityNavigation } from "./capability-navigation.js";
+import type { Screen } from "./catalog.js";
+interface Definition {
+  name: string;
+  description: string;
+  readOnly: boolean;
+  origin: "local" | "mcp";
+  service?: string;
+  remoteName?: string;
+}
+interface Service {
+  id: string;
+  configured: boolean;
+  connected: boolean;
+  tools: number;
+  truncated?: boolean;
+  toolDetails?: {
+    name: string;
+    description: string;
+    readOnly: boolean | null;
+  }[];
+}
+interface ToolRow {
+  id: string;
+  name: string;
+  description: string;
+  origin: "local" | "mcp";
+  source: string;
+  readOnly: boolean | null;
+  exposure: string;
+  alias?: string | undefined;
+  service?: string;
+}
+const labels: Record<string, string> = {
+  projects: "Projets",
+  memory: "Mémoire",
+  conversations: "Conversations",
+  vault: "Coffre",
+};
+let definitions: Definition[] | null = null,
+  services: Service[] | null = null,
+  policy: { projectTools: boolean; memoryTools: boolean } | null = null;
+let loading = false,
+  errors: string[] = [],
+  query = "",
+  filter = "all",
+  generation = 0;
+export function resetTools() {
+  generation++;
+  definitions = null;
+  services = null;
+  policy = null;
+  loading = false;
+  errors = [];
+  query = "";
+  filter = "all";
+  if (overlayKind() === "tool-details") closeOverlay();
+}
+export async function prepareTools(id: string, render: () => void) {
+  if (id !== "S156") {
+    generation++;
+    if (overlayKind() === "tool-details") closeOverlay();
+    return;
+  }
+  if (!state.authenticated) return;
+  const ticket = ++generation,
+    owner = state.account?.account?.id;
+  definitions = null;
+  services = null;
+  policy = null;
+  errors = [];
+  loading = true;
+  render();
+  const results = await Promise.allSettled([
+    request<{ items: Definition[] }>("/tools"),
+    request<{ services: Service[] }>("/data/status"),
+    request<{ projectTools: boolean; memoryTools: boolean }>("/mcp/policy"),
+  ]);
+  if (
+    ticket !== generation ||
+    owner !== state.account?.account?.id ||
+    !state.authenticated ||
+    route().id !== "S156"
+  )
+    return;
+  const [tools, mcp, access] = results;
+  if (tools.status === "fulfilled") definitions = tools.value.items;
+  else errors.push("Catalogue des outils Nora indisponible.");
+  if (mcp.status === "fulfilled") services = mcp.value.services;
+  else errors.push("Catalogue MCP indisponible.");
+  if (access.status === "fulfilled") policy = access.value;
+  else errors.push("Autorisations MCP non vérifiées.");
+  loading = false;
+  render();
+}
+function rows(): ToolRow[] {
+  const local = (definitions ?? [])
+    .filter((t) => t.origin === "local")
+    .map((t) => ({
+      ...t,
+      id: "local:" + t.name,
+      source: "Nora · local",
+      exposure: "Intégré à Nora",
+    }));
+  const remote = (services ?? []).flatMap((s) =>
+    (s.connected ? (s.toolDetails ?? []) : []).map((t) => {
+      const alias = definitions?.find(
+        (d) =>
+          d.origin === "mcp" && d.service === s.id && d.remoteName === t.name,
+      );
+      const enabled =
+        policy &&
+        (s.id === "projects"
+          ? policy.projectTools
+          : s.id === "memory"
+            ? policy.memoryTools
+            : false);
+      return {
+        ...t,
+        id: s.id + ":" + t.name,
+        origin: "mcp" as const,
+        service: s.id,
+        source: labels[s.id] ?? s.id,
+        alias: alias?.name,
+        exposure: !definitions
+          ? "Accès non vérifié"
+          : alias
+            ? policy
+              ? enabled
+                ? "Nora · lecture"
+                : "Nora · désactivé"
+              : "Accès non vérifié"
+            : "MCP seulement",
+      };
+    }),
+  );
+  return [...local, ...remote];
+}
+const permission = (t: ToolRow) =>
+  t.readOnly === null
+    ? "Droits non précisés"
+    : t.origin === "mcp"
+      ? t.readOnly
+        ? "Lecture annoncée"
+        : "Écriture possible annoncée"
+      : t.readOnly
+        ? "Lecture"
+        : "Action";
+function resultRows() {
+  const all = rows(),
+    items = all.filter(
+      (t) =>
+        (filter === "all" || filter === t.origin) &&
+        (t.name + " " + t.description + " " + t.source + " " + (t.alias ?? ""))
+          .toLocaleLowerCase("fr")
+          .includes(query.toLocaleLowerCase("fr")),
+    );
+  return `<p class="capability-count" role="status">${loading ? "Découverte des outils…" : items.length + " outil" + (items.length > 1 ? "s" : "") + " affiché" + (items.length > 1 ? "s" : "")}</p>${items.length ? '<div class="capability-list">' + items.map((t) => `<button class="capability-row" data-action="tools-detail" data-tool="${esc(t.id)}"><span class="capability-symbol">${icon(t.origin === "local" ? "terminal" : "plug", 18)}</span><span class="capability-copy"><strong>${esc(t.name)}</strong><small>${esc(t.description)}</small><span class="capability-facts"><span>${esc(t.source)}</span><span>${esc(t.exposure)}</span></span></span>${icon("chevron", 16)}</button>`).join("") + "</div>" : loading ? "" : !definitions && !services && errors.length ? '<p class="empty-state">Inventaire indisponible. Actualise pour réessayer.</p>' : '<p class="empty-state">Aucun outil dans cette sélection.</p>'}`;
+}
+export function filterTools(value: string) {
+  query = value;
+  const host = document.querySelector("#tools-results");
+  if (host) host.innerHTML = resultRows();
+}
+export function toolsPage(meta: Screen) {
+  const missing = (services ?? []).filter(
+    (s) => !s.connected || s.truncated || (!s.toolDetails && s.tools > 0),
+  );
+  const toolbar = `<div id="tools-toolbar">${capabilityNavigation("S156")}<label class="field"><span class="sr-only">Rechercher un outil</span><input id="tool-search" type="search" value="${esc(query)}" placeholder="Outil, usage ou connexion…"></label><div class="segment" aria-label="Provenance des outils">${[
+    ["all", "Tous"],
+    ["local", "Locaux"],
+    ["mcp", "MCP"],
+  ]
+    .map(
+      ([value, label]) =>
+        `<button data-action="tools-filter" data-filter="${value}" class="${filter === value ? "selected" : ""}" aria-pressed="${filter === value}">${label}</button>`,
+    )
+    .join("")}</div></div>`;
+  return frame(
+    meta,
+    toolbar +
+      `<div class="capability-summary"><p>Les actions de Nora et les outils annoncés par tes connexions.</p><button class="iconbutton paper" data-action="tools-refresh" aria-label="Actualiser les outils" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${errors.map((e) => `<p class="account-error" role="alert">${esc(e)}</p>`).join("")}${missing.length ? `<p class="capability-warning" role="status">Inventaire MCP partiel : ${missing.map((s) => esc(labels[s.id] ?? s.id)).join(", ")}. <a href="${href("S061")}">Vérifier les connexions</a></p>` : ""}<div id="tools-results">${resultRows()}</div><details class="capability-limits"><summary>Périmètre de cet inventaire</summary><p>« MCP seulement » signifie que le serveur annonce cet outil ; Nora ne l’expose pas au modèle. Ses droits annoncés restent indicatifs.</p><p>Les outils locaux sont injectés dans les conversations interactives, si le modèle sait utiliser des outils. Les automatisations et sous-agents ont des restrictions supplémentaires. Le mode d’exécution reste celui de la demande.</p><p>Les outils internes de Codex et des fournisseurs ne sont pas énumérés par ces API. Les connexions MCP natives directes de Codex sont actuellement bloquées par la politique du moteur.</p></details>`,
+    { title: "Outils", subtitle: "Actions et provenance" },
+  );
+}
+export async function toolsAction(
+  action: string,
+  target: HTMLElement,
+  render: () => void,
+) {
+  if (action === "tools-refresh") {
+    await prepareTools("S156", render);
+    return;
+  }
+  if (action === "tools-filter") {
+    filter = ["all", "local", "mcp"].includes(target.dataset.filter ?? "")
+      ? target.dataset.filter!
+      : "all";
+    render();
+    return;
+  }
+  if (action !== "tools-detail") return;
+  const tool = rows().find((t) => t.id === target.dataset.tool);
+  if (!tool) return;
+  showOverlay(
+    "tool-details",
+    tool.name,
+    `<p>${esc(tool.description)}</p><dl class="capability-detail"><dt>Provenance</dt><dd>${esc(tool.source)}</dd><dt>Accès</dt><dd>${esc(tool.exposure)}</dd><dt>Type d’action</dt><dd>${esc(permission(tool))}</dd>${tool.alias ? `<dt>Nom utilisé par Nora</dt><dd><code>${esc(tool.alias)}</code></dd>` : ""}</dl>${tool.origin === "mcp" ? `<p class="hint">Les annotations viennent du serveur MCP et ne constituent pas une autorisation. Seules les lectures explicitement exposées et activées sont transmises à Nora.</p><a class="button soft" href="${href("S061")}">Gérer la connexion MCP</a>` : '<p class="hint">Cet outil est fourni par Nora. Il respecte les contrôles de son service ; le mode YOLO ne remplace pas ces contrôles.</p>'}`,
+  );
+}

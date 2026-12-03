@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "originsCountsAndLongCatalogue": true,
+    "searchAliasEscapeAndUnknownPermissions": true,
+    "fixedHeaderFourFormats": true,
+    "optInAndPartialFailureNoInventedAccess": true,
+    "nativeAndTeamSkillsDistinct": true,
+    "resetInvalidatesConnectionCacheAndPolicy": true,
+    "lateInventoryCannotReplaceNewView": true,
+    "noModelOrBusinessAction": true
+  },
+  "errors": []
+}

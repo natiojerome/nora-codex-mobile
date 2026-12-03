@@ -1,0 +1,10 @@
+{
+  "reproduced": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "connectionCacheResetBeforeFix": {
+    "expectedCards": 4,
+    "actualCards": 0
+  },
+  "afterFix": "4 cards retained, browser.json resetInvalidatesConnectionCacheAndPolicy"
+}

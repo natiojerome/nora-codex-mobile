@@ -19,6 +19,7 @@ test("MCP data: real SDK HTTP, account isolation, opaque pagination, safe errors
   ]);
   let writes = 0,
     unavailable = false;
+  let catalogMode = "single";
   const server = http.createServer(async (req, res) => {
     let raw = "";
     for await (const chunk of req) raw += chunk;
@@ -52,10 +53,27 @@ test("MCP data: real SDK HTTP, account isolation, opaque pagination, safe errors
         serverInfo: { name: "synthetic-data", version: "1" },
         capabilities: { tools: {} },
       });
-    if (message.method === "tools/list")
+    if (message.method === "tools/list") {
+      if (catalogMode === "many")
+        return result({
+          tools: Array.from({ length: 400 }, (_, i) => ({
+            name: "tool_" + i,
+            inputSchema: { type: "object" },
+          })),
+        });
+      if (catalogMode !== "single") {
+        const page = Number(message.params?.cursor ?? 0);
+        return result({
+          tools: [{ name: "tool_" + page, inputSchema: { type: "object" } }],
+          ...(catalogMode === "loop" || page < 2
+            ? { nextCursor: catalogMode === "loop" ? "0" : String(page + 1) }
+            : {}),
+        });
+      }
       return result({
         tools: [{ name: "projects_search", inputSchema: { type: "object" } }],
       });
+    }
     if (message.method === "tools/call") {
       if (message.params.name === "projects_create") {
         writes++;
@@ -108,6 +126,21 @@ test("MCP data: real SDK HTTP, account isolation, opaque pagination, safe errors
     assert(!JSON.stringify(left).includes(tokenA));
     const status = await a.status();
     assert(status.services.every((s) => s.connected && s.tools === 1));
+    catalogMode = "pages";
+    const paged = await a.status();
+    assert(paged.services.every((s) => s.tools === 3 && !s.truncated));
+    assert.deepEqual(
+      paged.services[0]?.toolDetails?.map((t) => t.name),
+      ["tool_0", "tool_1", "tool_2"],
+    );
+    catalogMode = "loop";
+    const loop = await a.status();
+    assert(loop.services.every((s) => s.tools === 1 && s.truncated));
+    catalogMode = "many";
+    const many = await a.status();
+    assert(many.services.every((s) => s.tools === 300 && s.truncated));
+    catalogMode = "single";
+    assert.equal(writes, 0);
     await assert.rejects(
       () => a.call("projects_overview", { id: "missing" }),
       (e) => e instanceof DataFailure && e.code === "DATA_NOT_FOUND",

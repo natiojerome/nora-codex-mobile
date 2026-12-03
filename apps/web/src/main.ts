@@ -1,3 +1,4 @@
+import { prepareTools, resetTools, toolsAction, filterTools } from "./tools.js";
 import {
   initConversationRecovery,
   resetConversationRecovery,
@@ -273,6 +274,7 @@ function applyHtml(markup: string) {
 function renderPage() {
   if (!catalog.length) return;
   if (!state.authenticated) {
+    resetTools();
     resetSkills();
     resetPersonas();
     resetMemory();
@@ -592,6 +594,10 @@ document.addEventListener("click", (event) => {
     location.reload();
     return;
   }
+  if (name.startsWith("tools-")) {
+    void toolsAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("connection-")) {
     void connectionAction(name, target).catch(error);
     return;
@@ -740,6 +746,10 @@ document.addEventListener("input", (event) => {
   }
   if (el.id === "prompt-search") {
     filterPrompts(el.value);
+    return;
+  }
+  if (el.id === "tool-search") {
+    filterTools(el.value);
     return;
   }
   if (el.id === "skill-search") {
@@ -936,6 +946,8 @@ async function navigate() {
   }
   if (!current()) return;
   if (!state.authenticated) resetExecution();
+  await prepareTools(r.id, render);
+  if (!current()) return;
   await prepareSkills(r.id, render);
   if (!current()) return;
   await prepareMemory(r.id, render);

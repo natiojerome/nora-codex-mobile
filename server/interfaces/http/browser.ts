@@ -1,3 +1,4 @@
+import { noraTools } from "../../contracts/nora-tools.js";
 import { registerResumeConversations } from "./resume-conversations.js";
 import { ImportFailure } from "../../contracts/conversation-import.js";
 import { executionPolicySchema } from "./execution-policy.js";
@@ -511,6 +512,11 @@ export function buildBrowser(options: {
       : null;
   if (options.skills)
     registerSkills(app, options.skills, "/ui/skills", options.skillPackages);
+  app.get("/ui/tools", () => ({
+    items: noraTools,
+    scope: "interactive",
+    nativeToolsEnumerated: false,
+  }));
   if (options.mcpPolicy) {
     app.get("/ui/mcp/policy", () => options.mcpPolicy!.status());
     app.post("/ui/mcp/policy", (req) => {

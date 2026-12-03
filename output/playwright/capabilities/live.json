@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "deployed": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "errors": [],
+  "checks": {
+    "assetsMatchBuild": 71,
+    "formats": [
+      320,
+      390,
+      768,
+      1440
+    ]
+  },
+  "inventory": {
+    "localTools": 12,
+    "mcpReadWrappers": 4,
+    "connections": [
+      {
+        "service": "projects",
+        "connected": true,
+        "tools": 13,
+        "truncated": false
+      },
+      {
+        "service": "conversations",
+        "connected": true,
+        "tools": 14,
+        "truncated": false
+      },
+      {
+        "service": "memory",
+        "connected": true,
+        "tools": 8,
+        "truncated": false
+      },
+      {
+        "service": "vault",
+        "connected": true,
+        "tools": 9,
+        "truncated": false
+      }
+    ],
+    "nativeSkills": 5,
+    "teamSkills": 7,
+    "specialists": 7
+  },
+  "qaSessionRevoked": true
+}

@@ -1,3 +1,4 @@
+import { noraTool } from "../contracts/nora-tools.js";
 import { z } from "zod";
 import type { AgentTool } from "../contracts/agent-tool.js";
 import type { Delegation, DelegationContext } from "../contracts/delegation.js";
@@ -26,9 +27,7 @@ export function delegationTools(
   if (!owner) return [];
   return [
     {
-      name: "nora_team",
-      description:
-        "Lire les spécialistes disponibles et leurs compétences pour confier un travail depuis Nora.",
+      ...noraTool("nora_team"),
       inputSchema: {
         type: "object",
         properties: {},
@@ -58,9 +57,7 @@ export function delegationTools(
       },
     },
     {
-      name: "nora_delegate",
-      description:
-        "Confier un lot durable de une à quatre demandes à l'équipe. Termine ensuite le tour : le système exécutera les tâches et reprendra Nora avec les rapports. Aucun changement de modèle ou permission.",
+      ...noraTool("nora_delegate"),
       inputSchema: {
         type: "object",
         properties: {

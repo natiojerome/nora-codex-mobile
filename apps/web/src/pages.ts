@@ -1,3 +1,4 @@
+import { toolsPage } from "./tools.js";
 import { notificationsPage } from "./notifications.js";
 import { automationsPage } from "./automations.js";
 import { importedMessages } from "./conversation-import.js";
@@ -108,6 +109,7 @@ function detail() {
       ) + link("S037", "Voir l’activité", "activity");
 }
 export function actual(meta: Screen): string | null {
+  if (meta.id === "S156") return toolsPage(meta);
   if (meta.id === "S155") return notificationsPage(meta);
   if (meta.id === "S154") return automationsPage(meta);
   if (meta.id === "S153") return memoryPage(meta);

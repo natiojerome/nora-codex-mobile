@@ -33,7 +33,7 @@ export function openNavigation() {
     {
       label: "Nora et son équipe",
       kind: "tools",
-      ids: ["S150", "S151", "S109"],
+      ids: ["S150", "S151", "S156", "S109"],
     },
     {
       label: "Pilotage et configuration",
@@ -49,7 +49,7 @@ export function openNavigation() {
           .filter((entry): entry is (typeof navigation)[number] => !!entry)
           .map(
             ([id, label, ico]) =>
-              `<a href="${href(id, id === "S109" ? { session: route().session ?? "" } : {})}" ${id === active ? 'aria-current="page"' : ""}>${icon(ico, 20)}<span>${esc(id === "S055" ? "Modèles" : id === "S061" ? "Connexions" : label)}</span>${icon("chevron", 14)}</a>`,
+              `<a href="${href(id, id === "S109" ? { session: route().session ?? "" } : {})}" ${id === active ? 'aria-current="page"' : ""}>${icon(ico, 20)}<span>${esc(id === "S055" ? "Modèles" : id === "S061" ? "Connexions MCP" : label)}</span>${icon("chevron", 14)}</a>`,
           )
           .join("")}</div></section>`,
     )

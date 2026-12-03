@@ -57,6 +57,7 @@ interface Service {
   configured: boolean;
   connected: boolean;
   tools: number;
+  truncated?: boolean;
   toolDetails?: {
     name: string;
     description: string;
@@ -246,6 +247,11 @@ export function resetData() {
   next = null;
   overview = null;
   services = [];
+  servicesAt = 0;
+  projectTools = false;
+  memoryTools = false;
+  loading = false;
+  busy = false;
   threads = [];
   messages = [];
   editor = null;

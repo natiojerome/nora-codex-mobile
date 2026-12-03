@@ -149,7 +149,7 @@ export class McpData implements RemoteData {
       await client.close().catch(() => {});
     }
   }
-  async status() {
+  async status(): ReturnType<RemoteData["status"]> {
     const services = await Promise.all(
       (["projects", "conversations", "memory", "vault"] as const).map(
         async (id) => {
@@ -158,13 +158,36 @@ export class McpData implements RemoteData {
             return { id, configured: false, connected: false, tools: 0 };
           try {
             return await this.use(id, async (c) => {
-              const listed = await c.listTools();
+              // Read the first page explicitly: the SDK otherwise aggregates up to64 pages.
+              let listed = await c.request({
+                method: "tools/list",
+                params: {},
+              });
+              const discovered = [...listed.tools],
+                cursors = new Set<string>();
+              let pages = 1;
+              while (
+                listed.nextCursor &&
+                discovered.length < 300 &&
+                pages < 10 &&
+                !cursors.has(listed.nextCursor)
+              ) {
+                cursors.add(listed.nextCursor);
+                listed = await c.listTools({ cursor: listed.nextCursor });
+                discovered.push(...listed.tools);
+                pages++;
+              }
+              const tools = [
+                ...new Map(discovered.map((t) => [t.name, t])).values(),
+              ].slice(0, 300);
+              const truncated = !!listed.nextCursor || discovered.length > 300;
               return {
                 id,
                 configured,
                 connected: true,
-                tools: listed.tools.length,
-                toolDetails: listed.tools.map((t) => ({
+                tools: tools.length,
+                ...(truncated ? { truncated: true } : {}),
+                toolDetails: tools.map((t) => ({
                   name: t.name,
                   description: (t.description ?? "").slice(0, 1000),
                   readOnly:

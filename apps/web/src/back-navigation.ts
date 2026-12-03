@@ -10,7 +10,10 @@ export function backDestination(): { url: string; label: string } | undefined {
   if (["S003", "S001", "S125"].includes(r.id)) return;
   if (["S110", "S111", "S112"].includes(r.id))
     return target("S109", "Revenir aux prompts", { session: r.session });
-  if (["S109", "S113", "S151", "S152"].includes(r.id) && r.session)
+  if (
+    ["S109", "S113", "S151", "S152", "S156", "S061"].includes(r.id) &&
+    r.session
+  )
     return target("S021", "Revenir à la conversation", { session: r.session });
   if (["S115", "S116", "S121", "S128"].includes(r.id))
     return target("S021", "Revenir à la conversation", { session: r.session });

@@ -19,7 +19,7 @@ export function desktopNavigation() {
   const active = activeRoute();
   const groups = [
     ["Ton espace", ["S003", "S007", "S019"]],
-    ["Avec Nora", ["S150", "S151", "S109"]],
+    ["Avec Nora", ["S150", "S151", "S156", "S109"]],
     ["Pilotage", ["S154", "S037", "S055", "S061"]],
   ] as const;
   const recent = conversations.items.slice(0, 4);

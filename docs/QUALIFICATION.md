@@ -1646,3 +1646,15 @@ LLM et0 erreur JS ; QA révoquée. Vérificateur opérateur :
 scripts/qualify-ui-readonly.py --conversation-recovery. Le client API web change ses
 gardes locales, pas le contrat HTTP/SQL ; pas de qualification PostgreSQL requise.
 Pas de démarrage entièrement hors ligne ni de réception OS physique revendiqués.
+
+## 3 décembre — outils, skills et connexions MCP
+
+Trois destinations reliées dans Onde : /outils, /skills et /connexions. Métadonnées des outils injectables partagées avec les factories exécutables ; provenance locale/MCP, accès modèle distinct des annonces du serveur, annotations indicatives et détails en overlay. Skills natifs et méthodes des spécialistes séparés ; dépendances explicitement non vérifiées. Recherche/filtres fixes et contexte de conversation conservé. Aucun serveur, fournisseur, skill ou droit activé au déploiement.
+
+Découverte MCP explicite bornée à10 pages/300 outils, déduplication et signalement d'inventaire partiel. Défaut du cache après reset reproduit (4 cartes attendues,0 affichée) puis corrigé ; cache/opt-ins/états invalidés, réponse tardive ignorée après navigation. Specs, sémantique et auto-revue dans OUTILS-SKILLS-CONNEXIONS.md et architecture/CAPACITES.md.
+
+Qualification finale : types et565 frontières, format/build,98 tests backend passés et1opt-in ignoré ;32 tests PostgreSQL sur base temporaire dédiée sous TZ=Asia/Tokyo ;29 suites UI complètes, puis6 suites pertinentes après les corrections finales ;4 validations du bundle produit. Huit contrôles dédiés à l'inventaire, captures synthétiques320/390/768/1440, recherche/alias, accès off/on, pannes partielles, skills spécialisés et cache/navigation. Aucune génération LLM.
+
+Worker et gateway natifs publiés avec releases précédentes conservées ; API/brokers inchangés, aucune migration SQL. Horloge suspendue pour publication puis rétablie. Statique atomique et matcher Caddy /outils. HTTPS lecture seule :40routes au manifeste,71assets identiques au build, trois inventaires sur quatre formats,0écriture métier,0appel modèle, session QA révoquée. Inventaire réellement lu :12outils locaux Nora ;44outils annoncés par4MCP connectés (Projets13,Conversations14,Mémoire8,Coffre9), dont4wrappers de lecture exposables sous opt-in ;5skills natifs et7skills des7spécialistes. Aucune liste exhaustive des outils internes Codex/fournisseurs revendiquée.
+
+Preuves : output/playwright/capabilities/{browser,regression,reproduction,live}.json et captures. Les données privées de l'utilisateur ne figurent pas dans les captures ou rapports de qualification.

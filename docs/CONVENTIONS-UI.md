@@ -74,3 +74,7 @@ Le stylo à côté du titre ouvre Renommer avec le nom prérempli. La sauvegarde
 est serveur, conserve le brouillon et persiste après reload/second navigateur.
 Les erreurs conservent le titre saisi ; les réglages ne remplacent plus cet overlay.
 Spécification : docs/specs/NAVIGATION-FAB-ET-TITRES.md.
+
+## Outils, skills et connexions MCP
+
+Trois destinations reliées, avec les mêmes libellés sur mobile et desktop. Terminal identifie les outils locaux, puzzle les skills, prise les connexions MCP, processeur les fournisseurs/modèles. Les outils annoncés par un MCP sont distingués des lectures effectivement exposées à Nora ; les annotations ne sont pas des autorisations. Les skills natifs et les méthodes des spécialistes sont regroupés séparément. Détails en overlay ; recherche/filtres dans l’en-tête fixe.

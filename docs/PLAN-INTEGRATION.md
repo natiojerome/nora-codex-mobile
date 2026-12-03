@@ -1,6 +1,6 @@
 # Intégration fonctionnelle Nora — plan de référence
 
-Révision du 1 décembre 2026 après audit du code et des specs.
+Révision du 3 décembre 2026 après clarification des capacités et qualification.
 Le [bilan détaillé](BILAN-2026-12-01.md) décrit le livré, ses limites et les
 correctifs. Ce plan remplace les anciennes listes « avant le lot 1 » ; l'historique
 des livraisons reste dans QUALIFICATION.md et les revues datées.
@@ -9,11 +9,12 @@ des livraisons reste dans QUALIFICATION.md et les revues datées.
 
 | Domaine | État vérifié | Prochain résultat utile |
 |---|---|---|
-| Interface | Onde, 39 routes, contrôles compacts, sheets de choix, mobile/desktop et URLs lisibles | Conserver ce socle, qualifier les nouveaux parcours sans maquettes de secours |
+| Interface | Onde, 40 routes, contrôles compacts, sheets de choix, mobile/desktop et URLs lisibles | Conserver ce socle, qualifier les nouveaux parcours sans maquettes de secours |
 | Comptes | Onboarding MCP/fournisseur, profils simultanés et accès privés | Administration/récupération d'accès à cadrer seulement si nécessaire |
 | Conversations | Fils, titres, modèle/mode par fil, historique, reprise, corbeille | Reprise MCP et délégation durable livrées |
 | Sauvegarde MCP | Automatique dès connexion et rattrapage des fils locaux, outbox/reçus, exactitude vérifiée | Snapshot borné et contrôle des changements livrés ; pas de fusion automatique |
 | Projets | CRUD MCP versionné, workspaces et fils associés | Pilotage/delegation ; clonage et adoption de dossiers à qualifier séparément |
+| Outils/connexions MCP | Trois vues distinctes ; provenance, catalogue MCP découvert, accès modèle et limites explicites | Dépendances de skills structurées et raccordements MCP supplémentaires à qualifier |
 | Skills/personnalités | Catalogue/activation, création/import, portées et snapshots | Sélection/création automatique et dépendances qualifiées |
 | Mémoire | Gestion sourcée et outils lecture opt-in | Étendre les capacités utiles sans exposer le coffre au modèle |
 | File/permissions | PostgreSQL, baux, tentatives bornées, annulation/réconciliation, modes réels | Sous-runs comptabilisés, capacités/budgets par fournisseur et exécuteurs non LLM |
@@ -113,3 +114,7 @@ création courte avec projet facultatif/recherche MCP paginée. Les limites du p
 restent séparées des mesures. [Spec](specs/CONTROLES-ONDE-INTEGRATION.md),
 [auto-revue](reviews/CONTROLES-ONDE-INTEGRATION.md). Aucun changement du moteur,
 des permissions, de la file ou des préférences versionnées.
+
+## Inventaires du 3 décembre
+
+[Contrat outils/skills/MCP](specs/OUTILS-SKILLS-CONNEXIONS.md) et [sources de vérité](architecture/CAPACITES.md). Les outils internes des fournisseurs/Codex restent non énumérés ; aucune permission n’est déduite d’un skill ni des annotations d’un serveur.

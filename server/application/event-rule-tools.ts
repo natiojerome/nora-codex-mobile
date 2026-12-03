@@ -1,3 +1,4 @@
+import { noraTool } from "../contracts/nora-tools.js";
 import type { AgentTool } from "../contracts/agent-tool.js";
 import type { EventRules } from "../contracts/event-rules.js";
 import { DomainError } from "../contracts/mission.js";
@@ -51,8 +52,7 @@ export function eventRuleTools(
   };
   const tools: AgentTool[] = [
     {
-      name: "nora_event_rule_list",
-      description: "Lire les règles de déclenchement internes de ce profil.",
+      ...noraTool("nora_event_rule_list"),
       inputSchema: {
         type: "object",
         properties: {},
@@ -61,9 +61,7 @@ export function eventRuleTools(
       call: wrap(() => repo.list(owner)),
     },
     {
-      name: "nora_event_rule_get",
-      description:
-        "Lire une règle/version et les dernières décisions, y compris les refus de boucle/limite.",
+      ...noraTool("nora_event_rule_get"),
       inputSchema: {
         type: "object",
         properties: { id: { type: "string", format: "uuid" } },
@@ -73,9 +71,7 @@ export function eventRuleTools(
       call: wrap((v) => repo.get(owner, z.uuid().parse(v.id))),
     },
     {
-      name: "nora_event_rule_put",
-      description:
-        "Créer ou modifier une règle seulement sur demande explicite. Source exacte, état terminal et tâche cible existante ; version0 pour création UUID stable, sinon version lue. Pause/archive via définition complète. Aucun événement passé rejoué et aucune nouvelle permission. Une tâche schedule=null ne tourne que manuellement ou sur événement.",
+      ...noraTool("nora_event_rule_put"),
       inputSchema: {
         type: "object",
         properties: {

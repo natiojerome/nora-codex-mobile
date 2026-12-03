@@ -626,3 +626,213 @@
   height: 40px;
   padding: 10px;
 }
+
+/* Capability catalogues share the approved Onde rhythm and fixed header. */
+.capability-navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel, #fff);
+  border: 1px solid #d6e0e0;
+  border-radius: 10px;
+}
+.capability-navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 6px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.capability-navigation a[aria-current="page"] {
+  background: #e5efee;
+  color: #153e42;
+}
+.capability-navigation svg,
+.capability-row > svg,
+.capability-symbol svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+#tools-toolbar,
+#capability-toolbar {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#skills-toolbar .capability-navigation {
+  margin-bottom: 12px;
+}
+#tools-toolbar .field {
+  margin: 0;
+}
+.capability-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.capability-summary p {
+  margin: 0;
+  color: #51696e;
+  max-width: 60ch;
+}
+.capability-summary button {
+  flex: none;
+}
+.capability-count {
+  color: #526a70;
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+.capability-list {
+  display: grid;
+  border: 1px solid #d6e0e0;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.capability-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid #dfe7e7;
+  cursor: pointer;
+  font: inherit;
+}
+.capability-row:last-child {
+  border-bottom: 0;
+}
+.capability-row:hover {
+  background: #f1f6f5;
+}
+.capability-copy {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.capability-copy strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.capability-copy > small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #526a70;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.capability-symbol {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: #edf3f3;
+  border-radius: 8px;
+}
+.capability-facts {
+  display: flex;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #405f65;
+  line-height: 1.5;
+}
+.capability-facts span + span {
+  border-left: 1px solid #bacdce;
+  padding-left: 12px;
+}
+.capability-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+.capability-detail dt {
+  color: #526a70;
+}
+.capability-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.capability-limits {
+  margin-top: 24px;
+  color: #526a70;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.capability-limits summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #254c53;
+  padding: 8px 0;
+}
+.team-skills {
+  margin-top: 28px;
+}
+.team-skills h2 {
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+.connection-catalog-count {
+  font-size: 13px;
+  color: #526a70;
+  margin: 12px 0;
+}
+.connection-profile h2 {
+  overflow-wrap: anywhere;
+}
+.mcp-tools code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 359px) {
+  .capability-row {
+    padding: 12px;
+    gap: 8px;
+  }
+  .capability-symbol {
+    width: 26px;
+    height: 28px;
+  }
+  .capability-navigation a {
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+
+.capability-warning {
+  display: block;
+  margin: 0 0 16px;
+  padding: 12px;
+  background: #e8f1ef;
+  border: 1px solid #d6e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.capability-warning a {
+  font-weight: 600;
+  color: #254c53;
+}
