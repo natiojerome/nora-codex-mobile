@@ -133,7 +133,7 @@ export function message(m: Mission, user: boolean) {
 export function composer(global = false) {
   if (!global && (!state.session || !details.has(state.session)))
     return '<footer class="footer"><p class="conversation-loading" role="status">Ouverture de la conversation…</p></footer>';
-  if (!global && historyErrors.has(state.session ?? "")) return "";
+  if (!global && historyErrors.get(state.session ?? "")?.missing) return "";
   const chosen = global ? state.engine?.profile : selection();
   return `<footer class="footer"><form id="${global ? "global-composer" : "composer"}" class="compose-stack">${!global && state.attachments.length ? `<div class="attached-files">${state.attachments.map((f) => `<button type="button" data-action="remove-file" data-file="${f.id}">${icon("attach", 14)}${esc(f.name)}${icon("close", 12)}</button>`).join("")}</div>` : ""}${!global && voice.opening ? '<div class="voice-status" role="status"><span class="spinner"></span> Connexion à Codex…</div>' : ""}${!global && voice.processing ? '<div class="voice-status" role="status"><span class="spinner"></span> Finalisation de la dictée…</div>' : ""}${!global && voice.listening ? `<div class="voice-status" role="status"><span class="recording-dot"></span> Écoute… ${esc(voice.interim)}<button type="button" data-action="voice-toggle">Terminer</button></div>` : ""}<div class="compose-input"><textarea id="${global ? "global-prompt" : "prompt"}" rows="1" aria-label="Ta demande à Nora" placeholder="Écrire à Nora…" maxlength="40000" ${state.pending ? "disabled" : ""} ${!global && (voice.opening || voice.listening || voice.processing) ? "readonly" : ""}>${esc(global ? state.globalDraft : state.draft)}</textarea></div><div class="composer-toolbar"><button type="button" class="compose-model" data-action="${global ? "model-open-default" : "model-open"}" aria-label="${global ? "Modèle par défaut" : "Modèle de cette conversation"}">${icon("cpu", 14)}<span class="engine-model-label">${esc(chosen?.model ?? "Modèle")}</span>${icon("down", 12)}</button><div class="composer-actions"><button class="iconbutton" type="button" data-action="quick-prompts" data-global="${global}" ${!global && (voice.opening || voice.listening || voice.processing) ? "disabled" : ""} aria-label="Prompts rapides">${icon("spark", 20)}</button><button class="iconbutton" type="button" ${global ? 'data-action="global-attach"' : 'data-go="S115"'} ${!global && (voice.opening || voice.listening || voice.processing) ? "disabled" : ""} aria-label="Joindre un fichier texte">${icon("attach", 20)}</button>${global ? `<button type="button" class="iconbutton voice-button" data-action="global-voice" aria-label="Dicter une demande">${icon("mic", 20)}</button>` : voiceButton()}<button type="submit" class="iconbutton send" aria-label="Envoyer" ${state.pending || (!global && (voice.opening || voice.listening || voice.processing)) || !(global ? state.globalDraft : state.draft).trim() ? "disabled" : ""}>${icon(state.pending ? "clock" : "send", 20)}</button></div></div></form></footer>`;
 }
@@ -142,6 +142,7 @@ export function frame(
   body: string,
   options: {
     chat?: boolean;
+    notice?: string;
     title?: string;
     subtitle?: string;
     creationDisabled?: boolean;
@@ -237,7 +238,7 @@ export function frame(
     body = template.innerHTML;
   }
   const extra = chat
-    ? `<div class="conversation-controls"><button class="iconbutton execution-indicator" aria-haspopup="dialog" data-action="execution-conversation" aria-label="Mode d’exécution : ${esc(executionLabel())}" title="${esc(executionLabel())}">${executionIcon()}</button><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 20)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 20)}</button></div>${usageBadge()}`
+    ? `<div class="conversation-controls"><button class="iconbutton execution-indicator" aria-haspopup="dialog" data-action="execution-conversation" aria-label="Mode d’exécution : ${esc(executionLabel())}" title="${esc(executionLabel())}">${executionIcon()}</button><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 20)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 20)}</button></div>${usageBadge()}${options.notice ?? ""}`
     : "";
   return `<div class="runtime-shell">${desktopNavigation()}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${fab}</main>${chat && !locked ? desktopContext() : ""}</div>`;
 }

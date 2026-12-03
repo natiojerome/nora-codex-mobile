@@ -14,6 +14,7 @@ import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import {
   conversations,
   historyErrors,
+  progressErrors,
   lastConversation,
 } from "./conversations.js";
 import {
@@ -45,9 +46,26 @@ import {
   stamp,
   busy,
 } from "./components.js";
+function conversationNotice() {
+  const problem = historyErrors.get(state.session ?? "");
+  const history = state.missions.filter((m) => m.sessionId === state.session);
+  if (!history.length || problem?.missing) return "";
+  const unavailable =
+    problem || history.slice(-3).some((m) => progressErrors.has(m.id));
+  return unavailable
+    ? `<div class="conversation-read-status" role="status"><span>Actualisation indisponible. Brouillon conservé.</span><button class="iconbutton" data-action="conversation-retry" aria-label="Réessayer l’actualisation">${icon("refresh", 18)}</button></div>`
+    : "";
+}
 function conversation() {
   const problem = historyErrors.get(state.session ?? "");
-  if (problem)
+  const history = state.missions
+    .filter((m) => m.sessionId === state.session)
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  if (
+    problem &&
+    (problem.missing ||
+      (!history.length && !details.get(state.session ?? "")?.imported))
+  )
     return (
       empty(
         problem.missing
@@ -60,9 +78,6 @@ function conversation() {
       action("conversation-retry", "Réessayer", "refresh") +
       link("S019", "Mes conversations", "book")
     );
-  const history = state.missions
-    .filter((m) => m.sessionId === state.session)
-    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   const imported = details.get(state.session ?? "")?.imported;
   if (!history.length && !imported && conversations.loading)
     return `<div class="conversation-loading" role="status"><span class="spinner"></span> Chargement de la conversation…</div>`;
@@ -332,6 +347,7 @@ export function actual(meta: Screen): string | null {
   return frame(meta, body, {
     title: pageTitle,
     chat,
+    notice: chat ? conversationNotice() : "",
     private: !publicPage,
     footer,
     noNav: ["S006", "S039", "S040", "S085", "S125"].includes(meta.id),

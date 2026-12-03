@@ -33,7 +33,9 @@ export class ApiError extends Error {
   }
 }
 let requestProfile: string | undefined;
+let profileGeneration = 0;
 export function bindRequestProfile(id: string | undefined) {
+  if (requestProfile !== id) profileGeneration++;
   requestProfile = id;
 }
 export function profileHeaders(): Record<string, string> {
@@ -45,6 +47,15 @@ export async function request<T>(
   body?: unknown,
   key?: string,
 ): Promise<T> {
+  const generation = profileGeneration;
+  const currentProfile = () => {
+    if (generation !== profileGeneration)
+      throw new ApiError(
+        "Le profil de cette requête a changé.",
+        409,
+        "STALE_PROFILE",
+      );
+  };
   const headers: Record<string, string> = {};
   if (requestProfile && path !== "/session" && !path.startsWith("/account/"))
     headers["X-Nora-Account"] = requestProfile;
@@ -58,10 +69,12 @@ export async function request<T>(
       credentials: "same-origin",
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
+    currentProfile();
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as {
         error?: { code?: string; issues?: unknown };
       };
+      currentProfile();
       const code = body.error?.code ?? "";
       if (
         (res.status === 401 && code === "UNAUTHENTICATED") ||
@@ -147,7 +160,9 @@ export async function request<T>(
           : [],
       );
     }
-    return (await res.json()) as T;
+    const value = (await res.json()) as T;
+    currentProfile();
+    return value;
   } finally {
     document.dispatchEvent(new CustomEvent("nora-network", { detail: -1 }));
   }

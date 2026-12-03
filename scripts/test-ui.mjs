@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 const suites = [
+  "conversation-recovery",
   "controls-integration",
   "profile-startup",
   "navigation-races",

@@ -58,8 +58,13 @@ const providerName = (p?: string) =>
         : "Non choisi";
 export async function loadEngine() {
   if (!state.authenticated || !state.account?.accountRequired) return;
+  const owner = state.account?.account?.id;
+  const snapshot = state.engine;
   try {
-    state.engine = await request<EngineState>("/engine");
+    const value = await request<EngineState>("/engine");
+    if (!state.authenticated || owner !== state.account?.account?.id) return;
+    if (state.engine !== snapshot && state.engine?.profile) return;
+    state.engine = value;
     setDefaultName(
       state.engine.profile?.name ??
         state.account?.account?.email.split("@")[0] ??
@@ -70,6 +75,12 @@ export async function loadEngine() {
       stage = "auth";
     }
   } catch {
+    if (
+      !state.authenticated ||
+      owner !== state.account?.account?.id ||
+      state.engine?.profile
+    )
+      return;
     state.engine = {
       required: true,
       ready: false,

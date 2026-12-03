@@ -99,9 +99,11 @@ leur intégration dans le nouveau produit.
 Consolider conversations et coordination des spécialistes. Premier lot :
 [suivi de l'équipe dans la conversation](specs/SUIVI-EQUIPE-CONVERSATION.md),
 actualisation bornée, phases lisibles, modèle effectif et lecture humaine préservée.
-Étape suivante : audit ciblé de la reprise des lectures d'historique et événements
-lors des changements rapides de fil et des pertes réseau ; reproduire avant de
-modifier. Aucun nouveau mode vocal ni changement de moteur/fournisseur implicite.
+Audit de reprise livré le3 décembre : caches/curseurs préservés, rattrapage de gaps,
+lectures sérialisées et séquences monotones, reprise online/visible et gardes de
+profil. Voir [spec](specs/REPRISE-LECTURES-CONVERSATIONS.md) et
+[auto-revue](reviews/REPRISE-LECTURES-CONVERSATIONS.md). Qualification suivante :
+notifications sur appareil réel, notamment verrouillage/fermeture/reprise réseau. Aucun nouveau mode vocal ni changement de moteur/fournisseur implicite.
 
 ## Contrôles Onde — intégration du 2 décembre
 

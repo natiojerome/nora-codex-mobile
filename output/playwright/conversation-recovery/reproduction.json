@@ -1,0 +1,17 @@
+{
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "before": {
+    "bubblesAfterPagination": 6,
+    "bubblesAfterRefresh": 2
+  },
+  "failure": "History replaced by global/head pages",
+  "source": "tests/e2e/conversation-recovery.mjs on prior build",
+  "lateNavigationErrorAfterExpiryBefore": {
+    "missions": 0,
+    "details": 0,
+    "progress": 0,
+    "historyErrors": 1,
+    "eventErrors": 0
+  }
+}

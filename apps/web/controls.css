@@ -604,3 +604,25 @@
 .team-card:focus-visible {
   outline-color: var(--control-focus);
 }
+
+.conversation-read-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  background: #f7f9fa;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.conversation-read-status > span {
+  flex: 1;
+  min-width: 0;
+}
+.conversation-read-status .iconbutton {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+}

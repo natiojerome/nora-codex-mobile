@@ -1,0 +1,122 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "backendPassed": 96,
+  "backendOptInSkipped": 1,
+  "dependencyBoundaries": 558,
+  "suites": [
+    {
+      "name": "conversation-recovery",
+      "passed": true
+    },
+    {
+      "name": "controls-integration",
+      "passed": true
+    },
+    {
+      "name": "profile-startup",
+      "passed": true
+    },
+    {
+      "name": "navigation-races",
+      "passed": true
+    },
+    {
+      "name": "notifications",
+      "passed": true
+    },
+    {
+      "name": "webhooks",
+      "passed": true
+    },
+    {
+      "name": "event-rules",
+      "passed": true
+    },
+    {
+      "name": "automations",
+      "passed": true
+    },
+    {
+      "name": "onboarding",
+      "passed": true
+    },
+    {
+      "name": "engine-setup",
+      "passed": true
+    },
+    {
+      "name": "remote-data",
+      "passed": true
+    },
+    {
+      "name": "memory",
+      "passed": true
+    },
+    {
+      "name": "shared-publication",
+      "passed": true
+    },
+    {
+      "name": "continuity",
+      "passed": true
+    },
+    {
+      "name": "conversations",
+      "passed": true
+    },
+    {
+      "name": "voice-capture",
+      "passed": true
+    },
+    {
+      "name": "onde",
+      "passed": true
+    },
+    {
+      "name": "desktop-routing",
+      "passed": true
+    },
+    {
+      "name": "skills",
+      "passed": true
+    },
+    {
+      "name": "personas",
+      "passed": true
+    },
+    {
+      "name": "skill-packages",
+      "passed": true
+    },
+    {
+      "name": "project-workspaces",
+      "passed": true
+    },
+    {
+      "name": "conversation-trash",
+      "passed": true
+    },
+    {
+      "name": "connections-profiles",
+      "passed": true
+    },
+    {
+      "name": "full-profile-isolation",
+      "passed": true
+    },
+    {
+      "name": "conversation-import",
+      "passed": true
+    },
+    {
+      "name": "dev-team",
+      "passed": true
+    },
+    {
+      "name": "delegation",
+      "passed": true
+    }
+  ]
+}

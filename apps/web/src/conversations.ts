@@ -1,5 +1,5 @@
 import { route } from "./router.js";
-import { state } from "./state.js";
+import { state, type Attachment } from "./state.js";
 import { ApiError, request, type Mission, type Page } from "./api.js";
 import { isNewSession, bindNewSession } from "./store.js";
 export interface Selection {
@@ -45,10 +45,50 @@ export function lastConversation() {
 export function rememberConversation(id: string) {
   localStorage.setItem(lastKey(), id);
 }
+let readEpoch = 0;
+const detailTickets = new Map<string, number>();
+const histories = new Map<string, Promise<void>>();
+const eventReads = new Map<string, Promise<void>>();
+const headLoaded = new Set<string>();
+const gaps = new Map<string, { resume: string | null; through: number }[]>();
+const draftAttachments = new Map<string, Attachment[]>();
+export const progressErrors = new Map<string, string>();
+const owner = () => state.account?.account?.id;
+function lease() {
+  const account = owner(),
+    epoch = readEpoch;
+  return () =>
+    state.authenticated && owner() === account && epoch === readEpoch;
+}
+export function resetConversationReads() {
+  readEpoch++;
+  detailTickets.clear();
+  histories.clear();
+  eventReads.clear();
+  headLoaded.clear();
+  gaps.clear();
+  draftAttachments.clear();
+  state.attachments = [];
+  progressErrors.clear();
+  conversations.loading = false;
+  conversations.historyNext.clear();
+  picks.clear();
+}
+function saveDetail(value: Conversation) {
+  const old = details.get(value.id);
+  if (!old || Date.parse(value.updatedAt) >= Date.parse(old.updatedAt))
+    details.set(value.id, value);
+}
 export async function readSession(id: string) {
+  const current = lease(),
+    ticket = (detailTickets.get(id) ?? 0) + 1;
+  detailTickets.set(id, ticket);
   const value = await request<Conversation>("/sessions/" + id);
-  details.set(id, value);
-  historyErrors.delete(id);
+  if (!current()) throw new ApiError("Lecture expirée.", 409, "STALE_PROFILE");
+  if (detailTickets.get(id) === ticket) {
+    saveDetail(value);
+    historyErrors.delete(id);
+  }
   return value;
 }
 export async function createConversation(id?: string, projectId?: string) {
@@ -70,11 +110,15 @@ export async function createConversation(id?: string, projectId?: string) {
 export async function saveSelection(value: Selection) {
   if (!state.session)
     throw Error("Ouvre une conversation avant de choisir son modèle.");
-  const session = state.session;
+  const session = state.session,
+    current = lease();
+  detailTickets.set(session, (detailTickets.get(session) ?? 0) + 1);
   const saved = await request<Conversation>("/sessions/" + session, "PATCH", {
     engine: value,
   });
-  details.set(saved.id, saved);
+  if (!current()) return;
+  detailTickets.set(session, (detailTickets.get(session) ?? 0) + 1);
+  saveDetail(saved);
   if (state.session === session) selectForConversation(value);
 }
 export async function renameConversation(id: string, title: string) {
@@ -133,6 +177,20 @@ export function bindSelection(from: string, to: string) {
 export function merge(items: Mission[]) {
   const map = new Map(state.missions.map((m) => [m.id, m]));
   for (const m of items) {
+    const old = map.get(m.id);
+    if (old) {
+      const comparableVersion =
+        old.version !== undefined &&
+        m.version !== undefined &&
+        old.version !== m.version;
+      if (
+        comparableVersion
+          ? old.version! > m.version!
+          : Date.parse(old.updatedAt ?? old.createdAt) >
+            Date.parse(m.updatedAt ?? m.createdAt)
+      )
+        continue;
+    }
     map.set(m.id, m);
     const record = details.get(m.sessionId);
     if (record?.title === "Nouvelle conversation")
@@ -175,38 +233,122 @@ export async function loadSessions(more = false, trash = conversations.trash) {
     : page.items;
   conversations.next = page.nextAfter;
 }
-let historyRequest = 0;
-export async function loadHistory(id: string, more = false) {
-  if (isNewSession(id)) return;
-  const ticket = ++historyRequest;
-  conversations.loading = true;
-  try {
-    const cursor = more ? conversations.historyNext.get(id) : null;
-    const page = await request<Page>(
-      "/missions?sessionId=" +
-        encodeURIComponent(id) +
-        (cursor ? "&after=" + cursor : ""),
-    );
-    historyErrors.delete(id);
-    merge(page.items);
-    conversations.historyNext.set(id, page.nextAfter);
-  } catch (e) {
-    historyErrors.set(id, {
-      message: e instanceof Error ? e.message : "Historique indisponible.",
-      missing: e instanceof ApiError && e.status === 404,
-    });
-    throw e;
-  } finally {
-    if (ticket === historyRequest) conversations.loading = false;
+export function loadHistory(id: string, more = false): Promise<void> {
+  if (isNewSession(id)) return Promise.resolve();
+  const cursor = more ? conversations.historyNext.get(id) : null;
+  if (more && !cursor) return Promise.resolve();
+  const key = id + ":" + JSON.stringify(cursor ?? null),
+    existing = histories.get(key);
+  if (existing) return existing;
+  const current = lease();
+  const other = [...histories.entries()].find(([k]) =>
+    k.startsWith(id + ":"),
+  )?.[1];
+  if (other)
+    return other.then(() => (current() ? loadHistory(id, more) : undefined));
+  if (state.session === id) conversations.loading = true;
+  let read!: Promise<void>;
+  read = (async () => {
+    const seen = new Set<string>();
+    let next = cursor,
+      older = more;
+    try {
+      do {
+        if (next) {
+          if (seen.has(next))
+            throw new ApiError(
+              "La pagination de ce fil n’avance plus. Réessaie de le charger.",
+              502,
+              "INVALID_CURSOR",
+            );
+          seen.add(next);
+        }
+        const page = await request<Page>(
+          "/missions?sessionId=" +
+            encodeURIComponent(id) +
+            (next ? "&after=" + encodeURIComponent(next) : ""),
+        );
+        if (!current()) return;
+        const known = state.missions.filter((m) => m.sessionId === id);
+        const ids = new Set(known.map((m) => m.id));
+        const stack = gaps.get(id) ?? [];
+        const oldest = Math.min(
+          ...page.items.map((m) => Date.parse(m.createdAt)),
+        );
+        if (
+          !older &&
+          headLoaded.has(id) &&
+          known.length &&
+          page.items.length &&
+          page.nextAfter &&
+          !page.items.some((m) => ids.has(m.id))
+        ) {
+          stack.push({
+            resume: conversations.historyNext.get(id) ?? null,
+            through: Math.max(...known.map((m) => Date.parse(m.createdAt))),
+          });
+          gaps.set(id, stack);
+          conversations.historyNext.set(id, page.nextAfter);
+        } else if (older) {
+          let remaining = page.nextAfter;
+          if (remaining === null) stack.length = 0;
+          else
+            while (stack.length && oldest <= stack.at(-1)!.through)
+              remaining = stack.pop()!.resume;
+          conversations.historyNext.set(id, remaining);
+        } else if (!headLoaded.has(id))
+          conversations.historyNext.set(id, page.nextAfter);
+        historyErrors.delete(id);
+        merge(page.items);
+        headLoaded.add(id);
+        next = conversations.historyNext.get(id);
+        older = true;
+      } while (
+        gaps.get(id)?.length &&
+        next &&
+        state.session === id &&
+        route().id === "S021" &&
+        !document.hidden &&
+        navigator.onLine
+      );
+    } catch (e) {
+      if (!current()) return;
+      historyErrors.set(id, {
+        message: e instanceof Error ? e.message : "Historique indisponible.",
+        missing: e instanceof ApiError && e.status === 404,
+      });
+      throw e;
+    } finally {
+      if (histories.get(key) === read) histories.delete(key);
+      if (
+        current() &&
+        state.session === id &&
+        ![...histories.keys()].some((k) => k.startsWith(id + ":"))
+      )
+        conversations.loading = false;
+    }
+  })();
+  histories.set(key, read);
+  return read;
+}
+export function confirmBackgroundDraft(session: string, draft: string) {
+  if (
+    state.session !== session &&
+    sessionStorage.getItem("nora-draft:" + session) === draft
+  ) {
+    sessionStorage.removeItem("nora-draft:" + session);
+    draftAttachments.delete(session);
   }
 }
 export function switchDraft(id: string) {
   if (state.session === id) return;
-  if (state.session)
+  if (state.session) {
     sessionStorage.setItem("nora-draft:" + state.session, state.draft);
+    draftAttachments.set(state.session, [...state.attachments]);
+  }
   state.session = id;
   state.draft = sessionStorage.getItem("nora-draft:" + id) ?? "";
-  state.attachments = [];
+  state.attachments = [...(draftAttachments.get(id) ?? [])];
 }
 
 export const historyErrors = new Map<
@@ -225,52 +367,91 @@ export const progress = new Map<
     restored?: { exchanges: number; truncated: boolean };
   }
 >();
+export function hasPendingProgress() {
+  return state.missions
+    .filter((m) => m.sessionId === state.session)
+    .slice(-3)
+    .some((m) => !progress.get(m.id)?.done);
+}
 export async function loadProgress() {
+  if (!state.authenticated || document.hidden) return;
   const missions = state.missions
     .filter((m) => m.sessionId === state.session)
     .slice(-3);
   await Promise.allSettled(
-    missions.map(async (m) => {
-      const value: NonNullable<ReturnType<typeof progress.get>> = progress.get(
-        m.id,
-      ) ?? {
-        after: 0,
-        text: "",
-        tokens: null,
-        done: false,
+    missions.map((m) => {
+      const existing = eventReads.get(m.id);
+      if (existing) return existing;
+      const value = {
+        ...(progress.get(m.id) ?? {
+          after: 0,
+          text: "",
+          tokens: null,
+          done: false,
+        }),
       };
-      if (value.done) return;
-      const page = await request<{
-        items: {
-          sequence: number;
-          kind: string;
-          data: Record<string, unknown>;
-        }[];
-        nextAfter: number | null;
-      }>("/missions/" + m.id + "/events?after=" + value.after);
-      for (const event of page.items) {
-        if (event.kind === "engine.historyRestored")
-          value.restored = {
-            exchanges: Number(event.data.exchanges ?? 0),
-            truncated: event.data.truncated === true,
-          };
-        value.after = Math.max(value.after, event.sequence);
-        if (event.kind === "engine.text" && typeof event.data.text === "string")
-          value.text = event.data.text;
-        if (
-          event.kind === "engine.usage" &&
-          typeof event.data.totalTokens === "number"
-        ) {
-          value.tokens = event.data.totalTokens;
-          if (typeof event.data.inputTokens === "number")
-            value.inputTokens = event.data.inputTokens;
-          if (typeof event.data.contextWindow === "number")
-            value.contextWindow = event.data.contextWindow;
+      if (value.done && !["queued", "running"].includes(m.status))
+        return Promise.resolve();
+      value.done = false;
+      const current = lease();
+      let read!: Promise<void>;
+      read = (async () => {
+        try {
+          const page = await request<{
+            items: {
+              sequence: number;
+              kind: string;
+              data: Record<string, unknown>;
+            }[];
+            nextAfter: number | null;
+          }>("/missions/" + m.id + "/events?after=" + value.after);
+          if (!current()) return;
+          for (const event of [...page.items].sort(
+            (a, b) => a.sequence - b.sequence,
+          )) {
+            if (event.sequence <= value.after) continue;
+            value.after = event.sequence;
+            if (event.kind === "engine.historyRestored")
+              value.restored = {
+                exchanges: Number(event.data.exchanges ?? 0),
+                truncated: event.data.truncated === true,
+              };
+            if (
+              event.kind === "engine.text" &&
+              typeof event.data.text === "string"
+            )
+              value.text = event.data.text;
+            if (
+              event.kind === "engine.usage" &&
+              typeof event.data.totalTokens === "number"
+            ) {
+              value.tokens = event.data.totalTokens;
+              if (typeof event.data.inputTokens === "number")
+                value.inputTokens = event.data.inputTokens;
+              if (typeof event.data.contextWindow === "number")
+                value.contextWindow = event.data.contextWindow;
+            }
+          }
+          const status = state.missions.find((x) => x.id === m.id)?.status;
+          value.done =
+            !!status &&
+            !["queued", "running"].includes(m.status) &&
+            !["queued", "running"].includes(status) &&
+            page.nextAfter === null;
+          progress.set(m.id, value);
+          progressErrors.delete(m.id);
+        } catch (e) {
+          if (current())
+            progressErrors.set(
+              m.id,
+              e instanceof Error ? e.message : "Événements indisponibles.",
+            );
+        } finally {
+          if (eventReads.get(m.id) === read) eventReads.delete(m.id);
         }
-      }
-      value.done =
-        !["queued", "running"].includes(m.status) && page.nextAfter === null;
-      progress.set(m.id, value);
+      })();
+      eventReads.set(m.id, read);
+      return read;
     }),
   );
 }

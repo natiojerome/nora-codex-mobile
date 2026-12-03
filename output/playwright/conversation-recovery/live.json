@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "deployed": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "errors": [],
+  "checks": {
+    "assetsMatchBuild": 69,
+    "pagingAndRecovery320": true,
+    "pagingAndRecovery390": true,
+    "pagingAndRecovery768": true,
+    "pagingAndRecovery1440": true
+  },
+  "syntheticConversation": true,
+  "qaRevoked": true
+}

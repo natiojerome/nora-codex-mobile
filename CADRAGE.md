@@ -669,3 +669,12 @@ autour du fieldset, en-tête/recherche fixes. Clic sur le choix courant sans
 écriture supplémentaire. Régression réelle molette, gestes tactiles CDP et
 clavier jusqu’aux dernières options, y compris petite hauteur. Voir
 docs/specs/SELECTS-DEFILEMENT.md et output/playwright/select-scroll.
+
+
+3 décembre — Reprise des conversations consolidée : cache historique/pagination
+conservés, gaps réseau rattrapés, flux d’événements sérialisés/dédupliqués et
+réponses anciennes isolées du profil. Brouillon, pièces jointes de l’onglet, modèle
+et lecture par fil préservés. Module de reprise online/visible sans écriture ;
+retour réseau ne relance aucun message. Voir
+docs/specs/REPRISE-LECTURES-CONVERSATIONS.md. Notifications OS restent une
+qualification physique distincte ; voix continue/interruptions différées.

@@ -1614,3 +1614,35 @@ appel LLM. Statique déployé atomiquement sans redémarrage, release précéden
 conservée. HTTPS authentifié :68 assets conformes au build, défilement et choix de
 la80e option synthétique dans les quatre formats,0 écriture métier,0 erreur JS,
 QA révoquée. Reproduction opérateur : scripts/qualify-ui-readonly.py --select-scroll.
+
+
+## Reprise des conversations — 3 décembre 2026
+
+Historique chargé conservé après actualisation (régression avant :6 bulles puis2),
+versions/dates protégées, lecteurs sérialisés par fil et par mission. Les trous
+entre pages après coupure sont rattrapés jusqu'à rejoindre les messages connus,
+sans remettre le curseur historique en arrière. Événements dédupliqués par séquence,
+fin de flux confirmée après état terminal, caches invalidés après expiration/ABA.
+Un ancien détail ne rétablit pas un ancien modèle. Reprise online/visible en module
+séparé, aucune écriture/rejeu de message. Brouillons/pièces jointes préparées et
+position de lecture par fil conservés dans l'onglet ; bas suivi seulement si lu.
+
+Échec courant visible même si le global réussit, messages connus conservés et
+profil déjà configuré gardé lors d'une indisponibilité. Dictée annulée avant la
+bascule de fil ; pas de nouveau mode vocal. Specs/auto-revue :
+docs/specs/REPRISE-LECTURES-CONVERSATIONS.md et
+docs/reviews/REPRISE-LECTURES-CONVERSATIONS.md.
+
+Types/558 frontières, format/build,96 backend (1 opt-in ignoré),28 suites UI dont14
+scénarios de reprise passés.95 messages pour le gap multipage,40 pour navigation/
+lecture/brouillon/pièces jointes, anciennes réponses et401 ABA retenues, séquences
+dupliquées, échec fetch/reprise, masquage et fin pendant lecture. Captures synthétiques
+320/390/768/1440 et rapports dans output/playwright/conversation-recovery.
+
+Déploiement statique atomique, release précédente conservée, aucun service natif
+redémarré. HTTPS authentifié :69 assets conformes au build, fil synthétique intercepté
+avec pagination/poll/échec/reprise/brouillon dans quatre formats,0 écriture métier/
+LLM et0 erreur JS ; QA révoquée. Vérificateur opérateur :
+scripts/qualify-ui-readonly.py --conversation-recovery. Le client API web change ses
+gardes locales, pas le contrat HTTP/SQL ; pas de qualification PostgreSQL requise.
+Pas de démarrage entièrement hors ligne ni de réception OS physique revendiqués.

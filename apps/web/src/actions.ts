@@ -14,6 +14,7 @@ import {
   renameConversation,
   details,
   rememberConversation,
+  confirmBackgroundDraft,
   readSession,
 } from "./conversations.js";
 import { resetData } from "./remote-data.js";
@@ -76,59 +77,53 @@ export function closePanel() {
   closeOverlay();
 }
 let metadataAt = 0;
-export async function refresh() {
+let refreshing:
+  { account: typeof state.account; promise: Promise<void> } | undefined;
+export function refresh(): Promise<void> {
+  if (!state.authenticated) return Promise.resolve();
+  if (refreshing?.account === state.account) return refreshing.promise;
+  const account = state.account;
+  const promise = refreshState().finally(() => {
+    if (refreshing?.promise === promise) refreshing = undefined;
+  });
+  refreshing = { account, promise };
+  return promise;
+}
+async function refreshState() {
   if (!state.authenticated) return;
+  const owner = state.account?.account?.id;
   const metadata = !state.capabilities || Date.now() - metadataAt > 60000;
   if (metadata) {
     await loadEngine();
     metadataAt = Date.now();
   }
+  if (!state.authenticated || owner !== state.account?.account?.id) return;
   const result = await Promise.allSettled([
     request<Page>("/missions"),
     metadata
       ? request<Capabilities>("/capabilities")
       : Promise.resolve(state.capabilities!),
     state.session && !isNewSession(state.session)
-      ? request<Page>("/missions?sessionId=" + state.session)
-      : Promise.resolve(null),
+      ? loadHistory(state.session)
+      : Promise.resolve(),
   ]);
+  if (!state.authenticated || owner !== state.account?.account?.id) return;
   const missions = result[0],
     caps = result[1];
   if (missions.status === "fulfilled") {
-    const current = result[2];
-    const gone =
-      current.status === "rejected" &&
-      current.reason instanceof ApiError &&
-      current.reason.status === 404;
-    const map = new Map(
-      (missions.value.nextAfter ? state.missions : [])
-        .filter((m) => !gone || m.sessionId !== state.session)
-        .map((m) => [m.id, m]),
-    );
-    for (const m of missions.value.items) map.set(m.id, m);
-    if (result[2].status === "fulfilled" && result[2].value)
-      for (const m of result[2].value.items) map.set(m.id, m);
-    state.missions = [...map.values()].sort(
-      (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
-    );
+    merge(missions.value.items);
     state.nextAfter = missions.value.nextAfter;
     state.error = "";
   } else {
-    if (missions.reason instanceof ApiError && missions.reason.status === 401) {
-      state.authenticated = false;
-      state.missions = [];
-      state.events = [];
-      state.capabilities = null;
-    }
-    state.error = String(
+    state.error =
       missions.reason instanceof Error
         ? missions.reason.message
-        : missions.reason,
-    );
+        : String(missions.reason);
     throw missions.reason;
   }
   if (caps.status === "fulfilled") state.capabilities = caps.value;
 }
+
 export async function journal() {
   const id = route().mission ?? state.selectedMission;
   if (!id || !state.authenticated) return;
@@ -271,6 +266,10 @@ export async function send(render: () => void, verifiedRetry = false) {
   const pending = previous;
   const origin =
     pending.localSession ?? pending.payload.sessionId ?? state.session;
+  const viewAtSend = location.pathname + location.search;
+  const dialogAtSend =
+    document.querySelector<HTMLDialogElement>("dialog[open]");
+  const dialogHeadAtSend = dialogAtSend?.firstElementChild;
   state.pending = true;
   render();
   try {
@@ -293,6 +292,7 @@ export async function send(render: () => void, verifiedRetry = false) {
       state.selectedMission = mission.id;
     }
     merge([mission]);
+    if (origin && !stillHere) confirmBackgroundDraft(origin, pending.draft);
     if (stillHere && state.draft === pending.draft) {
       state.draft = "";
       sessionStorage.removeItem("nora-draft");
@@ -301,10 +301,20 @@ export async function send(render: () => void, verifiedRetry = false) {
     }
     sessionStorage.removeItem("nora-pending-send");
     void loadSessions().catch(() => {});
-    closePanel();
-    if (stillHere)
+    const currentDialog =
+      document.querySelector<HTMLDialogElement>("dialog[open]");
+    const sameDialog =
+      !currentDialog ||
+      (currentDialog === dialogAtSend &&
+        currentDialog.firstElementChild === dialogHeadAtSend);
+    if (
+      stillHere &&
+      viewAtSend === location.pathname + location.search &&
+      sameDialog
+    ) {
+      closePanel();
       go("S021", { session: mission.sessionId, mission: mission.id });
-    else notify("Envoi confirmé dans sa conversation d’origine.");
+    } else notify("Envoi confirmé dans sa conversation d’origine.");
   } catch (e) {
     if (e instanceof ApiError && [400, 413, 415, 422].includes(e.status))
       sessionStorage.removeItem("nora-pending-send");

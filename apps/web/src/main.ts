@@ -1,3 +1,7 @@
+import {
+  initConversationRecovery,
+  resetConversationRecovery,
+} from "./conversation-recovery.js";
 import { initSelectSheets } from "./select-sheet.js";
 import {
   prepareNotifications,
@@ -204,7 +208,7 @@ import {
   journal,
   pendingSession,
 } from "./actions.js";
-import { request, ApiError } from "./api.js";
+import { request, ApiError, bindRequestProfile } from "./api.js";
 import { preferences } from "./store.js";
 import { notify, esc } from "./ui.js";
 import { applyHtml as patchHtml } from "./dom.js";
@@ -218,6 +222,9 @@ import { toggleVoice, readMessage, stopVoice } from "./voice.js";
 import {
   conversations,
   historyErrors,
+  progressErrors,
+  hasPendingProgress,
+  resetConversationReads,
   details,
   switchDraft,
   loadHistory,
@@ -232,12 +239,34 @@ import {
 } from "./conversations.js";
 const root = document.querySelector<HTMLDivElement>("#app")!;
 let renderedRoute = "";
+const readingPositions = new Map<string, number>();
+const viewKey = () => {
+  const r = route();
+  return [state.account?.account?.id, r.id, r.session, r.project].join(":");
+};
 function applyHtml(markup: string) {
   const r = route();
-  const key = [r.id, r.session, r.project].join(":");
+  const key = viewKey();
   const changed = key !== renderedRoute;
+  if (changed && renderedRoute.split(":")[1] === "S021")
+    readingPositions.set(
+      renderedRoute,
+      root.querySelector(".content")?.scrollTop ?? 0,
+    );
+  if (
+    changed &&
+    document.activeElement instanceof HTMLElement &&
+    root.contains(document.activeElement)
+  )
+    document.activeElement.blur();
   patchHtml(root, markup);
-  if (changed) root.querySelector(".content")?.scrollTo(0, 0);
+  if (changed) {
+    const content = root.querySelector(".content");
+    content?.scrollTo(
+      0,
+      r.id === "S021" ? (readingPositions.get(key) ?? content.scrollHeight) : 0,
+    );
+  }
   renderedRoute = key;
 }
 
@@ -295,14 +324,36 @@ function renderPage() {
   document.title = meta.title + " · Nora";
   const oldContent = root.querySelector<HTMLElement>(".content");
   const oldScroll = oldContent?.scrollTop ?? 0;
-  const same =
-    oldContent?.closest<HTMLElement>("[data-screen]")?.dataset.screen === r.id;
+  const same = renderedRoute === viewKey();
+  const pinned =
+    !!oldContent &&
+    oldContent.scrollHeight - oldContent.clientHeight - oldScroll < 32;
+  const firstBubble = oldContent?.querySelector(".bubble");
+  const anchor = [
+    ...(oldContent?.querySelectorAll<HTMLElement>(".bubble") ?? []),
+  ].find(
+    (el) =>
+      el.getBoundingClientRect().bottom >
+      oldContent!.getBoundingClientRect().top,
+  );
+  const anchorTop = anchor?.getBoundingClientRect().top;
   const markup = actual(meta);
   if (!markup) throw Error("Product route has no renderer: " + meta.id);
   applyHtml(markup);
   if (same) {
     const content = root.querySelector(".content");
-    if (content) content.scrollTop = oldScroll;
+    if (content) {
+      const prepended =
+        firstBubble && firstBubble !== content.querySelector(".bubble");
+      if (r.id === "S021" && pinned && !prepended)
+        content.scrollTop = content.scrollHeight;
+      else
+        content.scrollTop =
+          (anchor?.isConnected ? content.scrollTop : oldScroll) +
+          (anchor?.isConnected && anchorTop !== undefined
+            ? anchor.getBoundingClientRect().top - anchorTop
+            : 0);
+    }
   }
 }
 export function render() {
@@ -751,6 +802,17 @@ async function navigate() {
   if (legacyMenu) history.replaceState(history.state, "", href("S003"));
   normalizeLocation();
   const r = route();
+  if (
+    !["S021", "S122"].includes(r.id) ||
+    r.id === "S122" ||
+    r.session !== state.session
+  )
+    stopVoice();
+  if (state.authenticated && r.id === "S021" && r.session) {
+    switchDraft(r.session);
+    conversations.loading = true;
+    render();
+  }
   if (state.authenticated && (promptRouteIds.has(r.id) || r.id === "S079")) {
     await refreshStore();
     if (!current()) return;
@@ -765,12 +827,6 @@ async function navigate() {
   if (!inPrompts) promptBackdropScroll = undefined;
   closeSharedPublication();
   closeExecution();
-  if (
-    !["S021", "S122"].includes(r.id) ||
-    r.id === "S122" ||
-    r.session !== state.session
-  )
-    stopVoice();
   if (
     state.authenticated &&
     !r.design &&
@@ -847,6 +903,7 @@ async function navigate() {
       if (!current()) return;
     } catch (e) {
       if (!current()) return;
+      conversations.loading = false;
       historyErrors.set(id, {
         missing: e instanceof ApiError && e.status === 404,
         message: (e as Error).message,
@@ -904,12 +961,8 @@ async function navigate() {
       void refreshTelemetry(render);
       if (state.session === session) {
         render();
-        root
-          .querySelector(".content")
-          ?.scrollTo(
-            0,
-            restoredScroll ?? root.querySelector(".content")!.scrollHeight,
-          );
+        if (restoredScroll !== undefined)
+          root.querySelector(".content")?.scrollTo(0, restoredScroll);
       }
     } catch (e) {
       if (!current()) return;
@@ -1102,33 +1155,40 @@ window.addEventListener("hashchange", () => {
   if (location.hash.startsWith("#access=")) void start();
   else void navigate();
 });
-window.addEventListener("online", () => {
-  if (state.authenticated) void refresh().then(render).catch(error);
-});
-window.addEventListener("offline", () =>
-  notify("Hors ligne. Le brouillon est conservé."),
-);
+initConversationRecovery(render);
 let polling = false,
   ticks = 0;
 setInterval(() => {
-  if (polling || state.pending || !state.authenticated || document.hidden)
+  if (
+    polling ||
+    state.pending ||
+    !state.authenticated ||
+    document.hidden ||
+    !navigator.onLine
+  )
     return;
   ticks++;
   if (
     !state.missions.some((m) => ["queued", "running"].includes(m.status)) &&
+    !hasPendingProgress() &&
     ticks % 15 !== 0
   )
     return;
   polling = true;
-  const previous =
-    JSON.stringify(state.missions) + JSON.stringify([...progress]);
+  const snapshot = () =>
+    JSON.stringify([
+      state.missions,
+      [...progress],
+      [...historyErrors],
+      [...progressErrors],
+    ]);
+  const previous = snapshot();
   void refresh()
     .then(async () => {
       if (["S021", "S122"].includes(route().id)) await loadProgress();
       void refreshTelemetry(render);
       if (
-        JSON.stringify(state.missions) + JSON.stringify([...progress]) !==
-          previous &&
+        snapshot() !== previous &&
         !document.querySelector("dialog[open]") &&
         ["S003", "S021", "S022", "S037", "S039", "S041", "S097"].includes(
           route().id,
@@ -1137,7 +1197,7 @@ setInterval(() => {
         render();
     })
     .catch(() => {
-      if (!state.authenticated) render();
+      render();
     })
     .finally(() => {
       polling = false;
@@ -1160,7 +1220,12 @@ document.addEventListener("nora-network", (event) => {
     ?.setAttribute("aria-hidden", String(network === 0));
 });
 document.addEventListener("nora-auth-expired", () => {
+  navigationGeneration++;
   state.authenticated = false;
+  bindRequestProfile(undefined);
+  resetConversationReads();
+  resetConversationRecovery();
+  readingPositions.clear();
   state.missions = [];
   state.events = [];
   state.capabilities = null;
