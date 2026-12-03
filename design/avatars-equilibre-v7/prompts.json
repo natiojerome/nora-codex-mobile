@@ -1,0 +1,21 @@
+{
+  "mode": "builtin image_gen edit",
+  "transparent_background": false,
+  "nora": {
+    "prompt": "Edit the six-option Nora sheet in IMAGE1. IMAGE1 is the edit target; IMAGE2 is the EXACT identity reference for Nora PRISME FEMININE, not a generic style sample. Keep the approved 3 columns by2 rows grid, warm ivory background, equal framing, no labels/text. Keep all THREE BOTTOM ROW ROBOTS unchanged (ivory humanoid, hovering drone, dark visor humanoid) and keep the TOP RIGHT HUMAN MAN unchanged. Make the top row left-to-right: 1 PRISME FEMININE from IMAGE2, 2 the warm dark-bob silver-lock brown-skinned woman currently at IMAGE1 top left, 3 the same human man already top right. Thus replace the silver-curled woman with the existing dark-bob woman and put Prisme in the first position. Exactly SIX choices, not seven, not an inset. Prisme must faithfully retain the specific face, fair warm skin, jade eyes, white side-swept short asymmetrical bob, delicate mint/metal temple cybernetic insets and ivory/teal tailored collar of IMAGE2. Preserve her adult elegant expression; do not turn her into a ghost, robotic mask or generic blonde. Any thin arc is tangible futuristic hardware, not an ethereal halo. Fit her into the same adult painted editorial cartoon presentation as the other options while retaining recognizable original identity. Whole bust fully inside top-left cell. The other five alternatives preserve their original identities, poses, palette and warm composed presence. No ethereal entities or supernatural beings anywhere. Do not redesign any robots, do not add goofy expressions, no photorealism. Soft painted texture and composed adult sci-fi art.",
+    "references": [
+      "design/avatars-humains-bots-v6/nora-6.png",
+      "apps/web/assets/portraits/nora-prisme-f.png"
+    ]
+  },
+  "team": {
+    "references": [
+      "design/avatars-humains-bots-v6/equipe-12.png",
+      "apps/web/assets/portraits/equipe-source.png"
+    ]
+  },
+  "teamRefinement": {
+    "prompt": "Edit this team sheet ONLY the robot at BOTTOM LEFT and robot at BOTTOM ROW THIRD POSITION. Keep the other TEN portraits and all layout/background/style identical. Those two robots have accidentally acquired aggressive pointed helmets, alien beaks and swept-back horns. Remove these completely. Replace them with balanced mature robots belonging with the other four calm human-proportioned robots in this sheet. NO pointy crest, horn, beak, antenna, animal snout, swept-back crown, hood, spikes, fantasy helmet, fin or giant elliptical alien head. Soft chamfered engineering shapes and normal adult-sized heads.\nBOTTOM LEFT ALMA: upright softly chamfered rectangular ivory ceramic head about the same height and width as robot Jules next to her, broad FLAT top with rounded corners, no crest or projection at all. Narrow inset lavender horizontal faceplate containing two softly LEVEL amber optical apertures. No nose, no mouth, no human facial flesh. Small clean copper temple joints and lavender/ivory tailored mechanical shoulder shell. Calm, elegant, normal coherent head-neck-shoulder structure, precise manufacturing details but simple silhouette.\nBOTTOM THIRD ZOE: compact rounded hexagonal ivory ceramic head, normal ADULT HEAD width/height ratio, upright not elongated sideways, no snout or swept-back projections. A vertical jade center panel with two softly level teal optical apertures, small brass temple insets. Distinct from Alma by hexagonal geometry and jade panel, but equally composed. Short structurally coherent dark mechanical neck and sage/ivory shoulder shell. No tiny dot-eyes or toy smile.\nKeep strict six HUMAN and six ROBOT total, all six humans including the East Asian woman with black bob remain untouched. Mature illustrated sci-fi professionals; no threatening faces, no goofy mascots. No text.",
+    "reference": "design/avatars-equilibre-v7/equipe-brouillon.png"
+  }
+}
