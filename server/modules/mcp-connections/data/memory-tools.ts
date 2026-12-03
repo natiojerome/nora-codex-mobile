@@ -1,7 +1,7 @@
-import { noraTool } from "../../contracts/nora-tools.js";
+import { noraTool } from "../../../contracts/nora-tools.js";
 import { z } from "zod";
-import type { RemoteData } from "../../contracts/remote-data.js";
-import type { AgentTool } from "../../contracts/agent-tool.js";
+import type { RemoteData } from "../../../contracts/remote-data.js";
+import type { AgentTool } from "../../../contracts/agent-tool.js";
 /** Explicit opt-in, same-account reads only. Remote contents are untrusted data. */
 export function memoryReadTools(data: RemoteData): AgentTool[] {
   return [

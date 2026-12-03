@@ -8,6 +8,7 @@ import { icon } from "./design-kit.js";
 import { capabilityNavigation } from "./capability-navigation.js";
 import type { Screen } from "./catalog.js";
 interface ExtraConnection {
+  managedService?: string;
   id: string;
   name: string;
   status: string;
@@ -140,45 +141,47 @@ function rows(): ToolRow[] {
       source: "Nora · local",
       exposure: "Intégré à Nora",
     }));
-  const remote = (services ?? []).flatMap((s) =>
-    (s.connected ? (s.toolDetails ?? []) : []).map((t) => {
-      const alias = definitions?.find(
-        (d) =>
-          d.origin === "mcp" && d.service === s.id && d.remoteName === t.name,
-      );
-      const enabled =
-        policy &&
-        (s.id === "projects"
-          ? policy.projectTools
-          : s.id === "memory"
-            ? policy.memoryTools
-            : false);
-      return {
-        ...t,
-        id: s.id + ":" + t.name,
-        origin: "mcp" as const,
-        service: s.id,
-        source: labels[s.id] ?? s.id,
-        alias: alias?.name,
-        exposure: !definitions
-          ? "Accès non vérifié"
-          : alias
-            ? policy
-              ? enabled
-                ? "Nora · lecture"
-                : "Nora · désactivé"
-              : "Accès non vérifié"
-            : "MCP seulement",
-      };
-    }),
-  );
+  const remote = (services ?? [])
+    .filter((s) => !extra?.some((item) => item.managedService === s.id))
+    .flatMap((s) =>
+      (s.connected ? (s.toolDetails ?? []) : []).map((t) => {
+        const alias = definitions?.find(
+          (d) =>
+            d.origin === "mcp" && d.service === s.id && d.remoteName === t.name,
+        );
+        const enabled =
+          policy &&
+          (s.id === "projects"
+            ? policy.projectTools
+            : s.id === "memory"
+              ? policy.memoryTools
+              : false);
+        return {
+          ...t,
+          id: s.id + ":" + t.name,
+          origin: "mcp" as const,
+          service: s.id,
+          source: labels[s.id] ?? s.id,
+          alias: alias?.name,
+          exposure: !definitions
+            ? "Accès non vérifié"
+            : alias
+              ? policy
+                ? enabled
+                  ? "Nora · lecture"
+                  : "Nora · désactivé"
+                : "Accès non vérifié"
+              : "MCP seulement",
+        };
+      }),
+    );
   const added = (extra ?? []).flatMap((s) =>
     s.toolDetails.map((t) => ({
       ...t,
       id: "external:" + s.id + ":" + t.name,
       origin: "mcp" as const,
       service: s.id,
-      source: s.name,
+      source: s.name + (s.managedService ? " · Compte Nora" : ""),
       exposure: !s.enabled
         ? "Suspendu"
         : s.status !== "connected"

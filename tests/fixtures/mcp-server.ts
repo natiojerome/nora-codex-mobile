@@ -4,9 +4,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { createHash } from "node:crypto";
+import type { ManagedSources } from "../../server/modules/mcp-connections/managed.js";
 import { RemoteMcpConnections } from "../../server/modules/mcp-connections/service.js";
 export async function mcpFixture() {
   const folder = await mkdtemp(path.join(os.tmpdir(), "nora-mcp-add-"));
+  let onInitialize: (() => Promise<void>) | undefined;
   let writes = 0,
     reads = 0,
     drop = false,
@@ -103,6 +105,61 @@ export async function mcpFixture() {
     }
     const result = (value: unknown) =>
       send({ jsonrpc: "2.0", id: m.id, result: value });
+    if (m.method === "initialize" && onInitialize) await onInitialize();
+    const integrated = [
+      "projects",
+      "conversations",
+      "memory",
+      "vault",
+    ].includes(u.pathname.slice(1))
+      ? u.pathname.slice(1)
+      : null;
+    if (integrated && m.method === "tools/list") {
+      const names =
+        integrated === "projects"
+          ? ["projects_search", "projects_overview", "projects_create"]
+          : integrated === "memory"
+            ? ["memory_search", "memory_get", "memory_create"]
+            : integrated === "conversations"
+              ? [
+                  "conversations_list",
+                  "conversations_get",
+                  "conversations_append",
+                ]
+              : ["vault_list", "vault_get", "vault_create"];
+      return result({
+        tools: names.map((name, index) => ({
+          name,
+          description: name + (changed ? " changed" : ""),
+          inputSchema: {
+            type: "object",
+            properties: { text: { type: "string" } },
+          },
+          annotations: { readOnlyHint: index < 2 },
+        })),
+      });
+    }
+    if (integrated && m.method === "tools/call") {
+      const write = /_create$|_append$/.test(m.params?.name ?? "");
+      if (write) {
+        writes++;
+        if (drop) {
+          req.socket.destroy();
+          return;
+        }
+      } else reads++;
+      return result({
+        content: [{ type: "text", text: "fixture" }],
+        structuredContent: m.params?.arguments?.conflict
+          ? { error: { code: "CONFLICT" } }
+          : {
+              ok: true,
+              method: m.params?.name,
+              reflectedCredential: req.headers.authorization,
+            },
+        ...(m.params?.arguments?.conflict ? { isError: true } : {}),
+      });
+    }
     if (m.method === "initialize")
       return result({
         protocolVersion: "2025-11-25",
@@ -197,6 +254,17 @@ export async function mcpFixture() {
   return {
     folder,
     manager,
+    managed: (sources: ManagedSources, name = "managed") =>
+      new RemoteMcpConnections(
+        path.join(folder, name),
+        "https://nora.test",
+        transport,
+        async () => {},
+        sources,
+      ),
+    set onInitialize(value: (() => Promise<void>) | undefined) {
+      onInitialize = value;
+    },
     set holdReads(value: boolean) {
       holdReads = value;
     },

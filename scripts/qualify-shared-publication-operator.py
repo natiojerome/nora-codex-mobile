@@ -11,7 +11,7 @@ if os.geteuid() != 0:
 workspace = Path(__file__).resolve().parents[1]
 source = '''
 import { DeviceAccount } from "/opt/nora/web-current/dist/server/modules/accounts/device-account.js";
-import { McpData } from "/opt/nora/web-current/dist/server/modules/remote-data/client.js";
+import { McpData } from "/opt/nora/web-current/dist/server/modules/mcp-connections/data/client.js";
 const account=new DeviceAccount("/var/lib/nora/web/account");await account.init();
 const credential=account.credential("conversations");
 const report={at:new Date().toISOString(),authorizationConfigured:!!credential,authenticatedReadQualified:false,writeTestPerformed:false,modelCalls:0,existingDataModified:false,status:credential?"checking":"authorization_required"};

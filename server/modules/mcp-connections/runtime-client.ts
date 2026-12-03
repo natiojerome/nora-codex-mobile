@@ -1,3 +1,5 @@
+import { writes } from "./data/methods.js";
+import { DataFailure, type RemoteData } from "../../contracts/remote-data.js";
 import type { AgentTool } from "../../contracts/agent-tool.js";
 import { ToolOutcomeUnknown } from "../../contracts/agent-tool.js";
 import { DomainError } from "../../contracts/mission.js";
@@ -35,12 +37,47 @@ export class McpRuntimeClient {
       },
     );
     const text = await response.text();
-    if (text.length > 1100000) throw Error("MCP broker reply too large");
+    if (
+      Buffer.byteLength(text) >
+      (path.startsWith("data/") ? 4 * 1024 * 1024 : 1100000)
+    )
+      throw Error("MCP broker reply too large");
     const value = JSON.parse(text) as T & { error?: { code?: string } };
     if (!response.ok) throw Error(value.error?.code ?? "MCP_UNAVAILABLE");
     return value;
   }
-  async tools(owner: string, context: McpContext): Promise<AgentTool[]> {
+  data(owner: string): RemoteData {
+    const execute = async <T>(
+      path: string,
+      body: unknown,
+      mutating = false,
+    ): Promise<T> => {
+      try {
+        return await this.request<T>(owner, "data/" + path, body);
+      } catch (e) {
+        const code = e instanceof Error ? e.message : "";
+        if (
+          /^DATA_(CONNECTION_REQUIRED|AUTH_REQUIRED|UNAVAILABLE|CONFLICT|GONE|LEASE_EXPIRED|ARCHIVED|NOT_FOUND|INVALID|OUTCOME_UNKNOWN)$/.test(
+            code,
+          )
+        )
+          throw new DataFailure(code as DataFailure["code"]);
+        throw new DataFailure(
+          mutating ? "DATA_OUTCOME_UNKNOWN" : "DATA_UNAVAILABLE",
+        );
+      }
+    };
+    return {
+      status: () => execute("status", {}),
+      call: (method, args) =>
+        execute("call", { method, arguments: args }, writes.has(method)),
+    };
+  }
+  async tools(
+    owner: string,
+    context: McpContext,
+    historicalOnly = false,
+  ): Promise<AgentTool[]> {
     let tools: McpRuntimeTool[];
     try {
       tools = (
@@ -54,54 +91,67 @@ export class McpRuntimeClient {
         "Les connexions MCP sont indisponibles. Vérifie leurs accès avant de relancer.",
       );
     }
-    return tools.map((tool) => ({
-      name: tool.name,
-      displayName: tool.remoteName,
-      connectionId: tool.connectionId,
-      readOnly: tool.access === "read",
-      description: tool.description,
-      inputSchema: tool.inputSchema,
-      call: async (args, execution) => {
-        if (!execution) throw Error("Execution context required");
-        try {
-          return await this.request<Record<string, unknown>>(
-            owner,
-            "call",
-            {
-              connectionId: tool.connectionId,
-              remoteName: tool.remoteName,
-              digest: tool.digest,
-              version: tool.version,
-              context,
-              arguments: args,
-              callId: execution.callId,
-            },
-            execution.signal,
-          );
-        } catch (e) {
-          if (
-            tool.access === "write" &&
-            (!(e instanceof Error) ||
-              ![
-                "MCP_DENIED",
-                "MCP_CONFLICT",
-                "MCP_NOT_FOUND",
-                "MCP_INVALID",
-                "MCP_AUTH_REQUIRED",
-                "MCP_LIMIT",
-                "MCP_UNAVAILABLE",
-              ].includes(e.message))
-          )
-            throw new ToolOutcomeUnknown();
-          return {
-            isError: true,
-            retryable: false,
-            code: "MCP_UNAVAILABLE",
-            message:
-              "Outil MCP indisponible ou accès modifié. Ne pas répéter automatiquement cet appel.",
-          };
-        }
-      },
-    }));
+    return tools
+      .filter(
+        (tool) =>
+          !historicalOnly ||
+          (tool.managedService &&
+            tool.access === "read" &&
+            [
+              "projects_search",
+              "projects_overview",
+              "memory_search",
+              "memory_get",
+            ].includes(tool.remoteName)),
+      )
+      .map((tool) => ({
+        name: tool.name,
+        displayName: tool.remoteName,
+        connectionId: tool.connectionId,
+        readOnly: tool.access === "read",
+        description: tool.description,
+        inputSchema: tool.inputSchema,
+        call: async (args, execution) => {
+          if (!execution) throw Error("Execution context required");
+          try {
+            return await this.request<Record<string, unknown>>(
+              owner,
+              "call",
+              {
+                connectionId: tool.connectionId,
+                remoteName: tool.remoteName,
+                digest: tool.digest,
+                version: tool.version,
+                context,
+                arguments: args,
+                callId: execution.callId,
+              },
+              execution.signal,
+            );
+          } catch (e) {
+            if (
+              tool.access === "write" &&
+              (!(e instanceof Error) ||
+                ![
+                  "MCP_DENIED",
+                  "MCP_CONFLICT",
+                  "MCP_NOT_FOUND",
+                  "MCP_INVALID",
+                  "MCP_AUTH_REQUIRED",
+                  "MCP_LIMIT",
+                  "MCP_UNAVAILABLE",
+                ].includes(e.message))
+            )
+              throw new ToolOutcomeUnknown();
+            return {
+              isError: true,
+              retryable: false,
+              code: "MCP_UNAVAILABLE",
+              message:
+                "Outil MCP indisponible ou accès modifié. Ne pas répéter automatiquement cet appel.",
+            };
+          }
+        },
+      }));
   }
 }

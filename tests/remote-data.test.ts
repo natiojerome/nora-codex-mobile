@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import http from "node:http";
 import { randomUUID } from "node:crypto";
-import { McpData } from "../server/modules/remote-data/client.js";
+import { McpData } from "../server/modules/mcp-connections/data/client.js";
 import { DataFailure } from "../server/contracts/remote-data.js";
 import { DeviceAccount } from "../server/modules/accounts/device-account.js";
 import { BrowserAuth } from "../server/interfaces/http/browser-auth.js";
@@ -110,10 +110,12 @@ test("MCP data: real SDK HTTP, account isolation, opaque pagination, safe errors
   const a = new McpData(
     (name) => ({ url: origin + "/" + name, token: tokenA }),
     origin,
+    fetch,
   );
   const b = new McpData(
     (name) => ({ url: origin + "/" + name, token: tokenB }),
     origin,
+    fetch,
   );
   try {
     const [left, right] = await Promise.all([

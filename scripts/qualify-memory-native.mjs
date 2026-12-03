@@ -4,7 +4,7 @@ import path from "node:path";
 import os from "node:os";
 import assert from "node:assert/strict";
 import { CodexRpc } from "../dist/server/modules/engines/codex/rpc.js";
-import { memoryReadTools } from "../dist/server/modules/remote-data/memory-tools.js";
+import { memoryReadTools } from "../dist/server/modules/mcp-connections/data/memory-tools.js";
 const folder = await mkdtemp(path.join(os.tmpdir(), "nora-memory-native-")),
   home = path.join(folder, "home"),
   cwd = path.join(folder, "workspace");

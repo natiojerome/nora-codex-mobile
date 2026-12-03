@@ -54,7 +54,7 @@ pas annoncée. Un compte valide différent ne peut jamais remplacer le propriét
 ## Modules et routes
 
 - server/contracts/remote-data.ts : port des données et erreurs publiques.
-- server/modules/remote-data/client.ts : client MCP, découverte, appels bornés,
+- server/modules/mcp-connections/data/client.ts : client MCP, découverte, appels bornés,
   URL fixes, refus des redirections, délais et erreurs sans credential.
 - server/interfaces/http/remote-data.ts : intentions HTTP strictes et versions.
 - server/modules/accounts : lecture privée des accès et consentement Conversations.

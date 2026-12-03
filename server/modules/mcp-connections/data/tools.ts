@@ -1,7 +1,7 @@
-import { noraTool } from "../../contracts/nora-tools.js";
+import { noraTool } from "../../../contracts/nora-tools.js";
 import { z } from "zod";
-import type { RemoteData } from "../../contracts/remote-data.js";
-import type { AgentTool } from "../../contracts/agent-tool.js";
+import type { RemoteData } from "../../../contracts/remote-data.js";
+import type { AgentTool } from "../../../contracts/agent-tool.js";
 export function projectReadTools(data: RemoteData): AgentTool[] {
   return [
     {

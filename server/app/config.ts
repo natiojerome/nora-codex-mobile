@@ -12,6 +12,7 @@ const envSchema = z.object({
   NORA_API_HOST: z.string().default("127.0.0.1"),
   NORA_API_PORT: positive(8787),
   NORA_API_TOKEN_FILE: z.string().default("./state/secrets/api-token"),
+  NORA_WEB_TOKEN_FILE: z.string().default("/etc/nora/web-api-token"),
   NORA_WORKSPACES_ROOT: z.string().default("./workspaces"),
   NORA_CODEX_HOME: z.string().default("./state/codex"),
   NORA_CODEX_BIN: z.string().default("codex"),

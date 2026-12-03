@@ -62,7 +62,7 @@ try {
   const toolsResponse = await context.request.get(origin + "/ui/tools");
   expect(toolsResponse.status()).toBe(200);
   const toolCatalogue = await toolsResponse.json();
-  expect(toolCatalogue.items).toHaveLength(16);
+  expect(toolCatalogue.items).toHaveLength(12);
   const mcpResponse = await context.request.get(origin + "/ui/data/status");
   expect(mcpResponse.status()).toBe(200);
   const mcp = await mcpResponse.json();

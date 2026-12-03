@@ -1,7 +1,7 @@
 import { lstat, readFile, open, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import type { McpPolicy } from "../../contracts/mcp-policy.js";
+import type { McpPolicy } from "../../../contracts/mcp-policy.js";
 export class LocalMcpPolicy implements McpPolicy {
   private saving: Promise<unknown> = Promise.resolve();
   constructor(private readonly file: string) {}

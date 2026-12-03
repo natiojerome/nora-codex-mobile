@@ -64,3 +64,28 @@ export class DataFailure extends Error {
     super(code);
   }
 }
+
+export const dataMethods = new Set<DataMethod>([
+  "conversations_update",
+  "conversations_create",
+  "conversations_get",
+  "conversations_append",
+  "conversations_turn_start",
+  "conversations_turn_finish",
+  "memory_search",
+  "memory_get",
+  "memory_create",
+  "memory_update",
+  "memory_forget",
+  "memory_revisions",
+  "projects_search",
+  "projects_overview",
+  "projects_create",
+  "projects_update",
+  "projects_items_list",
+  "projects_item_get",
+  "projects_item_create",
+  "projects_item_update",
+  "conversations_list",
+  "conversations_messages",
+]);

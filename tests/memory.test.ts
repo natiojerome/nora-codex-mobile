@@ -4,8 +4,8 @@ import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { LocalMcpPolicy } from "../server/modules/remote-data/policy.js";
-import { memoryReadTools } from "../server/modules/remote-data/memory-tools.js";
+import { LocalMcpPolicy } from "../server/modules/mcp-connections/data/policy.js";
+import { memoryReadTools } from "../server/modules/mcp-connections/data/memory-tools.js";
 import {
   DataFailure,
   type DataMethod,
@@ -254,7 +254,8 @@ test("Memory gateway: authenticated reads, strict operations, provenance, CAS an
 });
 
 test("Memory transport: fixed service, SDK negotiation, GONE, unknown writes without retry", async () => {
-  const { McpData } = await import("../server/modules/remote-data/client.js");
+  const { McpData } =
+    await import("../server/modules/mcp-connections/data/client.js");
   const urls: string[] = [];
   let writes = 0,
     mode = "ok";
@@ -321,7 +322,7 @@ test("Memory transport: fixed service, SDK negotiation, GONE, unknown writes wit
 
 test("Project model tool translates its public projectId into the MCP id contract", async () => {
   const { projectReadTools } =
-    await import("../server/modules/remote-data/tools.js");
+    await import("../server/modules/mcp-connections/data/tools.js");
   let received: unknown;
   const tools = projectReadTools({
     status: async () => ({ services: [] }),

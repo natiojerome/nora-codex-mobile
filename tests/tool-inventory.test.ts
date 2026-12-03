@@ -9,8 +9,8 @@ import { automationTools } from "../server/application/automation-tools.js";
 import { eventRuleTools } from "../server/application/event-rule-tools.js";
 import { webhookReadTools } from "../server/application/webhook-tools.js";
 import { delegationTools } from "../server/application/delegation.js";
-import { projectReadTools } from "../server/modules/remote-data/tools.js";
-import { memoryReadTools } from "../server/modules/remote-data/memory-tools.js";
+import { projectReadTools } from "../server/modules/mcp-connections/data/tools.js";
+import { memoryReadTools } from "../server/modules/mcp-connections/data/memory-tools.js";
 import { BrowserAuth } from "../server/interfaces/http/browser-auth.js";
 import { buildBrowser } from "../server/interfaces/http/browser.js";
 

@@ -8,7 +8,7 @@ import {
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import { DeviceAccount } from "../dist/server/modules/accounts/device-account.js";
-import { McpData } from "../dist/server/modules/remote-data/client.js";
+import { McpData } from "../dist/server/modules/mcp-connections/data/client.js";
 import { SharedPublication } from "../dist/server/application/shared-publication.js";
 import { PostgresSharedConversations } from "../dist/server/modules/storage/postgres/shared-conversations.js";
 import {

@@ -1,7 +1,7 @@
-import { projectReadTools } from "../dist/server/modules/remote-data/tools.js";
+import { projectReadTools } from "../dist/server/modules/mcp-connections/data/tools.js";
 // Operator qualification: dedicated MCP key remains private; no existing memory changed.
 import { DeviceAccount } from "../dist/server/modules/accounts/device-account.js";
-import { McpData } from "../dist/server/modules/remote-data/client.js";
+import { McpData } from "../dist/server/modules/mcp-connections/data/client.js";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 const account = new DeviceAccount("/var/lib/nora/web/account");

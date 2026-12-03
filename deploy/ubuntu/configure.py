@@ -96,7 +96,7 @@ migration_env={**os.environ,'NORA_MIGRATION_DATABASE_URL':base.format(user='nora
 run([shutil.which('node'),str(current/'dist/server/app/migrate.js')],env=migration_env,cwd=current)
 common={'PATH':'/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin','NORA_DATABASE_URL':base.format(user='nora_app',password=cfg['appPassword']),'NORA_WORKSPACES_ROOT':'/srv/nora/projects','NORA_CODEX_HOME':'/var/lib/nora/codex','NORA_INSTRUCTIONS_FILE':'/opt/nora/current/profile/instructions.md','NORA_CAPACITY':cfg['capacity'],'NORA_DB_POOL_SIZE':2,'NORA_MAX_ATTEMPTS':1,'NORA_ALLOW_WORKSPACE_WRITE':'false'}
 envfile('api.env',{**common,'NORA_WEBHOOK_KEY_FILE':'/var/lib/nora/webhooks/master-key','NORA_API_HOST':'127.0.0.1','NORA_API_TOKEN_FILE':str(ETC/'api-token')})
-worker={**common,'NORA_CODEX_BIN':shutil.which('codex'),'NORA_CODEX_UID':engine.pw_uid,'NORA_CODEX_GID':engine.pw_gid}
+worker={**common,'NORA_WEB_TOKEN_FILE':str(ETC/'web-api-token'),'NORA_CODEX_BIN':shutil.which('codex'),'NORA_CODEX_UID':engine.pw_uid,'NORA_CODEX_GID':engine.pw_gid}
 provider=ETC/'provider.json'
 if provider.exists():
     worker.update(json.loads(provider.read_text()))

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "browserPassed": true,
+  "runtimePassed": true,
+  "qaSessionRevoked": true,
+  "temporaryProxyRemoved": true,
+  "fixtureProcessStopped": true,
+  "privateBackup": true
+}

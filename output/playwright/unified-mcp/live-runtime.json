@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "syntheticMutationsOnly": true,
+  "realIntegratedReads": true,
+  "modelCalls": 0,
+  "checks": {
+    "actualWorkerEnvironmentBrokerToken": true,
+    "deployedWorkerBrokerToHttpsTool": true,
+    "credentialsRedacted": true,
+    "integratedApplicationViaSameBroker": true,
+    "integratedModelToolViaSameBroker": true,
+    "integratedServices": [
+      {
+        "service": "projects",
+        "tools": 13,
+        "allowedTools": 2
+      },
+      {
+        "service": "conversations",
+        "tools": 14,
+        "allowedTools": 0
+      },
+      {
+        "service": "memory",
+        "tools": 8,
+        "allowedTools": 2
+      },
+      {
+        "service": "vault",
+        "tools": 9,
+        "allowedTools": 0
+      }
+    ],
+    "protocol": {
+      "reads": 1,
+      "writes": 0,
+      "exchanges": 1
+    },
+    "fixtureConnectionsRemoved": true
+  }
+}

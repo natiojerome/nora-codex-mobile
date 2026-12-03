@@ -616,6 +616,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (name.startsWith("connection-")) {
+    closeRemoteMcp();
     void connectionAction(name, target).catch(error);
     return;
   }
@@ -688,7 +689,10 @@ document.addEventListener("submit", (event) => {
   }
   if (form.id === "connection-form") {
     void submitConnection(form, render, () =>
-      dataAction("data-refresh", form, render),
+      (async () => {
+        await prepareRemoteMcp(route().id, render);
+        await dataAction("data-refresh", form, render);
+      })(),
     ).catch(error);
     return;
   }

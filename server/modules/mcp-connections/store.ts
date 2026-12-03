@@ -48,11 +48,16 @@ export const recordSchema = z.object({
   clientId: z.string().max(500).optional(),
   oauth: oauth.optional(),
   creationHash: z.string(),
+  managedService: z
+    .enum(["projects", "conversations", "memory", "vault"])
+    .optional(),
+  sourceHash: z.string().optional(),
+  legacyReads: z.array(z.string()).max(2).optional(),
 });
 export type ConnectionRecord = z.infer<typeof recordSchema>;
 const stateSchema = z.object({
   version: z.literal(1),
-  items: z.array(recordSchema).max(24),
+  items: z.array(recordSchema).max(28),
 });
 export class ConnectionFiles {
   private pending: Promise<unknown> = Promise.resolve();

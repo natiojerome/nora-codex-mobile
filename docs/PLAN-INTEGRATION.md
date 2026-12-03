@@ -124,3 +124,6 @@ des permissions, de la file ou des préférences versionnées.
 Tranche verticale : contrat indépendant du moteur → stockage privé et client SDK MCP → gestion HTTP par profil → courtier worker → dynamicTools → overlay et inventaire → qualification. Public, Bearer et OAuth public PKCE ; sélection explicite, portée projet, droits et schémas versionnés, rotation et réconciliation. [Spec](specs/AJOUT-CONNEXIONS-MCP.md), [auto-revue](reviews/AJOUT-CONNEXIONS-MCP.md).
 
 Les outils ajoutés sont destinés aux tours interactifs de Nora ; pas de propagation implicite aux sous-agents/automatisations. StdIO, réseaux privés et clients OAuth confidentiels exigent une tranche distincte. La réception des notifications après verrouillage/fermeture/reprise réseau reste à vérifier physiquement ; ce lot ne la revendique pas.
+
+## Unification MCP — 3 décembre
+Remplacer les circuits séparés par un registre, un transport SDK et un courtier communs, puis qualifier la reprise des accès existants. La clé des services intégrés reste liée au compte ; permissions d’outils et usages applicatifs distincts. [Spec](specs/UNIFICATION-MCP.md), [auto-revue](reviews/UNIFICATION-MCP.md). Les restrictions stdio/réseau privé et notifications physiques ne changent pas.

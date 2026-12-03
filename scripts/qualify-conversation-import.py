@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 source=r'''
 import {randomUUID} from "node:crypto";
 import {LocalAccountProfiles} from "/opt/nora/web-current/dist/server/modules/accounts/profiles.js";
-import {McpData} from "/opt/nora/web-current/dist/server/modules/remote-data/client.js";
+import {McpData} from "/opt/nora/web-current/dist/server/modules/mcp-connections/data/client.js";
 import {BrowserAuth} from "/opt/nora/web-current/dist/server/interfaces/http/browser-auth.js";
 const report={passed:false,modelCalls:0,controlledFixture:true,checks:{},errors:[],local:null,remote:null};
 const accounts=new LocalAccountProfiles("/var/lib/nora/web/account");await accounts.init();

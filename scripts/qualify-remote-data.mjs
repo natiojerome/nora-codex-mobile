@@ -1,5 +1,5 @@
 import { DeviceAccount } from "../dist/server/modules/accounts/device-account.js";
-import { McpData } from "../dist/server/modules/remote-data/client.js";
+import { McpData } from "../dist/server/modules/mcp-connections/data/client.js";
 import { writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 const account = new DeviceAccount("/var/lib/nora/web/account");

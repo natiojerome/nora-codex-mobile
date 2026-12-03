@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "checks": {
+    "dependencyBoundaries": 609,
+    "typescript": true,
+    "format": true,
+    "buildRoutes": 40,
+    "assets": 73,
+    "backend": {
+      "total": 111,
+      "passed": 110,
+      "skippedOptIn": 1,
+      "failed": 0
+    },
+    "postgres": {
+      "passed": 32,
+      "isolatedTemporaryDatabase": true,
+      "timezone": "Asia/Tokyo"
+    },
+    "uiSuites": 31,
+    "dedicatedUnifiedChecks": 4,
+    "compatibilityTests": 10,
+    "privateStateTests": 5,
+    "productBundleTests": 4,
+    "formats": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "selfReview": true
+  },
+  "deployment": {
+    "privateBackupVerified": true,
+    "accountCredentialsUnchanged": true,
+    "previousReleasesRetained": true,
+    "sqlMigration": false,
+    "apiAndEngineBrokersChanged": false,
+    "workerGatewayAndWebUpdated": true,
+    "temporaryWriteBarrierRemoved": true,
+    "clockRestored": true
+  },
+  "runtime": {
+    "realIntegratedApplicationRead": true,
+    "realIntegratedSelectedTool": true,
+    "publicBearerOAuthSyntheticConnections": true,
+    "actualWorkerEnvironmentToken": true,
+    "fixtureWritesOnly": true,
+    "cleanup": true
+  }
+}

@@ -3,7 +3,7 @@ from push_state import push_keys
 import pwd
 """Deploy only the browser gateway; preserve API, worker, sessions and account state."""
 from runtime_dependencies import runtime_dependencies
-from compatibility import require_notification_compatibility, require_webhook_compatibility, require_events_compatibility, require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
+from compatibility import require_mcp_compatibility, require_notification_compatibility, require_webhook_compatibility, require_events_compatibility, require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
 import fcntl, hashlib, json, os, pathlib, shutil, subprocess, time, urllib.request, uuid
 from datetime import datetime, timezone
 
@@ -57,7 +57,7 @@ def main():
             except Exception: pass
             time.sleep(.3)
         if not healthy:
-            require_notification_compatibility(previous); require_webhook_compatibility(previous); require_events_compatibility(previous); require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
+            require_mcp_compatibility(previous); require_notification_compatibility(previous); require_webhook_compatibility(previous); require_events_compatibility(previous); require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
             profiles=pathlib.Path("/var/lib/nora/web/account/profiles")
             if profiles.exists() and any(profiles.iterdir()) and not (pathlib.Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
                 subprocess.run(["systemctl","stop","nora-web"],check=True)

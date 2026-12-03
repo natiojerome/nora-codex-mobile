@@ -11,6 +11,22 @@ spec.loader.exec_module(module)
 
 
 class CompatibilityTests(unittest.TestCase):
+    def test_unified_mcp_blocks_legacy_grants_on_rollback(self):
+        import json
+        with tempfile.TemporaryDirectory() as folder:
+            state=Path(folder)/"state"
+            file=state/"account/profiles/fixture/mcp-connections/connections.json"
+            file.parent.mkdir(parents=True)
+            file.write_text(json.dumps({"items":[]}))
+            module.require_mcp_compatibility("/absent-fixture-release",state)
+            file.write_text(json.dumps({"items":[{"managedService":"projects"}]}))
+            with self.assertRaises(SystemExit):module.require_mcp_compatibility("/absent-fixture-release",state)
+            marker=Path(folder)/"release/dist/server/modules/mcp-connections/managed.js"
+            marker.parent.mkdir(parents=True);marker.touch()
+            module.require_mcp_compatibility(str(Path(folder)/"release"),state)
+            file.write_text("{bad")
+            with self.assertRaises(SystemExit):module.require_mcp_compatibility(None,state)
+
     def test_existing_delegations_block_old_workers(self):
         with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="t"),SimpleNamespace(stdout="t")]):
             with self.assertRaises(SystemExit):module.require_delegation_compatibility("/absent-fixture-release")

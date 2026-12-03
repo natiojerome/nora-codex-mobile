@@ -8,7 +8,7 @@ import { LocalWhisper } from "../server/modules/voice/local.js";
 import { VoiceFailure } from "../server/contracts/voice.js";
 import { buildVoice } from "../server/interfaces/http/voice.js";
 import { LocalVoiceClient } from "../server/modules/voice/client.js";
-import { LocalMcpPolicy } from "../server/modules/remote-data/policy.js";
+import { LocalMcpPolicy } from "../server/modules/mcp-connections/data/policy.js";
 test("Local voice: bounded private Unix contract, validation, concurrency and no credential access", async () => {
   const folder = await mkdtemp(path.join(os.tmpdir(), "nora-voice-test-"));
   const converter = path.join(folder, "converter"),

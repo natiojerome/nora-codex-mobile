@@ -8,7 +8,7 @@ source=r'''
 import {readFile} from "node:fs/promises";
 import {setTimeout as delay} from "node:timers/promises";
 import {LocalAccountProfiles} from "/opt/nora/web-current/dist/server/modules/accounts/profiles.js";
-import {McpData} from "/opt/nora/web-current/dist/server/modules/remote-data/client.js";
+import {McpData} from "/opt/nora/web-current/dist/server/modules/mcp-connections/data/client.js";
 const report={at:new Date().toISOString(),passed:false,readOnlyVerifier:true,modelCalls:0,localConversations:0,backedConversations:0,userMessages:0,assistantMessages:0,verifiedRemoteMessages:0,archivedEmptyConversations:0,errors:[]};
 try {
  const account=new LocalAccountProfiles("/var/lib/nora/web/account");await account.init();

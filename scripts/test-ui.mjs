@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 const suites = [
   "mcp-connections",
+  "unified-mcp",
   "capabilities",
   "conversation-recovery",
   "controls-integration",

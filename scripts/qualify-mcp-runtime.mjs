@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFile, writeFile, unlink } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -33,17 +34,36 @@ const own = (r) =>
   r.url.startsWith(base + "/") && r.name.startsWith("QA MCP " + nonce + " ");
 const report = {
   passed: false,
-  syntheticOnly: true,
+  syntheticMutationsOnly: true,
+  realIntegratedReads: true,
   modelCalls: 0,
   checks: {},
 };
-let receipt;
+const receipts = [];
 try {
   const { McpRuntimeClient } =
     await import("file:///opt/nora/worker-current/dist/server/modules/mcp-connections/runtime-client.js");
-  const operatorToken = (
-    await readFile("/etc/nora/web-api-token", "utf8")
+  const { loadConfig, readPrivate } =
+    await import("file:///opt/nora/worker-current/dist/server/app/config.js");
+  const pid = execFileSync(
+    "systemctl",
+    ["show", "nora-worker", "-p", "MainPID", "--value"],
+    { encoding: "utf8" },
   ).trim();
+  if (!/^[1-9][0-9]*$/.test(pid)) throw Error("Worker not running");
+  const environment = Object.fromEntries(
+    (await readFile("/proc/" + pid + "/environ", "utf8"))
+      .split("\0")
+      .filter((v) => v.includes("="))
+      .map((v) => {
+        const at = v.indexOf("=");
+        return [v.slice(0, at), v.slice(at + 1)];
+      }),
+  );
+  const operatorToken = await readPrivate(
+    loadConfig(environment).NORA_WEB_TOKEN_FILE,
+  );
+  report.checks.actualWorkerEnvironmentBrokerToken = true;
   const items = (await get("/ui/mcp/connections")).items,
     connection = items.find((r) => own(r) && r.auth === "oauth");
   if (!connection || connection.allowedTools !== 1)
@@ -72,7 +92,7 @@ try {
     await import("file:///opt/nora/worker-current/dist/server/modules/accounts/device-account.js");
   const root = "/var/lib/nora/web/account",
     selected = await DeviceAccount.profileFolder(root, owner);
-  receipt = path.join(
+  const receipt = path.join(
     selected === root ? path.dirname(root) : selected,
     "mcp-connections",
     "call-" +
@@ -81,6 +101,56 @@ try {
         .digest("hex") +
       ".json",
   );
+  receipts.push(receipt);
+  const integrated = (await get("/ui/mcp/connections")).items.filter(
+    (r) => r.managedService,
+  );
+  if (integrated.length !== 4) throw Error("Integrated registry incomplete");
+  const runtime = new McpRuntimeClient(operatorToken);
+  const nativeStatus = await runtime.data(owner).status();
+  if (!nativeStatus.services.every((s) => s.connected))
+    throw Error("Integrated service unavailable");
+  const projects = await runtime
+    .data(owner)
+    .call("projects_search", { limit: 1 });
+  if (!Array.isArray(projects.items))
+    throw Error("Integrated application read failed");
+  report.checks.integratedApplicationViaSameBroker = true;
+  const nativeConnection = integrated.find(
+      (r) => r.managedService === "projects",
+    ),
+    nativeTool = tools.find(
+      (t) =>
+        t.connectionId === nativeConnection?.id &&
+        t.displayName === "projects_search" &&
+        t.readOnly,
+    );
+  if (nativeTool && nativeConnection) {
+    const callId = "qa-native-" + nonce;
+    const nativeReceipt = path.join(
+      selected === root ? path.dirname(root) : selected,
+      "mcp-connections",
+      "call-" +
+        createHash("sha256")
+          .update(JSON.stringify({ id: nativeConnection.id, call: callId }))
+          .digest("hex") +
+        ".json",
+    );
+    receipts.push(nativeReceipt);
+    const result = await nativeTool.call(
+      { limit: 1 },
+      { callId, signal: AbortSignal.timeout(24000) },
+    );
+    if (result.isError || !Array.isArray(result.structuredContent?.items))
+      throw Error("Integrated selected tool failed");
+    report.checks.integratedModelToolViaSameBroker = true;
+  } else report.checks.integratedModelToolViaSameBroker = "not_selected";
+
+  report.checks.integratedServices = integrated.map((r) => ({
+    service: r.managedService,
+    tools: r.tools,
+    allowedTools: r.allowedTools,
+  }));
   const stats = await (await fetch(base + "/stats")).json();
   if (stats.writes !== 0 || stats.reads !== 1 || stats.exchanges !== 1)
     throw Error("Unexpected fixture calls");
@@ -97,7 +167,7 @@ try {
     });
     if (!response.ok) throw Error("Fixture cleanup failed");
   }
-  if (receipt)
+  for (const receipt of receipts)
     await unlink(receipt).catch((e) => {
       if (e.code !== "ENOENT") throw e;
     });

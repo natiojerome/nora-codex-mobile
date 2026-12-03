@@ -8,6 +8,8 @@ export interface McpToolInfo {
   alias: string;
 }
 export interface McpConnectionView {
+  managedService?: import("./remote-data.js").DataService;
+  configured?: boolean;
   id: string;
   name: string;
   url: string;
@@ -58,6 +60,7 @@ export interface McpRuntimeTool {
   digest: string;
   version: number;
   access: "read" | "write";
+  managedService?: import("./remote-data.js").DataService;
 }
 export interface McpConnections {
   list(catalog?: boolean): Promise<{

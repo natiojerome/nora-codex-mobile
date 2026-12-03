@@ -12,7 +12,7 @@ import {
   DataFailure,
   type RemoteData,
 } from "../server/contracts/remote-data.js";
-import { McpData } from "../server/modules/remote-data/client.js";
+import { McpData } from "../server/modules/mcp-connections/data/client.js";
 const status = {
   enabled: true,
   remoteId: null,

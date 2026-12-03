@@ -5,8 +5,11 @@ import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+const unified = process.argv.includes("--unified");
 const dist = path.resolve("apps/web/dist"),
-  folder = "output/playwright/mcp-connections";
+  folder = unified
+    ? "output/playwright/unified-mcp"
+    : "output/playwright/mcp-connections";
 const server = createServer(async (req, res) => {
   try {
     const f = path.resolve(
@@ -52,6 +55,7 @@ const enabled = new Map([
   [b.id, new Set(["projects", "memory", "conversations", "vault"])],
 ]);
 const policy = { projectTools: false, memoryTools: false };
+const versions = new Map();
 const report = {
   passed: false,
   fixtureOnly: true,
@@ -104,6 +108,8 @@ await context.route("**/ui/**", async (r) => {
       errors: 0,
       bindings: [],
     });
+  if (p === "/ui/data/status" && unified)
+    return send(await current().dataStatus());
   if (p === "/ui/data/status")
     return send({
       services: ["projects", "memory", "conversations", "vault"].map((id) => ({
@@ -120,6 +126,15 @@ await context.route("**/ui/**", async (r) => {
         ],
       })),
     });
+  if (p === "/ui/mcp/policy" && unified)
+    return send(
+      req.method() === "POST"
+        ? await current().saveModelPolicy(
+            req.postDataJSON().projectTools,
+            req.postDataJSON().memoryTools,
+          )
+        : await current().modelPolicy(),
+    );
   if (p === "/ui/mcp/policy") {
     if (req.method() === "POST") Object.assign(policy, req.postDataJSON());
     return send(policy);
@@ -137,7 +152,10 @@ await context.route("**/ui/**", async (r) => {
     if (fail) return send({ status: "auth_failed" });
     const name = p.split("/")[3];
     if (p.endsWith("/disconnect")) enabled.get(active.id).delete(name);
-    else enabled.get(active.id).add(name);
+    else {
+      enabled.get(active.id).add(name);
+      versions.set(active.id + name, (versions.get(active.id + name) ?? 0) + 1);
+    }
     return send({
       status: p.endsWith("/disconnect") ? "disconnected" : "connected",
     });
@@ -151,7 +169,7 @@ const { buildBrowser } =
   await import("../../dist/server/interfaces/http/browser.js");
 const { noraTools } = await import("../../dist/server/contracts/nora-tools.js");
 const f = await mcpFixture();
-f.many = true;
+f.many = !unified;
 const auth = new BrowserAuth(path.join(f.folder, "browser"));
 await auth.init();
 const cookie = auth.cookie(await auth.issue(a.id)),
@@ -159,11 +177,41 @@ const cookie = auth.cookie(await auth.issue(a.id)),
 const current = () => {
   let m = managers.get(active.id);
   if (!m) {
-    m = f.manager(active.id);
+    const selected = active.id;
+    m = unified
+      ? f.managed(
+          async () =>
+            ["projects", "conversations", "memory", "vault"].map((service) => ({
+              service,
+              url: "https://mcp.example.test/" + service,
+              credential: enabled.get(selected).has(service)
+                ? {
+                    url: "https://mcp.example.test/" + service,
+                    token:
+                      "private-" +
+                      selected +
+                      "-" +
+                      service +
+                      "-" +
+                      (versions.get(selected + service) ?? 0),
+                  }
+                : null,
+              legacyReads:
+                selected === a.id && service === "projects"
+                  ? ["projects_search", "projects_overview"]
+                  : [],
+            })),
+          selected,
+        )
+      : f.manager(selected);
     managers.set(active.id, m);
   }
   return m;
 };
+const cookies = new Map([
+  [a.id, cookie],
+  [b.id, auth.cookie(await auth.issue(b.id))],
+]);
 const project = { id: randomUUID(), name: "Projet Alpha de qualification" };
 const gateway = buildBrowser({
   origin: "https://nora.test",
@@ -201,7 +249,13 @@ let offline = false,
   lostCreate = false,
   creates = 0;
 await page.route("**/ui/tools", (r) =>
-  r.fulfill({ json: { items: noraTools } }),
+  r.fulfill({
+    json: {
+      items: unified
+        ? noraTools.filter((t) => t.origin === "local")
+        : noraTools,
+    },
+  }),
 );
 await page.route("**/ui/projects?**", (r) =>
   r.fulfill({ json: { items: [project], nextCursor: null } }),
@@ -217,7 +271,11 @@ await page.route("**/ui/mcp/connections**", async (route) => {
   const result = await gateway.inject({
     method: req.method(),
     url: url.pathname + url.search,
-    headers: { cookie, origin: "https://nora.test", "x-nora-account": a.id },
+    headers: {
+      cookie: cookies.get(active.id),
+      origin: "https://nora.test",
+      "x-nora-account": active.id,
+    },
     ...(req.postData() ? { payload: req.postDataJSON() } : {}),
   });
   if (req.method() === "POST" && url.pathname === "/ui/mcp/connections") {
@@ -238,215 +296,367 @@ await page.route("**/ui/mcp/connections**", async (route) => {
   });
 });
 try {
-  await mkdir(folder, { recursive: true });
-  await page.goto(origin + "/connexions");
-  await expect(
-    page.getByRole("button", { name: "Ajouter un serveur MCP", exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Ajouter un serveur MCP", exact: true })
-    .click();
-  await page
-    .locator("#remote-mcp-form input[name=name]")
-    .fill("Notes distantes");
-  await page
-    .locator("#remote-mcp-form input[name=url]")
-    .fill("https://mcp.example.test/bearer");
-  await page
-    .locator("#remote-mcp-form select[name=auth]")
-    .selectOption("bearer");
-  await page
-    .locator("#remote-mcp-form input[name=token]")
-    .fill("fixture-bearer-secret");
-  for (const width of [320, 390, 768, 1440]) {
-    await page.setViewportSize({ width, height: width < 600 ? 668 : 900 });
+  if (unified) {
+    await mkdir(folder, { recursive: true });
+    await page.goto(origin + "/connexions");
+    await expect(
+      page.locator(".connection-service [data-action=mcp-open]"),
+    ).toHaveCount(4);
+    await expect(page.locator(".connection-permission")).toHaveCount(0);
+    await expect(
+      page.locator(".remote-mcp-section [data-action=mcp-open]"),
+    ).toHaveCount(0);
+    await page
+      .locator("[data-service=projects] [data-action=mcp-open]")
+      .click();
+    await expect(page.locator(".mcp-tool-choice")).toHaveCount(3);
+    await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(2);
+    await page.locator(".mcp-configuration summary").click();
+    await expect(
+      page.locator("#remote-mcp-form input[name=name]"),
+    ).toBeDisabled();
+    await expect(
+      page.locator("#remote-mcp-form select[name=auth]"),
+    ).toBeDisabled();
+    await expect(
+      page.locator("#remote-mcp-form input[name=token]"),
+    ).toHaveCount(0);
+    await expect(page.locator("[data-action=mcp-delete]")).toHaveCount(0);
+    await page.locator(".mcp-configuration summary").click();
+    await page.locator("input[name=grant][value=projects_search]").uncheck();
+    await page.locator("input[name=grant][value=projects_overview]").uncheck();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-    await page.screenshot({
-      path: folder + "/add-" + width + ".png",
-      fullPage: true,
-    });
-  }
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect(page.locator("#mcp-tool-search")).toBeVisible();
-  await expect(page.locator(".mcp-tool-choice")).toHaveCount(60);
-  expect((await current().list()).items).toHaveLength(1);
-  expect(
-    await current().catalog({ projectId: null, policy: "yolo" }),
-  ).toHaveLength(0);
-  await page.locator("[data-action=mcp-more-tools]").click();
-  await expect(page.locator(".mcp-tool-choice")).toHaveCount(120);
-  await page.locator("[data-action=mcp-more-tools]").click();
-  await expect(page.locator(".mcp-tool-choice")).toHaveCount(123);
-  const before = await page.locator("#mcp-tool-search").boundingBox();
-  await page
-    .locator("#settings .overlay-body")
-    .evaluate((el) => (el.scrollTop = el.scrollHeight));
-  expect(
-    Math.abs(
-      (await page.locator("#mcp-tool-search").boundingBox()).y - before.y,
-    ),
-  ).toBeLessThan(2);
-  await page.locator("#mcp-tool-search").fill("extra_read_119");
-  await expect(page.locator(".mcp-tool-choice")).toHaveCount(1);
-  await page.locator(".mcp-tool-choice input").check();
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect(page.locator(".remote-mcp-section")).toContainText(
-    "1/123 outils autorisés",
-  );
-  expect(
-    await current().catalog({ projectId: null, policy: "read-only" }),
-  ).toHaveLength(1);
-  report.checks.realSdkDiscoveryAndExplicitSelection = true;
-  expect(
-    await page.evaluate(() =>
-      JSON.stringify({ ...localStorage, ...sessionStorage }),
-    ),
-  ).not.toContain("fixture-bearer-secret");
-  await page
-    .locator("#remote-mcp-form select[name=scope]")
-    .selectOption("projects");
-  await page.locator("[data-action=mcp-projects]").click();
-  await page.locator("#mcp-project-search").fill("Alpha");
-  await expect(page.locator("[name=mcp-project]")).toHaveCount(1);
-  await page.locator("[name=mcp-project]").check();
-  await page.locator("[data-action=mcp-projects-back]").last().click();
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect
-    .poll(
-      async () =>
-        (await current().catalog({ projectId: null, policy: "read-only" }))
-          .length,
-    )
-    .toBe(0);
-  expect(
-    await current().catalog({ projectId: project.id, policy: "read-only" }),
-  ).toHaveLength(1);
-  for (const width of [320, 390, 768, 1440]) {
-    await page.setViewportSize({ width, height: width < 600 ? 668 : 900 });
+      (await current().catalog({ projectId: null, policy: "read-only" }))
+        .length,
+    ).toBe(0);
+    expect((await current().dataCall("projects_search", {})).ok).toBe(true);
+    await page.locator("input[name=grant][value=projects_create]").check();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
+      (await current().catalog({ projectId: null, policy: "workspace-write" }))
+        .length,
+    ).toBe(1);
+    expect(
+      (await current().catalog({ projectId: null, policy: "read-only" }))
+        .length,
+    ).toBe(0);
+    report.checks.sameOverlayAndHistoricalReadMigration = true;
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: folder + "/managed-" + width + ".png",
+        fullPage: true,
+      });
+    }
+    await page.keyboard.press("Escape");
+    await page
+      .locator(".capability-navigation")
+      .getByRole("link", { name: "Outils", exact: true })
+      .click();
+    await page.locator("#tool-search").fill("projects_create");
+    await expect(page.locator(".capability-row")).toHaveCount(1);
+    await expect(page.locator(".capability-row")).toContainText(
+      "Nora · action",
+    );
+    await page.locator("#tool-search").fill("projects_search");
+    await expect(page.locator(".capability-row")).toHaveCount(1);
+    await expect(page.locator(".capability-row")).toContainText("Non autorisé");
+    report.checks.inventoryNoDuplicatesAndActionPolicy = true;
+    await page
+      .locator(".capability-navigation")
+      .getByRole("link", { name: "Connexions MCP", exact: true })
+      .click();
+    await page
+      .locator("[data-service=projects] [data-action=mcp-open]")
+      .click();
+    await expect(page.locator("#mcp-tool-search")).toBeVisible();
+    await page
+      .getByRole("button", { name: "Gérer l’accès du compte", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Remplacer la clé", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Remplacer la clé", exact: true })
+      .click();
+    await page
+      .locator("#connection-form input[name=password]")
+      .fill("fixture-password");
+    await page.locator("button[form=connection-form]").click();
+    await expect(
+      page.locator("[data-service=projects] [data-action=mcp-open]"),
+    ).toHaveText("Outils · 0/3");
+    await page
+      .locator("[data-service=projects] [data-action=connection-manage]")
+      .click();
+    await page
+      .getByRole("button", { name: "Déconnecter", exact: true })
+      .click();
+    await page.locator("button[form=connection-form]").click();
+    await expect(page.locator("[data-service=projects] .badge")).toHaveText(
+      "Déconnecté",
+    );
+    await page
+      .locator("[data-service=projects] [data-action=connection-manage]")
+      .click();
+    await page
+      .locator("#connection-form input[name=password]")
+      .fill("fixture-password");
+    await page.locator("button[form=connection-form]").click();
+    await expect(page.locator("[data-service=projects] .badge")).toHaveText(
+      "Connecté",
+    );
+    await expect(
+      page.locator("[data-service=projects] [data-action=mcp-open]"),
+    ).toHaveText("Outils · 0/3");
+    report.checks.accountRotationDisconnectReconnectNoGrantResurrection = true;
+    await page.getByRole("button", { name: "Profils", exact: true }).click();
+    await page
+      .locator("[data-action=connection-pick-profile]")
+      .filter({ hasText: b.email })
+      .click();
+    await page
+      .locator("#connection-form input[name=password]")
+      .fill("fixture-password");
+    await page.locator("button[form=connection-form]").click();
+    await expect(page.locator(".connection-profile")).toContainText(b.email);
+    await expect(
+      page.locator("[data-service=projects] [data-action=mcp-open]"),
+    ).toHaveText("Outils · 0/3");
+    report.checks.separateProfiles = true;
+    expect(f.writes).toBe(0);
+    expect(report.errors).toEqual([]);
+    report.realMcpProtocol = true;
+    report.passed = true;
+  } else {
+    await mkdir(folder, { recursive: true });
+    await page.goto(origin + "/connexions");
+    await expect(
+      page.getByRole("button", { name: "Ajouter un serveur MCP", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Ajouter un serveur MCP", exact: true })
+      .click();
+    await page
+      .locator("#remote-mcp-form input[name=name]")
+      .fill("Notes distantes");
+    await page
+      .locator("#remote-mcp-form input[name=url]")
+      .fill("https://mcp.example.test/bearer");
+    await page
+      .locator("#remote-mcp-form select[name=auth]")
+      .selectOption("bearer");
+    await page
+      .locator("#remote-mcp-form input[name=token]")
+      .fill("fixture-bearer-secret");
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 600 ? 668 : 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: folder + "/add-" + width + ".png",
+        fullPage: true,
+      });
+    }
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("#mcp-tool-search")).toBeVisible();
+    await expect(page.locator(".mcp-tool-choice")).toHaveCount(60);
+    expect((await current().list()).items).toHaveLength(1);
+    expect(
+      await current().catalog({ projectId: null, policy: "yolo" }),
+    ).toHaveLength(0);
+    await page.locator("[data-action=mcp-more-tools]").click();
+    await expect(page.locator(".mcp-tool-choice")).toHaveCount(120);
+    await page.locator("[data-action=mcp-more-tools]").click();
+    await expect(page.locator(".mcp-tool-choice")).toHaveCount(123);
+    const before = await page.locator("#mcp-tool-search").boundingBox();
+    await page
+      .locator("#settings .overlay-body")
+      .evaluate((el) => (el.scrollTop = el.scrollHeight));
+    expect(
+      Math.abs(
+        (await page.locator("#mcp-tool-search").boundingBox()).y - before.y,
       ),
-    ).toBe(true);
-    await page.screenshot({
-      path: folder + "/manage-" + width + ".png",
-      fullPage: true,
+    ).toBeLessThan(2);
+    await page.locator("#mcp-tool-search").fill("extra_read_119");
+    await expect(page.locator(".mcp-tool-choice")).toHaveCount(1);
+    await page.locator(".mcp-tool-choice input").check();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator(".remote-mcp-section")).toContainText(
+      "1/123 outils autorisés",
+    );
+    expect(
+      await current().catalog({ projectId: null, policy: "read-only" }),
+    ).toHaveLength(1);
+    report.checks.realSdkDiscoveryAndExplicitSelection = true;
+    expect(
+      await page.evaluate(() =>
+        JSON.stringify({ ...localStorage, ...sessionStorage }),
+      ),
+    ).not.toContain("fixture-bearer-secret");
+    await page
+      .locator("#remote-mcp-form select[name=scope]")
+      .selectOption("projects");
+    await page.locator("[data-action=mcp-projects]").click();
+    await page.locator("#mcp-project-search").fill("Alpha");
+    await expect(page.locator("[name=mcp-project]")).toHaveCount(1);
+    await page.locator("[name=mcp-project]").check();
+    await page.locator("[data-action=mcp-projects-back]").last().click();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect
+      .poll(
+        async () =>
+          (await current().catalog({ projectId: null, policy: "read-only" }))
+            .length,
+      )
+      .toBe(0);
+    expect(
+      await current().catalog({ projectId: project.id, policy: "read-only" }),
+    ).toHaveLength(1);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 600 ? 668 : 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: folder + "/manage-" + width + ".png",
+        fullPage: true,
+      });
+    }
+    report.checks.searchedProjectScopeAndFourFormats = true;
+    await page.locator("#remote-mcp-form input[name=enabled]").uncheck();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator(".remote-mcp-section")).toContainText("Suspendu");
+    expect(
+      await current().catalog({ projectId: project.id, policy: "yolo" }),
+    ).toHaveLength(0);
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await expect(page.locator(".remote-mcp-section")).toContainText("Suspendu");
+    await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
+    await expect(page.locator("#mcp-tool-search")).toBeVisible();
+    await page.locator("#remote-mcp-form input[name=enabled]").check();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await page.locator(".mcp-configuration summary").click();
+    await page
+      .locator("#remote-mcp-form input[name=token]")
+      .fill("fixture-bearer-secret");
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator(".remote-mcp-section")).toContainText(
+      "0/123 outils autorisés",
+    );
+    expect(
+      await current().catalog({ projectId: project.id, policy: "yolo" }),
+    ).toHaveLength(0);
+    await page.locator("[data-action=mcp-reconnect]").click();
+    await expect(page.locator(".remote-mcp-section")).toContainText("Vérifié");
+    await page.keyboard.press("Escape");
+    await page
+      .locator(".capability-navigation")
+      .getByRole("link", { name: "Outils", exact: true })
+      .click();
+    await page.locator("#tool-search").fill("extra_read_119");
+    await expect(page.locator(".capability-row")).toContainText("Non autorisé");
+    report.checks.suspendReloadResumeRotateAndInventory = true;
+    await page
+      .locator(".capability-navigation")
+      .getByRole("link", { name: "Connexions MCP", exact: true })
+      .click();
+    await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
+    await expect(page.locator("#mcp-tool-search")).toBeVisible();
+    await page.locator("[data-action=mcp-delete]").click();
+    await page.keyboard.press("Escape");
+    expect((await current().list()).items).toHaveLength(1);
+    await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
+    await expect(page.locator("#mcp-tool-search")).toBeVisible();
+    await page.locator("[data-action=mcp-delete]").click();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(
+      page.locator(".remote-mcp-section [data-action=mcp-open]"),
+    ).toHaveCount(0);
+    expect((await current().list()).items).toHaveLength(0);
+    report.checks.cancelAndDeleteWithoutAffectingBuiltins = true;
+    offline = true;
+    await page.locator("[data-action=mcp-list-refresh]").click();
+    await expect(
+      page.locator(".remote-mcp-section [role=alert]"),
+    ).toBeVisible();
+    offline = false;
+    await page.locator("[data-action=mcp-list-refresh]").click();
+    await page
+      .getByRole("button", { name: "Ajouter un serveur MCP", exact: true })
+      .click();
+    await page
+      .locator("#remote-mcp-form input[name=name]")
+      .fill("URL invalide");
+    await page
+      .locator("#remote-mcp-form input[name=url]")
+      .fill("http://127.0.0.1/private");
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("#settings [role=alert]")).toContainText(
+      "Vérifie",
+    );
+    expect((await current().list()).items).toHaveLength(0);
+    report.checks.failureVisibleAndUnsafeUrlRejected = true;
+
+    await page
+      .locator("#remote-mcp-form input[name=name]")
+      .fill("Réponse perdue");
+    await page
+      .locator("#remote-mcp-form input[name=url]")
+      .fill("https://mcp.example.test/public");
+    const beforeLost = creates;
+    lostCreate = true;
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("#mcp-tool-search")).toBeVisible();
+    expect(creates).toBe(beforeLost + 1);
+    expect((await current().list()).items).toHaveLength(1);
+    report.checks.lostCreationReconciledWithoutRepeatingCredentialWrite = true;
+    await page.locator(".mcp-configuration summary").click();
+    await page
+      .locator("#remote-mcp-form input[name=name]")
+      .fill("Mon brouillon");
+    let existing = (await current().list()).items[0];
+    await current().edit(existing.id, {
+      expectedVersion: existing.version,
+      name: "Nom enregistré ailleurs",
     });
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("#settings [role=alert]")).toContainText(
+      "changé",
+    );
+    await expect(page.locator("#remote-mcp-form input[name=name]")).toHaveValue(
+      "Mon brouillon",
+    );
+    await page.locator("[data-action=mcp-reread]").click();
+    await expect(page.locator("#remote-mcp-form input[name=name]")).toHaveValue(
+      "Nom enregistré ailleurs",
+    );
+    await page.locator("[data-action=mcp-delete]").click();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(
+      page.locator(".remote-mcp-section [data-action=mcp-open]"),
+    ).toHaveCount(0);
+    report.checks.conflictPreservesDraftUntilExplicitReread = true;
+
+    expect(f.writes).toBe(0);
+    expect(report.errors).toEqual([]);
+    report.realMcpProtocol = true;
+    report.passed = true;
   }
-  report.checks.searchedProjectScopeAndFourFormats = true;
-  await page.locator("#remote-mcp-form input[name=enabled]").uncheck();
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect(page.locator(".remote-mcp-section")).toContainText("Suspendu");
-  expect(
-    await current().catalog({ projectId: project.id, policy: "yolo" }),
-  ).toHaveLength(0);
-  await page.keyboard.press("Escape");
-  await page.reload();
-  await expect(page.locator(".remote-mcp-section")).toContainText("Suspendu");
-  await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
-  await expect(page.locator("#mcp-tool-search")).toBeVisible();
-  await page.locator("#remote-mcp-form input[name=enabled]").check();
-  await page.locator("button[form=remote-mcp-form]").click();
-  await page.locator(".mcp-configuration summary").click();
-  await page
-    .locator("#remote-mcp-form input[name=token]")
-    .fill("fixture-bearer-secret");
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect(page.locator(".remote-mcp-section")).toContainText(
-    "0/123 outils autorisés",
-  );
-  expect(
-    await current().catalog({ projectId: project.id, policy: "yolo" }),
-  ).toHaveLength(0);
-  await page.locator("[data-action=mcp-reconnect]").click();
-  await expect(page.locator(".remote-mcp-section")).toContainText("Vérifié");
-  await page.keyboard.press("Escape");
-  await page
-    .locator(".capability-navigation")
-    .getByRole("link", { name: "Outils", exact: true })
-    .click();
-  await page.locator("#tool-search").fill("extra_read_119");
-  await expect(page.locator(".capability-row")).toContainText("Non autorisé");
-  report.checks.suspendReloadResumeRotateAndInventory = true;
-  await page
-    .locator(".capability-navigation")
-    .getByRole("link", { name: "Connexions MCP", exact: true })
-    .click();
-  await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
-  await expect(page.locator("#mcp-tool-search")).toBeVisible();
-  await page.locator("[data-action=mcp-delete]").click();
-  await page.keyboard.press("Escape");
-  expect((await current().list()).items).toHaveLength(1);
-  await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
-  await expect(page.locator("#mcp-tool-search")).toBeVisible();
-  await page.locator("[data-action=mcp-delete]").click();
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect(
-    page.locator(".remote-mcp-section [data-action=mcp-open]"),
-  ).toHaveCount(0);
-  expect((await current().list()).items).toHaveLength(0);
-  report.checks.cancelAndDeleteWithoutAffectingBuiltins = true;
-  offline = true;
-  await page.locator("[data-action=mcp-list-refresh]").click();
-  await expect(page.locator(".remote-mcp-section [role=alert]")).toBeVisible();
-  offline = false;
-  await page.locator("[data-action=mcp-list-refresh]").click();
-  await page
-    .getByRole("button", { name: "Ajouter un serveur MCP", exact: true })
-    .click();
-  await page.locator("#remote-mcp-form input[name=name]").fill("URL invalide");
-  await page
-    .locator("#remote-mcp-form input[name=url]")
-    .fill("http://127.0.0.1/private");
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect(page.locator("#settings [role=alert]")).toContainText("Vérifie");
-  expect((await current().list()).items).toHaveLength(0);
-  report.checks.failureVisibleAndUnsafeUrlRejected = true;
-
-  await page
-    .locator("#remote-mcp-form input[name=name]")
-    .fill("Réponse perdue");
-  await page
-    .locator("#remote-mcp-form input[name=url]")
-    .fill("https://mcp.example.test/public");
-  const beforeLost = creates;
-  lostCreate = true;
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect(page.locator("#mcp-tool-search")).toBeVisible();
-  expect(creates).toBe(beforeLost + 1);
-  expect((await current().list()).items).toHaveLength(1);
-  report.checks.lostCreationReconciledWithoutRepeatingCredentialWrite = true;
-  await page.locator(".mcp-configuration summary").click();
-  await page.locator("#remote-mcp-form input[name=name]").fill("Mon brouillon");
-  let existing = (await current().list()).items[0];
-  await current().edit(existing.id, {
-    expectedVersion: existing.version,
-    name: "Nom enregistré ailleurs",
-  });
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect(page.locator("#settings [role=alert]")).toContainText("changé");
-  await expect(page.locator("#remote-mcp-form input[name=name]")).toHaveValue(
-    "Mon brouillon",
-  );
-  await page.locator("[data-action=mcp-reread]").click();
-  await expect(page.locator("#remote-mcp-form input[name=name]")).toHaveValue(
-    "Nom enregistré ailleurs",
-  );
-  await page.locator("[data-action=mcp-delete]").click();
-  await page.locator("button[form=remote-mcp-form]").click();
-  await expect(
-    page.locator(".remote-mcp-section [data-action=mcp-open]"),
-  ).toHaveCount(0);
-  report.checks.conflictPreservesDraftUntilExplicitReread = true;
-
-  expect(f.writes).toBe(0);
-  expect(report.errors).toEqual([]);
-  report.realMcpProtocol = true;
-  report.passed = true;
 } finally {
   await gateway.close();
   await f.close();

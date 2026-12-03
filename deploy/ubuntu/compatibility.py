@@ -78,3 +78,19 @@ def require_notification_compatibility(previous: str | None) -> None:
     if not query("SELECT to_regclass('nora_runtime.notifications')"):return
     if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.notifications) OR EXISTS(SELECT 1 FROM nora_runtime.push_subscriptions) OR EXISTS(SELECT 1 FROM nora_runtime.notification_preferences)")!="f":
         raise SystemExit("Rollback blocked: previous release cannot preserve notification state or push subscriptions")
+
+
+def require_mcp_compatibility(previous: str | None, state: Path = Path("/var/lib/nora/web")) -> None:
+    """Never revive legacy opt-ins after the common MCP registry has taken over."""
+    import json
+    if previous and (Path(previous)/"dist/server/modules/mcp-connections/managed.js").is_file():return
+    files=[state/"mcp-connections/connections.json",*(state/"account/profiles").glob("*/mcp-connections/connections.json")]
+    for file in files:
+        if not file.exists():continue
+        try:
+            if file.is_symlink() or file.stat().st_size>32*1024*1024:raise ValueError()
+            value=json.loads(file.read_text())
+            if any(row.get("managedService") for row in value["items"]):
+                raise SystemExit("Rollback blocked: previous release cannot enforce unified MCP permissions")
+        except (OSError,ValueError,TypeError,KeyError):
+            raise SystemExit("Rollback blocked: unified MCP state cannot be verified")

@@ -1,6 +1,14 @@
 import {
-  Client,
-  StreamableHTTPClientTransport,
+  DataFailure,
+  type DataMethod,
+  type RemoteData,
+} from "../../contracts/remote-data.js";
+import { known, writes } from "./data/methods.js";
+import { dataResult } from "./data/result.js";
+import { withMcpSession } from "./session.js";
+import { managedId, managedNames, type ManagedSources } from "./managed.js";
+import {
+  type Client,
   auth,
   type OAuthClientProvider,
   type OAuthDiscoveryState,
@@ -17,7 +25,12 @@ import {
   type McpConnectionView,
 } from "../../contracts/mcp-connections.js";
 import { ConnectionFiles, type ConnectionRecord } from "./store.js";
-import { publicUrl, publicFetch, assertPublicUrl } from "./network.js";
+import {
+  publicUrl,
+  publicFetch,
+  applicationFetch,
+  assertPublicUrl,
+} from "./network.js";
 const hash = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const sameContext = (r: ConnectionRecord, c: McpContext) =>
@@ -26,7 +39,6 @@ const sameContext = (r: ConnectionRecord, c: McpContext) =>
     (c.projectId !== null && r.projectIds.includes(c.projectId)));
 const alias = (id: string, name: string) =>
   "mcp_" + id.replaceAll("-", "") + "_" + hash(name).slice(0, 20);
-let activeRequests = 0;
 type StoredClient = NonNullable<
   Awaited<ReturnType<OAuthClientProvider["clientInformation"]>>
 >;
@@ -43,6 +55,7 @@ export class RemoteMcpConnections implements McpConnections {
     private readonly validateUrl: (
       u: string | URL,
     ) => Promise<unknown> = assertPublicUrl,
+    private readonly sources?: ManagedSources,
   ) {
     this.files = new ConnectionFiles(folder);
   }
@@ -57,10 +70,73 @@ export class RemoteMcpConnections implements McpConnections {
       .catch(() => {});
     return task;
   }
+  private async synchronize() {
+    const sources = (await this.sources?.()) ?? [];
+    if (!sources.length) return sources;
+    const records = (await this.files.read()).items;
+    const stamp = (source: (typeof sources)[number]) =>
+      source.credential ? hash(source.credential) : "";
+    if (
+      sources.some(
+        (source) =>
+          records.find((r) => r.id === managedId(source.service))
+            ?.sourceHash !== stamp(source),
+      )
+    ) {
+      await this.files.update((items) => {
+        for (const source of sources) {
+          const id = managedId(source.service),
+            sourceHash = stamp(source);
+          let r = items.find((r) => r.id === id);
+          if (!r) {
+            r = {
+              id,
+              name: managedNames[source.service],
+              url: source.url,
+              auth: "bearer",
+              version: 1,
+              authVersion: 0,
+              enabled: true,
+              projectIds: null,
+              status: "disconnected",
+              error: null,
+              checkedAt: null,
+              tools: [],
+              truncated: false,
+              grants: [],
+              creationHash: hash({ service: source.service }),
+              managedService: source.service,
+              sourceHash,
+              legacyReads: source.legacyReads,
+            };
+            items.push(r);
+          } else if (r.managedService !== source.service)
+            throw new McpConnectionFailure("CONFLICT");
+          else if (r.sourceHash !== sourceHash) {
+            r.sourceHash = sourceHash;
+            r.url = source.url;
+            r.version++;
+            r.authVersion++;
+            r.grants = [];
+            r.tools = [];
+            r.checkedAt = null;
+            r.status = "disconnected";
+            r.error = null;
+            r.legacyReads = [];
+          }
+        }
+      });
+    }
+    return sources;
+  }
   private async raw(id: string) {
+    const sources = await this.synchronize();
     const r = (await this.files.read()).items.find((r) => r.id === id);
     if (!r) throw new McpConnectionFailure("NOT_FOUND");
-    return r;
+    const credential = sources.find(
+      (s) => s.service === r.managedService,
+    )?.credential;
+    return credential ? { ...r, token: credential.token } : r;
   }
   private detail(r: ConnectionRecord): McpConnectionDetail {
     const toolDetails = r.tools.map((t) => ({
@@ -74,6 +150,9 @@ export class RemoteMcpConnections implements McpConnections {
           ?.access ?? null,
     }));
     return {
+      ...(r.managedService
+        ? { managedService: r.managedService, configured: !!r.sourceHash }
+        : {}),
       id: r.id,
       name: r.name,
       url: r.url,
@@ -91,7 +170,35 @@ export class RemoteMcpConnections implements McpConnections {
       toolDetails,
     };
   }
+  private readonly catalogLoads = new Map<string, Promise<void>>();
+  private async ensureManaged(id: string, stale = false): Promise<void> {
+    const pending = this.catalogLoads.get(id);
+    if (pending) return pending;
+    const task = (async () => {
+      const r = await this.raw(id);
+      if (
+        r.managedService &&
+        r.enabled &&
+        r.sourceHash &&
+        (!r.checkedAt ||
+          (stale && Date.now() - Date.parse(r.checkedAt) > 30000))
+      )
+        await this.refresh(id, r.version);
+    })();
+    this.catalogLoads.set(id, task);
+    try {
+      await task;
+    } finally {
+      if (this.catalogLoads.get(id) === task) this.catalogLoads.delete(id);
+    }
+  }
   async list(catalog = false) {
+    await this.synchronize();
+    await Promise.all(
+      (await this.files.read()).items
+        .filter((r) => r.managedService)
+        .map((r) => this.ensureManaged(r.id)),
+    );
     let total = 0,
       truncated = false;
     const items = (await this.files.read()).items.map((r) => {
@@ -109,9 +216,11 @@ export class RemoteMcpConnections implements McpConnections {
     return { items, truncated };
   }
   async read(id: string) {
+    await this.ensureManaged(id);
     return this.detail(await this.raw(id));
   }
   async create(input: McpCreate) {
+    await this.synchronize();
     const endpoint = publicUrl(input.url);
     if (endpoint.search) throw new McpConnectionFailure("INVALID");
     await this.validateUrl(endpoint);
@@ -130,7 +239,8 @@ export class RemoteMcpConnections implements McpConnections {
           throw new McpConnectionFailure("CONFLICT");
         return;
       }
-      if (items.length >= 24) throw new McpConnectionFailure("LIMIT");
+      if (items.filter((r) => !r.managedService).length >= 24)
+        throw new McpConnectionFailure("LIMIT");
       items.push({
         id: input.operationId,
         name: input.name,
@@ -154,11 +264,21 @@ export class RemoteMcpConnections implements McpConnections {
     return this.read(input.operationId);
   }
   async edit(id: string, input: McpEdit) {
+    await this.synchronize();
     await this.files.update((items) => {
       const r = items.find((r) => r.id === id);
       if (!r) throw new McpConnectionFailure("NOT_FOUND");
       if (r.version !== input.expectedVersion)
         throw new McpConnectionFailure("CONFLICT");
+      if (
+        r.managedService &&
+        (input.auth !== undefined ||
+          input.token !== undefined ||
+          input.clientId !== undefined ||
+          (input.name !== undefined && input.name !== r.name))
+      )
+        throw new McpConnectionFailure("DENIED");
+
       const credentialsChanged =
         (input.auth !== undefined && input.auth !== r.auth) ||
         input.clientId !== undefined;
@@ -212,9 +332,12 @@ export class RemoteMcpConnections implements McpConnections {
     return this.read(id);
   }
   async remove(id: string, version: number) {
+    await this.synchronize();
     await this.files.update((items) => {
       const index = items.findIndex((r) => r.id === id);
       if (index === -1) return;
+      if (items[index]!.managedService)
+        throw new McpConnectionFailure("DENIED");
       if (items[index]!.version !== version)
         throw new McpConnectionFailure("CONFLICT");
       items.splice(index, 1);
@@ -319,88 +442,23 @@ export class RemoteMcpConnections implements McpConnections {
     r: ConnectionRecord,
     interactive: boolean,
     work: (client: Client) => Promise<T>,
-    onSent?: () => void,
+    onSent?: () => void | Promise<void>,
     signal?: AbortSignal,
+    application = false,
   ): Promise<T> {
-    if (activeRequests >= 4) throw new McpConnectionFailure("LIMIT");
-    activeRequests++;
-    try {
-      return await this.useConnection(r, interactive, work, onSent, signal);
-    } finally {
-      activeRequests--;
-    }
-  }
-  private async useConnection<T>(
-    r: ConnectionRecord,
-    interactive: boolean,
-    work: (client: Client) => Promise<T>,
-    onSent?: () => void,
-    signal?: AbortSignal,
-  ): Promise<T> {
-    const deadline = AbortSignal.any([
-      AbortSignal.timeout(16000),
-      ...(signal ? [signal] : []),
-    ]);
-    let calls = 0;
-    const fetcher: typeof fetch = async (input, init) => {
-      if (deadline.aborted) throw new McpConnectionFailure("DENIED");
-      const target = String(input instanceof Request ? input.url : input);
-      const endpoint = target === r.url;
-      if (endpoint && typeof init?.body === "string") {
-        const message = JSON.parse(init.body) as { method?: string };
-        if (message.method === "tools/call") {
-          if (++calls > 1) throw new McpConnectionFailure("OUTCOME_UNKNOWN");
-          onSent?.();
-        }
-      }
-      const response = await this.fetcher(input, {
-        ...init,
-        redirect: "error",
-        signal: AbortSignal.any([
-          deadline,
-          ...(init?.signal ? [init.signal] : []),
-        ]),
-      });
-      if (
-        endpoint &&
-        r.auth !== "oauth" &&
-        [401, 403].includes(response.status)
-      )
-        throw new McpConnectionFailure("AUTH_REQUIRED");
-      if (response.status >= 300 && response.status < 400)
-        throw new McpConnectionFailure("DENIED");
-      return response;
-    };
-    const provider =
-      r.auth === "oauth" ? await this.provider(r, interactive) : undefined;
-    const transport = new StreamableHTTPClientTransport(new URL(r.url), {
-      fetch: fetcher,
-      redirectPolicy: "follow",
-      requestInit: {
-        redirect: "error",
-        ...(r.auth === "bearer"
-          ? { headers: { Authorization: "Bearer " + r.token } }
-          : {}),
-      },
-      ...(provider ? { authProvider: provider } : {}),
-      reconnectionOptions: {
-        maxRetries: 0,
-        initialReconnectionDelay: 1000,
-        maxReconnectionDelay: 1000,
-        reconnectionDelayGrowFactor: 1,
-      },
-    });
-    const client = new Client(
-      { name: "nora", version: "0.1.0" },
-      { capabilities: {} },
+    if (r.managedService && !r.token)
+      throw new McpConnectionFailure("AUTH_REQUIRED");
+    return withMcpSession(
+      r,
+      application && this.fetcher === publicFetch
+        ? applicationFetch
+        : this.fetcher,
+      r.auth === "oauth" ? await this.provider(r, interactive) : undefined,
+      work,
+      onSent,
+      signal,
+      application ? 4 * 1024 * 1024 : 2 * 1024 * 1024,
     );
-    client.onerror = () => {};
-    try {
-      await client.connect(transport);
-      return await work(client);
-    } finally {
-      await client.close().catch(() => {});
-    }
   }
   async refresh(id: string, version: number, authorize = false) {
     return this.serial(id, async () => {
@@ -450,9 +508,17 @@ export class RemoteMcpConnections implements McpConnections {
               description: (t.description ?? "").slice(0, 2000),
               inputSchema: t.inputSchema,
               readOnly:
-                typeof t.annotations?.readOnlyHint === "boolean"
-                  ? t.annotations.readOnlyHint
-                  : null,
+                r.managedService &&
+                [
+                  "projects_search",
+                  "projects_overview",
+                  "memory_search",
+                  "memory_get",
+                ].includes(t.name)
+                  ? true
+                  : typeof t.annotations?.readOnlyHint === "boolean"
+                    ? t.annotations.readOnlyHint
+                    : null,
             }) as {
               name: string;
               description: string;
@@ -487,6 +553,16 @@ export class RemoteMcpConnections implements McpConnections {
           latest.grants = latest.grants.filter((g) =>
             tools.items.some((t) => t.name === g.name && t.digest === g.digest),
           );
+          if (latest.legacyReads?.length) {
+            for (const name of latest.legacyReads) {
+              const t = tools.items.find(
+                (t) => t.name === name && t.readOnly === true,
+              );
+              if (t && !latest.grants.some((g) => g.name === name))
+                latest.grants.push({ name, digest: t.digest, access: "read" });
+            }
+            latest.legacyReads = [];
+          }
           if (changed) latest.version++;
           latest.status = "connected";
           latest.error = null;
@@ -578,7 +654,131 @@ export class RemoteMcpConnections implements McpConnections {
     await this.refresh(latest.id, latest.version);
     return { connectionId: match.id };
   }
+  async modelPolicy() {
+    const projects = await this.read(managedId("projects")),
+      memory = await this.read(managedId("memory"));
+    const enabled = (r: McpConnectionDetail, names: string[]) =>
+      r.enabled &&
+      names.every((name) =>
+        r.toolDetails.some((t) => t.name === name && t.access === "read"),
+      );
+    return {
+      projectTools: enabled(projects, ["projects_search", "projects_overview"]),
+      memoryTools: enabled(memory, ["memory_search", "memory_get"]),
+    };
+  }
+  async saveModelPolicy(projectTools?: boolean, memoryTools?: boolean) {
+    for (const [service, enabled, names] of [
+      ["projects", projectTools, ["projects_search", "projects_overview"]],
+      ["memory", memoryTools, ["memory_search", "memory_get"]],
+    ] as const) {
+      if (enabled === undefined) continue;
+      const r = await this.read(managedId(service));
+      const grants = r.toolDetails
+        .filter((t) => t.access && !names.some((name) => name === t.name))
+        .map((t) => ({ name: t.name, digest: t.digest, access: t.access! }));
+      if (enabled) {
+        for (const name of names) {
+          const t = r.toolDetails.find(
+            (t) => t.name === name && t.readOnly === true,
+          );
+          if (!t) throw new McpConnectionFailure("UNAVAILABLE");
+          grants.push({ name: t.name, digest: t.digest, access: "read" });
+        }
+      }
+      await this.edit(r.id, { expectedVersion: r.version, grants });
+    }
+    return this.modelPolicy();
+  }
+  async dataStatus(): ReturnType<RemoteData["status"]> {
+    await this.synchronize();
+    const records = (await this.files.read()).items.filter(
+      (r) => r.managedService,
+    );
+    await Promise.all(
+      records.map((r) => this.ensureManaged(r.id, true).catch(() => {})),
+    );
+    return {
+      services: (await this.files.read()).items
+        .filter((r) => r.managedService)
+        .map((r) => ({
+          id: r.managedService!,
+          configured: !!r.sourceHash,
+          connected: r.enabled && r.status === "connected",
+          tools: r.tools.length,
+          truncated: r.truncated,
+          toolDetails: r.tools.map((t) => ({
+            name: t.name,
+            description: t.description,
+            readOnly: t.readOnly,
+          })),
+          ...(!r.enabled
+            ? { error: "DATA_CONNECTION_REQUIRED" }
+            : r.error
+              ? {
+                  error:
+                    r.error === "AUTH_REQUIRED"
+                      ? "DATA_AUTH_REQUIRED"
+                      : "DATA_UNAVAILABLE",
+                }
+              : {}),
+        })),
+    };
+  }
+  async dataCall(method: DataMethod, args: Record<string, unknown>) {
+    if (!known.has(method)) throw new DataFailure("DATA_INVALID");
+    const service = method.startsWith("projects_")
+      ? "projects"
+      : method.startsWith("memory_")
+        ? "memory"
+        : "conversations";
+    const r = await this.raw(managedId(service));
+    if (!r.enabled || !r.token)
+      throw new DataFailure("DATA_CONNECTION_REQUIRED");
+    let sent = false;
+    try {
+      return await this.use(
+        r,
+        false,
+        async (client) =>
+          dataResult(
+            method,
+            this.redact(
+              r,
+              await client.callTool({ name: method, arguments: args }),
+            ) as { structuredContent?: unknown; isError?: boolean },
+          ),
+        async () => {
+          const latest = await this.raw(r.id);
+          if (
+            !latest.enabled ||
+            latest.authVersion !== r.authVersion ||
+            !latest.token
+          )
+            throw new DataFailure("DATA_AUTH_REQUIRED");
+          sent = true;
+        },
+        undefined,
+        true,
+      );
+    } catch (e) {
+      if (e instanceof DataFailure) throw e;
+      throw new DataFailure(
+        writes.has(method) && sent
+          ? "DATA_OUTCOME_UNKNOWN"
+          : e instanceof McpConnectionFailure && e.code === "AUTH_REQUIRED"
+            ? "DATA_AUTH_REQUIRED"
+            : "DATA_UNAVAILABLE",
+      );
+    }
+  }
   async catalog(context: McpContext): Promise<McpRuntimeTool[]> {
+    await this.synchronize();
+    await Promise.all(
+      (await this.files.read()).items
+        .filter((r) => r.managedService)
+        .map((r) => this.ensureManaged(r.id)),
+    );
     const selected = (await this.files.read()).items
       .filter((r) => sameContext(r, context) && r.status === "connected")
       .flatMap((r) =>
@@ -590,6 +790,7 @@ export class RemoteMcpConnections implements McpConnections {
             return [];
           return [
             {
+              ...(r.managedService ? { managedService: r.managedService } : {}),
               name: t.alias,
               description: (
                 "MCP " +
@@ -665,7 +866,20 @@ export class RemoteMcpConnections implements McpConnections {
           false,
           (client) =>
             client.callTool({ name: t.name, arguments: input.arguments }),
-          () => {
+          async () => {
+            const latest = await this.raw(r.id);
+            if (
+              latest.version !== r.version ||
+              latest.authVersion !== r.authVersion ||
+              !sameContext(latest, input.context) ||
+              !latest.grants.some(
+                (v) =>
+                  v.name === g.name &&
+                  v.digest === g.digest &&
+                  v.access === g.access,
+              )
+            )
+              throw new McpConnectionFailure("DENIED");
             sent = true;
           },
           input.signal,

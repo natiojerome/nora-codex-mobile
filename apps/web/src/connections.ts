@@ -1,4 +1,8 @@
-import { remoteMcpSection } from "./remote-mcp.js";
+import {
+  remoteMcpSection,
+  managedConnection,
+  managedToolsButton,
+} from "./remote-mcp.js";
 import { capabilityNavigation } from "./capability-navigation.js";
 import { href } from "./router.js";
 import { state } from "./state.js";
@@ -30,7 +34,7 @@ const descriptions: Record<string, string> = {
   projects: "Tes projets et leurs objectifs.",
   memory: "Tes souvenirs partagés et leurs sources.",
   conversations: "Sauvegarde automatique dès le premier message envoyé.",
-  vault: "Accès au coffre ; aucun secret transmis au modèle.",
+  vault: "Tes accès au coffre partagé.",
 };
 export function connectionPage(
   services: Service[],
@@ -41,9 +45,18 @@ export function connectionPage(
   const managed = state.account?.profileManagement;
   return `<div id="capability-toolbar">${capabilityNavigation("S061")}</div><section class="card connection-profile"><div><span class="hint">Profil actif</span><h2>${esc(state.account?.account?.email ?? "Compte MCP")}</h2><p>Connexions MCP de ce profil</p></div>${managed ? '<button class="button soft" data-action="connection-profiles">Profils</button>' : ""}</section><div class="connection-services">${services
     .map((s) => {
+      const entry = managedConnection(s.id);
+      if (entry)
+        s = {
+          ...s,
+          configured: !!entry.configured,
+          connected: entry.enabled && entry.status === "connected",
+          tools: entry.tools,
+          truncated: entry.truncated,
+        };
       const read = s.id === "projects" || s.id === "memory",
         enabled = s.id === "projects" ? projectTools : memoryTools;
-      return `<section class="card mcp-service connection-service" data-service="${esc(s.id)}"><div class="connection-service-heading"><h2>${esc(names[s.id] ?? s.id)}</h2><span class="badge ${s.connected ? "" : "warn"}">${s.connected ? "Connecté" : s.configured ? "À rétablir" : "Déconnecté"}</span></div><p>${esc(descriptions[s.id] ?? "Service MCP")}</p><p class="connection-catalog-count">${s.connected ? (s.tools ?? s.toolDetails?.length ?? 0) + (s.truncated ? " outils listés · catalogue partiel" : " outils annoncés par le serveur") : s.configured ? "Catalogue indisponible" : "Accès à connecter"}</p>${read ? `<div class="connection-permission"><div><strong>Lectures exposées à Nora</strong><small>Deux outils de lecture uniquement.</small></div><button class="mcp-toggle ${enabled ? "enabled" : ""}" role="switch" aria-checked="${enabled}" aria-label="${s.id === "projects" ? "Outils Projets pour les nouvelles conversations" : "Lecture mémoire pour Nora"}" data-action="${s.id === "projects" ? "data-toggle-project-tools" : "data-toggle-memory-tools"}" ${busy || !s.connected ? "disabled" : ""}><span></span></button></div>` : ""}<div class="connection-service-actions">${managed ? `<button class="button soft" data-action="connection-manage" data-service="${esc(s.id)}" data-connected="${s.configured}">${s.configured ? "Gérer l’accès" : "Reconnecter"}</button>` : ""}${s.connected && s.id !== "vault" ? `<a class="button text" aria-label="${s.id === "conversations" ? "Voir les conversations" : s.id === "projects" ? "Ouvrir mes projets" : "Ouvrir la mémoire"}" href="${s.id === "projects" ? "/projets" : s.id === "memory" ? "/memoire" : "/conversations"}">Ouvrir ${icon("chevron", 16)}</a>` : ""}</div>${s.toolDetails?.length ? `<details class="mcp-tools"><summary>${s.tools ?? s.toolDetails.length} outils MCP · détails</summary>${s.toolDetails.map((t) => `<div><code>${esc(t.name)}</code><small>${t.readOnly === true ? "Lecture annoncée" : t.readOnly === false ? "Écriture possible annoncée" : "Droits non précisés"}</small><p>${esc(t.description)}</p></div>`).join("")}</details>` : ""}</section>`;
+      return `<section class="card mcp-service connection-service" data-service="${esc(s.id)}"><div class="connection-service-heading"><h2>${esc(names[s.id] ?? s.id)}</h2><span class="badge ${s.connected ? "" : "warn"}">${entry && !entry.enabled ? "Suspendu" : s.connected ? "Connecté" : s.configured ? "À rétablir" : "Déconnecté"}</span></div><p>${esc(descriptions[s.id] ?? "Service MCP")}</p><p class="connection-catalog-count">${s.connected ? (s.tools ?? s.toolDetails?.length ?? 0) + (s.truncated ? " outils listés · catalogue partiel" : " outils annoncés par le serveur") : s.configured ? "Catalogue indisponible" : "Accès à connecter"}</p>${read && !entry ? `<div class="connection-permission"><div><strong>Lectures exposées à Nora</strong><small>Deux outils de lecture uniquement.</small></div><button class="mcp-toggle ${enabled ? "enabled" : ""}" role="switch" aria-checked="${enabled}" aria-label="${s.id === "projects" ? "Outils Projets pour les nouvelles conversations" : "Lecture mémoire pour Nora"}" data-action="${s.id === "projects" ? "data-toggle-project-tools" : "data-toggle-memory-tools"}" ${busy || !s.connected ? "disabled" : ""}><span></span></button></div>` : ""}<div class="connection-service-actions">${managedToolsButton(s.id)}${managed ? `<button class="button soft" data-action="connection-manage" data-service="${esc(s.id)}" data-connected="${s.configured}">${s.configured ? "Gérer l’accès" : "Reconnecter"}</button>` : ""}${s.connected && s.id !== "vault" ? `<a class="button text" aria-label="${s.id === "conversations" ? "Voir les conversations" : s.id === "projects" ? "Ouvrir mes projets" : "Ouvrir la mémoire"}" href="${s.id === "projects" ? "/projets" : s.id === "memory" ? "/memoire" : "/conversations"}">Ouvrir ${icon("chevron", 16)}</a>` : ""}</div>${!entry && s.toolDetails?.length ? `<details class="mcp-tools"><summary>${s.tools ?? s.toolDetails.length} outils MCP · détails</summary>${s.toolDetails.map((t) => `<div><code>${esc(t.name)}</code><small>${t.readOnly === true ? "Lecture annoncée" : t.readOnly === false ? "Écriture possible annoncée" : "Droits non précisés"}</small><p>${esc(t.description)}</p></div>`).join("")}</details>` : ""}</section>`;
     })
     .join(
       "",

@@ -9,8 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { LocalProjectWorkspaceClient } from "../modules/engine-setup/workspaces-client.js";
 import { LocalSkills } from "../modules/engine-setup/skills-client.js";
 import { LocalNativeVoice } from "../modules/engine-setup/voice-client.js";
-import { LocalMcpPolicy } from "../modules/remote-data/policy.js";
-import { McpData } from "../modules/remote-data/client.js";
+import { LocalMcpPolicy } from "../modules/mcp-connections/data/policy.js";
 import path from "node:path";
 import { LocalEngineSetup } from "../modules/engine-setup/client.js";
 import { LocalAccountProfiles } from "../modules/accounts/profiles.js";
@@ -70,20 +69,48 @@ async function main() {
   };
   const mcpConnections = new Map<string, RemoteMcpConnections>();
   const currentProfile = () => accounts.state().account?.id;
+  const connections = () => {
+    const folder = accounts.policyFolder();
+    let manager = mcpConnections.get(folder);
+    if (!manager) {
+      manager = new RemoteMcpConnections(
+        path.join(folder, "mcp-connections"),
+        origin,
+        undefined,
+        undefined,
+        async () => {
+          if (accounts.policyFolder() !== folder)
+            throw Error("Profile changed");
+          const legacy = await policy().status();
+          return (
+            ["projects", "conversations", "memory", "vault"] as const
+          ).map((service) => ({
+            service,
+            url: accounts.state().server + "/" + service,
+            credential: accounts.credential(service),
+            legacyReads:
+              service === "projects" && legacy.projectTools
+                ? ["projects_search", "projects_overview"]
+                : service === "memory" && legacy.memoryTools
+                  ? ["memory_search", "memory_get"]
+                  : [],
+          }));
+        },
+      );
+      mcpConnections.set(folder, manager);
+    }
+    return manager;
+  };
+  const remoteData = {
+    status: () => connections().dataStatus(),
+    call: (
+      method: import("../contracts/remote-data.js").DataMethod,
+      args: Record<string, unknown>,
+    ) => connections().dataCall(method, args),
+  };
   const app = buildBrowser({
     origin,
-    mcpConnections: () => {
-      const folder = accounts.policyFolder();
-      let manager = mcpConnections.get(folder);
-      if (!manager) {
-        manager = new RemoteMcpConnections(
-          path.join(folder, "mcp-connections"),
-          origin,
-        );
-        mcpConnections.set(folder, manager);
-      }
-      return manager;
-    },
+    mcpConnections: connections,
     ...(pushKeys ? { pushPublicKey: pushKeys.publicKey } : {}),
     auth,
     accounts,
@@ -93,10 +120,10 @@ async function main() {
       : {}),
     nativeVoice: new LocalNativeVoice(undefined, currentProfile),
     mcpPolicy: {
-      status: () => policy().status(),
-      save: (...args) => policy().save(...args),
+      status: () => connections().modelPolicy(),
+      save: (...args) => connections().saveModelPolicy(...args),
     },
-    remoteData: new McpData((name) => accounts.credential(name)),
+    remoteData,
     connectHistory: (password, replace) =>
       accounts.connectHistory(password, replace),
     engineSetup: new LocalEngineSetup(undefined, currentProfile),

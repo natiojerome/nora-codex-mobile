@@ -1,6 +1,6 @@
 import { DeviceAccount } from "../dist/server/modules/accounts/device-account.js";
-import { McpData } from "../dist/server/modules/remote-data/client.js";
-import { projectReadTools } from "../dist/server/modules/remote-data/tools.js";
+import { McpData } from "../dist/server/modules/mcp-connections/data/client.js";
+import { projectReadTools } from "../dist/server/modules/mcp-connections/data/tools.js";
 // Explicit, bounded native qualification. Uses the installation ChatGPT subscription only.
 import { mkdir, writeFile } from "node:fs/promises";
 import { randomInt, randomUUID } from "node:crypto";

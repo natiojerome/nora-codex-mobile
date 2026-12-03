@@ -1,3 +1,4 @@
+import { dataMethods } from "../../contracts/remote-data.js";
 import { registerMcpConnections } from "./mcp-connections.js";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { noraTools } from "../../contracts/nora-tools.js";
@@ -74,7 +75,12 @@ export function buildBrowser(options: {
     if (
       !options.mcpConnections ||
       req.method !== "POST" ||
-      !["/internal/mcp/catalog", "/internal/mcp/call"].includes(req.url) ||
+      ![
+        "/internal/mcp/catalog",
+        "/internal/mcp/call",
+        "/internal/mcp/data/status",
+        "/internal/mcp/data/call",
+      ].includes(req.url) ||
       req.headers.origin ||
       req.headers.cookie ||
       !["127.0.0.1", "::1"].includes(req.ip) ||
@@ -198,6 +204,31 @@ export function buildBrowser(options: {
   );
   if (options.remoteData)
     void registerRemoteData(app, options.remoteData, options.connectHistory);
+  if (options.mcpConnections && options.remoteData) {
+    app.post("/internal/mcp/data/status", { bodyLimit: 1024 }, (req) => {
+      z.strictObject({}).parse(req.body);
+      return options.remoteData!.status();
+    });
+    app.post("/internal/mcp/data/call", { bodyLimit: 131072 }, (req) => {
+      const body = z
+        .strictObject({
+          method: z.string(),
+          arguments: z.record(z.string(), z.unknown()),
+        })
+        .parse(req.body);
+      if (
+        !dataMethods.has(
+          body.method as import("../../contracts/remote-data.js").DataMethod,
+        )
+      )
+        throw new DataFailure("DATA_INVALID");
+      return options.remoteData!.call(
+        body.method as import("../../contracts/remote-data.js").DataMethod,
+        body.arguments,
+      );
+    });
+  }
+
   const setup = options.engineSetup;
   if (setup) {
     app.get("/ui/engine", () => setup.status());
@@ -562,7 +593,9 @@ export function buildBrowser(options: {
   if (options.skills)
     registerSkills(app, options.skills, "/ui/skills", options.skillPackages);
   app.get("/ui/tools", () => ({
-    items: noraTools,
+    items: options.mcpConnections
+      ? noraTools.filter((t) => t.origin === "local")
+      : noraTools,
     scope: "interactive",
     nativeToolsEnumerated: false,
   }));

@@ -1,6 +1,7 @@
 # Ajout de connexions MCP distantes
 
 ## État et décision
+Cette spécification décrit la première tranche. L’unification ultérieure des services du compte est définie dans [UNIFICATION-MCP.md](UNIFICATION-MCP.md) et remplace leur ancien circuit séparé.
 Les quatre services intégrés restent indépendants et inchangés. Nouvelle bibliothèque de serveurs distants Streamable HTTP, utilisable par tous les fournisseurs passant par l'adaptateur Codex/dynamicTools. Aucune configuration MCP native Codex injectée (politique actuelle conservée). Les commandes stdio et l'accès aux réseaux privés ne sont pas exposés par ce premier parcours distant. OAuth utilise un client public PKCE, enregistré dynamiquement ou via client ID public existant ; les clients confidentiels exigeant un clientSecret et les en-têtes API propriétaires ne sont pas configurables dans ce lot.
 
 ## Parcours
