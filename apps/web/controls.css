@@ -1035,7 +1035,7 @@
 }
 .assistant-portrait-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 16px;
   max-width: 360px;
@@ -1054,8 +1054,8 @@
   border-radius: 8px;
 }
 .assistant-portrait .avatar {
-  width: 42px;
-  height: 42px;
+  width: 56px;
+  height: 56px;
 }
 .assistant-portrait > span:last-child {
   font-size: 12px;
@@ -1077,11 +1077,11 @@
 }
 .actual .app-head .app-header,
 .actual .app-head .app-header:has(.notification-trigger) {
-  grid-template-columns: 48px minmax(0, 1fr) 32px 32px;
+  grid-template-columns: 48px minmax(0, 1fr) 40px 40px;
   gap: 8px;
 }
 .actual .app-head .app-header:not(:has(.notification-trigger)) {
-  grid-template-columns: 48px minmax(0, 1fr) 36px;
+  grid-template-columns: 48px minmax(0, 1fr) 40px;
 }
 .app-header .masthead {
   min-width: 0;
@@ -1143,55 +1143,47 @@
   }
 }
 
-/* Approved humanoid portraits. Legacy coordinator IDs stay opaque and profile-compatible. */
+/* Validated six-human/six-bot cast. Backgrounds belong to CSS, not portraits. */
 .avatar {
-  background-image: url("/assets/portraits/equipe-source.webp");
-  background-size: 482.6667% 362%;
+  background-image: url("/assets/portraits/equipe-validee.webp");
+  background-size: 400% 300%;
   background-repeat: no-repeat;
 }
 .avatar-nora {
-  background-position: 2.70035% 0;
+  background-position: 0% 0%;
 }
 .avatar-lin {
-  background-position: 34.23345% 0;
-}
-.avatar-iris {
-  background-position: 97.29965% 0;
-}
-.avatar-milo {
-  background-position: 2.70035% 46.05598%;
-}
-.avatar-oscar {
-  background-position: 34.23345% 46.05598%;
-}
-.avatar-lea {
-  background-position: 65.76655% 46.05598%;
-}
-.avatar-sacha {
-  background-position: 97.29965% 46.05598%;
-}
-.avatar-jules {
-  background-position: 34.23345% 92.11196%;
+  background-position: 33.33333% 0%;
 }
 .avatar-atlas {
-  background-image: url("/assets/portraits/atlas.webp");
-  background-size: contain;
-  background-position: center;
+  background-position: 66.66667% 0%;
+}
+.avatar-iris {
+  background-position: 100% 0%;
+}
+.avatar-milo {
+  background-position: 0% 50%;
+}
+.avatar-oscar {
+  background-position: 33.33333% 50%;
+}
+.avatar-lea {
+  background-position: 66.66667% 50%;
+}
+.avatar-sacha {
+  background-position: 100% 50%;
 }
 .avatar-alma {
-  background-image: url("/assets/portraits/alma.webp");
-  background-size: contain;
-  background-position: center;
+  background-position: 0% 100%;
+}
+.avatar-jules {
+  background-position: 33.33333% 100%;
 }
 .avatar-zoe {
-  background-image: url("/assets/portraits/zoe.webp");
-  background-size: contain;
-  background-position: center;
+  background-position: 66.66667% 100%;
 }
 .avatar-adam {
-  background-image: url("/assets/portraits/adam.webp");
-  background-size: contain;
-  background-position: center;
+  background-position: 100% 100%;
 }
 .avatar-assistant-nora {
   background-image: url("/assets/portraits/nora-prisme-f.webp");
@@ -1199,19 +1191,29 @@
   background-position: center;
 }
 .avatar-assistant-alma {
-  background-image: url("/assets/portraits/nora-prisme-m.webp");
-  background-size: contain;
-  background-position: center;
+  background-image: url("/assets/portraits/nora-six.webp");
+  background-size: 300% 200%;
+  background-position: 50% 0%;
 }
 .avatar-assistant-zoe {
-  background-image: url("/assets/portraits/nora-sillage-f.webp");
-  background-size: contain;
-  background-position: center;
+  background-image: url("/assets/portraits/nora-six.webp");
+  background-size: 300% 200%;
+  background-position: 100% 0%;
 }
 .avatar-assistant-adam {
-  background-image: url("/assets/portraits/nora-sillage-m.webp");
-  background-size: contain;
-  background-position: center;
+  background-image: url("/assets/portraits/nora-six.webp");
+  background-size: 300% 200%;
+  background-position: 0% 100%;
+}
+.avatar-assistant-drone {
+  background-image: url("/assets/portraits/nora-six.webp");
+  background-size: 300% 200%;
+  background-position: 50% 100%;
+}
+.avatar-assistant-visiere {
+  background-image: url("/assets/portraits/nora-six.webp");
+  background-size: 300% 200%;
+  background-position: 100% 100%;
 }
 .assistant-portrait > span:last-child {
   display: grid;
@@ -1396,4 +1398,48 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: 32px;
+}
+
+/* Header slots match control sizes; no clipped menu or empty desktop column. */
+.actual .app-head .app-header > .iconbutton {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  justify-self: center;
+  margin: 0;
+  border-radius: 8px;
+}
+.actual .app-head .app-header > .menu-trigger {
+  border: 1px solid var(--line);
+  background: #edf5f2;
+}
+@media (min-width: 1100px) {
+  .runtime-shell > .actual .app-header .masthead {
+    padding-left: 0;
+  }
+  .runtime-shell > .actual .app-head .app-header:has(.notification-trigger) {
+    grid-template-columns: 44px minmax(0, 1fr) 40px;
+    gap: 12px;
+  }
+  .runtime-shell
+    > .actual
+    .app-head
+    .app-header:not(:has(.notification-trigger)) {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Keep every menu destination reachable without scroll on short phones. */
+@media (max-height: 620px) {
+  #navigation-menu .navigation-body {
+    padding: 8px 16px;
+  }
+  #navigation-menu .menu-groups {
+    gap: 10px;
+  }
+  #navigation-menu .navigation-head {
+    padding-block: 4px;
+  }
 }

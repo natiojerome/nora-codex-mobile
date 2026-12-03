@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { assistantAvatars } from "../../contracts/profile-preferences.js";
 import type { ProfilePreferences } from "../../contracts/profile-preferences.js";
 import type { ProfileScope } from "../../contracts/profile-scope.js";
 import { DomainError } from "../../contracts/mission.js";
@@ -24,7 +25,7 @@ const preferences = z.strictObject({
     .regex(/^[^\p{Cc}\p{Cf}]+$/u)
     .transform((v) => v.normalize("NFC"))
     .optional(),
-  assistantAvatar: z.enum(["nora", "alma", "zoe", "adam"]).optional(),
+  assistantAvatar: z.enum(assistantAvatars).optional(),
   name: z.string().max(70).optional(),
   scale: z.enum(["normal", "large"]).optional(),
   reduceMotion: z.boolean().optional(),

@@ -1,6 +1,7 @@
 import { icon as baseIcon, iconNames as baseNames } from "./icons.js";
 export { brand } from "./identity.js";
 const paths: Record<string, string> = {
+  terminal: "M3 4h18v16H3ZM7 8l4 4-4 4M13 16h4",
   bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6M10 2h4",
   trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7",
   settings:

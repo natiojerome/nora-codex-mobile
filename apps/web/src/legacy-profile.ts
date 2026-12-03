@@ -62,7 +62,7 @@ export function legacyProfile(value: unknown): {
       !/[\p{Cc}\p{Cf}]/u.test(preferences.assistantName)
         ? { assistantName: preferences.assistantName.trim().normalize("NFC") }
         : {}),
-      ...(["nora", "alma", "zoe", "adam"].includes(
+      ...(["nora", "alma", "zoe", "adam", "drone", "visiere"].includes(
         String(preferences.assistantAvatar),
       )
         ? {

@@ -256,8 +256,9 @@ export const navigation = [
   ["S151", "Skills", "puzzle"],
   ["S109", "Prompts", "quote"],
   ["S153", "Mémoire", "memory"],
+  ["S152", "Personnalité", "persona"],
   ["S055", "Modèles et fournisseurs", "cpu"],
   ["S061", "Connexions MCP", "plug"],
-  ["S156", "Outils", "terminal"],
+  ["S156", "Outils", "tool"],
   ["S079", "Réglages", "sliders"],
 ] as const;

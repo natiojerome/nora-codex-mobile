@@ -74,11 +74,13 @@ test("Profile identity validates names and fixed portraits, persists through the
       { assistantAvatar: "https://example.test/a.png" },
     ])
       assert.equal((await post(patch)).statusCode, 400);
-    assert.equal(writes, 1);
+    for (const assistantAvatar of ["drone", "visiere"])
+      assert.equal((await post({ assistantAvatar })).statusCode, 200);
+    assert.equal(writes, 3);
     assert.equal(
       (await app.inject("/v1/preferences")).json().data.preferences
         .assistantAvatar,
-      "alma",
+      "visiere",
     );
   } finally {
     await app.close();

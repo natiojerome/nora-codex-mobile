@@ -91,3 +91,6 @@ La validation principale des formulaires d’onboarding est dans un vrai footer,
 
 ## Catalogue des agents
 Recherche et filtre dans l’entête fixe. Ajout via FAB ; fiche en overlay à quatre onglets, actions fixes, conflits présentés avec le profil courant. Portraits transparents, fonds en CSS ; classes de coordination distinctes des spécialistes. Le catalogue ne présente pas un portrait disponible comme un agent déjà actif.
+
+## En-tête et destinations partagées
+Boutons40×40px dans des colonnes de même largeur, rayon8px, grille distincte selon le shell desktop ou l’onboarding autonome ; titre et auteur alignés. navigation-groups.ts est la source commune mobile/desktop. Mémoire et Personnalité sont accessibles. Les liens de menu conservent uniquement la conversation explicite de la route courante. Sur écran court, réduire les espacements avant la taille du texte ou des cibles. Six portraits en grille3×2 ; fonds transparents et WebP, PNG maîtres hors bundle public.

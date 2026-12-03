@@ -142,3 +142,6 @@ Captures du véritable HTML : [fournisseurs mobile](../../../output/playwright/o
 
 ## Portraits actifs
 Voir ../../avatars-humanoides-v2/README.md et apps/web/assets/portraits : quatre portraits Prisme/Sillage, variantes féminines/masculines et équipe humanoïde. Les fiches en overlay sont qualifiées sur le HTML réel à 320/390/768/1440.
+
+## Intégration de la direction v7
+Les atlas actifs equipe-validee et nora-six sont dans apps/web/assets/portraits ; sources PNG conservées, WebP seuls diffusés. Parité humains/bots de la planche et Lin retenue. Audit commun du menu, des40vues et des parcours : docs/reviews/AUDIT-GLOBAL-ET-AVATARS.md.

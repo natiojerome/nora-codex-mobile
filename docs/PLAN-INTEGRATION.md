@@ -134,3 +134,6 @@ Conserver l’authentification MCP unifiée, raccourcir les textes et unifier le
 
 ## Catalogue humanoïde — 3 décembre 2026
 CRUD par compte et guides structurés implémentés ; migration020 additive, reçus et versions, compilation et snapshots de délégation qualifiés. Voir specs/AGENTS-CRUD-ET-AVATARS.md et reviews/AGENTS-CRUD-ET-AVATARS.md. Prochaine vérification utilisateur : nouveaux portraits et gestion des profils sur dev.natio.re. Qualification physique des notifications toujours distincte et en attente.
+
+## Audit global — 3 décembre
+Portraits v7 intégrés ; en-tête et menu commun corrigés, destinations Mémoire/Personnalité rétablies, contexte des liens/Prompts explicite, modèle de fil et retours sans sélection rectifiés. Matrice de qualification : reviews/AUDIT-GLOBAL-PARCOURS.md ; auto-revue : reviews/AUDIT-GLOBAL-ET-AVATARS.md. Finaliser publication et preuves HTTPS sans altérer les connexions existantes. Notifications physiques distinctes.

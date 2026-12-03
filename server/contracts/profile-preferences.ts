@@ -9,7 +9,15 @@ export interface StoredPrompt {
   updatedAt: string;
   revision?: number | undefined;
 }
-export type AssistantAvatar = "nora" | "alma" | "zoe" | "adam";
+export const assistantAvatars = [
+  "nora",
+  "alma",
+  "zoe",
+  "adam",
+  "drone",
+  "visiere",
+] as const;
+export type AssistantAvatar = (typeof assistantAvatars)[number];
 export interface UiPreferences {
   assistantName?: string | undefined;
   assistantAvatar?: AssistantAvatar | undefined;

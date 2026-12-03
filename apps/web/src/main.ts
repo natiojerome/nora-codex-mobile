@@ -318,7 +318,7 @@ function renderPage() {
       applyHtml(enginePage(undefined, true));
       return;
     }
-    if (["S055", "S060", "S121"].includes(r.id)) {
+    if (["S055", "S060"].includes(r.id)) {
       document.title = "Fournisseurs et modèles · " + assistantName();
       applyHtml(enginePage(screenById(r.id)!));
       return;
@@ -859,6 +859,42 @@ async function navigate() {
   if (legacyMenu) history.replaceState(history.state, "", href("S003"));
   normalizeLocation();
   const r = route();
+  if (state.authenticated && state.engine?.ready) {
+    const missingDestination =
+      ["S115", "S116", "S121", "S128"].includes(r.id) && !r.session
+        ? "S019"
+        : ["S010", "S011", "S012"].includes(r.id) && !r.project
+          ? "S007"
+          : ["S039", "S040"].includes(r.id) && !r.mission
+            ? "S037"
+            : undefined;
+    if (missingDestination) {
+      history.replaceState(
+        { nora: true },
+        "",
+        href(missingDestination, { session: "" }),
+      );
+      await navigate();
+      return;
+    }
+    if (r.id === "S121" && r.session) {
+      history.replaceState(
+        { nora: true },
+        "",
+        href("S021", { session: r.session }),
+      );
+      await navigate();
+      if (
+        navigationGeneration === ticket + 1 &&
+        owner === state.account?.account?.id &&
+        route().id === "S021" &&
+        route().session === r.session &&
+        details.has(r.session)
+      )
+        await openModels();
+      return;
+    }
+  }
   if (
     !["S021", "S122"].includes(r.id) ||
     r.id === "S122" ||
@@ -884,11 +920,7 @@ async function navigate() {
   if (!inPrompts) promptBackdropScroll = undefined;
   closeSharedPublication();
   closeExecution();
-  if (
-    state.authenticated &&
-    !r.design &&
-    ["S055", "S060", "S121"].includes(r.id)
-  )
+  if (state.authenticated && !r.design && ["S055", "S060"].includes(r.id))
     await prepareEngineRoute(r.id);
   if (!current()) return;
   await prepareRemoteMcp(r.id, render);

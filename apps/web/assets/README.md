@@ -1,9 +1,9 @@
-# Portraits actifs
+# Portraits actifs validés
 
-Les sources PNG transparentes sont dans portraits/. Prisme et Sillage ont chacun une variante féminine et masculine. Atlas, Alma, Zoé et Adam ont des portraits individuels humanoïdes. Les sept autres personnages approuvés conservent leurs régions de equipe-source.png, avec une fenêtre CSS de 300 pixels excluant les noms dessinés.
+La direction retenue est design/avatars-equilibre-v7 : six humains et six robots sur la planche, Lin humaine au carré noir et aucune entité éthérée. equipe-validee.png est son détourage ; nora-six.png contient les six variantes de coordination. Le PNG original nora-prisme-f.png reste utilisé sans remplacement.
 
-Le build publie les WebP optimisés (256 pixels par portrait, planche de 1024 pixels), avec alpha conservé. Les fonds éventuels sont du CSS. Les identifiants historiques des quatre préférences sont conservés ; les classes assistant-* distinguent les portraits de coordination des spécialistes homonymes.
+Le navigateur utilise seulement les WebP. Les sources PNG restent archivées dans le dépôt et sont exclues de la copie publique par build.mjs. Les fonds éventuels sont du CSS ; les deux atlas ont des cellules carrées4×3 et3×2, sans noms dessinés. Les anciens assets restent conservés pour compatibilité/historique, sans être sélectionnés par les classes actives.
 
-Les sept rôles par défaut viennent de teams/development/manifest.json et des AGENTS.md. Alma, Jules, Zoé et Adam sont des portraits disponibles, pas des agents actifs inventés. Le catalogue réel se lit depuis l’API ; avatars.png reste un actif de compatibilité historique.
+IDs des préférences : nora=Prisme féminin, alma=Sillage féminin, zoe=Sillage masculin, adam=Synthèse humanoïde, drone=Orbit, visiere=Vega. Les IDs opaques historiques sont conservés ; les classes assistant-* sont distinctes des agents Alma/Zoé/Adam.
 
-Sources et prompts : design/avatars-editorial-v1 et design/avatars-humanoides-v2. Les deux portraits féminins approuvés et la planche originale restent inchangés.
+Les sept rôles par défaut viennent de teams/development/manifest.json et des AGENTS.md. Alma, Jules, Zoé et Adam restent des portraits disponibles, pas de nouveaux métiers inventés. Le choix du portrait ne modifie ni nom, ni rôle, ni permissions. Les surcharges et snapshots des missions existantes sont conservés.

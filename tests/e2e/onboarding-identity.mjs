@@ -438,7 +438,8 @@ try {
   await page.goto(origin + "/#/S079");
   const longName = "Éclat des étoiles et des projets";
   await page.locator("input[name=assistantName]").fill(longName);
-  await page.locator("input[name=assistantAvatar][value=adam]").check();
+  await expect(page.locator("input[name=assistantAvatar]")).toHaveCount(6);
+  await page.locator("input[name=assistantAvatar][value=visiere]").check();
   lostPrefs = true;
   const before = prefPosts;
   await page.locator("#preferences-form .button").click();
@@ -456,7 +457,9 @@ try {
   await expect(cleanPage.locator(".bubble.nora header strong")).toHaveText(
     longName,
   );
-  await expect(cleanPage.locator(".bubble.nora>.avatar-adam")).toHaveCount(1);
+  await expect(
+    cleanPage.locator(".bubble.nora>.avatar-assistant-visiere"),
+  ).toHaveCount(1);
   await expect(cleanPage.locator("#prompt")).toHaveAttribute(
     "placeholder",
     "Écrire à " + longName + "…",
@@ -495,7 +498,7 @@ try {
     );
     report.viewAudit = [];
     for (const meta of catalog) {
-      for (const width of [320, 1440]) {
+      for (const width of [320, 390, 768, 1440]) {
         await cleanPage.setViewportSize({
           width,
           height: width === 320 ? 668 : 900,
@@ -520,7 +523,63 @@ try {
         const heading = await cleanPage
           .locator("dialog[open] h2,.app-head h1")
           .allTextContents();
+        const header = await cleanPage.locator(".app-header").evaluate((el) => {
+          const h = el.getBoundingClientRect();
+          const rect = (n) => {
+            const r = n.getBoundingClientRect();
+            return {
+              x: r.x,
+              y: r.y,
+              w: r.width,
+              h: r.height,
+              right: r.right,
+              bottom: r.bottom,
+            };
+          };
+          const controls = [...el.querySelectorAll(":scope > .iconbutton")]
+            .filter((n) => getComputedStyle(n).display !== "none")
+            .map(rect);
+          return {
+            bounds: rect(el),
+            controls,
+            fits: controls.every(
+              (r) =>
+                r.x >= h.x &&
+                r.right <= h.right &&
+                r.y >= h.y &&
+                r.bottom <= h.bottom,
+            ),
+            square: controls.every((r) => r.w === 40 && r.h === 40),
+            separate: controls.every(
+              (r, i) => !i || r.x >= controls[i - 1].right,
+            ),
+          };
+        });
+        expect(header.fits, meta.id + " header controls fit " + width).toBe(
+          true,
+        );
+        expect(header.square).toBe(true);
+        expect(
+          header.separate,
+          JSON.stringify({ screen: meta.id, width, header }),
+        ).toBe(true);
+        const invalidLinks = await cleanPage.evaluate(async () => {
+          const { matchPath } = await import("/assets/route-paths.js");
+          return [...document.querySelectorAll("a[href]")]
+            .map((a) => new URL(a.href))
+            .filter(
+              (u) => u.origin === location.origin && !matchPath(u.pathname),
+            )
+            .map((u) => u.pathname);
+        });
+        expect(invalidLinks, meta.id + " destinations").toEqual([]);
+        await mkdir("output/playwright/global-audit", { recursive: true });
+        await cleanPage.screenshot({
+          path:
+            "output/playwright/global-audit/" + meta.id + "-" + width + ".png",
+        });
         report.viewAudit.push({
+          header,
           id: meta.id,
           width,
           heading,
@@ -530,7 +589,122 @@ try {
       }
     }
     report.checks.fortyViewsMobileDesktopAndContextualDialogs = true;
+    report.checks.headerControlsAndInternalDestinations = true;
+    for (const [path, fallback] of [
+      ["/conversations/selection/pieces-jointes", "/conversations"],
+      ["/projets/selection/objectifs", "/projets"],
+      ["/runs/selection/journal", "/runs"],
+    ]) {
+      await cleanPage.goto(origin + path);
+      await expect(cleanPage).toHaveURL(origin + fallback);
+    }
+    await cleanPage.goto(origin + "/conversations/" + conversation + "/modele");
+    await expect(cleanPage.locator("dialog.model-picker")).toBeVisible();
+    await expect(cleanPage.locator("dialog.model-picker")).toContainText(
+      "Cette conversation uniquement",
+    );
+    await expect(cleanPage).toHaveURL(
+      origin + "/conversations/" + conversation,
+    );
+    await cleanPage.keyboard.press("Escape");
+    await cleanPage.goto(origin + "/");
+    for (const width of [320, 390, 768, 1440]) {
+      await cleanPage.setViewportSize({
+        width,
+        height: width < 700 ? 668 : 900,
+      });
+      await cleanPage.evaluate(
+        () => (document.documentElement.dataset.scale = "large"),
+      );
+      const menu = cleanPage.locator(".menu-trigger");
+      if (width < 1100) {
+        await menu.click();
+        await expect(cleanPage.locator("#navigation-menu")).toBeVisible();
+        await expect(
+          cleanPage.locator('#navigation-menu a[href="/memoire"]'),
+        ).toHaveCount(1);
+        await expect(
+          cleanPage.locator(
+            '#navigation-menu a[href="/reglages/personnalite"]',
+          ),
+        ).toHaveCount(1);
+        await expect(
+          cleanPage.locator('#navigation-menu a[href="/skills"]'),
+        ).toHaveCount(1);
+        const fits = await cleanPage
+          .locator("#navigation-menu")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth);
+        expect(fits).toBe(true);
+        await cleanPage.screenshot({
+          path: "output/playwright/global-audit/menu-large-" + width + ".png",
+        });
+        await cleanPage.keyboard.press("Escape");
+        await expect(cleanPage.locator("#navigation-menu")).not.toBeVisible();
+        await expect(menu).toBeFocused();
+      }
+    }
+    await cleanPage.setViewportSize({ width: 390, height: 844 });
+    await cleanPage.goto(origin + "/conversations/" + conversation);
+    await cleanPage.locator(".menu-trigger").click();
+    await expect(
+      cleanPage.locator(
+        '#navigation-menu a[href="/skills?conversation=' + conversation + '"]',
+      ),
+    ).toHaveCount(1);
+    await cleanPage.keyboard.press("Escape");
+    report.checks.noSelectionFallbackAndMenuKeyboard = true;
+    report.checks.memoryPersonalityReachableAndMenuContext = true;
+    await writeFile(
+      "output/playwright/global-audit/views.json",
+      JSON.stringify(
+        {
+          passed: true,
+          fixtureOnly: true,
+          views: report.viewAudit,
+          checks: report.checks,
+        },
+        null,
+        2,
+      ) + "\n",
+    );
   }
+  const scopedDoc = documents.get(owner);
+  scopedDoc.version++;
+  scopedDoc.data.prompts = [
+    {
+      id: "c0000000-0000-4000-8000-000000000001",
+      name: "Audit prompt global",
+      body: "Profil",
+      usage: "active",
+      scope: "personal",
+      active: true,
+      updatedAt: new Date().toISOString(),
+      revision: 1,
+    },
+    {
+      id: "c0000000-0000-4000-8000-000000000002",
+      name: "Audit prompt du fil",
+      body: "Fil",
+      usage: "active",
+      scope: "conversation",
+      sessionId: conversation,
+      active: true,
+      updatedAt: new Date().toISOString(),
+      revision: 1,
+    },
+  ];
+  await cleanPage.goto(origin + "/prompts/actifs");
+  await expect(cleanPage.locator("dialog[open]")).toContainText(
+    "Audit prompt global",
+  );
+  await expect(cleanPage.locator("dialog[open]")).not.toContainText(
+    "Audit prompt du fil",
+  );
+  await cleanPage.goto(origin + "/prompts/actifs?conversation=" + conversation);
+  await expect(cleanPage.locator("dialog[open]")).toContainText(
+    "Audit prompt du fil",
+  );
+  report.checks.activePromptsUseExplicitConversationContext = true;
   owner = "00000000-0000-4000-8000-000000000002";
   await cleanPage.reload();
   await expect(cleanPage.locator(".masthead>span:not(.avatar)")).toHaveText(

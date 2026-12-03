@@ -70,5 +70,5 @@ await cp(
 await cp(
   new URL("./assets/portraits/", import.meta.url),
   new URL("portraits/", assets),
-  { recursive: true },
+  { recursive: true, filter: (source) => !source.endsWith(".png") },
 );

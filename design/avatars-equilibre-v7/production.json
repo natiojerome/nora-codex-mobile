@@ -1,0 +1,34 @@
+{
+  "method": "Built-in image_gen background removal, identities and grid preserved; browser rendering reviewed",
+  "sources": [
+    {
+      "path": "apps/web/assets/portraits/equipe-validee.png",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sha256": "f0ff3bb5252a36f75499f3143cf19c1a80f69893f9256ed62de83fffd9d5f7d0",
+      "reference": "design/avatars-equilibre-v7/equipe-12.png"
+    },
+    {
+      "path": "apps/web/assets/portraits/nora-six.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "31493653f2ef12f5fdb965af6fa5d8462252bf1f1e086cfc9417be279da1c242",
+      "reference": "design/avatars-equilibre-v7/nora-6.png"
+    }
+  ],
+  "prismeOriginalPreserved": true,
+  "publicPortraitBytes": 360842,
+  "publicFormat": "webp; PNG masters excluded"
+}

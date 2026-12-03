@@ -27,7 +27,7 @@ export function promptList(currentOnly = false) {
       p.usage === state.promptTab &&
       (!currentOnly ||
         p.scope !== "conversation" ||
-        p.sessionId === state.session),
+        p.sessionId === route().session),
   );
   searchData = new Map(
     items.map((p) => [

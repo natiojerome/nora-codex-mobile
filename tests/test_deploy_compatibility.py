@@ -33,6 +33,18 @@ class CompatibilityTests(unittest.TestCase):
         with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="profile_ui"),SimpleNamespace(stdout="t")]):
             with self.assertRaises(SystemExit):module.require_identity_compatibility("/absent-fixture-release")
 
+    def test_six_portraits_block_four_portrait_release(self):
+        with tempfile.TemporaryDirectory() as folder:
+            marker=Path(folder)/"dist/server/core/assistant-identity.js"
+            marker.parent.mkdir(parents=True);marker.touch()
+            with patch.object(module.subprocess,"run",return_value=SimpleNamespace(stdout="t")):
+                with self.assertRaises(SystemExit):module.require_identity_compatibility(folder)
+            with patch.object(module.subprocess,"run",return_value=SimpleNamespace(stdout="f")):module.require_identity_compatibility(folder)
+            contract=Path(folder)/"dist/server/contracts/profile-preferences.js"
+            contract.parent.mkdir(parents=True);contract.write_text('export const assistantAvatars=["drone","visiere"]')
+            with patch.object(module.subprocess,"run") as query:
+                module.require_identity_compatibility(folder);query.assert_not_called()
+
     def test_existing_delegations_block_old_workers(self):
         with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="t"),SimpleNamespace(stdout="t")]):
             with self.assertRaises(SystemExit):module.require_delegation_compatibility("/absent-fixture-release")

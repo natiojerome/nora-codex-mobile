@@ -418,7 +418,7 @@ test(
             await asProfile(owner, () =>
               data.preferences.apply(owner, randomUUID(), {
                 type: "preferences",
-                patch: { assistantName: "Astra", assistantAvatar: "zoe" },
+                patch: { assistantName: "Astra", assistantAvatar: "drone" },
               }),
             );
             const next = await asProfile(owner, () =>

@@ -10,4 +10,4 @@ Les opérations créent, modifient, retirent et restaurent. Identifiants personn
 
 L’éditeur en overlay sépare Profil, Mission, Style et Exécution. Le brouillon et l’opération inconnue restent distincts ; après conflit, l’utilisateur peut relire le profil actuel avant de reprendre son brouillon. Export AGENTS.md sans secrets ni paramètres de droits. Il ne constitue pas un enregistrement automatique de sous-agent natif. Modèles, permissions héritées, disponibilité et contenu du rôle sont séparés.
 
-Les quatre valeurs historiques assistantAvatar sont conservées : nora=Prisme féminin, alma=Prisme masculin, zoe=Sillage féminin, adam=Sillage masculin. Les classes assistant sont distinctes des portraits des spécialistes homonymes. Une image ne définit ni un rôle ni une permission.
+Les six choix de coordination validés sont décrits dans apps/web/assets/README.md : quatre IDs opaques conservés et deux ajouts drone/visiere. Les classes assistant restent distinctes des spécialistes homonymes. La validation API et les imports partagent le même ensemble fermé côté serveur ; les portraits ne donnent aucune permission.

@@ -97,7 +97,12 @@ def require_mcp_compatibility(previous: str | None, state: Path = Path("/var/lib
 
 
 def require_identity_compatibility(previous: str | None) -> None:
-    if previous and (Path(previous)/"dist/server/core/assistant-identity.js").is_file():return
+    if previous and (Path(previous)/"dist/server/core/assistant-identity.js").is_file():
+        contract=Path(previous)/"dist/server/contracts/profile-preferences.js"
+        if contract.is_file() and all(value in contract.read_text() for value in ['"drone"','"visiere"']):return
+        result=subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc","SELECT EXISTS(SELECT 1 FROM nora_runtime.profile_ui WHERE data->'preferences'->>'assistantAvatar' IN ('drone','visiere'))"],check=True,capture_output=True,text=True).stdout.strip()
+        if result!="f":raise SystemExit("Rollback blocked: previous release rejects six-portrait identity preferences")
+        return
     def query(sql: str) -> str:
         return subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc",sql],check=True,capture_output=True,text=True).stdout.strip()
     if not query("SELECT to_regclass('nora_runtime.profile_ui')"):return
