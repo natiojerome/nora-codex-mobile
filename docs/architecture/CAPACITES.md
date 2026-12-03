@@ -13,9 +13,9 @@ Un MCP peut être local ou distant. Un outil local ne devient pas un MCP parce q
 
 ## Inventaires livrés
 
-- /outils : actions locales injectables et outils réellement annoncés par les quatre services MCP du profil. Recherche sur nom, description, connexion et alias Nora ; filtres de provenance ; détails en overlay.
+- /outils : actions locales injectables et outils réellement annoncés par les quatre services intégrés et les serveurs MCP distants ajoutés au profil. Recherche sur nom, description, connexion et alias Nora ; filtres de provenance ; détails en overlay.
 - /skills : catalogue natif de l'espace courant et compétences sélectionnées des spécialistes, regroupés séparément. La configuration des compétences spécialisées appartient au profil de l'agent.
-- /connexions : états des services MCP, compte, accès, renouvellement et rotation ; opt-in Projets/Mémoire. Fournisseurs LLM séparés dans leurs réglages.
+- /connexions : états des services MCP, compte, accès, renouvellement et rotation ; opt-in Projets/Mémoire et ajout de serveurs distants HTTPS avec public/Bearer/OAuth. Fournisseurs LLM séparés dans leurs réglages.
 
 GET /ui/tools renvoie les16 descriptions des factories exécutables (12 locales et4 lectures MCP encapsulées) ; il n'exécute rien. Métadonnées partagées dans server/contracts/nora-tools.ts, utilisées par les factories plutôt qu'une seconde liste de documentation indépendante.
 
@@ -38,3 +38,11 @@ Les dépendances de chaque skill ne sont pas structurées dans le contrat natif 
 Les endpoints utilisent les protections de session/origine existantes et ne publient aucun secret, chemin privé ou callback. Les inventaires MCP, opt-ins et skills sont ceux du profil actif ; réponses tardives de l'ancien profil ignorées. Aucune nouvelle activation ni connexion effectuée au déploiement.
 
 Voir docs/specs/OUTILS-SKILLS-CONNEXIONS.md, tests/tool-inventory.test.ts, tests/remote-data.test.ts, tests/e2e/capabilities.mjs et la qualification HTTPS en lecture seule.
+
+## Serveurs MCP distants ajoutés au profil
+
+Le FAB de /connexions ouvre un overlay d’ajout. Public, Bearer ou OAuth PKCE (enregistrement dynamique/client ID public). Après découverte, l’utilisateur choisit les outils et leur portée : profil entier ou projets choisis. Aucun outil sélectionné par défaut ; actions exclues des missions en lecture seule. Recherche, pagination, suspension, changement de clé, reconnexion OAuth et suppression sont raccordés.
+
+Les déclarations/credentials et le journal d’appels restent dans un dossier privé du profil géré par la passerelle. Le worker accède uniquement au courtier interne loopback authentifié. Les schémas sélectionnés deviennent des dynamicTools Codex ; la clé ne traverse pas le modèle. Les droits, versions et empreintes sont vérifiés à chaque appel, y compris si l’accès a changé après le début du tour. Une mutation d’issue inconnue interrompt la mission pour réconciliation, sans rejeu automatique.
+
+La provenance reste visible : outil local, outil MCP annoncé, accès lecture/action effectivement sélectionné, connexion et projets autorisés. Les annotations readOnlyHint sont indicatives. Le skill n’accorde aucun accès. Le raccordement n’inclut pas les sous-agents ni les automatisations dans cette tranche ; pas de stdio, réseau privé ou import aveugle de la configuration native Codex. Voir [spec](../specs/AJOUT-CONNEXIONS-MCP.md).

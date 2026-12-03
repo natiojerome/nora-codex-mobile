@@ -1,3 +1,4 @@
+import { ToolOutcomeUnknown } from "../../../contracts/agent-tool.js";
 import { classifyProviderError } from "../../../core/routing.js";
 import { createHash } from "node:crypto";
 import {
@@ -184,6 +185,16 @@ export class CodexEngine implements Engine {
             threadId?: string;
           };
           const tool = options.tools?.find((t) => t.name === p.tool);
+          let externalWriteStarted = false;
+          const trace = () => ({
+            name: tool?.name ?? p.tool ?? "unknown",
+            ...(tool?.connectionId
+              ? {
+                  connectionId: tool.connectionId,
+                  tool: tool.displayName ?? tool.name,
+                }
+              : {}),
+          });
           try {
             if (
               !tool ||
@@ -195,17 +206,41 @@ export class CodexEngine implements Engine {
               Array.isArray(p.arguments)
             )
               throw Error("Tool denied");
-            await input.onEvent("engine.toolStarted", { name: tool.name });
+            await input.onEvent("engine.toolStarted", trace());
+            externalWriteStarted =
+              !!tool.connectionId && tool.readOnly === false;
             const body = JSON.stringify(
-              await tool.call(p.arguments as Record<string, unknown>),
+              await tool.call(p.arguments as Record<string, unknown>, {
+                callId:
+                  mission.id +
+                  ":" +
+                  mission.attempt +
+                  ":" +
+                  threadId +
+                  ":" +
+                  String(message.id),
+                signal,
+              }),
             );
             if (body.length > 100000) throw Error("Tool output too large");
+            await input.onEvent("engine.toolCompleted", trace());
             rpc.reply(message.id, {
               success: true,
               contentItems: [{ type: "inputText", text: options.redact(body) }],
             });
-            await input.onEvent("engine.toolCompleted", { name: tool.name });
-          } catch {
+          } catch (error) {
+            if (error instanceof ToolOutcomeUnknown || externalWriteStarted) {
+              await input
+                .onEvent("engine.toolOutcomeUnknown", trace())
+                .catch(() => {});
+              rejectDone(
+                error instanceof ToolOutcomeUnknown
+                  ? error
+                  : new ToolOutcomeUnknown(),
+              );
+              void rpc.close();
+              return;
+            }
             rpc.reply(message.id, {
               success: false,
               contentItems: [

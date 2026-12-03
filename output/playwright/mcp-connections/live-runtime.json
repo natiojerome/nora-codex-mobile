@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "syntheticOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "deployedWorkerBrokerToHttpsTool": true,
+    "credentialsRedacted": true,
+    "protocol": {
+      "reads": 1,
+      "writes": 0,
+      "exchanges": 1
+    },
+    "fixtureConnectionsRemoved": true
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "checks": {
+    "dependencyBoundaries": 595,
+    "typescript": true,
+    "format": true,
+    "productBuild": true,
+    "backend": {
+      "total": 108,
+      "passed": 107,
+      "skippedOptIn": 1,
+      "failed": 0
+    },
+    "postgres": {
+      "passed": 32,
+      "isolatedTemporaryDatabase": true,
+      "timezone": "Asia/Tokyo"
+    },
+    "uiSuites": 30,
+    "dedicatedMcpChecks": 7,
+    "productBundleTests": 4,
+    "formats": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "selfReview": true
+  },
+  "deployment": {
+    "worker": "20261203T120522547202",
+    "gateway": "20261203T120524333682",
+    "web": "20261203T120526022895",
+    "routes": 40,
+    "assets": 73,
+    "previousReleasesRetained": true,
+    "sqlMigration": false,
+    "apiAndEngineBrokersChanged": false,
+    "automationsClockRestored": true
+  }
+}

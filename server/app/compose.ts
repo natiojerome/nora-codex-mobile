@@ -1,3 +1,5 @@
+import { McpRuntimeClient } from "../modules/mcp-connections/runtime-client.js";
+import { access } from "node:fs/promises";
 import { PostgresNotifications } from "../modules/storage/postgres/notifications.js";
 import { webhookReadTools } from "../application/webhook-tools.js";
 import { PostgresWebhooks } from "../modules/storage/postgres/webhooks.js";
@@ -57,7 +59,7 @@ import {
   CodexEngine,
   codexCapabilities,
 } from "../modules/engines/codex/engine.js";
-import { engineOptions, type Config } from "./config.js";
+import { engineOptions, readPrivate, type Config } from "./config.js";
 export function composeData(
   config: Config,
   webhookKeys?: import("../contracts/webhooks.js").WebhookKeys,
@@ -162,7 +164,7 @@ export async function composeWorker(config: Config) {
     ),
     engine = new CodexEngine(async (mission) => {
       const owner = await data.pool.query(
-        "SELECT COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS id FROM nora_runtime.sessions s WHERE s.id=$1",
+        "SELECT COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS id, s.project->>'id' AS project_id FROM nora_runtime.sessions s WHERE s.id=$1",
         [mission.sessionId],
       );
       const accountId = owner.rows[0]?.id as string | undefined;
@@ -333,6 +335,36 @@ export async function composeWorker(config: Config) {
         ...(credentials.has("projects") ? projectReadTools(remoteData) : []),
         ...(credentials.has("memory") ? memoryReadTools(remoteData) : []),
       ];
+      let externalTools: import("../contracts/agent-tool.js").AgentTool[] = [];
+      if (
+        accountId &&
+        accountFolder &&
+        !delegated.parentId &&
+        !mission.automationRunId
+      ) {
+        const connectionRoot = path.join(
+          accountFolder === accountRoot ? folder : accountFolder,
+          "mcp-connections",
+          "connections.json",
+        );
+        const configured = await access(connectionRoot).then(
+          () => true,
+          (e) => {
+            if ((e as NodeJS.ErrnoException).code === "ENOENT") return false;
+            throw e;
+          },
+        );
+        if (configured)
+          externalTools = await new McpRuntimeClient(
+            await readPrivate(config.NORA_API_TOKEN_FILE),
+          ).tools(accountId, {
+            policy: mission.policy,
+            projectId:
+              typeof owner.rows[0]?.project_id === "string"
+                ? owner.rows[0].project_id
+                : null,
+          });
+      }
       const teamwork =
         !delegated.parentId && delegated.phase !== "ready"
           ? delegationTools(delegation, data.team, accountId, mission)
@@ -348,7 +380,9 @@ export async function composeWorker(config: Config) {
                 synthesisPrompt(prompt, delegated),
             }
           : {}),
-        tools: delegated.parentId ? [] : [...tools, ...teamwork],
+        tools: delegated.parentId
+          ? []
+          : [...tools, ...teamwork, ...externalTools],
       };
     });
   const worker = new Worker(

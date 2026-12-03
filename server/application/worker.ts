@@ -1,3 +1,4 @@
+import { ToolOutcomeUnknown } from "../contracts/agent-tool.js";
 import { ProviderFailure } from "../core/routing.js";
 import { randomUUID } from "node:crypto";
 import type {
@@ -87,20 +88,23 @@ export class Worker {
       await heartbeatWork;
       if (leaseLost) return true;
       const code =
-        error instanceof ProviderFailure
-          ? error.kind
-          : error instanceof DomainError
-            ? error.code
-            : cancelled
-              ? "CANCEL_REQUESTED"
-              : timeout
-                ? "TIMEOUT"
-                : shutdown.aborted
-                  ? "WORKER_STOPPED"
-                  : "ENGINE_FAILED";
+        error instanceof ToolOutcomeUnknown
+          ? "EXTERNAL_TOOL_OUTCOME_UNKNOWN"
+          : error instanceof ProviderFailure
+            ? error.kind
+            : error instanceof DomainError
+              ? error.code
+              : cancelled
+                ? "CANCEL_REQUESTED"
+                : timeout
+                  ? "TIMEOUT"
+                  : shutdown.aborted
+                    ? "WORKER_STOPPED"
+                    : "ENGINE_FAILED";
       try {
         await this.store.finish(claim, {
           status:
+            error instanceof ToolOutcomeUnknown ||
             claim.mission.policy !== "read-only"
               ? "needs_reconciliation"
               : cancelled

@@ -118,3 +118,9 @@ des permissions, de la file ou des préférences versionnées.
 ## Inventaires du 3 décembre
 
 [Contrat outils/skills/MCP](specs/OUTILS-SKILLS-CONNEXIONS.md) et [sources de vérité](architecture/CAPACITES.md). Les outils internes des fournisseurs/Codex restent non énumérés ; aucune permission n’est déduite d’un skill ni des annotations d’un serveur.
+
+## Ajout des MCP distants — 3 décembre
+
+Tranche verticale : contrat indépendant du moteur → stockage privé et client SDK MCP → gestion HTTP par profil → courtier worker → dynamicTools → overlay et inventaire → qualification. Public, Bearer et OAuth public PKCE ; sélection explicite, portée projet, droits et schémas versionnés, rotation et réconciliation. [Spec](specs/AJOUT-CONNEXIONS-MCP.md), [auto-revue](reviews/AJOUT-CONNEXIONS-MCP.md).
+
+Les outils ajoutés sont destinés aux tours interactifs de Nora ; pas de propagation implicite aux sous-agents/automatisations. StdIO, réseaux privés et clients OAuth confidentiels exigent une tranche distincte. La réception des notifications après verrouillage/fermeture/reprise réseau reste à vérifier physiquement ; ce lot ne la revendique pas.

@@ -1,3 +1,13 @@
+import {
+  prepareRemoteMcp,
+  resetRemoteMcp,
+  closeRemoteMcp,
+  renderRemoteMcp,
+  remoteMcpAction,
+  remoteMcpInput,
+  remoteMcpToggle,
+  submitRemoteMcp,
+} from "./remote-mcp.js";
 import { prepareTools, resetTools, toolsAction, filterTools } from "./tools.js";
 import {
   initConversationRecovery,
@@ -274,6 +284,7 @@ function applyHtml(markup: string) {
 function renderPage() {
   if (!catalog.length) return;
   if (!state.authenticated) {
+    resetRemoteMcp();
     resetTools();
     resetSkills();
     resetPersonas();
@@ -370,6 +381,7 @@ export function render() {
   renderMemoryDialog();
   if (route().id === "S152") renderPersonaEditor();
   if (route().id === "S151") renderSkillEditor();
+  renderRemoteMcp();
   renderPageOverlay();
   renderResume();
   renderDevTeam();
@@ -561,6 +573,7 @@ document.addEventListener("click", (event) => {
     closeSharedPublication();
     resetSkillEditor();
     closeDataOverlay();
+    closeRemoteMcp();
     closeConnections();
     closeResume();
     closeDevTeam();
@@ -592,6 +605,10 @@ document.addEventListener("click", (event) => {
   }
   if (name === "reload") {
     location.reload();
+    return;
+  }
+  if (name.startsWith("mcp-")) {
+    void remoteMcpAction(name, target, render).catch(error);
     return;
   }
   if (name.startsWith("tools-")) {
@@ -665,6 +682,10 @@ document.addEventListener("submit", (event) => {
     void submitMemory(form, render).catch(error);
     return;
   }
+  if (form.id === "remote-mcp-form") {
+    void submitRemoteMcp(form, render).catch(error);
+    return;
+  }
   if (form.id === "connection-form") {
     void submitConnection(form, render, () =>
       dataAction("data-refresh", form, render),
@@ -706,6 +727,14 @@ document.addEventListener("submit", (event) => {
   }
 });
 document.addEventListener("input", (event) => {
+  if (
+    event.target instanceof HTMLElement &&
+    (event.target.closest("#remote-mcp-form") ||
+      ["mcp-project-search", "mcp-tool-search"].includes(event.target.id))
+  ) {
+    remoteMcpInput(event.target);
+    return;
+  }
   if (
     event.target instanceof HTMLElement &&
     event.target.closest("#webhook-form")
@@ -843,6 +872,8 @@ async function navigate() {
     ["S055", "S060", "S121"].includes(r.id)
   )
     await prepareEngineRoute(r.id);
+  if (!current()) return;
+  await prepareRemoteMcp(r.id, render);
   if (!current()) return;
   await prepareDataRoute(r, render);
   if (!current()) return;
@@ -1058,6 +1089,14 @@ document.addEventListener(
 document.addEventListener("change", (event) => {
   if (
     event.target instanceof HTMLElement &&
+    (event.target.closest("#remote-mcp-form") ||
+      event.target.matches("[name=mcp-project]"))
+  ) {
+    remoteMcpInput(event.target, true);
+    return;
+  }
+  if (
+    event.target instanceof HTMLElement &&
     event.target.closest("#notification-settings-form")
   ) {
     notificationInput(event.target);
@@ -1241,6 +1280,7 @@ document.addEventListener("nora-auth-expired", () => {
   state.missions = [];
   state.events = [];
   state.capabilities = null;
+  resetRemoteMcp();
   resetData();
   details.clear();
   historyErrors.clear();
@@ -1300,6 +1340,8 @@ document.addEventListener("nora-connect-provider", (event) => {
 document
   .querySelector<HTMLDialogElement>("#settings")
   ?.addEventListener("close", () => {
+    if (!document.querySelector<HTMLDialogElement>("#settings")?.open)
+      closeRemoteMcp();
     const dialog = document.querySelector<HTMLDialogElement>("#settings")!;
     if (!dialog.open) {
       dialog.replaceChildren();
@@ -1326,3 +1368,12 @@ if (isSecureContext && "serviceWorker" in navigator)
   void navigator.serviceWorker
     .register("/sw.js", { scope: "/" })
     .catch(() => {});
+
+document.addEventListener(
+  "toggle",
+  (event) => {
+    if (event.target instanceof HTMLDetailsElement)
+      remoteMcpToggle(event.target);
+  },
+  true,
+);

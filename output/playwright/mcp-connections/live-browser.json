@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "deployed": true,
+  "syntheticOnly": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "errors": [],
+  "checks": {
+    "baselineConnections": 0,
+    "assets": 73,
+    "publicAndBearerDiscovered": true,
+    "crossSiteStrictCookieCallbackAndOAuthPkce": true,
+    "formats": [
+      320,
+      390,
+      768,
+      1440
+    ]
+  }
+}

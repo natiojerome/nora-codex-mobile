@@ -836,3 +836,101 @@
   font-weight: 600;
   color: #254c53;
 }
+
+.remote-mcp-section {
+  grid-column: 1/-1;
+  min-width: 0;
+  margin-top: 24px;
+}
+.remote-mcp-section h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.mcp-tool-choices {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.mcp-tool-choice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1px solid #d6e0e0;
+  cursor: pointer;
+  min-width: 0;
+}
+.mcp-tool-choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 3px 0;
+  accent-color: #07817e;
+}
+.mcp-tool-choice > span {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.mcp-tool-choice strong,
+.mcp-endpoint {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.mcp-tool-choice small {
+  font-size: 14px;
+  color: #526a70;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mcp-tool-choice .badge {
+  justify-self: start;
+}
+.mcp-access-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.mcp-access-heading h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.mcp-management-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #d6e0e0;
+}
+.capability-facts {
+  overflow-wrap: anywhere;
+}
+
+.mcp-configuration {
+  margin: 0 0 12px;
+  border-bottom: 1px solid #d6e0e0;
+  padding-bottom: 12px;
+}
+.mcp-configuration summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.mcp-configuration > div {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.mcp-oauth-page {
+  max-width: 32rem;
+  margin: 10vh auto;
+  padding: 24px;
+}

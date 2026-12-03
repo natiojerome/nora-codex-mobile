@@ -679,3 +679,5 @@ et lecture par fil préservés. Module de reprise online/visible sans écriture 
 retour réseau ne relance aucun message. Voir
 docs/specs/REPRISE-LECTURES-CONVERSATIONS.md. Notifications OS restent une
 qualification physique distincte ; voix continue/interruptions différées.
+
+3 décembre — Ajout des MCP distants : bibliothèque privée par profil, authentification public/Bearer/OAuth PKCE, découverte et sélection explicite d’outils, portée projet, suspension/reconnexion/suppression en overlay. Courtier runtime indépendant des fournisseurs, permissions relues à chaque appel, journal durable et arrêt pour réconciliation d’une action incertaine. Aucun nouvel accès activé au déploiement. Première tranche HTTPS public Streamable HTTP ; stdio/réseaux privés, clients OAuth confidentiels et délégation de ces outils restent hors périmètre. Voir docs/specs/AJOUT-CONNEXIONS-MCP.md.

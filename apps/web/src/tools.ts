@@ -7,6 +7,24 @@ import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { icon } from "./design-kit.js";
 import { capabilityNavigation } from "./capability-navigation.js";
 import type { Screen } from "./catalog.js";
+interface ExtraConnection {
+  id: string;
+  name: string;
+  status: string;
+  enabled: boolean;
+  projectIds: string[] | null;
+  truncated: boolean;
+  toolDetails: {
+    name: string;
+    description: string;
+    readOnly: boolean | null;
+    digest: string;
+    access: "read" | "write" | null;
+    alias: string;
+  }[];
+}
+let extra: ExtraConnection[] | null = null,
+  extraTruncated = false;
 interface Definition {
   name: string;
   description: string;
@@ -54,6 +72,8 @@ let loading = false,
   generation = 0;
 export function resetTools() {
   generation++;
+  extra = null;
+  extraTruncated = false;
   definitions = null;
   services = null;
   policy = null;
@@ -72,6 +92,8 @@ export async function prepareTools(id: string, render: () => void) {
   if (!state.authenticated) return;
   const ticket = ++generation,
     owner = state.account?.account?.id;
+  extra = null;
+  extraTruncated = false;
   definitions = null;
   services = null;
   policy = null;
@@ -82,6 +104,11 @@ export async function prepareTools(id: string, render: () => void) {
     request<{ items: Definition[] }>("/tools"),
     request<{ services: Service[] }>("/data/status"),
     request<{ projectTools: boolean; memoryTools: boolean }>("/mcp/policy"),
+    state.account?.mcpConnections
+      ? request<{ items: ExtraConnection[]; truncated: boolean }>(
+          "/mcp/connections?catalog=1",
+        )
+      : Promise.resolve({ items: [], truncated: false }),
   ]);
   if (
     ticket !== generation ||
@@ -90,7 +117,11 @@ export async function prepareTools(id: string, render: () => void) {
     route().id !== "S156"
   )
     return;
-  const [tools, mcp, access] = results;
+  const [tools, mcp, access, external] = results;
+  if (external.status === "fulfilled") {
+    extra = external.value.items;
+    extraTruncated = external.value.truncated;
+  } else errors.push("Catalogue des serveurs ajoutés indisponible.");
   if (tools.status === "fulfilled") definitions = tools.value.items;
   else errors.push("Catalogue des outils Nora indisponible.");
   if (mcp.status === "fulfilled") services = mcp.value.services;
@@ -141,7 +172,25 @@ function rows(): ToolRow[] {
       };
     }),
   );
-  return [...local, ...remote];
+  const added = (extra ?? []).flatMap((s) =>
+    s.toolDetails.map((t) => ({
+      ...t,
+      id: "external:" + s.id + ":" + t.name,
+      origin: "mcp" as const,
+      service: s.id,
+      source: s.name,
+      exposure: !s.enabled
+        ? "Suspendu"
+        : s.status !== "connected"
+          ? "À reconnecter"
+          : !t.access
+            ? "Non autorisé"
+            : "Nora · " +
+              (t.access === "read" ? "lecture" : "action") +
+              (s.projectIds !== null ? " · projets" : ""),
+    })),
+  );
+  return [...local, ...remote, ...added];
 }
 const permission = (t: ToolRow) =>
   t.readOnly === null
@@ -186,7 +235,7 @@ export function toolsPage(meta: Screen) {
   return frame(
     meta,
     toolbar +
-      `<div class="capability-summary"><p>Les actions de Nora et les outils annoncés par tes connexions.</p><button class="iconbutton paper" data-action="tools-refresh" aria-label="Actualiser les outils" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${errors.map((e) => `<p class="account-error" role="alert">${esc(e)}</p>`).join("")}${missing.length ? `<p class="capability-warning" role="status">Inventaire MCP partiel : ${missing.map((s) => esc(labels[s.id] ?? s.id)).join(", ")}. <a href="${href("S061")}">Vérifier les connexions</a></p>` : ""}<div id="tools-results">${resultRows()}</div><details class="capability-limits"><summary>Périmètre de cet inventaire</summary><p>« MCP seulement » signifie que le serveur annonce cet outil ; Nora ne l’expose pas au modèle. Ses droits annoncés restent indicatifs.</p><p>Les outils locaux sont injectés dans les conversations interactives, si le modèle sait utiliser des outils. Les automatisations et sous-agents ont des restrictions supplémentaires. Le mode d’exécution reste celui de la demande.</p><p>Les outils internes de Codex et des fournisseurs ne sont pas énumérés par ces API. Les connexions MCP natives directes de Codex sont actuellement bloquées par la politique du moteur.</p></details>`,
+      `<div class="capability-summary"><p>Les actions de Nora et les outils annoncés par tes connexions.</p><button class="iconbutton paper" data-action="tools-refresh" aria-label="Actualiser les outils" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${errors.map((e) => `<p class="account-error" role="alert">${esc(e)}</p>`).join("")}${extraTruncated ? '<p class="capability-warning" role="status">Inventaire des serveurs ajoutés limité à1000outils. Consulte leurs connexions pour le détail.</p>' : ""}${missing.length ? `<p class="capability-warning" role="status">Inventaire MCP partiel : ${missing.map((s) => esc(labels[s.id] ?? s.id)).join(", ")}. <a href="${href("S061")}">Vérifier les connexions</a></p>` : ""}<div id="tools-results">${resultRows()}</div><details class="capability-limits"><summary>Périmètre de cet inventaire</summary><p>« MCP seulement » signifie que le serveur annonce cet outil ; Nora ne l’expose pas au modèle. Ses droits annoncés restent indicatifs.</p><p>Les outils locaux sont injectés dans les conversations interactives, si le modèle sait utiliser des outils. Les automatisations et sous-agents ont des restrictions supplémentaires. Le mode d’exécution reste celui de la demande.</p><p>Les outils internes de Codex et des fournisseurs ne sont pas énumérés par ces API. Les connexions MCP natives directes de Codex sont actuellement bloquées par la politique du moteur.</p></details>`,
     { title: "Outils", subtitle: "Actions et provenance" },
   );
 }

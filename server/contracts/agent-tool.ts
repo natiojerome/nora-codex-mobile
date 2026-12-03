@@ -1,6 +1,18 @@
 export interface AgentTool {
   name: string;
+  displayName?: string;
+  connectionId?: string;
+  readOnly?: boolean;
   description: string;
   inputSchema: Record<string, unknown>;
-  call(args: Record<string, unknown>): Promise<Record<string, unknown>>;
+  call(
+    args: Record<string, unknown>,
+    context?: { callId: string; signal?: AbortSignal },
+  ): Promise<Record<string, unknown>>;
+}
+
+export class ToolOutcomeUnknown extends Error {
+  constructor() {
+    super("EXTERNAL_TOOL_OUTCOME_UNKNOWN");
+  }
 }

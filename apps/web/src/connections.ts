@@ -1,3 +1,4 @@
+import { remoteMcpSection } from "./remote-mcp.js";
 import { capabilityNavigation } from "./capability-navigation.js";
 import { href } from "./router.js";
 import { state } from "./state.js";
@@ -46,7 +47,7 @@ export function connectionPage(
     })
     .join(
       "",
-    )}</div><div class="data-links"><a class="button soft" href="${href("S156")}">Voir les outils et leurs accès</a><a class="button text" href="${href("S055")}">Fournisseurs LLM</a></div><p class="hint connection-shared">Un serveur MCP fournit des outils. Un skill explique comment accomplir une tâche. Les connexions fournisseurs LLM se gèrent séparément.</p>`;
+    )}${remoteMcpSection()}</div><div class="data-links"><a class="button soft" href="${href("S156")}">Voir les outils et leurs accès</a><a class="button text" href="${href("S055")}">Fournisseurs LLM</a></div><p class="hint connection-shared">Un serveur MCP fournit des outils. Un skill explique comment accomplir une tâche. Les connexions fournisseurs LLM se gèrent séparément.</p>`;
 }
 type Dialog = {
   mode: "manage" | "reconnect" | "disconnect" | "profiles";

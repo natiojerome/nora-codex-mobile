@@ -1,3 +1,5 @@
+import { registerMcpConnections } from "./mcp-connections.js";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { noraTools } from "../../contracts/nora-tools.js";
 import { registerResumeConversations } from "./resume-conversations.js";
 import { ImportFailure } from "../../contracts/conversation-import.js";
@@ -26,6 +28,7 @@ import type { AccountAccess } from "../../contracts/account.js";
 import { z } from "zod";
 import { BrowserAuth } from "./browser-auth.js";
 export function buildBrowser(options: {
+  mcpConnections?: () => import("../../contracts/mcp-connections.js").McpConnections;
   pushPublicKey?: string;
   origin: string;
   auth: BrowserAuth;
@@ -67,11 +70,34 @@ export function buildBrowser(options: {
         signal: AbortSignal.timeout(1500),
       }).catch(() => {});
   };
+  const workerRequest = (req: import("fastify").FastifyRequest) => {
+    if (
+      !options.mcpConnections ||
+      req.method !== "POST" ||
+      !["/internal/mcp/catalog", "/internal/mcp/call"].includes(req.url) ||
+      req.headers.origin ||
+      req.headers.cookie ||
+      !["127.0.0.1", "::1"].includes(req.ip) ||
+      !z.uuid().safeParse(req.headers["x-nora-profile"]).success
+    )
+      return false;
+    return timingSafeEqual(
+      createHash("sha256")
+        .update(req.headers.authorization ?? "")
+        .digest(),
+      createHash("sha256")
+        .update("Bearer " + options.apiToken)
+        .digest(),
+    );
+  };
   const accounts = options.accounts;
   if (options.profiles)
     app.addHook("onRequest", (req, res, done) => {
-      void options.auth
-        .account(options.auth.token(req.headers.cookie))
+      void (
+        workerRequest(req)
+          ? Promise.resolve(String(req.headers["x-nora-profile"]))
+          : options.auth.account(options.auth.token(req.headers.cookie))
+      )
         .then((id) => options.profiles!.run(id, done))
         .catch(() => {
           res.code(401).send({ error: { code: "UNAUTHENTICATED" } });
@@ -90,6 +116,16 @@ export function buildBrowser(options: {
     res
       .header("Cache-Control", "no-store")
       .header("X-Content-Type-Options", "nosniff");
+    if (req.url.startsWith("/internal/")) {
+      if (workerRequest(req)) return;
+      return res.code(403).send({ error: { code: "INTERNAL_DENIED" } });
+    }
+    if (
+      options.mcpConnections &&
+      req.method === "GET" &&
+      req.url.split("?")[0] === "/ui/mcp/oauth/callback"
+    )
+      return;
     if (req.headers.origin && req.headers.origin !== options.origin)
       return res.code(403).send({ error: { code: "ORIGIN_DENIED" } });
     if (req.method !== "GET" && req.headers.origin !== options.origin)
@@ -240,6 +276,7 @@ export function buildBrowser(options: {
                       ? options.legacyBrowserOwnerId
                       : undefined,
                   profileManagement: !!options.profiles,
+                  ...(options.mcpConnections ? { mcpConnections: true } : {}),
                   profilePreferences: !!options.profiles,
                 }
               : {}),
@@ -510,6 +547,18 @@ export function buildBrowser(options: {
           },
         })
       : null;
+  if (options.mcpConnections)
+    registerMcpConnections(app, options.mcpConnections, async (ids) => {
+      if (!options.remoteData) throw Error("Projects unavailable");
+      for (let i = 0; i < ids.length; i += 4)
+        await Promise.all(
+          ids
+            .slice(i, i + 4)
+            .map((id) =>
+              options.remoteData!.call("projects_overview", { id, limit: 1 }),
+            ),
+        );
+    });
   if (options.skills)
     registerSkills(app, options.skills, "/ui/skills", options.skillPackages);
   app.get("/ui/tools", () => ({

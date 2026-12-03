@@ -1,3 +1,4 @@
+import { RemoteMcpConnections } from "../modules/mcp-connections/service.js";
 import { runPushCycle } from "../application/push-cycle.js";
 import {
   webPushSender,
@@ -67,9 +68,22 @@ async function main() {
     }
     return p;
   };
+  const mcpConnections = new Map<string, RemoteMcpConnections>();
   const currentProfile = () => accounts.state().account?.id;
   const app = buildBrowser({
     origin,
+    mcpConnections: () => {
+      const folder = accounts.policyFolder();
+      let manager = mcpConnections.get(folder);
+      if (!manager) {
+        manager = new RemoteMcpConnections(
+          path.join(folder, "mcp-connections"),
+          origin,
+        );
+        mcpConnections.set(folder, manager);
+      }
+      return manager;
+    },
     ...(pushKeys ? { pushPublicKey: pushKeys.publicKey } : {}),
     auth,
     accounts,
