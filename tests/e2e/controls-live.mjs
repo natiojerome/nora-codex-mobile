@@ -106,6 +106,51 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+
+    if (process.argv.includes("--select-scroll")) {
+      await page.evaluate(async () => {
+        const { showOverlay } = await import("/assets/overlays.js");
+        showOverlay(
+          "select-scroll-qa",
+          "Contrôle synthétique",
+          '<form id="select-scroll-qa"><label>Liste de contrôle<select name="qa-choice">' +
+            Array.from(
+              { length: 80 },
+              (_, i) => '<option value="q' + i + '">Option ' + i + "</option>",
+            ).join("") +
+            "</select></label></form>",
+        );
+      });
+      await page.locator("#select-scroll-qa .select-trigger").click();
+      const viewport = page.locator("#select-sheet .select-scroll"),
+        rect = await viewport.boundingBox();
+      await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      await page.mouse.wheel(0, 100000);
+      await expect
+        .poll(() => viewport.evaluate((el) => el.scrollTop))
+        .toBeGreaterThan(0);
+      await expect
+        .poll(() =>
+          viewport.evaluate((el) =>
+            Math.abs(el.scrollHeight - el.scrollTop - el.clientHeight),
+          ),
+        )
+        .toBeLessThan(2);
+      expect(
+        await page
+          .locator("#select-sheet")
+          .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+      ).toBe(true);
+      await page
+        .locator('#select-sheet input[value="79"]')
+        .locator("..")
+        .click();
+      await expect(page.locator("#select-sheet")).not.toBeVisible();
+      await expect(page.locator("#select-scroll-qa select")).toHaveValue("q79");
+      await page.locator('#settings [data-action="close-panel"]').click();
+      report.checks["scrollAndLastOption" + width] = true;
+    }
+
     report.checks["controls" + width] = true;
   }
   expect(report.errors).toEqual([]);
@@ -120,9 +165,12 @@ try {
   });
   report.qaRevoked = revoked.ok();
   await browser.close();
-  await mkdir("qualification/ui/controls-integration", { recursive: true });
+  const folder = process.argv.includes("--select-scroll")
+    ? "output/playwright/select-scroll"
+    : "qualification/ui/controls-integration";
+  await mkdir(folder, { recursive: true });
   await writeFile(
-    "qualification/ui/controls-integration/live.json",
+    folder + "/live.json",
     JSON.stringify(report, null, 2) + "\n",
   );
   console.log(JSON.stringify(report));

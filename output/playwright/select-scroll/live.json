@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "deployed": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "errors": [],
+  "checks": {
+    "assetsMatchBuild": 68,
+    "scrollAndLastOption320": true,
+    "controls320": true,
+    "scrollAndLastOption390": true,
+    "controls390": true,
+    "scrollAndLastOption768": true,
+    "controls768": true,
+    "scrollAndLastOption1440": true,
+    "controls1440": true
+  },
+  "qaRevoked": true
+}

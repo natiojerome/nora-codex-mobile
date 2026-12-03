@@ -662,3 +662,10 @@ pagination des modèles séparée et nouvelle conversation avec projet facultati
 et recherche paginée. Les valeurs sont celles des services existants ; aucun
 exemple du prototype ni champ de préférences ajouté. Voir
 docs/specs/CONTROLES-ONDE-INTEGRATION.md.
+
+
+3 décembre — Défilement des selects custom corrigé : viewport div scrollable
+autour du fieldset, en-tête/recherche fixes. Clic sur le choix courant sans
+écriture supplémentaire. Régression réelle molette, gestes tactiles CDP et
+clavier jusqu’aux dernières options, y compris petite hauteur. Voir
+docs/specs/SELECTS-DEFILEMENT.md et output/playwright/select-scroll.

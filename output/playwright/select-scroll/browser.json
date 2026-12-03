@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": [
+    {
+      "width": 320,
+      "height": 568,
+      "count": 80,
+      "wheel": true,
+      "touch": true,
+      "keyboard": true,
+      "lastOption": true,
+      "currentChoiceNoWrite": true,
+      "parentPreserved": true
+    },
+    {
+      "width": 390,
+      "height": 700,
+      "count": 80,
+      "wheel": true,
+      "touch": true,
+      "keyboard": true,
+      "lastOption": true,
+      "currentChoiceNoWrite": true,
+      "parentPreserved": true
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "count": 80,
+      "wheel": true,
+      "touch": true,
+      "keyboard": true,
+      "lastOption": true,
+      "currentChoiceNoWrite": true,
+      "parentPreserved": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "count": 80,
+      "wheel": true,
+      "touch": true,
+      "keyboard": true,
+      "lastOption": true,
+      "currentChoiceNoWrite": true,
+      "parentPreserved": true
+    },
+    {
+      "width": 320,
+      "height": 400,
+      "count": 7,
+      "wheel": true,
+      "touch": true,
+      "keyboard": true,
+      "lastOption": true,
+      "currentChoiceNoWrite": true,
+      "parentPreserved": true
+    }
+  ]
+}

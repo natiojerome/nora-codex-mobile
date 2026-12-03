@@ -1590,3 +1590,27 @@ scripts/qualify-ui-readonly.py --controls (opérateur root, credentials par pipe
 Pas de nouvelle qualification téléphone physique, modèle ou PostgreSQL revendiquée.
 [Spec](specs/CONTROLES-ONDE-INTEGRATION.md) et
 [auto-revue](reviews/CONTROLES-ONDE-INTEGRATION.md).
+
+
+## Défilement des selects — 3 décembre 2026
+
+Blocage reproduit au navigateur CLI sur la version publiée : une molette laisse
+le fieldset à scrollTop0 et le dialog coupe5444px de contenu dans628px utiles.
+Le nouveau viewport div défile réellement, le fieldset conserve son rôle de groupe
+et l'en-tête/recherche restent fixes. Toucher le choix courant ferme sans change ;
+un choix différent émet un seul change métier.
+
+Régression ajoutée à controls-integration : vraies commandes molette jusqu'au bas,
+PageDown, touchStart/move/end CDP après retour au haut, dernière option visible
+avant clic, parent immobile, même valeur sans événement supplémentaire, focus et
+brouillon conservés. Listes80/7 choix, groupes/indisponibilité, recherche et aucun
+résultat,320×568,390×700,768×900,1440×900 et320×400. Ces gestes sont simulés dans
+Chromium, pas une validation physique de téléphone ou WebKit.
+
+Types/558 frontières, format, build,96 backend (1 opt-in ignoré) et27 suites UI
+passent. Auto-revue et preuves dans docs/reviews/SELECTS-DEFILEMENT.md et
+output/playwright/select-scroll. Aucun changement de serveur/SQL/permission ni
+appel LLM. Statique déployé atomiquement sans redémarrage, release précédente
+conservée. HTTPS authentifié :68 assets conformes au build, défilement et choix de
+la80e option synthétique dans les quatre formats,0 écriture métier,0 erreur JS,
+QA révoquée. Reproduction opérateur : scripts/qualify-ui-readonly.py --select-scroll.

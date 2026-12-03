@@ -458,6 +458,223 @@ try {
   await page.locator("#control-contract-test").evaluate((el) => el.remove());
   report.checks.searchDisabledGroupsFormContractAndClosedOnSourceChange = true;
 
+  // A real scrolling viewport is required: fieldset overflow alone is not scrollable.
+  const scrollFolder = "output/playwright/select-scroll";
+  await mkdir(scrollFolder, { recursive: true });
+  const scrollProof = [];
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setTouchEmulationEnabled", {
+    enabled: true,
+    maxTouchPoints: 1,
+  });
+  for (const [width, height, count] of [
+    [320, 568, 80],
+    [390, 700, 80],
+    [768, 900, 80],
+    [1440, 900, 80],
+    [320, 400, 7],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(
+      async ({ count }) => {
+        const { showOverlay } = await import("/assets/overlays.js");
+        const options = Array.from(
+          { length: count },
+          (_, i) => '<option value="v' + i + '">Option ' + i + "</option>",
+        ).join("");
+        showOverlay(
+          "select-scroll-probe",
+          "Contrôle des choix",
+          '<form id="select-scroll-form"><label>Liste de test<select name="probe"><optgroup label="Groupe A">' +
+            options +
+            '</optgroup><optgroup label="Groupe indisponible" disabled><option value="blocked">Option indisponible</option></optgroup></select></label><label class="field"><span>Brouillon</span><input name="draft" value="Brouillon conservé"></label></form><p>' +
+            "Contenu de la fenêtre parente. ".repeat(80) +
+            "</p>",
+        );
+        const f = document.querySelector("#select-scroll-form");
+        f.addEventListener(
+          "change",
+          () =>
+            (f.dataset.changes = String(Number(f.dataset.changes ?? 0) + 1)),
+        );
+      },
+      { count },
+    );
+    const trigger = page.locator("#select-scroll-form .select-trigger");
+    await trigger.click();
+    const viewport = page.locator("#select-sheet .select-scroll");
+    const parentTop = await page
+      .locator("#settings .overlay-body")
+      .evaluate((el) => el.scrollTop);
+    const head = await page.locator("#select-sheet .panel-head").boundingBox();
+    const toolbarNode = page.locator("#select-sheet .select-toolbar");
+    const toolbar = (await toolbarNode.count())
+      ? await toolbarNode.boundingBox()
+      : null;
+    const rect = await viewport.boundingBox();
+    expect(rect.width).toBeLessThanOrEqual(width);
+    expect(
+      await viewport.evaluate((el) => el.scrollHeight > el.clientHeight),
+    ).toBe(true);
+    expect(
+      await page
+        .locator("#select-sheet")
+        .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+    ).toBe(true);
+    await page.mouse.move(
+      rect.x + rect.width / 2,
+      rect.y + Math.min(rect.height / 2, 100),
+    );
+    await page.mouse.wheel(0, 600);
+    await expect
+      .poll(() => viewport.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+    expect(
+      await page.locator("#select-sheet .panel-head").boundingBox(),
+    ).toEqual(head);
+    expect(
+      (await toolbarNode.count()) ? await toolbarNode.boundingBox() : null,
+    ).toEqual(toolbar);
+    expect(
+      await page
+        .locator("#settings .overlay-body")
+        .evaluate((el) => el.scrollTop),
+    ).toBe(parentTop);
+    await expect(page.locator("#select-scroll-form select")).toHaveValue("v0");
+    await page.mouse.wheel(0, 100000);
+    await expect
+      .poll(() =>
+        viewport.evaluate((el) =>
+          Math.abs(el.scrollHeight - el.clientHeight - el.scrollTop),
+        ),
+      )
+      .toBeLessThan(2);
+    const last = page
+      .locator('#select-sheet input[value="' + (count - 1) + '"]')
+      .locator("..");
+    const lastRect = await last.boundingBox(),
+      viewRect = await viewport.boundingBox();
+    expect(lastRect.y).toBeGreaterThanOrEqual(viewRect.y - 1);
+    expect(lastRect.y + lastRect.height).toBeLessThanOrEqual(
+      viewRect.y + viewRect.height + 1,
+    );
+    await page.screenshot({
+      path: scrollFolder + "/last-" + width + "-" + height + ".png",
+    });
+    await last.click();
+    await expect(page.locator("#select-sheet")).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+    await expect(page.locator("#select-scroll-form select")).toHaveValue(
+      "v" + (count - 1),
+    );
+    await expect(page.locator("#select-scroll-form")).toHaveAttribute(
+      "data-changes",
+      "1",
+    );
+    await expect(
+      page.locator('#select-scroll-form [name="draft"]'),
+    ).toHaveValue("Brouillon conservé");
+    await expect(page.locator("#settings")).toBeVisible();
+
+    await trigger.click();
+    const search = page.locator('#select-sheet input[type="search"]');
+    if (count > 8) {
+      await search.fill("Aucune correspondance");
+      await expect(page.locator("#select-sheet")).toContainText(
+        "Aucun résultat.",
+      );
+      await search.fill("Option " + (count - 1));
+    } else await page.mouse.wheel(0, 100000);
+    await page
+      .locator('#select-sheet input[value="' + (count - 1) + '"]')
+      .locator("..")
+      .click();
+    await expect(page.locator("#select-sheet")).not.toBeVisible();
+    await expect(page.locator("#select-scroll-form")).toHaveAttribute(
+      "data-changes",
+      "1",
+    );
+    await expect(trigger).toBeFocused();
+    // Keyboard scroll must move the viewport without selecting a radio.
+    await trigger.click();
+    await page
+      .locator('#select-sheet input[name="select-option"]')
+      .first()
+      .focus();
+    await page.keyboard.press("PageDown");
+    await expect
+      .poll(() => viewport.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#select-sheet")).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    const touchRect = await viewport.boundingBox();
+    await page.mouse.move(
+      touchRect.x + touchRect.width / 2,
+      touchRect.y + touchRect.height / 2,
+    );
+    await page.mouse.wheel(0, -100000);
+    await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBe(0);
+    const x = Math.round(touchRect.x + touchRect.width / 2);
+    const start = Math.round(touchRect.y + touchRect.height - 20);
+    const end = Math.round(touchRect.y + 20);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y: start }],
+    });
+    for (let step = 1; step <= 8; step++) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y: Math.round(start + ((end - start) * step) / 8) }],
+      });
+      await page.waitForTimeout(20);
+    }
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect
+      .poll(() => viewport.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+    await expect(page.locator("#select-scroll-form select")).toHaveValue(
+      "v" + (count - 1),
+    );
+    await expect(page.locator("#select-scroll-form")).toHaveAttribute(
+      "data-changes",
+      "1",
+    );
+    expect(
+      await page
+        .locator("#settings .overlay-body")
+        .evaluate((el) => el.scrollTop),
+    ).toBe(parentTop);
+    await page.keyboard.press("Escape");
+    await page.locator('#settings [data-action="close-panel"]').click();
+    scrollProof.push({
+      width,
+      height,
+      count,
+      wheel: true,
+      touch: true,
+      keyboard: true,
+      lastOption: true,
+      currentChoiceNoWrite: true,
+      parentPreserved: true,
+    });
+  }
+  await cdp.detach();
+  await writeFile(
+    scrollFolder + "/browser.json",
+    JSON.stringify(
+      { passed: true, fixtureOnly: true, modelCalls: 0, checks: scrollProof },
+      null,
+      2,
+    ) + "\n",
+  );
+  report.checks.scrollWheelTouchKeyboardLastChoiceAndFixedHeader = true;
+
   await page.goto(origin + "/conversations");
   const readsBefore = projectReads.length;
   await page.locator('[data-action="new-chat"]').first().click();

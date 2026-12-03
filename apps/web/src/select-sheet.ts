@@ -115,7 +115,7 @@ function open(s: HTMLSelectElement) {
   origin = location.pathname + location.search;
   owner = identity();
   fingerprint = signature(s);
-  sheet.innerHTML = `<header class="panel-head"><h2>${esc(title(s))}</h2><button type="button" class="iconbutton" data-select-close aria-label="Fermer">${icon("close", 20)}</button></header>${s.options.length > 8 ? '<div class="select-toolbar"><input type="search" aria-label="Rechercher une option" placeholder="Rechercher…" autocomplete="off"></div>' : ""}<fieldset class="select-options" aria-label="${esc(title(s))}"></fieldset>`;
+  sheet.innerHTML = `<header class="panel-head"><h2>${esc(title(s))}</h2><button type="button" class="iconbutton" data-select-close aria-label="Fermer">${icon("close", 20)}</button></header>${s.options.length > 8 ? '<div class="select-toolbar"><input type="search" aria-label="Rechercher une option" placeholder="Rechercher…" autocomplete="off"></div>' : ""}<div class="select-scroll"><fieldset class="select-options" aria-label="${esc(title(s))}"></fieldset></div>`;
   rows();
   sheet.setAttribute("aria-label", title(s));
   s.parentElement
@@ -128,6 +128,22 @@ function open(s: HTMLSelectElement) {
     sheet.querySelector<HTMLInputElement>("input:not(:disabled)") ??
     sheet.querySelector<HTMLButtonElement>("button")
   )?.focus();
+}
+function choose(input: HTMLInputElement) {
+  if (!source) return;
+  if (!valid()) {
+    close(false);
+    return;
+  }
+  const s = source!,
+    option = s.options[Number(input.value)];
+  if (!option || option.disabled || option.closest("optgroup")?.disabled)
+    return;
+  const changed = s.selectedIndex !== option.index;
+  s.selectedIndex = option.index;
+  synchronize(s);
+  close();
+  if (changed) s.dispatchEvent(new Event("change", { bubbles: true }));
 }
 export function initSelectSheets() {
   sheet = document.createElement("dialog");
@@ -150,6 +166,13 @@ export function initSelectSheets() {
   );
   sheet.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (
+      e.target instanceof HTMLInputElement &&
+      e.target.name === "select-option"
+    ) {
+      choose(e.target);
+      return;
+    }
     if (
       (e.target as Element).closest("[data-select-close]") ||
       e.target === sheet
@@ -176,19 +199,7 @@ export function initSelectSheets() {
     e.stopPropagation();
     const input = e.target as HTMLInputElement;
     if (input.name !== "select-option") return;
-    if (!valid()) {
-      close(false);
-      return;
-    }
-    const s = source!,
-      option = s.options[Number(input.value)];
-    if (!option || option.disabled || option.closest("optgroup")?.disabled)
-      return;
-    const changed = s.selectedIndex !== option.index;
-    s.selectedIndex = option.index;
-    synchronize(s);
-    close();
-    if (changed) s.dispatchEvent(new Event("change", { bubbles: true }));
+    choose(input);
   });
   document.addEventListener(
     "change",
