@@ -136,3 +136,6 @@ docs/reviews/2026-12-01-separation-profils.md.
 L’univers Onde reste inchangé. Le bloc d’en-tête porte la progression Compte → Fournisseur → Modèle → Identité, avec une action fixe dans un footer séparé. Les quatre portraits sont des visuels existants ; le nom choisi apparaît dans le header et la conversation. Les réglages réutilisent exactement le même sélecteur. Aucun remplacement des textes utilisateur.
 
 Captures du véritable HTML : [fournisseurs mobile](../../../output/playwright/onboarding-identity/provider-320.png), [identité mobile](../../../output/playwright/onboarding-identity/identity-320.png), [conversation mobile](../../../output/playwright/onboarding-identity/conversation-320.png), [réglages desktop](../../../output/playwright/onboarding-identity/settings-1440.png). Les données des captures sont synthétiques, distinctes du compte réel. [Spec](../../../docs/specs/ONBOARDING-IDENTITE.md), [auto-revue](../../../docs/reviews/ONBOARDING-IDENTITE.md).
+
+### Proposition d’avatars adultes — 3 décembre
+[Quatre présences Nora et nouveau set de douze identités](../../avatars-editorial-v1/README.md), dessin cartoon plus adulte, transparence réelle et fonds Onde en CSS. Proposition non activée dans le produit. [Audit des personnalités et standards](../../../docs/reviews/IDENTITES-ET-STANDARDS-AGENTS.md).

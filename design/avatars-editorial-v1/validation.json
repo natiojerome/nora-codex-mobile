@@ -1,0 +1,54 @@
+{
+  "proposalOnly": true,
+  "runtimeChanged": false,
+  "generation": "builtin image_gen.imagegen",
+  "transparentAssets": [
+    {
+      "file": "assets/nora-prisme.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaMin": 0,
+      "alphaMax": 255
+    },
+    {
+      "file": "assets/nora-orbite.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaMin": 0,
+      "alphaMax": 255
+    },
+    {
+      "file": "assets/nora-sillage.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaMin": 0,
+      "alphaMax": 255
+    },
+    {
+      "file": "assets/equipe-editoriale.png",
+      "width": 1448,
+      "height": 1086,
+      "mode": "RGBA",
+      "alphaMin": 0,
+      "alphaMax": 255
+    }
+  ],
+  "preview": {
+    "browser": "Chromium",
+    "desktopWidth": 1440,
+    "mobileWidth": 390,
+    "mobileHorizontalOverflow": false,
+    "renderedOnLightOndeBackgroundReviewed": true,
+    "originalNoraUnmodified": true
+  },
+  "checks": {
+    "types": true,
+    "format": true,
+    "build": true,
+    "backendPass": 112,
+    "backendOptInSkip": 1
+  }
+}

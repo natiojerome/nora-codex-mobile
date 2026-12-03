@@ -1710,3 +1710,11 @@ API, passerelle, worker et statique publiés avec archive privée vérifiée ; c
 HTTPS : 76 assets identiques au build, parcours d’identité et audit synthétiques interceptés, moteur du compte existant réellement prêt, aucune écriture métier ni génération. Inventaires réels conservés : 12 outils locaux, 44 outils annoncés par les quatre MCP connectés, 5 skills natifs et 7 spécialisés. Sessions QA révoquées. Aucun compte réel créé ou renommé pour les tests. Preuves et captures dans output/playwright/onboarding-identity.
 
 Les tests ne prétendent pas qualifier tous les modèles ni la réception des notifications sur téléphone verrouillé/fermé ou après retour réseau. Ces limites restent distinctes de ce lot.
+
+## 3 décembre — proposition d’avatars et analyse des profils
+
+Proposition isolée dans design/avatars-editorial-v1 : avatar Nora actuel conservé à l’identique par région CSS, trois nouveaux PNG exclusifs et planche alternative de douze identités. Génération via outil intégré image_gen, prompts/références archivés ; quatre images RGBA avec alpha0..255, trois portraits1254×1254 et planche1448×1086. Captures Chromium de composition HTML avec fonds Onde, polices locales et absence de débordement à390px ; revue visuelle sur fond clair. La planche n’est pas encore douze portraits unitaires intégrés au runtime.
+
+Analyse sourcée des sept profils actifs et quatre identités disponibles : responsabilités et traits existants, limites de différenciation, gabarit proposé et distinctions AGENTS.md/Agent Skills/configuration de sous-agent/A2A. Bibliothèque Agency Agents examinée comme inspiration, sans installation ou attribution automatique de droits. Voir docs/reviews/IDENTITES-ET-STANDARDS-AGENTS.md. Aucun code métier, rôle, permission ou visuel du produit en ligne modifié dans ce lot ; aucun test PostgreSQL nécessaire.
+
+Vérifications de ce lot documentaire/visuel : types/frontières, format et build passent, 112 tests backend passent et un opt-in est ignoré ; captures du prototype et métadonnées alpha contrôlées. Aucune régression UI complète relancée pour des fichiers non consommés par le produit. Prompts, PNG et validation.json archivés avec la proposition.
