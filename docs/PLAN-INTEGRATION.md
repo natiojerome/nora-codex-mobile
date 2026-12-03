@@ -131,3 +131,6 @@ Remplacer les circuits séparés par un registre, un transport SDK et un courtie
 ## Onboarding et identité — 3 décembre
 
 Conserver l’authentification MCP unifiée, raccourcir les textes et unifier le parcours en quatre étapes. Nom et avatar propres au profil, choisis pendant la configuration puis dans Réglages ; identité transmise aux nouvelles missions sans changer les permissions. Reprise sans secret, erreurs de sauvegarde sans faux succès, isolation et absence de réonboarding forcé : [spec](specs/ONBOARDING-IDENTITE.md), [architecture](architecture/IDENTITE-ASSISTANTE.md), [auto-revue](reviews/ONBOARDING-IDENTITE.md). Audit structurel des 40 vues et suites métier distinctes ; sauvegarde privée et contrôle HTTPS avant livraison.
+
+## Catalogue humanoïde — 3 décembre 2026
+CRUD par compte et guides structurés implémentés ; migration020 additive, reçus et versions, compilation et snapshots de délégation qualifiés. Voir specs/AGENTS-CRUD-ET-AVATARS.md et reviews/AGENTS-CRUD-ET-AVATARS.md. Prochaine vérification utilisateur : nouveaux portraits et gestion des profils sur dev.natio.re. Qualification physique des notifications toujours distincte et en attente.

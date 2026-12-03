@@ -70,6 +70,8 @@ import {
 import {
   prepareDevTeam,
   renderDevTeam,
+  filterDevTeam,
+  setTeamFilter,
   devTeamAction,
   closeDevTeam,
   resetDevTeam,
@@ -739,6 +741,11 @@ document.addEventListener("submit", (event) => {
 document.addEventListener("input", (event) => {
   if (event.target instanceof HTMLElement) setupInput(event.target);
   if (
+    event.target instanceof HTMLInputElement &&
+    event.target.id === "team-search"
+  )
+    filterDevTeam(event.target.value);
+  if (
     event.target instanceof HTMLElement &&
     (event.target.closest("#remote-mcp-form") ||
       ["mcp-project-search", "mcp-tool-search"].includes(event.target.id))
@@ -1098,6 +1105,11 @@ document.addEventListener(
   true,
 );
 document.addEventListener("change", (event) => {
+  if (
+    event.target instanceof HTMLSelectElement &&
+    event.target.id === "team-filter"
+  )
+    setTeamFilter(event.target.value);
   if (
     event.target instanceof HTMLElement &&
     (event.target.closest("#remote-mcp-form") ||

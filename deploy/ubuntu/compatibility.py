@@ -103,3 +103,12 @@ def require_identity_compatibility(previous: str | None) -> None:
     if not query("SELECT to_regclass('nora_runtime.profile_ui')"):return
     if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.profile_ui WHERE data->'preferences' ?| ARRAY['assistantName','assistantAvatar'])")!="f":
         raise SystemExit("Rollback blocked: previous release cannot preserve assistant identity preferences")
+
+
+def require_team_catalog_compatibility(previous: str | None) -> None:
+    if previous and (Path(previous)/"dist/server/core/agent-profile.js").is_file(): return
+    def query(sql: str) -> str:
+        return subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc",sql],check=True,capture_output=True,text=True).stdout.strip()
+    if not query("SELECT to_regclass('nora_runtime.dev_team_operations')"): return
+    if query("SELECT EXISTS(SELECT 1 FROM nora_runtime.dev_team_operations) OR EXISTS(SELECT 1 FROM nora_runtime.dev_team_settings t CROSS JOIN LATERAL jsonb_each(t.overrides) a WHERE a.value ?| ARRAY['definition','deleted'])") != "f":
+        raise SystemExit("Rollback blocked: previous release cannot preserve the managed agent catalog")

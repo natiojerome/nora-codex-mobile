@@ -31,6 +31,7 @@ const suites = [
   "full-profile-isolation",
   "conversation-import",
   "dev-team",
+  "team-catalog",
   "delegation",
 ];
 for (const suite of suites) {

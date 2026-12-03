@@ -91,5 +91,19 @@ class CompatibilityTests(unittest.TestCase):
                 query.assert_not_called()
 
 
+    def test_team_catalog_blocks_incompatible_rollback(self):
+        with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout="dev_team_operations"),SimpleNamespace(stdout="t")]):
+            with self.assertRaises(SystemExit):module.require_team_catalog_compatibility("/absent-fixture-release")
+
+    def test_empty_team_catalog_allows_rollback(self):
+        for replies in [[""],["dev_team_operations","f"]]:
+            with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_team_catalog_compatibility("/absent-fixture-release")
+
+    def test_team_catalog_marker_needs_no_probe(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file=Path(folder)/"dist/server/core/agent-profile.js";file.parent.mkdir(parents=True);file.touch()
+            with patch.object(module.subprocess,"run") as query:
+                module.require_team_catalog_compatibility(folder);query.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

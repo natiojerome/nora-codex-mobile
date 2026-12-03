@@ -1,0 +1,45 @@
+import type { AgentRouting } from "./routing.js";
+export const agentPortraits = [
+  "lin",
+  "atlas",
+  "iris",
+  "milo",
+  "oscar",
+  "lea",
+  "sacha",
+  "alma",
+  "jules",
+  "zoe",
+  "adam",
+] as const;
+export type AgentPortrait = (typeof agentPortraits)[number];
+export interface AgentGuide {
+  mission: string;
+  activation: string;
+  exclusions: string;
+  deliverables: string;
+  validation: string;
+  examples: string;
+}
+export interface AgentDefinition {
+  name: string;
+  role: string;
+  avatar: AgentPortrait;
+  guide: AgentGuide;
+}
+export interface AgentOverride {
+  enabled: boolean;
+  personality: string;
+  skills: string[];
+  routing?: AgentRouting | undefined;
+  definition?: AgentDefinition | undefined;
+  deleted?: boolean | undefined;
+}
+export type TeamOperation =
+  | {
+      type: "create" | "update";
+      agentId: string;
+      expectedVersion: number;
+      value: AgentOverride;
+    }
+  | { type: "delete" | "restore"; agentId: string; expectedVersion: number };

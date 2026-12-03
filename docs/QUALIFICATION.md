@@ -1718,3 +1718,12 @@ Proposition isolée dans design/avatars-editorial-v1 : avatar Nora actuel conser
 Analyse sourcée des sept profils actifs et quatre identités disponibles : responsabilités et traits existants, limites de différenciation, gabarit proposé et distinctions AGENTS.md/Agent Skills/configuration de sous-agent/A2A. Bibliothèque Agency Agents examinée comme inspiration, sans installation ou attribution automatique de droits. Voir docs/reviews/IDENTITES-ET-STANDARDS-AGENTS.md. Aucun code métier, rôle, permission ou visuel du produit en ligne modifié dans ce lot ; aucun test PostgreSQL nécessaire.
 
 Vérifications de ce lot documentaire/visuel : types/frontières, format et build passent, 112 tests backend passent et un opt-in est ignoré ; captures du prototype et métadonnées alpha contrôlées. Aucune régression UI complète relancée pour des fichiers non consommés par le produit. Prompts, PNG et validation.json archivés avec la proposition.
+
+## 3 décembre — catalogue et portraits humanoïdes
+
+ types et 620 frontières, format, build, 114 tests backend réussis et un opt-in ignoré ; 33 tests PostgreSQL temporaires sous TZ=Asia/Tokyo. Les 33 suites UI ont réussi en deux tranches après correction de l’ancienne assertion d’atlas ; les trois suites catalogue/équipe/identité ont ensuite été repassées sur le dernier build. Quatorze contrôles de compatibilité, cinq d’état privé et quatre du bundle passent. Aucun appel de génération LLM pendant la qualification.
+
+
+Spec : specs/AGENTS-CRUD-ET-AVATARS.md ; auto-revue : reviews/AGENTS-CRUD-ET-AVATARS.md ; architecture : architecture/CATALOGUE-AGENTS.md. Nouveau CRUD en overlay, profils structurés réellement compilés pour les prochaines délégations, retrait/restauration par compte, quatre portraits Prisme/Sillage et sept visages approuvés conservés. Sources et planches dans design/avatars-humanoides-v2 ; captures réelles dans output/playwright/team-catalog.
+
+Publication vérifiée : migration020/API/gateway/worker/statique, sauvegarde privée et archive vérifiées, credentials de compte inchangés, instructions de coordination par défaut mises à jour sans remplacer un fichier personnalisé, barrière retirée et horloge rétablie. CRUD HTTP réel dans un compte synthétique nettoyé ; HTTPS en quatre formats, 87 assets identiques au dernier build, sessions QA révoquées. Inventaire réel inchangé : 12 outils locaux, 44 annoncés sur quatre MCP connectés, 5 skills natifs, 7 spécialisés et 7 agents. Aucun appel de génération LLM. Rapports dédiés : output/playwright/team-catalog.

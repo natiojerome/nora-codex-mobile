@@ -1,8 +1,9 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import type { AgentOverride } from "../../core/dev-team-settings.js";
+import type { AgentOverride, TeamOperation } from "../../contracts/team.js";
 import type { ProfileScope } from "../../contracts/profile-scope.js";
 import { DomainError } from "../../contracts/mission.js";
+import { teamId, teamValue, teamOperation } from "./team-schema.js";
 export function registerDevTeam(
   app: FastifyInstance,
   team: {
@@ -13,6 +14,8 @@ export function registerDevTeam(
       version: number,
       value: AgentOverride,
     ): Promise<unknown>;
+    apply?(owner: string, key: string, op: TeamOperation): Promise<unknown>;
+    receipt?(owner: string, key: string): Promise<unknown>;
   },
   scope: ProfileScope,
 ) {
@@ -23,31 +26,23 @@ export function registerDevTeam(
   };
   app.get("/v1/team", () => team.read(owner()));
   app.patch("/v1/team/:id", (req) => {
-    const id = z
-      .object({ id: z.string().regex(/^[a-z][a-z0-9-]{0,40}$/) })
-      .parse(req.params).id;
-    const { expectedVersion, ...value } = z
-      .strictObject({
-        expectedVersion: z.number().int().nonnegative(),
-        enabled: z.boolean(),
-        personality: z.string().trim().min(1).max(5000),
-        skills: z.array(z.string().max(64)).max(12),
-        routing: z
-          .discriminatedUnion("mode", [
-            z.strictObject({ mode: z.literal("inherit") }),
-            z.strictObject({ mode: z.literal("free") }),
-            z.strictObject({
-              mode: z.literal("fixed"),
-              engine: z.strictObject({
-                provider: z.enum(["chatgpt", "openai-api", "openrouter"]),
-                model: z.string().regex(/^[A-Za-z0-9._:/-]{1,200}$/),
-                effort: z.string().max(30).nullable(),
-              }),
-            }),
-          ])
-          .optional(),
-      })
+    const { id } = z.object({ id: teamId }).parse(req.params);
+    const raw = z
+      .object({ expectedVersion: z.number().int().nonnegative() })
+      .passthrough()
       .parse(req.body);
-    return team.write(owner(), id, expectedVersion, value);
+    const { expectedVersion, ...value } = raw;
+    return team.write(owner(), id, expectedVersion, teamValue.parse(value));
   });
+  if (team.apply && team.receipt) {
+    app.get("/v1/team/operations/:id", (req) =>
+      team.receipt!(owner(), z.object({ id: z.uuid() }).parse(req.params).id),
+    );
+    app.post("/v1/team/operations", { bodyLimit: 65536 }, (req) => {
+      const data = z
+        .strictObject({ id: z.uuid(), operation: teamOperation })
+        .parse(req.body);
+      return team.apply!(owner(), data.id, data.operation);
+    });
+  }
 }

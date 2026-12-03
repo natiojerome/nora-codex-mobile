@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "checks": {
+    "typesAndBoundaries": 620,
+    "format": true,
+    "build": true,
+    "backend": {
+      "total": 115,
+      "passed": 114,
+      "optInSkipped": 1
+    },
+    "temporaryPostgres": {
+      "passed": 33,
+      "timezone": "Asia/Tokyo"
+    },
+    "browserSuites": {
+      "passed": 33,
+      "execution": "18 initial suites then 15 after correcting obsolete atlas assertion; targeted final catalog rerun"
+    },
+    "deploymentCompatibility": 14,
+    "privateState": 5,
+    "productBundle": 4
+  },
+  "https": {
+    "assetHashes": 87,
+    "formats": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "realApiCrud": true,
+    "syntheticProfileCleaned": true,
+    "qaSessionsRevoked": true
+  },
+  "modelCallsDuringQualification": 0
+}

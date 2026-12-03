@@ -626,14 +626,19 @@ try {
   const backgrounds = await page
     .locator(".coordinator .avatar,.character-grid .avatar")
     .evaluateAll((els) =>
-      els.map((el) => getComputedStyle(el).backgroundPosition),
+      els.map(
+        (el) =>
+          getComputedStyle(el).backgroundImage +
+          "|" +
+          getComputedStyle(el).backgroundPosition,
+      ),
     );
   expect(new Set(backgrounds).size).toBe(12);
   expect(
     await page
       .locator(".brand-avatar")
       .evaluate((el) => getComputedStyle(el).backgroundImage),
-  ).toContain("avatars.png");
+  ).toContain("portraits/nora-prisme-f.webp");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({
     path: "qualification/ui/onde-product/regression/aurore/characters-390.png",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install the private Codex setup broker and update an idle worker, preserving all state."""
 from runtime_dependencies import runtime_dependencies
-from compatibility import require_identity_compatibility, require_mcp_compatibility, require_notification_compatibility, require_webhook_compatibility, require_events_compatibility, require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
+from compatibility import require_team_catalog_compatibility, require_identity_compatibility, require_mcp_compatibility, require_notification_compatibility, require_webhook_compatibility, require_events_compatibility, require_automation_clock_stopped, require_automation_compatibility, require_import_compatibility, require_delegation_compatibility, require_routing_compatibility
 from pathlib import Path
 from datetime import datetime, timezone
 import os, json, shlex, subprocess, shutil, uuid, socket, http.client, time, fcntl
@@ -102,7 +102,7 @@ WantedBy=multi-user.target
             run("systemctl","restart","nora-worker")
             run("systemctl","is-active","--quiet","nora-worker")
         except Exception:
-            require_mcp_compatibility(previous); require_identity_compatibility(previous); require_notification_compatibility(previous); require_webhook_compatibility(previous); require_events_compatibility(previous); require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
+            require_mcp_compatibility(previous); require_team_catalog_compatibility(previous); require_identity_compatibility(previous); require_notification_compatibility(previous); require_webhook_compatibility(previous); require_events_compatibility(previous); require_automation_compatibility(previous); require_routing_compatibility(previous); require_delegation_compatibility(previous); require_import_compatibility(previous)
             identities=Path("/etc/nora/engine/identities.json")
             if identities.exists() and not (Path(previous)/"dist/server/modules/engines/codex/profile-layout.js").is_file():
                 run("systemctl","stop","nora-engine-setup","nora-worker")

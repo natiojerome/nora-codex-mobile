@@ -88,3 +88,6 @@ Compte → Fournisseur → Modèle → Identité : une seule progression nommée
 La validation principale des formulaires d’onboarding est dans un vrai footer, séparé du contenu défilant et associé au formulaire via form. Aucun champ recouvert. Même largeur de formulaire sur desktop ; avatars limités à 360 px. Alignements et libellés vérifiés à 320 px ; noms longs ellipsés dans l’en-tête, textes d’action accessibles conservés.
 
 [Spec](specs/ONBOARDING-IDENTITE.md), [auto-revue](reviews/ONBOARDING-IDENTITE.md).
+
+## Catalogue des agents
+Recherche et filtre dans l’entête fixe. Ajout via FAB ; fiche en overlay à quatre onglets, actions fixes, conflits présentés avec le profil courant. Portraits transparents, fonds en CSS ; classes de coordination distinctes des spécialistes. Le catalogue ne présente pas un portrait disponible comme un agent déjà actif.

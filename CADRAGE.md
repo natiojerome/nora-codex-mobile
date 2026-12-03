@@ -687,3 +687,6 @@ qualification physique distincte ; voix continue/interruptions différées.
 ## 3 décembre — onboarding et identité de l’assistante
 
 Le compte MCP existant conserve ses accès et les profils configurés gardent leur accès direct. Nouveau parcours commun Compte → Fournisseur → Modèle → Identité, reprise par onglet sans secret et enregistrement des préférences confirmé avant succès final. Nom d’usage et avatar configurables par compte (Nora/portrait original par défaut), dans l’onboarding puis les Réglages. Le nom est transmis aux nouvelles missions ; les données utilisateur, identifiants techniques et spécialistes ne sont pas renommés. Design Onde maintenu ; audit structurel des 40 vues et vérifications métier séparées. Voir docs/specs/ONBOARDING-IDENTITE.md et docs/QUALIFICATION.md pour les preuves et limites.
+
+## 3 décembre — profils et portraits
+Quatre portraits de coordination Prisme/Sillage, chacun féminin et masculin ; Atlas/Alma/Zoé/Adam deviennent humanoïdes et les sept autres visages approuvés sont conservés. CRUD de spécialistes par compte en overlays, export AGENTS.md, retrait/restauration, guides et personnalités réellement utilisés dans les nouvelles délégations. Architecture et preuves : docs/architecture/CATALOGUE-AGENTS.md et docs/reviews/AGENTS-CRUD-ET-AVATARS.md.

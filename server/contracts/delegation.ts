@@ -5,6 +5,7 @@ export interface DelegationStep {
   context?: string | undefined;
 }
 export interface SpecialistIdentity {
+  avatar?: import("./team.js").AgentPortrait;
   freeRoute?: boolean;
   id: string;
   name: string;

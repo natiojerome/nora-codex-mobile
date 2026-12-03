@@ -46,3 +46,6 @@ Conserver les profils Markdown lisibles et les SKILL.md standards comme source, 
 Si l’export vers d’autres harness devient nécessaire, produire les configurations natives depuis cette source, avec une table de correspondance des capacités réellement disponibles. Ne pas déplacer les droits ou les choix de modèles dans la personnalité. Les quatre identités disponibles restent sans rôle tant que leurs missions ne sont pas décidées.
 
 Proposition de fiche commune : identité visuelle → rôle → quand intervenir/quand passer la main → posture et style de rapport → contrat du livrable → skills à consulter → limites et escalade → exemples et scénarios de validation. Ces rubriques sont une recommandation pour la prochaine révision, pas une modification déjà appliquée aux agents.
+
+## Mise en œuvre ultérieure
+Les recommandations de fiches et de séparation identité/rôle/skills ont été appliquées le 3 décembre dans docs/reviews/AGENTS-CRUD-ET-AVATARS.md ; le texte ci-dessus reste l’analyse historique préalable. Aucun test de comportement par un vrai LLM n’a été ajouté dans ce lot.

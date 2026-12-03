@@ -186,7 +186,7 @@ export function frame(
     S061: "Serveurs et accès de ce profil",
     S109: "Ta bibliothèque de prompts",
     S079: "Ton espace Nora",
-    S150: "Nora coordonne son équipe",
+    S150: "Profils et délégation",
   };
   const workspace = state.session
     ? details.get(state.session)?.workspace
@@ -208,6 +208,7 @@ export function frame(
       "#notification-toolbar",
       "#automation-toolbar",
       "#persona-toolbar",
+      "#team-toolbar",
       "#memory-search-form",
       "#capability-toolbar",
       "#tools-toolbar",

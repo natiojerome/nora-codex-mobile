@@ -1,10 +1,10 @@
 import { preferences } from "./store.js";
 import { state } from "./state.js";
 export const assistantPortraits = [
-  ["nora", "Original"],
-  ["alma", "Alma"],
-  ["zoe", "Zoé"],
-  ["adam", "Adam"],
+  ["nora", "Prisme", "Féminin"],
+  ["alma", "Prisme", "Masculin"],
+  ["zoe", "Sillage", "Féminin"],
+  ["adam", "Sillage", "Masculin"],
 ] as const;
 export function assistantName() {
   return state.authenticated ? preferences().assistantName : "Nora";

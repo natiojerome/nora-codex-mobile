@@ -66,3 +66,9 @@ await cp(
   new URL("./assets/OFL-Space-Grotesk.txt", import.meta.url),
   new URL("OFL-Space-Grotesk.txt", assets),
 );
+
+await cp(
+  new URL("./assets/portraits/", import.meta.url),
+  new URL("portraits/", assets),
+  { recursive: true },
+);

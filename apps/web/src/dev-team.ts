@@ -1,64 +1,82 @@
 import { assistantName } from "./assistant.js";
-import { openTeamModel, type Routing } from "./team-model.js";
+import { avatar, characters } from "./avatars.js";
+import { icon } from "./design-kit.js";
+import { openTeamModel } from "./team-model.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
 import { route } from "./router.js";
 import { esc, notify } from "./ui.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
-export interface TeamMember {
-  id: string;
-  name: string;
-  role: string;
-  personality: string;
-  enabled: boolean;
-  skills: { name: string; description: string; instructions: string }[];
-  selectedSkills?: string[];
-  routing?: Routing;
-}
-interface TeamSettings {
-  version: number;
-  agents: TeamMember[];
-}
-interface Draft {
-  routing: Routing;
-  enabled: boolean;
-  personality: string;
-  skills: string[];
-}
-interface Editor {
-  id: string;
-  owner: string;
-  version: number;
-  draft: Draft;
-  busy: boolean;
-  error: string;
-  needsRead: boolean;
-  latest: TeamMember | null;
-  picking?: boolean;
-}
+import { teamEditorHtml } from "./team-editor.js";
+import {
+  blankGuide,
+  memberDraft,
+  payload,
+  selected,
+  exportAgent,
+  type TeamMember,
+  type TeamSettings,
+  type Editor,
+  type Tab,
+  type Operation,
+} from "./team-profile.js";
+export type { TeamMember } from "./team-profile.js";
 let settings: TeamSettings | null = null,
   owner = "",
   loading = false,
   error = "",
-  generation = 0;
+  generation = 0,
+  search = "",
+  availability = "all";
 let editor: Editor | null = null;
 const pending = new Set<string>();
 const profile = () => state.account?.account?.id ?? "";
-const selected = (m: TeamMember) =>
-  m.selectedSkills ?? m.skills.map((s) => s.name);
-const draft = (m: TeamMember): Draft => ({
-  enabled: m.enabled,
-  personality: m.personality,
-  skills: [...selected(m)],
-  routing: m.routing ?? { mode: "inherit" },
-});
-const same = (m: TeamMember, d: Draft) =>
-  JSON.stringify(m.routing ?? { mode: "inherit" }) ===
-    JSON.stringify(d.routing) &&
-  m.enabled === d.enabled &&
-  m.personality === d.personality &&
-  JSON.stringify([...selected(m)].sort()) ===
-    JSON.stringify([...d.skills].sort());
+const pendingKey = () => "nora-team-pending:" + profile();
+function savedPending(): Operation | null {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(pendingKey()) ?? "null");
+    if (
+      !p ||
+      typeof p.id !== "string" ||
+      !/^[a-f0-9-]{36}$/i.test(p.id) ||
+      !/^[a-z][a-z0-9-]{0,40}$/.test(p.operation?.agentId ?? "") ||
+      !["create", "update", "delete", "restore"].includes(p.operation?.type) ||
+      !Number.isSafeInteger(p.operation.expectedVersion) ||
+      p.operation.expectedVersion < 0
+    )
+      return null;
+    const value = p.operation.value;
+    if (
+      ["create", "update"].includes(p.operation.type) &&
+      (!value ||
+        typeof value.personality !== "string" ||
+        typeof value.enabled !== "boolean" ||
+        !Array.isArray(value.skills) ||
+        value.skills.some((s: unknown) => typeof s !== "string"))
+    )
+      return null;
+    if (value?.definition) {
+      const d = value.definition;
+      if (
+        typeof d.name !== "string" ||
+        typeof d.role !== "string" ||
+        !characters.some(([id]) => id === d.avatar) ||
+        !d.guide ||
+        Object.keys(blankGuide()).some((k) => typeof d.guide[k] !== "string")
+      )
+        return null;
+    }
+    return p;
+  } catch {
+    return null;
+  }
+}
+function savePending(op: Operation | null) {
+  try {
+    if (op) sessionStorage.setItem(pendingKey(), JSON.stringify(op));
+    else sessionStorage.removeItem(pendingKey());
+  } catch {}
+}
 export function closeDevTeam() {
   editor = null;
   if (overlayKind() === "dev-team") closeOverlay();
@@ -69,6 +87,8 @@ export function resetDevTeam() {
   owner = "";
   loading = false;
   error = "";
+  search = "";
+  availability = "all";
   closeDevTeam();
 }
 export function teamMember(id: string) {
@@ -76,16 +96,128 @@ export function teamMember(id: string) {
     ? settings?.agents.find((m) => m.id === id)
     : undefined;
 }
+const canManage = () => settings?.management === true;
 export function teamGalleryStatus() {
-  if (loading) return '<p role="status">Chargement de l’équipe…</p>';
-  if (error)
-    return (
-      '<p role="alert" class="account-error">' +
-      esc(error) +
-      '</p><button class="button soft" data-action="team-refresh">Réessayer</button>'
-    );
-  return '<button class="button soft" data-action="usage-open">Quotas et limites</button>';
+  return loading
+    ? '<p role="status">Chargement de l’équipe…</p>'
+    : error
+      ? '<p role="alert" class="account-error">' +
+        esc(error) +
+        '</p><button class="button soft" data-action="team-refresh">Réessayer</button>'
+      : '<div class="team-summary"><span>' +
+        String(settings?.agents.length ?? 0) +
+        ' profils</span><button class="iconbutton paper" data-action="usage-open" aria-label="Quotas et limites">' +
+        icon("activity", 18) +
+        "</button></div>";
 }
+function rows() {
+  const agents = (settings?.agents ?? [])
+    .filter(
+      (m) =>
+        availability === "all" ||
+        (availability === "enabled" ? m.enabled : !m.enabled),
+    )
+    .filter((m) =>
+      (m.name + " " + m.role + " " + (m.guide?.mission ?? ""))
+        .toLocaleLowerCase()
+        .includes(search.toLocaleLowerCase()),
+    );
+  const active = agents
+    .map(
+      (m) =>
+        '<figure><button type="button" class="team-card" data-action="team-open" data-agent="' +
+        esc(m.id) +
+        '" aria-label="Profil de ' +
+        esc(m.name) +
+        '">' +
+        avatar(m.avatar ?? m.id, "", true, false) +
+        '<span class="team-name">' +
+        esc(m.name) +
+        "</span><small>" +
+        esc(m.role) +
+        '</small><span class="team-availability">' +
+        (m.enabled ? "Disponible" : "Désactivé") +
+        "</span></button></figure>",
+    )
+    .join("");
+  const available = characters
+    .filter(
+      ([id]) =>
+        availability === "all" &&
+        ["alma", "jules", "zoe", "adam"].includes(id) &&
+        !settings?.agents.some((m) => (m.avatar ?? m.id) === id),
+    )
+    .filter(([, name]) => name.toLowerCase().includes(search.toLowerCase()))
+    .map(
+      ([id, name]) =>
+        "<figure>" +
+        avatar(id, "", true, false) +
+        "<figcaption>" +
+        name +
+        "</figcaption><small>Portrait disponible</small>" +
+        (canManage()
+          ? '<button class="button text" data-action="team-new" data-avatar="' +
+            id +
+            '" aria-label="Créer un agent avec le portrait ' +
+            name +
+            '">Utiliser</button>'
+          : "") +
+        "</figure>",
+    )
+    .join("");
+  return (
+    active + available ||
+    (!loading && !error
+      ? '<p class="hint">Aucun profil correspondant.</p>'
+      : "")
+  );
+}
+export function teamGallery() {
+  return (
+    '<section class="coordinator">' +
+    avatar("nora", "", true) +
+    "<div><strong>" +
+    esc(assistantName()) +
+    '</strong><p>Ton interlocutrice. Elle coordonne l’équipe.</p></div></section><div id="team-toolbar"><label class="field"><span class="sr-only">Rechercher un agent</span><input id="team-search" type="search" placeholder="Rechercher un agent…" value="' +
+    esc(search) +
+    '"></label><label class="field team-filter"><span class="sr-only">Disponibilité</span><select id="team-filter"><option value="all" ' +
+    (availability === "all" ? "selected" : "") +
+    '>Tous</option><option value="enabled" ' +
+    (availability === "enabled" ? "selected" : "") +
+    '>Disponibles</option><option value="disabled" ' +
+    (availability === "disabled" ? "selected" : "") +
+    ">Désactivés</option></select></label></div>" +
+    teamGalleryStatus() +
+    (savedPending()
+      ? '<button class="button soft" data-action="team-pending">Une modification reste à vérifier</button>'
+      : "") +
+    '<div class="character-grid" id="team-results">' +
+    rows() +
+    '</div><div class="team-gallery-actions">' +
+    ((settings?.archived?.length ?? 0)
+      ? '<button class="button soft" data-action="team-archived">Profils supprimés (' +
+        settings!.archived!.length +
+        ")</button>"
+      : "") +
+    "</div>" +
+    (canManage()
+      ? '<button class="creation-fab" data-action="team-new" aria-label="Ajouter un agent">' +
+        icon("plus", 24) +
+        "</button>"
+      : "") +
+    '<p class="character-note">Les rôles, skills et modèles s’appliquent aux prochaines délégations.</p>'
+  );
+}
+export function filterDevTeam(value: string) {
+  search = value;
+  const el = document.getElementById("team-results");
+  if (el) el.innerHTML = rows();
+}
+export function setTeamFilter(value: string) {
+  availability = ["all", "enabled", "disabled"].includes(value) ? value : "all";
+  filterDevTeam(search);
+}
+
 async function load(render: () => void) {
   const ticket = ++generation,
     current = profile();
@@ -94,8 +226,8 @@ async function load(render: () => void) {
   error = "";
   render();
   try {
-    const value = await request<TeamSettings>("/team");
-    if (ticket === generation && current === profile()) settings = value;
+    const v = await request<TeamSettings>("/team");
+    if (ticket === generation && current === profile()) settings = v;
   } catch (e) {
     if (ticket === generation && current === profile()) {
       settings = null;
@@ -120,110 +252,164 @@ export async function prepareDevTeam(render: () => void) {
   if (owner !== profile()) resetDevTeam();
   await load(render);
 }
-function capture(d: Editor) {
-  const form = document.querySelector<HTMLFormElement>("#team-profile-form");
-  if (!form || form.dataset.agent !== d.id || d.busy) return;
-  d.draft = {
-    routing: d.draft.routing,
-    personality: form.querySelector<HTMLTextAreaElement>(
-      '[name="personality"]',
-    )!.value,
-    enabled: form.querySelector<HTMLInputElement>('[name="enabled"]')!.checked,
-    skills: Array.from(
-      form.querySelectorAll<HTMLInputElement>('[name="team-skill"]:checked'),
-    ).map((el) => el.value),
-  };
+function capture(e: Editor) {
+  const f = document.querySelector<HTMLFormElement>("#team-profile-form");
+  if (!f || f.dataset.agent !== e.id || e.busy || e.pending) return;
+  const data = new FormData(f);
+  if (data.has("enabled") || f.querySelector('[name="enabled"]'))
+    e.draft.enabled = data.has("enabled");
+  for (const k of ["name", "role", "personality", "avatar"] as const)
+    if (data.has(k)) e.draft[k] = String(data.get(k));
+  for (const k of Object.keys(e.draft.guide) as (keyof typeof e.draft.guide)[])
+    if (data.has("guide-" + k))
+      e.draft.guide[k] = String(data.get("guide-" + k));
+  if (f.querySelector('[name="team-skill"]'))
+    e.draft.skills = data.getAll("team-skill").map(String);
 }
 export function renderDevTeam() {
-  const d = editor;
-  if (!d || d.picking) return;
-  if (!state.authenticated || profile() !== d.owner || route().id !== "S150") {
+  const e = editor;
+  if (!e || e.picking) return;
+  if (!state.authenticated || profile() !== e.owner || route().id !== "S150") {
     closeDevTeam();
     return;
   }
-  capture(d);
-  const m = teamMember(d.id);
-  if (!m) {
-    closeDevTeam();
-    return;
-  }
-  const disabled = d.busy ? "disabled" : "";
+  capture(e);
+  const skills = settings?.availableSkills ?? [
+    ...new Map(
+      (settings?.agents ?? []).flatMap((m) => m.skills).map((s) => [s.name, s]),
+    ).values(),
+  ];
+  const html = teamEditorHtml(
+    e,
+    e.legacy ? (teamMember(e.id)?.skills ?? []) : skills,
+  );
   showOverlay(
     "dev-team",
-    m.name + " · " + m.role,
-    '<p class="overlay-caption">Spécialiste de ' +
-      esc(assistantName()) +
-      " · permissions héritées de la demande.</p>" +
-      (d.error
-        ? '<p role="alert" class="account-error">' + esc(d.error) + "</p>"
-        : "") +
-      (d.latest
-        ? '<details class="team-latest"><summary>Version actuelle du profil</summary><p class="preserve-lines">' +
-          esc(d.latest.personality) +
-          "</p><p>" +
-          esc(
-            d.latest.enabled
-              ? "Disponible pour " + assistantName()
-              : "Désactivé",
-          ) +
-          " · " +
-          esc(selected(d.latest).join(", ")) +
-          "</p></details>"
-        : "") +
-      `<section class="card"><strong>Modèle</strong><p>${esc(d.draft.routing.mode === "inherit" ? "Hérite de la conversation" : d.draft.routing.mode === "free" ? "Gratuit strict · OpenRouter" : d.draft.routing.engine.provider + " · " + d.draft.routing.engine.model)}</p><button class="button soft" data-action="team-route">Choisir le modèle</button></section>` +
-      '<form id="team-profile-form" class="team-profile-form" data-agent="' +
-      esc(d.id) +
-      '">' +
-      '<label class="team-switch"><span><strong>Disponible pour ' +
-      esc(assistantName()) +
-      '</strong><small>Les demandes déjà confiées gardent leur profil.</small></span><input type="checkbox" name="enabled" ' +
-      (d.draft.enabled ? "checked" : "") +
-      " " +
-      disabled +
-      "></label>" +
-      '<label>Personnalité<textarea name="personality" rows="5" maxlength="5000" ' +
-      disabled +
-      ">" +
-      esc(d.draft.personality) +
-      "</textarea></label>" +
-      '<fieldset class="team-skills"><legend>Skills</legend>' +
-      m.skills
-        .map(
-          (s) =>
-            '<section class="team-skill"><label class="team-switch"><span><strong>' +
-            esc(s.name) +
-            "</strong><small>" +
-            esc(s.description) +
-            '</small></span><input name="team-skill" type="checkbox" value="' +
-            esc(s.name) +
-            '" ' +
-            (d.draft.skills.includes(s.name) ? "checked" : "") +
-            " " +
-            disabled +
-            '></label><details><summary>Lire le skill</summary><pre class="team-skill-content">' +
-            esc(s.instructions) +
-            "</pre></details></section>",
-        )
-        .join("") +
-      "</fieldset></form>",
-    {
-      footer: d.needsRead
-        ? d.latest
-          ? '<button class="button primary" data-action="team-confirm-draft" ' +
-            disabled +
-            ">Conserver mon édition</button>"
-          : '<button class="button soft" data-action="team-reread" ' +
-            disabled +
-            ">Relire la version actuelle</button>"
-        : '<button type="button" class="button primary" data-action="team-save" ' +
-          disabled +
-          " " +
-          (d.busy ? 'aria-busy="true"' : "") +
-          ">" +
-          (d.busy ? "Enregistrement…" : "Enregistrer") +
-          "</button>",
-    },
+    e.intent === "create" ? "Nouvel agent" : e.draft.name,
+    html.body,
+    { footer: html.footer },
   );
+}
+function open(m: TeamMember, intent: Editor["intent"] = "update") {
+  editor = {
+    id: m.id,
+    owner: profile(),
+    version: settings?.version ?? 0,
+    draft: memberDraft(m),
+    busy: false,
+    error: "",
+    needsRead: false,
+    latest: null,
+    tab: m.guide ? "profile" : "style",
+    intent,
+    legacy: !canManage(),
+    pending: null,
+  };
+  renderDevTeam();
+}
+function same(m: TeamMember, e: Editor) {
+  return (
+    JSON.stringify(m.routing ?? { mode: "inherit" }) ===
+      JSON.stringify(e.draft.routing) &&
+    m.enabled === e.draft.enabled &&
+    m.personality === e.draft.personality &&
+    JSON.stringify([...selected(m)].sort()) ===
+      JSON.stringify([...e.draft.skills].sort())
+  );
+}
+function complete(e: Editor, value: TeamSettings, render: () => void) {
+  if (e.owner !== profile()) return;
+  if (e.pending && savedPending()?.id === e.pending.id) savePending(null);
+  if (editor !== e) return;
+  settings = value;
+  e.pending = null;
+  if (editor === e) {
+    closeDevTeam();
+    render();
+    notify(
+      e.intent === "delete"
+        ? "Profil retiré de l’équipe."
+        : e.intent === "restore"
+          ? "Profil restauré."
+          : "Profil de " + e.draft.name + " enregistré.",
+    );
+  }
+}
+async function commit(e: Editor, render: () => void) {
+  e.busy = true;
+  e.error = "";
+  renderDevTeam();
+  pending.add(e.owner + ":" + e.id);
+  try {
+    if (e.legacy) {
+      try {
+        await request("/team/" + e.id, "PATCH", {
+          expectedVersion: e.version,
+          ...payload(e),
+        });
+      } catch (err) {
+        if (err instanceof ApiError && err.status < 500) throw err;
+        const actual = await request<TeamSettings>("/team").catch(() => null);
+        if (!actual?.agents.some((m) => m.id === e.id && same(m, e))) throw err;
+      }
+      complete(e, await request<TeamSettings>("/team"), render);
+      return;
+    }
+    if (!e.pending) {
+      e.pending = {
+        id: crypto.randomUUID(),
+        operation: {
+          type: e.intent,
+          agentId: e.id,
+          expectedVersion: e.version,
+          ...(["create", "update"].includes(e.intent)
+            ? { value: payload(e) }
+            : {}),
+        },
+      };
+      savePending(e.pending);
+    }
+    let actual: TeamSettings;
+    try {
+      actual = await request<TeamSettings>(
+        "/team/operations",
+        "POST",
+        e.pending,
+      );
+    } catch (err) {
+      if (err instanceof ApiError && err.status < 500) {
+        e.pending = null;
+        savePending(null);
+        throw err;
+      }
+      const receipt = await request<{ applied: boolean }>(
+        "/team/operations/" + e.pending.id,
+      ).catch(() => null);
+      if (!receipt?.applied) throw err;
+      actual = await request<TeamSettings>("/team");
+    }
+    complete(e, actual, render);
+  } catch (err) {
+    if (editor === e && e.owner === profile()) {
+      e.needsRead =
+        !e.pending &&
+        !(err instanceof ApiError && err.status < 500 && err.status !== 409);
+      e.error =
+        err instanceof ApiError && err.status < 500 && err.status !== 409
+          ? err.message
+          : e.pending
+            ? "L’issue de cette opération reste à vérifier. Son identifiant est conservé."
+            : err instanceof ApiError && err.status === 409
+              ? "Ce profil a changé. Ton édition est conservée ; relis la version actuelle."
+              : "L’enregistrement reste à vérifier. Ton édition est conservée ; relis la version actuelle.";
+    }
+  } finally {
+    pending.delete(e.owner + ":" + e.id);
+    if (editor === e) {
+      e.busy = false;
+      renderDevTeam();
+    }
+  }
 }
 export async function devTeamAction(
   action: string,
@@ -234,6 +420,12 @@ export async function devTeamAction(
     await load(render);
     return;
   }
+  if ((action === "team-open" || action === "team-new") && savedPending()) {
+    notify(
+      "Vérifie d’abord la modification précédente, avec le bouton prévu dans l’équipe.",
+    );
+    return;
+  }
   if (action === "team-open") {
     const m = teamMember(target.dataset.agent ?? "");
     if (!m || !settings) return;
@@ -241,112 +433,227 @@ export async function devTeamAction(
       notify("L’enregistrement de ce profil est encore en cours.");
       return;
     }
-    editor = {
-      id: m.id,
-      owner: profile(),
-      version: settings.version,
-      draft: draft(m),
-      busy: false,
-      error: "",
-      needsRead: false,
-      latest: null,
-    };
+    open(m);
+    return;
+  }
+  if (action === "team-new") {
+    if (!canManage()) return;
+    open(
+      {
+        id: "a-" + crypto.randomUUID(),
+        name: "",
+        role: "",
+        avatar: target.dataset.avatar ?? "alma",
+        guide: blankGuide(),
+        personality: "Précis, factuel et attentif au périmètre confié.",
+        enabled: true,
+        skills: [],
+        selectedSkills: [],
+        routing: { mode: "inherit" },
+      },
+      "create",
+    );
+    return;
+  }
+  if (action === "team-archived") {
+    showOverlay(
+      "dev-team",
+      "Profils supprimés",
+      (settings?.archived ?? [])
+        .map(
+          (m) =>
+            '<button class="route-row" data-action="team-restore" data-agent="' +
+            esc(m.id) +
+            '"><span><strong>' +
+            esc(m.name) +
+            "</strong><small>" +
+            esc(m.role) +
+            "</small></span><span>Restaurer</span></button>",
+        )
+        .join(""),
+    );
+    return;
+  }
+  if (action === "team-restore") {
+    const m = settings?.archived?.find((m) => m.id === target.dataset.agent);
+    if (m) open(m, "restore");
+    return;
+  }
+  if (action === "team-pending") {
+    const p = savedPending();
+    if (!p) return;
+    const v = p.operation.value as ReturnType<typeof payload> | undefined;
+    const m = teamMember(p.operation.agentId) ??
+      settings?.archived?.find((m) => m.id === p.operation.agentId) ?? {
+        id: p.operation.agentId,
+        name: v?.definition?.name ?? "Agent",
+        role: v?.definition?.role ?? "",
+        avatar: v?.definition?.avatar ?? "alma",
+        guide: (v?.definition?.guide ?? blankGuide()) as ReturnType<
+          typeof blankGuide
+        >,
+        personality: v?.personality ?? "",
+        enabled: v?.enabled ?? true,
+        skills: [],
+        selectedSkills: v?.skills ?? [],
+        routing: v?.routing ?? { mode: "inherit" },
+      };
+    open(m, p.operation.type);
+    if (v) {
+      editor!.draft = {
+        ...editor!.draft,
+        enabled: v.enabled,
+        personality: v.personality,
+        skills: v.skills,
+        routing: v.routing,
+        ...(v.definition
+          ? {
+              name: v.definition.name,
+              role: v.definition.role,
+              avatar: v.definition.avatar,
+              guide: v.definition.guide as ReturnType<typeof blankGuide>,
+            }
+          : {}),
+      };
+    }
+    editor!.pending = p;
     renderDevTeam();
     return;
   }
-  const d = editor;
-  if (!d || d.busy || d.owner !== profile()) return;
-  capture(d);
+  const e = editor;
+  if (!e || e.busy || e.owner !== profile()) return;
+  capture(e);
+  if (action === "team-reconcile") {
+    if (!e.pending) return;
+    e.busy = true;
+    renderDevTeam();
+    try {
+      const r = await request<{ applied: boolean }>(
+        "/team/operations/" + e.pending.id,
+      );
+      if (r.applied) complete(e, await request<TeamSettings>("/team"), render);
+      else
+        e.error =
+          "Aucun reçu trouvé. Tu peux réessayer la même opération sans créer de doublon.";
+    } catch (err) {
+      e.error = err instanceof Error ? err.message : "Relecture indisponible.";
+    } finally {
+      e.busy = false;
+      if (editor === e) renderDevTeam();
+    }
+    return;
+  }
+  if (action === "team-retry") {
+    if (e.pending) await commit(e, render);
+    return;
+  }
+  if (e.pending) return;
+  if (action === "team-tab") {
+    e.tab = target.dataset.tab as Tab;
+    renderDevTeam();
+    return;
+  }
   if (action === "team-route") {
-    d.picking = true;
-    await openTeamModel(d.draft.routing, (value) => {
-      if (editor === d) {
-        d.picking = false;
-        if (value) d.draft.routing = value;
+    e.picking = true;
+    await openTeamModel(e.draft.routing, (value) => {
+      if (editor === e) {
+        e.picking = false;
+        if (value) e.draft.routing = value;
         renderDevTeam();
       }
     });
     return;
   }
+  if (action === "team-export") {
+    const url = URL.createObjectURL(
+      new Blob([exportAgent(e.draft)], { type: "text/markdown;charset=utf-8" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "AGENTS.md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return;
+  }
+  if (action === "team-delete") {
+    e.intent = "delete";
+    renderDevTeam();
+    return;
+  }
   if (action === "team-confirm-draft") {
-    d.latest = null;
-    d.needsRead = false;
-    d.error = "";
+    e.latest = null;
+    e.needsRead = false;
+    e.error = "";
     renderDevTeam();
     return;
   }
   if (action === "team-reread") {
-    d.busy = true;
+    e.busy = true;
     renderDevTeam();
     try {
       const value = await request<TeamSettings>("/team");
-      if (editor === d && d.owner === profile()) {
+      if (editor === e && e.owner === profile()) {
         settings = value;
-        d.latest = value.agents.find((m) => m.id === d.id) ?? null;
-        d.version = value.version;
-        d.error = d.latest
-          ? "Compare la version actuelle avec ton édition avant de la conserver."
-          : "Ce profil n’est plus disponible.";
+        e.latest =
+          [...value.agents, ...(value.archived ?? [])].find(
+            (m) => m.id === e.id,
+          ) ?? null;
+        if (e.intent === "create" && !e.latest) {
+          e.needsRead = false;
+          e.error = "Équipe actualisée. Ton brouillon est conservé.";
+        }
+        e.version = value.version;
+        if (
+          (e.intent === "delete" && e.latest?.deleted) ||
+          (e.intent === "restore" && e.latest && !e.latest.deleted)
+        ) {
+          complete(e, value, render);
+          return;
+        }
+        if (!(e.intent === "create" && !e.latest))
+          e.error = e.latest
+            ? "Compare la version actuelle avec ton édition avant de la conserver."
+            : "Ce profil n’est plus disponible.";
       }
-    } catch (e) {
-      if (editor === d)
-        d.error = e instanceof Error ? e.message : "Relecture impossible.";
+    } catch (err) {
+      if (editor === e)
+        e.error = err instanceof Error ? err.message : "Relecture impossible.";
     } finally {
-      if (editor === d) {
-        d.busy = false;
+      if (editor === e) {
+        e.busy = false;
         renderDevTeam();
       }
     }
     return;
   }
-  if (action !== "team-save" || d.needsRead) return;
-  if (!d.draft.personality.trim()) {
-    d.error = "Ajoute une personnalité avant d’enregistrer.";
-    renderDevTeam();
+  if ((action !== "team-save" && action !== "team-commit") || e.needsRead)
     return;
-  }
-  d.busy = true;
-  d.error = "";
-  pending.add(d.owner + ":" + d.id);
-  renderDevTeam();
-  try {
-    let value: TeamSettings;
-    try {
-      await request("/team/" + d.id, "PATCH", {
-        expectedVersion: d.version,
-        ...d.draft,
-      });
-      value = await request<TeamSettings>("/team");
-    } catch (e) {
-      if (e instanceof ApiError && e.status < 500) throw e;
-      const actual = await request<TeamSettings>("/team").catch(() => null);
-      if (!actual?.agents.some((m) => m.id === d.id && same(m, d.draft)))
-        throw e;
-      value = actual;
-    }
-    if (d.owner === profile()) settings = value;
-    if (editor === d && d.owner === profile()) {
-      closeDevTeam();
-      render();
-      notify(
-        "Profil de " +
-          (settings?.agents.find((m) => m.id === d.id)?.name ?? "l’agent") +
-          " enregistré.",
-      );
-    }
-  } catch (e) {
-    if (editor === d && d.owner === profile()) {
-      d.needsRead = true;
-      d.error =
-        e instanceof ApiError && e.status === 409
-          ? "Ce profil a changé. Ton édition est conservée ; relis la version actuelle."
-          : "L’enregistrement reste à vérifier. Ton édition est conservée ; relis la version actuelle.";
-    }
-  } finally {
-    pending.delete(d.owner + ":" + d.id);
-    if (editor === d) {
-      d.busy = false;
+  if (["create", "update"].includes(e.intent)) {
+    if (!e.draft.personality.trim()) {
+      e.tab = "style";
+      e.error = "Ajoute une personnalité.";
       renderDevTeam();
+      return;
+    }
+    if (!e.legacy) {
+      if (!e.draft.name.trim() || !e.draft.role.trim()) {
+        e.tab = "profile";
+        e.error = "Ajoute un prénom et un rôle.";
+        renderDevTeam();
+        return;
+      }
+      if (
+        ["mission", "activation", "deliverables", "validation"].some(
+          (k) => !e.draft.guide[k as keyof typeof e.draft.guide].trim(),
+        )
+      ) {
+        e.tab = "mission";
+        e.error =
+          "Complète la mission, les cas d’intervention, le livrable et les critères de réussite.";
+        renderDevTeam();
+        return;
+      }
     }
   }
+  await commit(e, render);
 }

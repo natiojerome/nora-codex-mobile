@@ -139,3 +139,6 @@ Captures du véritable HTML : [fournisseurs mobile](../../../output/playwright/o
 
 ### Proposition d’avatars adultes — 3 décembre
 [Quatre présences Nora et nouveau set de douze identités](../../avatars-editorial-v1/README.md), dessin cartoon plus adulte, transparence réelle et fonds Onde en CSS. Proposition non activée dans le produit. [Audit des personnalités et standards](../../../docs/reviews/IDENTITES-ET-STANDARDS-AGENTS.md).
+
+## Portraits actifs
+Voir ../../avatars-humanoides-v2/README.md et apps/web/assets/portraits : quatre portraits Prisme/Sillage, variantes féminines/masculines et équipe humanoïde. Les fiches en overlay sont qualifiées sur le HTML réel à 320/390/768/1440.

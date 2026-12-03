@@ -4,6 +4,7 @@ import type { EngineSetup } from "../../../contracts/engine-setup.js";
 import { DomainError } from "../../../contracts/mission.js";
 import { resolveDevTeam } from "../../../core/dev-team-settings.js";
 import { selectAgentEngine } from "../../../core/routing.js";
+import { specialistInstructions } from "../../../core/dev-team.js";
 // Composition supplies a profile-scoped broker; credentials never enter the plan.
 export function routingResolver(
   query: Pick<Pool, "query">,
@@ -43,8 +44,7 @@ export function routingResolver(
               mission.prompt +
                 step.objective +
                 (step.context ?? "") +
-                agent.personality +
-                agent.skills.map((s) => s.instructions).join(""),
+                specialistInstructions(agent),
             ).length + 8192;
           return selectAgentEngine(
             route,

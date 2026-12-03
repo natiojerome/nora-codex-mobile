@@ -1140,6 +1140,19 @@ export function buildBrowser(options: {
   app.get("/ui/team", (_req, res) =>
     upstream("GET", "/v1/team", undefined, undefined, res),
   );
+  app.get("/ui/team/operations/:id", (req, res) => {
+    const id = z.object({ id: z.uuid() }).parse(req.params).id;
+    return upstream(
+      "GET",
+      "/v1/team/operations/" + id,
+      undefined,
+      undefined,
+      res,
+    );
+  });
+  app.post("/ui/team/operations", { bodyLimit: 65536 }, (req, res) =>
+    upstream("POST", "/v1/team/operations", req.body, undefined, res),
+  );
   app.patch("/ui/team/:id", (req, res) => {
     const id = z
       .object({ id: z.string().regex(/^[a-z][a-z0-9-]{0,40}$/) })

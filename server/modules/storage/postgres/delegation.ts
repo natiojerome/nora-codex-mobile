@@ -127,6 +127,7 @@ export class PostgresDelegation implements Delegation {
             id: agent.id,
             name: agent.name,
             role: agent.role,
+            avatar: agent.avatar,
             instructions: specialistInstructions(agent),
             ...(choices?.engines[index]?.requiresFree
               ? { freeRoute: true }
@@ -209,7 +210,7 @@ export class PostgresDelegation implements Delegation {
           step.specialist.instructions +
           "\nTon identité de spécialiste est " +
           JSON.stringify(step.specialist.name) +
-          ". L’identité de la coordinatrice citée dans le contexte parent ne s’applique pas à toi. Dans tes consignes, Nora désigne la coordinatrice, quel que soit son nom d’usage. Rapporte ton résultat et tes preuves à la coordinatrice. Ne contacte pas l’utilisateur et ne délègue pas à nouveau. Respecte les limites de la demande et les permissions effectives.";
+          ". Le rôle de coordinatrice décrit dans le contexte parent ne s’applique pas à toi. L’identité de la coordinatrice citée dans le contexte parent ne s’applique pas à toi. Dans tes consignes, Nora désigne la coordinatrice, quel que soit son nom d’usage. Rapporte ton résultat et tes preuves à la coordinatrice. Ne contacte pas l’utilisateur et ne délègue pas à nouveau. Respecte les limites de la demande et les permissions effectives.";
         const persona: PersonaSnapshot = {
           revision: digest((inherited?.revision ?? "") + "\0" + instructions),
           name: step.specialist.name,
@@ -291,6 +292,7 @@ export class PostgresDelegation implements Delegation {
             id: snapshot.id,
             name: snapshot.name,
             role: snapshot.role,
+            ...(snapshot.avatar ? { avatar: snapshot.avatar } : {}),
             ...(snapshot.freeRoute ? { freeRoute: true } : {}),
           }
         : null;

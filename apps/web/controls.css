@@ -1142,3 +1142,258 @@
     justify-self: start;
   }
 }
+
+/* Approved humanoid portraits. Legacy coordinator IDs stay opaque and profile-compatible. */
+.avatar {
+  background-image: url("/assets/portraits/equipe-source.webp");
+  background-size: 482.6667% 362%;
+  background-repeat: no-repeat;
+}
+.avatar-nora {
+  background-position: 2.70035% 0;
+}
+.avatar-lin {
+  background-position: 34.23345% 0;
+}
+.avatar-iris {
+  background-position: 97.29965% 0;
+}
+.avatar-milo {
+  background-position: 2.70035% 46.05598%;
+}
+.avatar-oscar {
+  background-position: 34.23345% 46.05598%;
+}
+.avatar-lea {
+  background-position: 65.76655% 46.05598%;
+}
+.avatar-sacha {
+  background-position: 97.29965% 46.05598%;
+}
+.avatar-jules {
+  background-position: 34.23345% 92.11196%;
+}
+.avatar-atlas {
+  background-image: url("/assets/portraits/atlas.webp");
+  background-size: contain;
+  background-position: center;
+}
+.avatar-alma {
+  background-image: url("/assets/portraits/alma.webp");
+  background-size: contain;
+  background-position: center;
+}
+.avatar-zoe {
+  background-image: url("/assets/portraits/zoe.webp");
+  background-size: contain;
+  background-position: center;
+}
+.avatar-adam {
+  background-image: url("/assets/portraits/adam.webp");
+  background-size: contain;
+  background-position: center;
+}
+.avatar-assistant-nora {
+  background-image: url("/assets/portraits/nora-prisme-f.webp");
+  background-size: contain;
+  background-position: center;
+}
+.avatar-assistant-alma {
+  background-image: url("/assets/portraits/nora-prisme-m.webp");
+  background-size: contain;
+  background-position: center;
+}
+.avatar-assistant-zoe {
+  background-image: url("/assets/portraits/nora-sillage-f.webp");
+  background-size: contain;
+  background-position: center;
+}
+.avatar-assistant-adam {
+  background-image: url("/assets/portraits/nora-sillage-m.webp");
+  background-size: contain;
+  background-position: center;
+}
+.assistant-portrait > span:last-child {
+  display: grid;
+  gap: 2px;
+  line-height: 1.2;
+}
+.assistant-portrait > span:last-child small {
+  font-size: 11px;
+  color: var(--muted);
+}
+#team-toolbar {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+}
+#team-toolbar .search {
+  width: 100%;
+  min-width: 0;
+}
+#team-toolbar input {
+  width: 100%;
+  min-width: 0;
+}
+[data-screen="S150"] .content {
+  padding-bottom: 100px;
+}
+.team-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0;
+}
+.team-tabs button {
+  font-size: 13px;
+  padding: 9px 5px;
+  min-width: 0;
+}
+#team-profile-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+#team-profile-form .field textarea {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.55;
+}
+.team-portrait-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.team-portraits {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.team-portraits legend {
+  padding: 0 0 10px;
+}
+.team-portrait-option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  position: relative;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  min-width: 0;
+}
+.team-portrait-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.team-portrait-option .avatar {
+  width: 42px;
+  height: 42px;
+}
+.team-portrait-option:has(input:checked) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--accent);
+}
+.team-portrait-option:has(input:focus-visible) {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 2px;
+}
+.team-model-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.team-model-summary span {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.team-model-summary small {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--muted);
+}
+.team-model-summary button {
+  flex: none;
+}
+.team-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.team-gallery-actions {
+  margin-top: 20px;
+}
+
+#team-toolbar {
+  align-items: center;
+}
+#team-toolbar > .field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#team-toolbar > .team-filter {
+  flex: 0 0 124px;
+}
+#team-toolbar .custom-select {
+  width: 100%;
+}
+.team-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.team-summary .iconbutton {
+  width: 36px;
+  height: 36px;
+}
+.team-tabs button {
+  font-size: 12px;
+  padding: 9px 2px;
+}
+.team-tabs[inert] {
+  opacity: 0.65;
+}
+.team-model-summary > span {
+  flex: 1;
+  min-width: 0;
+}
+.team-model-summary small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.team-model-summary > .iconbutton {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.team-card .team-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.team-card small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 32px;
+}

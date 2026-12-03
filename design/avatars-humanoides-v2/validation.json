@@ -1,0 +1,85 @@
+{
+  "sourceImages": [
+    {
+      "file": "apps/web/assets/portraits/adam.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "rgba": true,
+      "sha256": "bb9871610537e4ea86e8689adf1b494a19d0d7aaa8c424ffe88362927fe4a94e"
+    },
+    {
+      "file": "apps/web/assets/portraits/alma.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "rgba": true,
+      "sha256": "5b19f2aa6fe120535c9f0bde0fee01487d95b15c291869fb347ed9a4fecfeba7"
+    },
+    {
+      "file": "apps/web/assets/portraits/atlas.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "rgba": true,
+      "sha256": "ca6fee607ea00ff35937a359e2eb440eed52a63d0834fead37bd0a734191befa"
+    },
+    {
+      "file": "apps/web/assets/portraits/equipe-source.png",
+      "width": 1448,
+      "height": 1086,
+      "colorType": 6,
+      "rgba": true,
+      "sha256": "47d381c4fda6963ae8ceb8e8da7b9f7173514062ae46517c22dbfc126f014aa7"
+    },
+    {
+      "file": "apps/web/assets/portraits/nora-prisme-f.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "rgba": true,
+      "sha256": "2cd4c491995b32a31f62ab1ddf2f92a1ae57e70b6f8a140b27e00dc691238595"
+    },
+    {
+      "file": "apps/web/assets/portraits/nora-prisme-m.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "rgba": true,
+      "sha256": "d4572d5490f34ad761d47b665493aad7a977429d9368fda41a4789ced0f2cdbb"
+    },
+    {
+      "file": "apps/web/assets/portraits/nora-sillage-f.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "rgba": true,
+      "sha256": "007250894f01ec35d34e6afe9b0623416c1b0e67e279b7aa6900144e7ad1a2dc"
+    },
+    {
+      "file": "apps/web/assets/portraits/nora-sillage-m.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "rgba": true,
+      "sha256": "215c15e8a2e04b67c3874eebd832281247cbcfabeca044861f5f86685cc8f357"
+    },
+    {
+      "file": "apps/web/assets/portraits/zoe.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "rgba": true,
+      "sha256": "a5d3b533a16214dc827de1f98c5b2ce1c25a35cf3c17a3362bbbcccbfc99e9aa"
+    }
+  ],
+  "femaleSourcesUnchanged": true,
+  "webpBytes": 393122,
+  "crop": {
+    "width": 300,
+    "height": 300,
+    "sourceWidth": 1448,
+    "sourceHeight": 1086
+  },
+  "modelCallsDuringQualification": 0
+}

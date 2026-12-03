@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "errors": [],
+  "checks": {
+    "createConflictAndLostReplySingleIdentity": true,
+    "fourFormatsTabsAndNoOverflow": true,
+    "updateConflictShowsCompleteCurrentProfile": true,
+    "editExportAndCleanBrowserPersistence": true,
+    "deleteCancelUnknownReceiptReloadAndRestoreSameIdentity": true,
+    "separateProfiles": true,
+    "searchAndHumanoidPortraits": true
+  },
+  "screens": [
+    "output/playwright/team-catalog/editor-Profil-320.png",
+    "output/playwright/team-catalog/editor-Mission-320.png",
+    "output/playwright/team-catalog/editor-Style-320.png",
+    "output/playwright/team-catalog/editor-Exécution-320.png",
+    "output/playwright/team-catalog/editor-Profil-390.png",
+    "output/playwright/team-catalog/editor-Mission-390.png",
+    "output/playwright/team-catalog/editor-Style-390.png",
+    "output/playwright/team-catalog/editor-Exécution-390.png",
+    "output/playwright/team-catalog/editor-Profil-768.png",
+    "output/playwright/team-catalog/editor-Mission-768.png",
+    "output/playwright/team-catalog/editor-Style-768.png",
+    "output/playwright/team-catalog/editor-Exécution-768.png",
+    "output/playwright/team-catalog/editor-Profil-1440.png",
+    "output/playwright/team-catalog/editor-Mission-1440.png",
+    "output/playwright/team-catalog/editor-Style-1440.png",
+    "output/playwright/team-catalog/editor-Exécution-1440.png",
+    "output/playwright/team-catalog/gallery-320.png",
+    "output/playwright/team-catalog/gallery-390.png",
+    "output/playwright/team-catalog/gallery-768.png",
+    "output/playwright/team-catalog/gallery-1440.png"
+  ],
+  "assetsMatchBuild": 87,
+  "realTeamRead": true,
+  "deployed": true,
+  "qaSessionRevoked": true
+}

@@ -83,6 +83,9 @@ export async function provisionRuntimeRole(pool: Pool, password: string) {
       "GRANT SELECT,INSERT,UPDATE ON nora_runtime.dev_team_settings TO nora_app",
     );
     await db.query(
+      "GRANT SELECT,INSERT ON nora_runtime.dev_team_operations TO nora_app",
+    );
+    await db.query(
       "GRANT SELECT,INSERT ON nora_runtime.conversation_imports TO nora_app",
     );
     await db.query(

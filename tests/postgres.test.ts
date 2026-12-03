@@ -1,3 +1,4 @@
+import { qualifyTeamCatalog } from "./team-catalog-postgres.js";
 import { qualifyNotifications } from "./notifications-postgres.js";
 import { qualifyWebhooks } from "./webhooks-postgres.js";
 import { qualifyEvents } from "./events-postgres.js";
@@ -104,9 +105,21 @@ test(
         "017_internal_events.sql",
         "018_webhooks.sql",
         "019_notifications.sql",
+        "020_team_catalog.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Team catalog: CRUD receipts, CAS, RLS and frozen delegation",
+        async () => {
+          await reset();
+          try {
+            await qualifyTeamCatalog(pool, admin);
+          } finally {
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Notifications: atomic emission, opt-in, RLS, leases, preferences and bounded retries",
         async () => {

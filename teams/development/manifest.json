@@ -13,50 +13,76 @@
       "name": "Atlas",
       "role": "Architecture",
       "personality": "agents/atlas/AGENTS.md",
-      "skills": ["dev-architecture"]
+      "skills": [
+        "dev-architecture"
+      ],
+      "avatar": "atlas"
     },
     {
       "id": "iris",
       "name": "Iris",
       "role": "Design produit",
       "personality": "agents/iris/AGENTS.md",
-      "skills": ["dev-product-design"]
+      "skills": [
+        "dev-product-design"
+      ],
+      "avatar": "iris"
     },
     {
       "id": "lin",
       "name": "Lin",
       "role": "Développement frontend",
       "personality": "agents/lin/AGENTS.md",
-      "skills": ["dev-frontend"]
+      "skills": [
+        "dev-frontend"
+      ],
+      "avatar": "lin"
     },
     {
       "id": "milo",
       "name": "Milo",
       "role": "Développement backend",
       "personality": "agents/milo/AGENTS.md",
-      "skills": ["dev-backend"]
+      "skills": [
+        "dev-backend"
+      ],
+      "avatar": "milo"
     },
     {
       "id": "lea",
       "name": "Léa",
       "role": "Qualité et tests",
       "personality": "agents/lea/AGENTS.md",
-      "skills": ["dev-quality"]
+      "skills": [
+        "dev-quality"
+      ],
+      "avatar": "lea"
     },
     {
       "id": "oscar",
       "name": "Oscar",
       "role": "Revue de code",
       "personality": "agents/oscar/AGENTS.md",
-      "skills": ["dev-review"]
+      "skills": [
+        "dev-review"
+      ],
+      "avatar": "oscar"
     },
     {
       "id": "sacha",
       "name": "Sacha",
       "role": "Exploitation et livraison",
       "personality": "agents/sacha/AGENTS.md",
-      "skills": ["dev-operations"]
+      "skills": [
+        "dev-operations"
+      ],
+      "avatar": "sacha"
     }
   ],
-  "unassigned": ["alma", "jules", "zoe", "adam"]
+  "unassigned": [
+    "alma",
+    "jules",
+    "zoe",
+    "adam"
+  ]
 }
