@@ -12,6 +12,10 @@ diagnostic. Le Codex épinglé de Nora est installé dans /opt/nora/codex-cli,
 indépendamment du Codex global qui reste intact. Ne pas présenter un contournement de sandbox comme
 une compatibilité Ubuntu. Les preuves exactes sont dans docs/QUALIFICATION.md.
 
+Sur une image Ubuntu minimale sans curl, cette variante installe aussi l’outil de téléchargement en une commande :
+
+    sudo bash -c 'set -euo pipefail; apt-get update -qq; apt-get install -y ca-certificates curl; curl -fsSL --proto "=https" https://dev.natio.re/install.sh | bash'
+
 Aucun domaine requis. L’IP publique est détectée depuis SSH, la route locale,
 puis un service IP HTTPS en secours. Une origine explicite est prioritaire :
 
@@ -28,7 +32,8 @@ Le bootstrap et son helper générique sont publics, sans secret. Le helper est
 vérifié par SHA256 avant exécution. Le code est téléchargé depuis GitHub, après
 résolution de la révision en SHA. L’archive est bornée, sans chemins traversants
 ni liens, et terminée avant exécution. Les images historiques et preuves ne sont
-pas nécessaires sur le serveur et sont exclues de l’extraction.
+pas nécessaires sur le serveur : export-ignore les écarte de l’archive GitHub,
+et l’extraction applique aussi ses propres exclusions.
 
 Le dépôt est privé : fournir un accès GitHub Contents:read pour ce dépôt.
 Une clé est demandée avec saisie masquée dans le terminal si l’accès anonyme

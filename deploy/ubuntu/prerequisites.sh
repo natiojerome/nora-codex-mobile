@@ -20,6 +20,9 @@ docker compose version >/dev/null || { echo "Plugin Docker Compose requis ; Dock
 # Nora owns its pinned CLI, independently from another globally installed harness.
 if [[ ! -x /opt/nora/codex-cli/bin/codex ]]; then
   npm install --global --prefix /opt/nora/codex-cli @openai/codex@0.167.0 --ignore-scripts --no-audit --no-fund
+  # The upstream npm payload may retain group-write bits on native executables.
+  chown -R root:root /opt/nora/codex-cli
+  chmod -R go-w /opt/nora/codex-cli
 fi
 [[ $(/opt/nora/codex-cli/bin/codex --version) == 'codex-cli 0.167.0' ]] || { echo 'Le Codex privé de Nora diffère ; il est conservé.' >&2; exit 1; }
 if ! command -v codex >/dev/null; then
