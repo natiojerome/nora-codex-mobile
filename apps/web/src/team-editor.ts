@@ -100,7 +100,10 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
           "team-tab",
           "Outils et skills",
           "puzzle",
-          d.skills.length + " skills sélectionnés",
+          d.skills.length +
+            (d.skills.length === 1
+              ? " skill sélectionné"
+              : " skills sélectionnés"),
           "skills",
         ) +
         agentSection(
