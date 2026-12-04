@@ -80,19 +80,73 @@ def extract_source(archive, destination):
         raise ValueError("Source Nora incomplète.")
 
 
+def public_revision(repo, ref):
+    if re.fullmatch(r"[a-f0-9]{40}", ref):
+        return ref
+    candidates = [ref] if ref == "HEAD" or ref.startswith("refs/") else ["refs/heads/" + ref, "refs/tags/" + ref + "^{}", "refs/tags/" + ref]
+    environment = {key:value for key,value in os.environ.items() if key in ("PATH", "LANG", "LC_ALL", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY")}
+    environment.update(GIT_TERMINAL_PROMPT="0", GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_COUNT="0")
+    # Do not read a calling checkout's local HTTP headers, URL rewrites or hooks.
+    with tempfile.TemporaryDirectory(prefix="nora-git-ref-") as context:
+        environment["GIT_CEILING_DIRECTORIES"] = context
+        result = subprocess.run(["git", "-c", "credential.helper=", "-c", "core.askPass=", "ls-remote", "--exit-code", "--", "https://github.com/" + repo + ".git", *candidates], cwd=context, env=environment, capture_output=True, text=True, timeout=120)
+    if result.returncode == 2:
+        raise ValueError("Révision GitHub publique introuvable.")
+    if result.returncode != 0:
+        return None
+    refs = dict((parts[1],parts[0]) for line in result.stdout.splitlines() if len(parts:=line.split()) == 2 and re.fullmatch(r"[a-f0-9]{40}",parts[0]))
+    for candidate in candidates:
+        if candidate in refs:
+            return refs[candidate]
+    raise ValueError("Révision GitHub publique invalide.")
+
+
 def github_source(repo, ref, destination, token=None, prompt=True):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or not re.fullmatch(r"[A-Za-z0-9_./-]{1,120}", ref) or ".." in ref:
         raise ValueError("Dépôt ou révision GitHub invalide.")
     opener = build_opener(GithubRedirect())
-    def request(path):
+    def request_url(url, use_token=True):
         headers = {"Accept":"application/vnd.github+json", "User-Agent":"Nora-bootstrap"}
-        if token:
+        if token and use_token:
             headers["Authorization"] = "Bearer " + token
-        return opener.open(Request("https://api.github.com/repos/" + repo + path, headers=headers), timeout=120)
+        return opener.open(Request(url, headers=headers), timeout=120)
+    def request(path):
+        return request_url("https://api.github.com/repos/" + repo + path)
+    def download(sha, url, use_token=True):
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        archive = destination.parent / (sha + ".tar.gz")
+        try:
+            with request_url(url, use_token) as source, open(archive, "xb") as output:
+                size = 0
+                while True:
+                    data = source.read(1024 * 1024)
+                    if not data:
+                        break
+                    size += len(data)
+                    if size > MAX_ARCHIVE:
+                        raise ValueError("Archive trop volumineuse.")
+                    output.write(data)
+            destination.mkdir(parents=True, exist_ok=False, mode=0o755)
+            extract_source(archive, destination)
+        finally:
+            archive.unlink(missing_ok=True)
     try:
+        # Public installs must not depend on the shared unauthenticated REST quota.
+        if not token:
+            sha = public_revision(repo, ref)
+            if sha:
+                try:
+                    download(sha, "https://codeload.github.com/" + repo + "/tar.gz/" + sha, False)
+                    return sha
+                except HTTPError as error:
+                    if error.code not in (401,403,404) or not re.fullmatch(r"[a-f0-9]{40}", ref):
+                        raise
+                    # A private repository addressed by SHA may still need auth.
         try:
             response = request("/commits/" + quote(ref, safe=""))
         except HTTPError as e:
+            if e.code == 403 and e.headers.get("X-RateLimit-Remaining") == "0":
+                raise ValueError("Limite temporaire de l’API GitHub ; réessaie après son renouvellement.") from None
             if e.code not in (401, 403, 404) or token or not prompt:
                 raise
             try:
@@ -109,25 +163,10 @@ def github_source(repo, ref, destination, token=None, prompt=True):
         sha = metadata.get("sha", "")
         if not re.fullmatch(r"[a-f0-9]{40}", sha):
             raise ValueError("Révision GitHub invalide.")
-        destination.mkdir(parents=True, exist_ok=False, mode=0o755)
-        archive = destination.parent / (sha + ".tar.gz")
-        try:
-            with request("/tarball/" + sha) as source, open(archive, "xb") as output:
-                size = 0
-                while True:
-                    data = source.read(1024 * 1024)
-                    if not data:
-                        break
-                    size += len(data)
-                    if size > MAX_ARCHIVE:
-                        raise ValueError("Archive trop volumineuse.")
-                    output.write(data)
-            extract_source(archive, destination)
-        finally:
-            archive.unlink(missing_ok=True)
+        download(sha, "https://api.github.com/repos/" + repo + "/tarball/" + sha)
         return sha
     except (HTTPError, URLError):
-        raise ValueError("Téléchargement GitHub refusé ou indisponible ; vérifie le dépôt et son accès Contents:read.") from None
+        raise ValueError("Téléchargement GitHub refusé ou indisponible ; vérifie le dépôt et son accès.") from None
 
 
 def trusted_source_directory(folder, base=Path("/opt")):

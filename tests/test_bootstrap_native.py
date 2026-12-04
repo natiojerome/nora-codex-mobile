@@ -173,6 +173,24 @@ class InstallerContracts(unittest.TestCase):
         self.assertFalse((self.root/(sha+".tar.gz")).exists())
         self.assertTrue((self.root/"checkout/package-lock.json").is_file())
 
+    def test_public_git_refs_and_exact_sha_download_without_rest_or_credentials(self):
+        requests=[];sha="a"*40
+        class Opener:
+            def open(inner,request,timeout):
+                requests.append(request)
+                self.assertEqual(request.full_url,"https://codeload.github.com/owner/repo/tar.gz/"+sha)
+                self.assertIsNone(request.get_header("Authorization"))
+                return io.BytesIO(archive())
+        for ref in ("main",sha):
+            command=subprocess.CompletedProcess([],0,sha+"\trefs/heads/main\n","")
+            with patch.object(bootstrap,"build_opener",return_value=Opener()),patch.object(bootstrap.subprocess,"run",return_value=command) as git:
+                self.assertEqual(bootstrap.github_source("owner/repo",ref,self.root/ref,token=None,prompt=False),sha)
+                if ref=="main":
+                    self.assertEqual(git.call_args.kwargs["env"]["GIT_TERMINAL_PROMPT"],"0")
+                    self.assertEqual(git.call_args.kwargs["env"]["GIT_CEILING_DIRECTORIES"],git.call_args.kwargs["cwd"])
+                else:git.assert_not_called()
+        self.assertEqual(len(requests),2)
+
     def test_auth_not_forwarded_to_archive_redirect_or_unknown_hosts(self):
         request=Request("https://api.github.com/repos/a/b/tarball/main",headers={"Authorization":"Bearer SYNTHETIC"})
         result=bootstrap.GithubRedirect().redirect_request(request,None,302,"",{},"https://codeload.github.com/a/b/legacy.tar.gz/main")

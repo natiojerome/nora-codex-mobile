@@ -716,3 +716,11 @@ appel LLM. Installation de Node/Docker/Compose depuis zéro confirmée sur Ubunt
 isolé ; HTTPS IP public vérifié séparément, sans changer l’origine du site de dev.
 Adresse modifiable par nora-server, état et clés conservés. Mise à jour des
 installations historiques et restauration complète restent des lots distincts.
+
+
+## 4 décembre — dépôt public et script racine
+Demande explicite : dépôt natiojerome/nora-codex-mobile public. install.sh est
+versionné à sa racine et se télécharge depuis GitHub, sans serveur Nora préexistant
+ni compte GitHub. Git/codeload évitent le quota REST anonyme partagé. Les forks
+privés restent une variante explicite ; les données et credentials locaux ne sont
+pas publiés. Voir docs/specs/DEPOT-PUBLIC-INSTALLATEUR.md pour le nouveau contrat.

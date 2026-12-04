@@ -182,8 +182,9 @@ Aucun déplacement du backend vers services/ ni dossier futur vide créé.
 
 ## Bootstrap natif
 
-deploy/ubuntu/bootstrap.sh et bootstrap.py forment l’entrée publique et le
-téléchargement GitHub contrôlé. native_install.py orchestre construction, état
+install.sh à la racine est l’entrée publique canonique ; deploy/ubuntu/bootstrap.py
+réalise le téléchargement GitHub contrôlé. deploy/ubuntu/bootstrap.sh reste un
+wrapper de compatibilité local. native_install.py orchestre construction, état
 et services ; native_services.py décrit les unités ; platform_check.py contient
 les conditions Ubuntu/AppArmor ; public_origin.py valide et rend les origines/Caddy ;
 change-origin.py fournit la commande d’adresse avec journal et sauvegarde.

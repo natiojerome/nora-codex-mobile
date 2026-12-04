@@ -30,7 +30,8 @@ d’annoncer Nora prête. Un serveur derrière NAT doit rediriger80/443 vers Nor
 
 Le bootstrap et son helper générique sont publics, sans secret. Le helper est
 vérifié par SHA256 avant exécution. Le code est téléchargé depuis GitHub, après
-résolution de la révision en SHA. L’archive est bornée, sans chemins traversants
+résolution de la révision en SHA via Git, puis codeload direct pour le dépôt
+public (sans dépendre du quota REST partagé). L’archive est bornée, sans chemins traversants
 ni liens, et terminée avant exécution. Les images historiques et preuves ne sont
 pas nécessaires sur le serveur : export-ignore les écarte de l’archive GitHub,
 et l’extraction applique aussi ses propres exclusions.

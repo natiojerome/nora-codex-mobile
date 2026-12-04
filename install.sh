@@ -18,7 +18,7 @@ nora_bootstrap() {
   if [[ $bootstrap_check == false ]]; then
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
-    apt-get install -y --no-install-recommends ca-certificates curl python3 tar xz-utils iproute2
+    apt-get install -y --no-install-recommends ca-certificates curl git python3 tar xz-utils iproute2
   fi
   command -v python3 >/dev/null || { echo "Python3 requis pour le contrôle sans installation." >&2; exit 1; }
   bootstrap_helper_url=https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/deploy/ubuntu/bootstrap.py
@@ -31,7 +31,7 @@ nora_bootstrap() {
   bootstrap_dir=$(mktemp -d)
   trap 'rm -rf "$bootstrap_dir"' EXIT
   curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 120 "$bootstrap_helper_url" -o "$bootstrap_dir/bootstrap.py"
-  printf '%s  %s\n' '51da013fa94acf63f86ac18b70ce92da2aa85c2ffbb32db7165c15708b4e088b' "$bootstrap_dir/bootstrap.py" | sha256sum --check --status
+  printf '%s  %s\n' '8fa8916cd39df887fee2e4805de3649466b99bc701f461ffdaa5fca1a1b6dd46' "$bootstrap_dir/bootstrap.py" | sha256sum --check --status
   python3 "$bootstrap_dir/bootstrap.py" "$@"
 }
 nora_bootstrap "$@"
