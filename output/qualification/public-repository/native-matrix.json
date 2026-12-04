@@ -1,0 +1,101 @@
+{
+  "passed": true,
+  "workflow": "https://github.com/natiojerome/nora-codex-mobile/actions/runs/47334191324",
+  "sourceCommit": "f026168cae386af57f7b99c804c800bf97c68d96",
+  "installerSource": "root install.sh fetched anonymously from raw.githubusercontent.com",
+  "installerCredentialsSupplied": false,
+  "publicCodeDownloadUsesRest": false,
+  "preparedVmConditions": "GitHub Ubuntu VMs; protected /opt, Node removed on all, Docker removed on Ubuntu22 only",
+  "unitCasesPassedPerHost": 20,
+  "reports": [
+    {
+      "passed": true,
+      "modelCalls": 0,
+      "isolatedHost": true,
+      "checks": {
+        "allNativeServicesActive": true,
+        "canonicalInstallerAvailableInRelease": true,
+        "freshDatabaseRealCrudReceiptsModesAndProfileIsolation": true,
+        "realCodexSandboxWithoutGeneration": true,
+        "ownReleaseOverTrustedIpTls": true,
+        "oneUseBootstrapSecureHostCookieAndExactOrigin": true,
+        "completedRerunDoesNotRegenerateState": true,
+        "invalidAddressCannotChangeState": true,
+        "addressChangePreservesDataKeysAndSeparatesBrowserOrigin": true,
+        "servicesHealthyAfterRestart": true
+      },
+      "ubuntu": {
+        "VERSION_ID": "22.04",
+        "ID": "ubuntu",
+        "architecture": "x86_64"
+      }
+    },
+    {
+      "passed": true,
+      "modelCalls": 0,
+      "isolatedHost": true,
+      "checks": {
+        "allNativeServicesActive": true,
+        "canonicalInstallerAvailableInRelease": true,
+        "freshDatabaseRealCrudReceiptsModesAndProfileIsolation": true,
+        "realCodexSandboxWithoutGeneration": true,
+        "ownReleaseOverTrustedIpTls": true,
+        "oneUseBootstrapSecureHostCookieAndExactOrigin": true,
+        "completedRerunDoesNotRegenerateState": true,
+        "invalidAddressCannotChangeState": true,
+        "addressChangePreservesDataKeysAndSeparatesBrowserOrigin": true,
+        "servicesHealthyAfterRestart": true
+      },
+      "ubuntu": {
+        "VERSION_ID": "24.04",
+        "ID": "ubuntu",
+        "architecture": "x86_64"
+      }
+    },
+    {
+      "passed": true,
+      "modelCalls": 0,
+      "isolatedHost": true,
+      "checks": {
+        "allNativeServicesActive": true,
+        "canonicalInstallerAvailableInRelease": true,
+        "freshDatabaseRealCrudReceiptsModesAndProfileIsolation": true,
+        "realCodexSandboxWithoutGeneration": true,
+        "ownReleaseOverTrustedIpTls": true,
+        "oneUseBootstrapSecureHostCookieAndExactOrigin": true,
+        "completedRerunDoesNotRegenerateState": true,
+        "invalidAddressCannotChangeState": true,
+        "addressChangePreservesDataKeysAndSeparatesBrowserOrigin": true,
+        "servicesHealthyAfterRestart": true
+      },
+      "ubuntu": {
+        "VERSION_ID": "26.04",
+        "ID": "ubuntu",
+        "architecture": "x86_64"
+      }
+    },
+    {
+      "passed": true,
+      "modelCalls": 0,
+      "isolatedHost": true,
+      "checks": {
+        "allNativeServicesActive": true,
+        "canonicalInstallerAvailableInRelease": true,
+        "freshDatabaseRealCrudReceiptsModesAndProfileIsolation": true,
+        "realCodexSandboxWithoutGeneration": true,
+        "ownReleaseOverTrustedIpTls": true,
+        "oneUseBootstrapSecureHostCookieAndExactOrigin": true,
+        "completedRerunDoesNotRegenerateState": true,
+        "invalidAddressCannotChangeState": true,
+        "addressChangePreservesDataKeysAndSeparatesBrowserOrigin": true,
+        "servicesHealthyAfterRestart": true
+      },
+      "ubuntu": {
+        "VERSION_ID": "24.04",
+        "ID": "ubuntu",
+        "architecture": "aarch64"
+      }
+    }
+  ],
+  "modelCalls": 0
+}

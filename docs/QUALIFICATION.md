@@ -1815,3 +1815,36 @@ native et19contrats chacun. Le job Ubuntu22 exerce les dépendances Docker neuve
 les trois autres conservent Docker préinstallé. Le rapport native-matrix.json
 consigne cette seconde matrice et référence la première, sans les confondre avec
 le test de certificat IP public.
+
+
+## 4 décembre — dépôt public et install.sh versionné
+
+Demande explicite de publication : natiojerome/nora-codex-mobile est devenu
+public. install.sh est versionné/exécutable à la racine et se télécharge depuis
+raw.githubusercontent.com, avec le helper GitHub vérifié par SHA256. L’ancienne
+entrée locale et l’alias web utilisent ce même script ; aucune dépendance au
+serveur dev.natio.re pour installer depuis GitHub.
+
+Analyse Gitleaks8.30.1 des146commits préexistants :24alertes revues,22empreintes
+SHA256 d’assets JS, une clé de stockage local de maquette et une prose Web Push.
+Aucun de ces constats n’est un credential. Les deux diffs de code sont également
+analysés sans détection. .nora reste hors Git, aucune réécriture d’historique.
+
+Le premier essai anonyme a révélé le quota REST partagé sur une VM GitHub : ce
+chemin est remplacé par git ls-remote dans un contexte privé sans config globale,
+système ou locale héritée, puis codeload direct. Un SHA explicite évite même la
+résolution Git. Le support authentifié des forks privés reste séparé.
+
+Types624frontières/format/build,115backend+1opt-in ignoré et20contrats root passent.
+Lecture anonyme du script/helper et de l’archive réelle, intégrité, exclusion de
+l’état local, alias web identique au script GitHub et --check réels confirmés.
+Source qualifiée f026168 ; résultats natifs sans jeton dans le workflow47334191324
+et preuves dans output/qualification/public-repository. Le runtime et les données
+historiques du serveur de dev ne sont pas remplacés.
+
+Confirmation finale : workflow47334191324 **réussi sur les quatre VM** Ubuntu22.04,
+24.04,26.04 x64 et24.04ARM. Entrée install.sh téléchargée depuis GitHub, aucun
+credential GitHub fourni à l’installateur, archive publique directe et installation
+complète. Le script canonique et le wrapper sont également contrôlés dans chaque
+release installée. Les20contrats passent sur chaque VM ;0appel LLM. Rapports :
+output/qualification/public-repository/native-matrix.json et anonymous-readback.json.

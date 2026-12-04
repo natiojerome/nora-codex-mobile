@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "repository": "https://github.com/natiojerome/nora-codex-mobile",
+  "visibility": "public",
+  "anonymousRootInstallerRead": true,
+  "anonymousHelperRead": true,
+  "helperHashVerified": true,
+  "archiveDownloadedWithoutCredentials": true,
+  "publicCodeDownloadUsesRest": false,
+  "publicCodeDownloadUsesIsolatedGitAndCodeload": true,
+  "webAliasMatchesRoot": true,
+  "archiveInstallerMatchesRoot": true,
+  "sourceCommit": "f026168cae386af57f7b99c804c800bf97c68d96",
+  "localPrivateStateExcluded": true,
+  "modelCalls": 0
+}
