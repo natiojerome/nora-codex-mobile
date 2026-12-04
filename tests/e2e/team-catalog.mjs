@@ -300,7 +300,8 @@ try {
   await page.locator('[name="name"]').fill("Alex");
   await page.locator('[name="role"]').fill("Analyse et données");
   await page.locator('[name="avatar"][value="jules"]').check();
-  await page.getByRole("button", { name: "Mission", exact: true }).click();
+  await page.getByRole("button", { name: "Style", exact: true }).click();
+  await page.getByText("Instructions avancées", { exact: true }).click();
   for (const [field, value] of Object.entries({
     mission: "Analyser les données avec preuves",
     activation: "Pour une analyse bornée",
@@ -308,7 +309,7 @@ try {
     validation: "Calculs reproductibles",
   }))
     await page.locator('[name="guide-' + field + '"]').fill(value);
-  await page.getByRole("button", { name: "Exécution", exact: true }).click();
+  await page.getByRole("button", { name: "Skills", exact: true }).click();
   await page.locator('[name="team-skill"][value="dev-backend"]').check();
   await page
     .getByRole("button", { name: "Créer l’agent", exact: true })
@@ -339,7 +340,23 @@ try {
     .click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
-    for (const tab of ["Profil", "Mission", "Style", "Exécution"]) {
+    await expect(page.locator(".agent-profile-hero")).toContainText("Alex");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const file = folder + "/profile-" + width + ".png";
+    await page.screenshot({ path: file });
+    report.screens.push(file);
+  }
+  report.checks.specialistProfileBeforeEditingFourFormats = true;
+  await page
+    .getByRole("button", { name: "Modifier le profil", exact: true })
+    .click();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+    for (const tab of ["Profil", "Style", "Skills", "Exécution"]) {
       await page.getByRole("button", { name: tab, exact: true }).click();
       expect(
         await page.evaluate(
@@ -354,6 +371,7 @@ try {
     }
   }
   report.checks.fourFormatsTabsAndNoOverflow = true;
+  await page.locator('[name="executionPolicy"]').selectOption("read-only");
   await page.getByRole("button", { name: "Profil", exact: true }).click();
   await page.locator('[name="name"]').fill("Alex précis");
   await page.getByRole("button", { name: "Style", exact: true }).click();
@@ -380,6 +398,13 @@ try {
     .click();
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   report.checks.updateConflictShowsCompleteCurrentProfile = true;
+  await expect(page.locator(".agent-profile-hero")).toBeVisible();
+  expect(docs.get(A).overrides[id].executionPolicy).toBe("read-only");
+  await expect(page.locator(".agent-profile-sections")).toContainText(
+    "Lecture seule",
+  );
+  report.checks.executionLimitPersistsAndAppearsInProfile = true;
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Profil de Alex précis", exact: true }),
   ).toBeVisible();
@@ -396,6 +421,9 @@ try {
     .getByRole("button", { name: "Profil de Alex précis", exact: true })
     .click();
   await page
+    .getByRole("button", { name: "Modifier le profil", exact: true })
+    .click();
+  await page
     .getByRole("button", { name: "Supprimer de mon équipe", exact: true })
     .click();
   const before = commits;
@@ -403,6 +431,9 @@ try {
   expect(commits).toBe(before);
   await page
     .getByRole("button", { name: "Profil de Alex précis", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Modifier le profil", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Supprimer de mon équipe", exact: true })

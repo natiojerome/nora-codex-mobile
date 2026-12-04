@@ -4,7 +4,7 @@ export const navigationGroups = [
   {
     label: "Équipe et capacités",
     kind: "tools",
-    ids: ["S150", "S151", "S156", "S109", "S153", "S152"],
+    ids: ["S150", "S151", "S156", "S109", "S153"],
   },
   {
     label: "Pilotage et configuration",

@@ -3,7 +3,7 @@ import { details } from "./conversations.js";
 import { request, ApiError } from "./api.js";
 import { frame } from "./components.js";
 import { state } from "./state.js";
-import { route } from "./router.js";
+import { route, href } from "./router.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { esc, notify } from "./ui.js";
 import type { Screen } from "./catalog.js";
@@ -132,9 +132,13 @@ const summary = (d: Document) =>
 export function personasPage(meta: Screen) {
   const selected = settings?.layers.find((l) => l.scope === scope),
     p = settings?.effective.preferences;
+  const edit =
+    scope === "installation"
+      ? `<a class="button primary" href="${href("S150", { agent: "principal", session: "" })}">Gérer ${esc(assistantName())}</a>`
+      : `<button class="button primary" data-action="persona-edit" ${loading ? "disabled" : ""}>Modifier</button>`;
   return frame(
     meta,
-    `<div id="persona-toolbar"><div class="segment" aria-label="Portée de la personnalité">${settings?.layers.map((l) => `<button data-action="persona-scope" data-scope="${l.scope}" aria-pressed="${l.scope === scope}" class="${l.scope === scope ? "selected" : ""}">${scopeNames[l.scope]}</button>`).join("") ?? ""}</div></div>${error ? `<p role="alert" class="account-error">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement des préférences…</p>' : ""}${settings ? `<section class="card"><small>Style effectif · ${esc(scopeNames[settings.effective.source] ?? settings.effective.source)}</small><h2>${esc(settings.effective.name)}</h2><p>${esc(languages[p!.language] ?? p!.language)} · ${esc(tones[p!.tone] ?? p!.tone)} · ${esc(lengths[p!.verbosity] ?? p!.verbosity)}</p></section>` : ""}${selected ? `<section class="card"><small>${scopeNames[scope]}</small><h2>${esc(summary(selected.document))}</h2>${selected.document.instructions ? `<p class="preserve-lines">${esc(selected.document.instructions)}</p>` : '<p class="hint">Aucun prompt supplémentaire à cette portée.</p>'}<div class="actions"><button class="button primary" data-action="persona-edit" ${loading ? "disabled" : ""}>Modifier</button><button class="button soft" data-action="persona-export">Exporter le Markdown</button></div></section>` : ""}<p class="hint">Appliqué au prochain envoi. Les demandes déjà envoyées gardent leur version et leurs permissions.</p><button class="button soft" data-action="persona-refresh" ${loading ? "disabled" : ""}>Actualiser</button>`,
+    `<div id="persona-toolbar"><div class="segment" aria-label="Portée de la personnalité">${settings?.layers.map((l) => `<button data-action="persona-scope" data-scope="${l.scope}" aria-pressed="${l.scope === scope}" class="${l.scope === scope ? "selected" : ""}">${scopeNames[l.scope]}</button>`).join("") ?? ""}</div></div>${error ? `<p role="alert" class="account-error">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement des préférences…</p>' : ""}${settings ? `<section class="card"><small>Style effectif · ${esc(scopeNames[settings.effective.source] ?? settings.effective.source)}</small><h2>${esc(settings.effective.name)}</h2><p>${esc(languages[p!.language] ?? p!.language)} · ${esc(tones[p!.tone] ?? p!.tone)} · ${esc(lengths[p!.verbosity] ?? p!.verbosity)}</p></section>` : ""}${selected ? `<section class="card"><small>${scopeNames[scope]}</small><h2>${esc(summary(selected.document))}</h2>${selected.document.instructions ? `<p class="preserve-lines">${esc(selected.document.instructions)}</p>` : '<p class="hint">Aucun prompt supplémentaire à cette portée.</p>'}<div class="actions">${edit}<button class="button soft" data-action="persona-export">Exporter le Markdown</button></div></section>` : ""}<p class="hint">Appliqué au prochain envoi. Les demandes déjà envoyées gardent leur version et leurs permissions.</p><button class="button soft" data-action="persona-refresh" ${loading ? "disabled" : ""}>Actualiser</button>`,
     {
       title: "Personnalité de " + assistantName(),
       subtitle: route().session
@@ -157,9 +161,13 @@ const select = (
         `<option value="${value}" ${current === value ? "selected" : ""}>${text}</option>`,
     )
     .join("")}</select></label>`;
-export function renderPersonaEditor() {
+export function renderPersonaEditor(allowReplace = false) {
   const e = editor;
-  if (!e || (overlayKind() && overlayKind() !== "persona-editor")) return;
+  if (
+    !e ||
+    (!allowReplace && overlayKind() && overlayKind() !== "persona-editor")
+  )
+    return;
   const d = e.document;
   showOverlay(
     "persona-editor",
@@ -280,6 +288,26 @@ export async function personaAction(
       }
     }
   }
+}
+export async function openAgentPersona(current: () => boolean) {
+  const account = state.account?.account?.id;
+  const result = await request<Settings>("/personas");
+  if (!current() || account !== state.account?.account?.id) return;
+  const layer = result.layers.find((l) => l.scope === "installation");
+  if (!layer) throw Error("La personnalité de cet agent est indisponible.");
+  settings = result;
+  scope = "installation";
+  editor = {
+    scope,
+    sessionId: undefined,
+    revision: layer.revision,
+    document: clone(layer.document),
+    busy: false,
+    error: "",
+    needsRead: false,
+    latest: null,
+  };
+  renderPersonaEditor(true);
 }
 export function closePersonaEditor() {
   editor = null;

@@ -276,9 +276,7 @@ try {
   await pa
     .locator('#preferences-form [name="name"]')
     .fill("Alice synchronisée");
-  await pa
-    .getByRole("button", { name: "Enregistrer dans mon profil", exact: true })
-    .click();
+  await pa.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await pa2.goto(origin + "/reglages");
   await expect(pa2.locator('#preferences-form [name="name"]')).toHaveValue(
     "Alice synchronisée",

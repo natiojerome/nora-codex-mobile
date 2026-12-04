@@ -173,9 +173,8 @@ export function renderProviderOverlay() {
   );
 }
 function manager() {
-  const e = state.engine,
-    p = e?.profile;
-  return `<p class="section-caption">Modèle des nouvelles conversations</p><section class="default-model-card"><div><strong>${esc(p?.model ?? "À choisir")}</strong><small>${providerName(p?.provider)}${p?.effort ? " · " + esc(p.effort) : ""}</small></div><button class="button soft" data-action="model-open-default">Modifier</button></section><p class="account-hint">Chaque conversation garde son propre modèle. Modifier ce défaut ne change pas les conversations existantes.</p><h2 class="section-title">Connexions fournisseurs</h2><div class="provider-connections">${e?.providers.map((p) => `<div class="provider-connection"><span><strong>${esc(providerName(p.id))}</strong><small>${p.id === "chatgpt" ? "Abonnement ChatGPT" : "Clé API"} · ${p.connected ? "connecté" : "à connecter"}</small></span><button class="button soft" data-action="engine-connect" data-provider="${p.id}">${p.connected ? "Gérer" : "Connecter"}</button></div>`).join("") ?? ""}</div>`;
+  const e = state.engine;
+  return `<h2 class="section-title">Connexions fournisseurs</h2><div class="provider-connections">${e?.providers.map((p) => `<div class="provider-connection"><span><strong>${esc(providerName(p.id))}</strong><small>${p.id === "chatgpt" ? "Abonnement ChatGPT" : "Clé API"} · ${p.connected ? "connecté" : "à connecter"}</small></span><button class="button soft" data-action="engine-connect" data-provider="${p.id}">${p.connected ? "Gérer" : "Connecter"}</button></div>`).join("") ?? ""}</div>`;
 }
 function button(action: string, label: string, primary = false) {
   return `<button class="button ${primary ? "primary" : "soft"}" data-action="${action}" ${busy ? "disabled" : ""}>${label}</button>`;
@@ -228,12 +227,11 @@ export function enginePage(meta?: Screen, summary = false) {
   const e = state.engine;
   if (meta && e?.ready)
     return frame(meta, manager(), {
-      title: "Fournisseurs et modèles",
+      title: "Fournisseurs",
       noNav: true,
     });
   const html = `${body(summary)}${busy ? '<p role="status" class="setup-loading"><span class="spinner"></span> Vérification en cours…</p>' : ""}${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}${!e?.available ? '<p class="hint">Ton compte reste connecté. Réessaie quand le moteur est disponible.</p>' : ""}`;
-  if (meta)
-    return frame(meta, html, { title: "Fournisseurs et modèles", noNav: true });
+  if (meta) return frame(meta, html, { title: "Fournisseurs", noNav: true });
   const layout = setupContent(html);
   const phase = e?.ready || stage === "prefs" ? 4 : stage === "model" ? 3 : 2;
   return `<main class="app actual onboarding engine-setup" data-screen="S002">${appHeader({ title: summary ? "Configuration terminée" : "Configuration", subtitle: "Ton espace personnel", tools: setupProgress(phase) })}<section class="content"><div class="onboarding-wrap"><div class="onboarding-copy">${layout.body}</div></div></section>${layout.footer}</main>`;

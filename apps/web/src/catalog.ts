@@ -257,7 +257,7 @@ export const navigation = [
   ["S109", "Prompts", "quote"],
   ["S153", "Mémoire", "memory"],
   ["S152", "Personnalité", "persona"],
-  ["S055", "Modèles et fournisseurs", "cpu"],
+  ["S055", "Fournisseurs", "cpu"],
   ["S061", "Connexions MCP", "plug"],
   ["S156", "Outils", "tool"],
   ["S079", "Réglages", "sliders"],

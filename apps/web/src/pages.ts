@@ -1,4 +1,3 @@
-import { assistantFields } from "./assistant-settings.js";
 import { assistantName } from "./assistant.js";
 import { toolsPage } from "./tools.js";
 import { notificationsPage } from "./notifications.js";
@@ -8,7 +7,6 @@ import { pendingProfileChanges } from "./store.js";
 import { details } from "./conversations.js";
 import { promptList, promptForm, applyPromptFilter } from "./prompts.js";
 import { promptRouteIds } from "./route-paths.js";
-import { executionSummary } from "./execution.js";
 import { memoryPage } from "./memory.js";
 import { personasPage } from "./personas.js";
 import { skillsPage } from "./skills.js";
@@ -285,13 +283,8 @@ export function actual(meta: Screen): string | null {
     case "S079":
       pageTitle = "Réglages";
       body =
-        action(
-          "execution-global",
-          "Mode d’exécution · " + executionSummary(),
-          "shield",
-        ) +
-        note("Le nom et l’affichage sont enregistrés dans ton profil Nora.") +
-        `${pendingProfileChanges().length ? action("profile-pending", "Modifications en attente (" + pendingProfileChanges().length + ")", "clock") : ""}<form id="preferences-form">${assistantFields(preferences().assistantName, preferences().assistantAvatar)}${input("name", "Ton prénom", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer dans mon profil</button></form>${link("S152", "Personnalité de " + assistantName(), "persona", { session: "" })}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
+        note("Tes préférences de compte et d’affichage.") +
+        `${pendingProfileChanges().length ? action("profile-pending", "Modifications en attente (" + pendingProfileChanges().length + ")", "clock") : ""}<form id="preferences-form">${input("name", "Ton prénom", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer</button></form>${link("S155", "Notifications", "bell")}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
       break;
     case "S083":
       body =
@@ -305,7 +298,7 @@ export function actual(meta: Screen): string | null {
       body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Le mode d’exécution et le modèle de ce fil peuvent être choisis séparément du défaut global.")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}${link("S128", "Options de cette conversation", "sliders")}`;
       break;
     case "S085":
-      body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p></section>${link("S055", "Fournisseurs et modèles", "cpu")}${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
+      body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p></section>${link("S055", "Fournisseurs", "cpu")}${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
       break;
     case "S089":
       body =

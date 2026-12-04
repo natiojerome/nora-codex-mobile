@@ -34,6 +34,7 @@ export async function qualifyTeamCatalog(pool: Pool, admin: Pool) {
     value = {
       enabled: true,
       personality: "Profil créé",
+      executionPolicy: "read-only" as const,
       skills: ["dev-architecture"],
       definition,
       routing: { mode: "inherit" as const },
@@ -46,6 +47,16 @@ export async function qualifyTeamCatalog(pool: Pool, admin: Pool) {
   try {
     await admin.query(
       "UPDATE nora_runtime.settings SET capacity=2 WHERE singleton",
+    );
+    await assert.rejects(
+      run(owner, () =>
+        team.apply(owner, randomUUID(), {
+          type: "delete",
+          agentId: "principal",
+          expectedVersion: 0,
+        }),
+      ),
+      { code: "NOT_FOUND" },
     );
     const key = randomUUID(),
       op: TeamOperation = {
@@ -121,7 +132,7 @@ export async function qualifyTeamCatalog(pool: Pool, admin: Pool) {
           sessionId,
           workspace,
           prompt: "Catalogue",
-          policy: "read-only",
+          policy: "workspace-write",
           maxAttempts: 1,
         }),
       );
@@ -142,6 +153,7 @@ export async function qualifyTeamCatalog(pool: Pool, admin: Pool) {
         expectedVersion: current.version,
         value: {
           ...value,
+          executionPolicy: "yolo",
           definition: {
             ...definition,
             name: "Après plan",
@@ -180,10 +192,11 @@ export async function qualifyTeamCatalog(pool: Pool, admin: Pool) {
     await repo.yield(claim);
     const child = (
       await admin.query(
-        "SELECT persona,specialist FROM nora_runtime.missions WHERE delegation_parent=$1",
+        "SELECT persona,specialist,policy FROM nora_runtime.missions WHERE delegation_parent=$1",
         [first.id],
       )
     ).rows[0];
+    assert.equal(child.policy, "read-only");
     assert.equal(child.specialist.name, frozenName);
     assert.equal(child.specialist.avatar, "jules");
     assert(child.persona.instructions.includes("Mission catalogue figée"));

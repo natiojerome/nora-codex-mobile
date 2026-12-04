@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-04T00:34:01.311Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "errors": [],
+  "screens": [
+    "output/playwright/unified-agents/principal-320.png",
+    "output/playwright/unified-agents/principal-edit-320.png",
+    "output/playwright/unified-agents/principal-390.png",
+    "output/playwright/unified-agents/principal-edit-390.png",
+    "output/playwright/unified-agents/principal-768.png",
+    "output/playwright/unified-agents/principal-edit-768.png",
+    "output/playwright/unified-agents/principal-1440.png",
+    "output/playwright/unified-agents/principal-edit-1440.png"
+  ],
+  "checks": {
+    "consistentProgressAndResumeWithoutSecrets": true,
+    "failedIdentityNeverCompletesEngineAndLatestRetryWins": true,
+    "delayedChildCancelledAndBrowserBackClosesProfile": true,
+    "primaryAgentProfileOwnsIdentityPersonalityAndExecution": true,
+    "lateModeSaveCannotPopulateAnotherProfile": true,
+    "persistedAcrossCleanBrowserAndUserContentUnchanged": true,
+    "activePromptsUseExplicitConversationContext": true,
+    "otherProfileDefaultsAndExistingAccountNoReonboarding": true,
+    "loggedOutIdentityNotLeaked": true
+  },
+  "unavailableEndpoints": [
+    "/ui/team"
+  ]
+}

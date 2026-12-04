@@ -26,20 +26,24 @@ def main():
     try:
         initial=call("GET","/team")
         assert initial["management"] and initial["version"]==0
+        call("POST","/team/operations",{"id":str(uuid.uuid4()),"operation":{"type":"delete","agentId":"principal","expectedVersion":0}},404)
         base=initial["agents"][0]
-        value={"enabled":True,"personality":"Profil synthétique de qualification, aucun appel de modèle.","skills":[],"definition":{"name":"Qualification","role":"Test isolé","avatar":"jules","guide":base["guide"]},"routing":{"mode":"inherit"}}
+        value={"enabled":True,"personality":"Profil synthétique de qualification, aucun appel de modèle.","skills":[],"executionPolicy":"read-only","definition":{"name":"Qualification","role":"Test isolé","avatar":"jules","guide":base["guide"]},"routing":{"mode":"inherit"}}
         key=str(uuid.uuid4())
         first=apply("create",0,value,key);assert first["version"]==1
+        assert next(a for a in first["agents"] if a["id"]==agent)["executionPolicy"]=="read-only"
         assert apply("create",0,value,key)["version"]==1
         assert call("GET","/team/operations/"+key)["applied"]
         assert not any(a["id"]==agent for a in call("GET","/team",account=other)["agents"])
         value["definition"]["name"]="Qualification modifiée"
+        value["executionPolicy"]="workspace-write"
         second=apply("update",1,value);assert second["version"]==2
         apply("update",1,value,status=409)
         deleted=apply("delete",2);assert not any(a["id"]==agent for a in deleted["agents"])
         assert any(a["id"]==agent for a in deleted["archived"])
         restored=apply("restore",3);assert any(a["id"]==agent and a["name"]=="Qualification modifiée" for a in restored["agents"])
-        report.update(passed=True,crudRealHttp=True,receiptReplay=True,conflict=True,separateProfile=True,restoreSameIdentity=True)
+        assert next(a for a in restored["agents"] if a["id"]==agent)["executionPolicy"]=="workspace-write"
+        report.update(principalProtected=True,executionPolicyPersists=True,passed=True,crudRealHttp=True,receiptReplay=True,conflict=True,separateProfile=True,restoreSameIdentity=True)
     finally:
         sql="BEGIN;DELETE FROM nora_runtime.dev_team_operations WHERE account_id='"+owner+"';DELETE FROM nora_runtime.dev_team_settings WHERE account_id='"+owner+"';COMMIT;"
         subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-v","ON_ERROR_STOP=1","-c",sql],check=True,capture_output=True)

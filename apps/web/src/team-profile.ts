@@ -23,6 +23,7 @@ export interface TeamMember {
   skills: Skill[];
   selectedSkills?: string[];
   routing?: Routing;
+  executionPolicy?: "inherit" | import("./execution.js").ExecutionPolicy;
   custom?: boolean;
   deleted?: boolean;
 }
@@ -38,6 +39,7 @@ export interface Draft {
   personality: string;
   skills: string[];
   routing: Routing;
+  executionPolicy: "inherit" | import("./execution.js").ExecutionPolicy;
   name: string;
   role: string;
   avatar: string;
@@ -51,7 +53,7 @@ export const guideLabels = {
   validation: "Critères de réussite",
   examples: "Exemples",
 } as const;
-export type Tab = "profile" | "mission" | "style" | "execution";
+export type Tab = "profile" | "mission" | "style" | "skills" | "execution";
 export interface Operation {
   id: string;
   operation: {
@@ -62,6 +64,7 @@ export interface Operation {
   };
 }
 export interface Editor {
+  view?: boolean;
   id: string;
   owner: string;
   version: number;
@@ -91,6 +94,7 @@ export const memberDraft = (m: TeamMember): Draft => ({
   personality: m.personality,
   skills: [...selected(m)],
   routing: m.routing ?? { mode: "inherit" },
+  executionPolicy: m.executionPolicy ?? "inherit",
   name: m.name,
   role: m.role,
   avatar: m.avatar ?? m.id,
@@ -119,6 +123,7 @@ export function payload(d: Editor) {
     personality: d.draft.personality.trim(),
     skills: d.draft.skills,
     routing: d.draft.routing,
+    executionPolicy: d.draft.executionPolicy,
     ...(!d.legacy
       ? {
           definition: {

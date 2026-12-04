@@ -1,5 +1,6 @@
-import { assistantName } from "./assistant.js";
-import { avatar, characters } from "./avatars.js";
+import { agentCard } from "./agent-profile-view.js";
+import { assistantAvatar, assistantName } from "./assistant.js";
+import { characters } from "./avatars.js";
 import { icon } from "./design-kit.js";
 import { openTeamModel } from "./team-model.js";
 import { request, ApiError } from "./api.js";
@@ -51,6 +52,10 @@ function savedPending(): Operation | null {
       (!value ||
         typeof value.personality !== "string" ||
         typeof value.enabled !== "boolean" ||
+        (value.executionPolicy !== undefined &&
+          !["inherit", "read-only", "workspace-write", "yolo"].includes(
+            value.executionPolicy,
+          )) ||
         !Array.isArray(value.skills) ||
         value.skills.some((s: unknown) => typeof s !== "string"))
     )
@@ -105,8 +110,8 @@ export function teamGalleryStatus() {
         esc(error) +
         '</p><button class="button soft" data-action="team-refresh">Réessayer</button>'
       : '<div class="team-summary"><span>' +
-        String(settings?.agents.length ?? 0) +
-        ' profils</span><button class="iconbutton paper" data-action="usage-open" aria-label="Quotas et limites">' +
+        String((settings?.agents.length ?? 0) + 1) +
+        ' agents</span><button class="iconbutton paper" data-action="usage-open" aria-label="Quotas et limites">' +
         icon("activity", 18) +
         "</button></div>";
 }
@@ -122,63 +127,48 @@ function rows() {
         .toLocaleLowerCase()
         .includes(search.toLocaleLowerCase()),
     );
-  const active = agents
-    .map(
-      (m) =>
-        '<figure><button type="button" class="team-card" data-action="team-open" data-agent="' +
-        esc(m.id) +
-        '" aria-label="Profil de ' +
-        esc(m.name) +
-        '">' +
-        avatar(m.avatar ?? m.id, "", true, false) +
-        '<span class="team-name">' +
-        esc(m.name) +
-        "</span><small>" +
-        esc(m.role) +
-        '</small><span class="team-availability">' +
-        (m.enabled ? "Disponible" : "Désactivé") +
-        "</span></button></figure>",
-    )
-    .join("");
-  const available = characters
-    .filter(
-      ([id]) =>
-        availability === "all" &&
-        ["alma", "jules", "zoe", "adam"].includes(id) &&
-        !settings?.agents.some((m) => (m.avatar ?? m.id) === id),
-    )
-    .filter(([, name]) => name.toLowerCase().includes(search.toLowerCase()))
-    .map(
-      ([id, name]) =>
-        "<figure>" +
-        avatar(id, "", true, false) +
-        "<figcaption>" +
-        name +
-        "</figcaption><small>Portrait disponible</small>" +
-        (canManage()
-          ? '<button class="button text" data-action="team-new" data-avatar="' +
-            id +
-            '" aria-label="Créer un agent avec le portrait ' +
-            name +
-            '">Utiliser</button>'
-          : "") +
-        "</figure>",
-    )
-    .join("");
+  const primary =
+    availability !== "disabled" &&
+    (assistantName() + " coordination")
+      .toLowerCase()
+      .includes(search.toLowerCase())
+      ? agentCard(
+          {
+            name: assistantName(),
+            role: "Coordination",
+            portrait: "assistant:" + assistantAvatar(),
+            principal: true,
+            enabled: true,
+          },
+          "principal",
+          "agent-primary-open",
+        )
+      : "";
   return (
-    active + available ||
+    primary +
+      agents
+        .map((m) =>
+          agentCard(
+            {
+              name: m.name,
+              role: m.role,
+              portrait: m.avatar ?? m.id,
+              enabled: m.enabled,
+            },
+            m.id,
+            "team-open",
+          ),
+        )
+        .join("") ||
     (!loading && !error
       ? '<p class="hint">Aucun profil correspondant.</p>'
       : "")
   );
 }
+
 export function teamGallery() {
   return (
-    '<section class="coordinator">' +
-    avatar("nora", "", true) +
-    "<div><strong>" +
-    esc(assistantName()) +
-    '</strong><p>Ton interlocutrice. Elle coordonne l’équipe.</p></div></section><div id="team-toolbar"><label class="field"><span class="sr-only">Rechercher un agent</span><input id="team-search" type="search" placeholder="Rechercher un agent…" value="' +
+    '<div id="team-toolbar"><label class="field"><span class="sr-only">Rechercher un agent</span><input id="team-search" type="search" placeholder="Rechercher un agent…" value="' +
     esc(search) +
     '"></label><label class="field team-filter"><span class="sr-only">Disponibilité</span><select id="team-filter"><option value="all" ' +
     (availability === "all" ? "selected" : "") +
@@ -254,7 +244,7 @@ export async function prepareDevTeam(render: () => void) {
 }
 function capture(e: Editor) {
   const f = document.querySelector<HTMLFormElement>("#team-profile-form");
-  if (!f || f.dataset.agent !== e.id || e.busy || e.pending) return;
+  if (!f || e.view || f.dataset.agent !== e.id || e.busy || e.pending) return;
   const data = new FormData(f);
   if (data.has("enabled") || f.querySelector('[name="enabled"]'))
     e.draft.enabled = data.has("enabled");
@@ -263,6 +253,10 @@ function capture(e: Editor) {
   for (const k of Object.keys(e.draft.guide) as (keyof typeof e.draft.guide)[])
     if (data.has("guide-" + k))
       e.draft.guide[k] = String(data.get("guide-" + k));
+  if (data.has("executionPolicy"))
+    e.draft.executionPolicy = String(
+      data.get("executionPolicy"),
+    ) as typeof e.draft.executionPolicy;
   if (f.querySelector('[name="team-skill"]'))
     e.draft.skills = data.getAll("team-skill").map(String);
 }
@@ -301,6 +295,7 @@ function open(m: TeamMember, intent: Editor["intent"] = "update") {
     needsRead: false,
     latest: null,
     tab: m.guide ? "profile" : "style",
+    view: canManage() && intent === "update",
     intent,
     legacy: !canManage(),
     pending: null,
@@ -324,8 +319,20 @@ function complete(e: Editor, value: TeamSettings, render: () => void) {
   settings = value;
   e.pending = null;
   if (editor === e) {
-    closeDevTeam();
-    render();
+    if (!e.legacy && e.intent === "update") {
+      const updated = value.agents.find((m) => m.id === e.id);
+      if (updated) e.draft = memberDraft(updated);
+      e.view = true;
+      e.busy = false;
+      e.needsRead = false;
+      e.latest = null;
+      e.error = "";
+      render();
+      renderDevTeam();
+    } else {
+      closeDevTeam();
+      render();
+    }
     notify(
       e.intent === "delete"
         ? "Profil retiré de l’équipe."
@@ -506,6 +513,8 @@ export async function devTeamAction(
         personality: v.personality,
         skills: v.skills,
         routing: v.routing,
+        executionPolicy: (v.executionPolicy ?? "inherit") as
+          import("./execution.js").ExecutionPolicy | "inherit",
         ...(v.definition
           ? {
               name: v.definition.name,
@@ -516,6 +525,7 @@ export async function devTeamAction(
           : {}),
       };
     }
+    editor!.view = false;
     editor!.pending = p;
     renderDevTeam();
     return;
@@ -549,7 +559,21 @@ export async function devTeamAction(
   }
   if (e.pending) return;
   if (action === "team-tab") {
+    e.view = false;
     e.tab = target.dataset.tab as Tab;
+    renderDevTeam();
+    return;
+  }
+  if (action === "team-edit") {
+    e.view = false;
+    e.tab = "profile";
+    renderDevTeam();
+    return;
+  }
+  if (action === "team-profile-view") {
+    const saved = teamMember(e.id);
+    if (saved) e.draft = memberDraft(saved);
+    e.view = true;
     renderDevTeam();
     return;
   }
@@ -628,6 +652,15 @@ export async function devTeamAction(
   }
   if ((action !== "team-save" && action !== "team-commit") || e.needsRead)
     return;
+  if (e.intent === "create") {
+    e.draft.guide.mission ||= e.draft.role.trim();
+    e.draft.guide.activation ||=
+      "Quand la coordinatrice confie un objectif relevant de ce rôle.";
+    e.draft.guide.deliverables ||=
+      "Un résultat vérifiable, ses preuves et les limites rencontrées.";
+    e.draft.guide.validation ||=
+      "Respecter l’objectif, le périmètre et les critères de la demande.";
+  }
   if (["create", "update"].includes(e.intent)) {
     if (!e.draft.personality.trim()) {
       e.tab = "style";

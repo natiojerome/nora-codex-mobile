@@ -1,3 +1,4 @@
+import { agentExecution } from "../server/core/agent-execution.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -114,6 +115,7 @@ test("Team HTTP validates CRUD operations without accepting permissions or arbit
     );
     for (const v of [
       { ...value, permissions: "yolo" },
+      { ...value, executionPolicy: "root" },
       {
         ...value,
         definition: {
@@ -145,5 +147,21 @@ test("Team HTTP validates CRUD operations without accepting permissions or arbit
     assert.equal(writes, 2);
   } finally {
     await app.close();
+  }
+});
+
+test("Specialist modes can restrict a delegation, never elevate the parent", () => {
+  const policies = ["read-only", "workspace-write", "yolo"] as const;
+  const expected = [
+    ["read-only", "read-only", "read-only"],
+    ["read-only", "workspace-write", "workspace-write"],
+    ["read-only", "workspace-write", "yolo"],
+  ];
+  for (const invalid of ["root", "toString", "__proto__"])
+    assert.equal(agentExecution("yolo", invalid as never), "read-only");
+  for (const [i, parent] of policies.entries()) {
+    assert.equal(agentExecution(parent, "inherit"), parent);
+    for (const [j, choice] of policies.entries())
+      assert.equal(agentExecution(parent, choice), expected[i]![j]);
   }
 });

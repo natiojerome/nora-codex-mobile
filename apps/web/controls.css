@@ -1443,3 +1443,117 @@
     padding-block: 4px;
   }
 }
+
+/* User-like agent profiles, shared by the coordinator and specialists. */
+#team-results.character-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#team-results .agent-card {
+  padding: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#team-results .team-card {
+  padding: 16px 10px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+#team-results .team-card .avatar {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+#team-results .team-name {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.agent-profile-hero {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 40px;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.agent-profile-hero .agent-profile-portrait {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  background-color: var(--paper);
+}
+.agent-profile-hero h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  margin: 8px 0 4px;
+  overflow-wrap: anywhere;
+}
+.agent-profile-hero p {
+  margin: 0;
+  font-size: 14px;
+}
+.agent-profile-description {
+  margin: 0 0 20px;
+  line-height: 1.6;
+}
+.agent-profile-sections {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.agent-profile-sections .route-row {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  background: white;
+  text-align: left;
+}
+.agent-profile-sections .route-row:last-child {
+  border-bottom: 0;
+}
+.agent-section > span:nth-child(2) {
+  white-space: normal !important;
+}
+.agent-section small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.agent-profile-capabilities {
+  padding: 16px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.agent-profile-capabilities summary,
+.agent-advanced summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.agent-advanced {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.agent-advanced .field:first-of-type {
+  margin-top: 16px;
+}
+.agent-edit-heading:empty {
+  display: none;
+}
+#primary-agent-form .assistant-portrait-grid {
+  max-width: none;
+}
+@media (min-width: 700px) {
+  #team-results.character-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  #team-results.character-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

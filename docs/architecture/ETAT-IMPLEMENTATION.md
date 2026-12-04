@@ -70,3 +70,8 @@ application/automation-cycle.ts et port Automations, dépôt PostgreSQL et migra
 des réservations API ; missions agent readonly ordinaires avec snapshot. MCP
 mcps/automations autonome et routes privées /ui/automations, page Onde /taches.
 Les scripts utilisateur/événements et mutations automatiques restent futurs.
+
+
+## 4 décembre — Fiches agents
+
+Gestion de l’agent principal et des spécialistes réunie dans Agents ; formulaire après lecture de la fiche, guides avancés et capacités réellement raccordées. Les ressources d’identité/personnalité/moteur/permissions conservent leur stockage et leur isolation. Le mode propre au spécialiste est borné par la demande, figé au plan et appliqué à l’enfant. Voir docs/specs/FICHES-AGENTS-UNIFIEES.md pour les critères ; les preuves de qualification sont suivies séparément.

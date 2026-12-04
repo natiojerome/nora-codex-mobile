@@ -94,3 +94,8 @@ Recherche et filtre dans l’entête fixe. Ajout via FAB ; fiche en overlay à q
 
 ## En-tête et destinations partagées
 Boutons40×40px dans des colonnes de même largeur, rayon8px, grille distincte selon le shell desktop ou l’onboarding autonome ; titre et auteur alignés. navigation-groups.ts est la source commune mobile/desktop. Mémoire et Personnalité sont accessibles. Les liens de menu conservent uniquement la conversation explicite de la route courante. Sur écran court, réduire les espacements avant la taille du texte ou des cibles. Six portraits en grille3×2 ; fonds transparents et WebP, PNG maîtres hors bundle public.
+
+
+## Fiches agents — 4 décembre
+
+Même carte et même en-tête de profil pour le principal et les spécialistes. La fiche présente avant d’éditer : portrait, nom, rôle, puis Personnalité, Outils/Skills et Exécution. Modifier ouvre les formulaires en overlay ; les guides détaillés restent avancés. L’identité de Nora appartient à sa fiche, le compte humain et l’affichage aux Réglages. Chaque sous-éditeur du principal propose Revenir au profil ; Fermer ou Escape revient aussi à la fiche. Retour navigateur ferme la fiche sans changer de compte ou de conversation.

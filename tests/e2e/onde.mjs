@@ -127,6 +127,18 @@ async function backend(r) {
         email: "fixture@example.test",
       },
     });
+  if (p === "/ui/personas")
+    return send({
+      layers: [],
+      effective: {
+        name: "Socle Nora",
+        preferences: {
+          language: "auto",
+          tone: "neutral",
+          verbosity: "balanced",
+        },
+      },
+    });
   if (p === "/ui/engine") return send(engine());
   if (p === "/ui/engine/models")
     return send(
@@ -499,14 +511,18 @@ try {
   const auditFolder = "qualification/ui/execution-navigation";
   await mkdir(auditFolder, { recursive: true });
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto(origin + "/reglages");
-  await page.getByRole("button", { name: /Mode d’exécution ·/ }).click();
+  await page.goto(origin + "/agents?agent=principal");
+  await page.locator('[data-action="agent-primary-execution"]').click();
   await expect(page.locator("#execution-form")).toBeVisible();
   await page.locator('input[name="policy"][value="yolo"]').check();
   await page.screenshot({ path: auditFolder + "/global-mode-320.png" });
   await page.getByRole("button", { name: "Appliquer", exact: true }).click();
-  await expect(page.locator("#settings")).not.toBeVisible();
-  await expect(page.locator(".page-actions")).toContainText("YOLO");
+  await expect(
+    page.locator('dialog[data-overlay="agent-primary"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-action="agent-primary-execution"]'),
+  ).toContainText("YOLO");
   await page.goto(origin + "/conversations/" + session);
   await expect(page.locator(".execution-indicator")).toHaveAttribute(
     "title",

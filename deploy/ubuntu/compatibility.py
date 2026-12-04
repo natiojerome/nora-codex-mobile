@@ -111,7 +111,11 @@ def require_identity_compatibility(previous: str | None) -> None:
 
 
 def require_team_catalog_compatibility(previous: str | None) -> None:
-    if previous and (Path(previous)/"dist/server/core/agent-profile.js").is_file(): return
+    if previous and (Path(previous)/"dist/server/core/agent-profile.js").is_file():
+        if (Path(previous)/"dist/server/core/agent-execution.js").is_file():return
+        value=subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc","SELECT EXISTS(SELECT 1 FROM nora_runtime.dev_team_settings t CROSS JOIN LATERAL jsonb_each(t.overrides) a WHERE a.value ? 'executionPolicy') OR EXISTS(SELECT 1 FROM nora_runtime.missions WHERE jsonb_path_exists(delegation_plan,'$.steps[*].policy'))"],check=True,capture_output=True,text=True).stdout.strip()
+        if value!="f":raise SystemExit("Rollback blocked: previous release ignores specialist execution limits")
+        return
     def query(sql: str) -> str:
         return subprocess.run(["docker","exec","nora-native-postgres-1","psql","-U","nora_owner","-d","nora","-Atc",sql],check=True,capture_output=True,text=True).stdout.strip()
     if not query("SELECT to_regclass('nora_runtime.dev_team_operations')"): return

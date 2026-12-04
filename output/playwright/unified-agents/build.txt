@@ -1,0 +1,21 @@
+
+> nora-codex-mobile@0.1.0 build
+> npm run build:backend && npm run build:web
+
+
+> nora-codex-mobile@0.1.0 build:backend
+> npm run build:modules && tsc && node scripts/copy-assets.mjs
+
+
+> nora-codex-mobile@0.1.0 build:modules
+> tsc -b packages/admin-core mcps/firewall mcps/reverse-proxy mcps/automations
+
+
+> nora-codex-mobile@0.1.0 build:web
+> npm run build --workspace @nora/web
+
+
+> @nora/web@0.1.0 build
+> node clean.mjs && tsc -p tsconfig.json && node build.mjs
+
+Nora: 40 product routes; no preview bundle

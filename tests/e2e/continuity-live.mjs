@@ -136,15 +136,15 @@ try {
   await expect(second.locator(".bubble.user")).toHaveCount(2);
   await expect(second.locator(".engine-model-label")).toHaveText("gpt-6.2-sol");
   report.checks.secondBrowserRestoresHistoryAndModel = true;
-  await page.goto("https://dev.natio.re/#/S055");
-  await expect(page.locator(".default-model-card")).toContainText(
-    installation.profile.model,
-  );
+  await page.goto("https://dev.natio.re/agents?agent=principal");
+  await expect(
+    page.locator('[data-action="agent-primary-model"]'),
+  ).toContainText(installation.profile.model);
   await mkdir("qualification/ui/continuity", { recursive: true });
   await page.screenshot({
     path: "qualification/ui/continuity/live-providers-320.png",
   });
-  await page.getByRole("button", { name: "Modifier", exact: true }).click();
+  await page.locator('[data-action="agent-primary-model"]').click();
   await expect(page.locator("#settings")).toContainText(
     "Défaut des nouvelles conversations",
   );
@@ -152,6 +152,7 @@ try {
     path: "qualification/ui/continuity/live-default-picker-320.png",
   });
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.goto("https://dev.natio.re/reglages/fournisseurs");
   await page
     .locator('[data-action="engine-connect"][data-provider="openai-api"]')
     .click();

@@ -224,6 +224,30 @@ try {
     },
     { current: () => owner, run: (_id, next) => next() },
   );
+  let holdPersona = null;
+  const agentModes = new Map(),
+    agentStyles = new Map();
+  const style = () =>
+    agentStyles.get(owner) ?? {
+      layers: [
+        {
+          scope: "installation",
+          revision: "r0",
+          document: {
+            mode: "base",
+            name: "Nora",
+            instructions: "",
+            preferences: {},
+          },
+        },
+      ],
+      effective: {
+        name: "Socle Nora",
+        source: "installation",
+        revision: "r0",
+        preferences: { language: "fr", tone: "direct", verbosity: "balanced" },
+      },
+    };
   const backend = async (r) => {
     if (await sessions(r)) return;
     const p = new URL(r.request().url()).pathname;
@@ -233,6 +257,33 @@ try {
         contentType: "application/json",
         body: JSON.stringify(body),
       });
+    if (p === "/ui/execution") {
+      if (r.request().method() === "PATCH")
+        agentModes.set(owner, r.request().postDataJSON().defaultPolicy);
+      return send({
+        defaultPolicy: agentModes.get(owner) ?? "read-only",
+        availablePolicies: ["read-only", "workspace-write", "yolo"],
+      });
+    }
+    if (p === "/ui/personas") {
+      if (r.request().method() === "GET" && holdPersona) await holdPersona;
+      if (r.request().method() === "POST") {
+        const body = r.request().postDataJSON(),
+          old = style();
+        expect(body.scope).toBe("installation");
+        expect(body.sessionId).toBeUndefined();
+        if (body.expectedRevision !== old.layers[0].revision)
+          return send({ error: { code: "CONFLICT" } }, 409);
+        const revision = "r" + (Number(old.layers[0].revision.slice(1)) + 1);
+        agentStyles.set(owner, {
+          layers: [
+            { scope: "installation", revision, document: body.document },
+          ],
+          effective: { ...old.effective, revision, name: body.document.name },
+        });
+      }
+      return send(style());
+    }
     if (p === "/ui/session")
       return send({
         authenticated,
@@ -435,18 +486,131 @@ try {
     .click();
   await expect(page.locator(".masthead>span:not(.avatar)")).toHaveText("Astra");
   await expect(page.locator(".masthead .avatar-alma")).toHaveCount(1);
-  await page.goto(origin + "/#/S079");
+  await page.goto(origin + "/agents?agent=principal");
+  await expect(
+    page.locator('dialog[data-overlay="agent-primary"]'),
+  ).toBeVisible();
+  await expect(page.locator('[data-action="team-delete"]')).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Modifier le profil", exact: true })
+    .click();
   const longName = "Éclat des étoiles et des projets";
   await page.locator("input[name=assistantName]").fill(longName);
   await expect(page.locator("input[name=assistantAvatar]")).toHaveCount(6);
   await page.locator("input[name=assistantAvatar][value=visiere]").check();
   lostPrefs = true;
   const before = prefPosts;
-  await page.locator("#preferences-form .button").click();
+  await page.locator('button[form="primary-agent-form"]').click();
   await expect(page.locator(".masthead>span:not(.avatar)")).toHaveText(
     longName,
   );
   expect(prefPosts).toBe(before + 1);
+  await page.locator('[data-action="agent-primary-persona"]').click();
+  await expect(page.locator("#persona-form")).toBeVisible();
+  await page.locator('[name="persona-mode"]').selectOption("custom");
+  await page.locator('[name="persona-name"]').fill("Serein");
+  await page
+    .locator('[name="persona-instructions"]')
+    .fill("Répondre de façon calme et concrète.");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(
+    page.locator('[data-action="agent-primary-persona"]'),
+  ).toContainText("Serein");
+  await page.locator('[data-action="agent-primary-execution"]').click();
+  await page.locator('[name="policy"][value="yolo"]').check();
+  await page.locator('button[form="execution-form"]').click();
+  await expect(
+    page.locator('[data-action="agent-primary-execution"]'),
+  ).toContainText("YOLO");
+  await page.locator('[data-action="agent-primary-model"]').click();
+  await expect(page.locator("dialog.model-picker")).toContainText(
+    "Défaut des nouvelles conversations",
+  );
+  await page
+    .getByRole("button", { name: "Revenir au profil", exact: true })
+    .click();
+  await expect(
+    page.locator('dialog[data-overlay="agent-primary"]'),
+  ).toBeVisible();
+  let releasePersona;
+  holdPersona = new Promise((resolve) => (releasePersona = resolve));
+  await page.locator('[data-action="agent-primary-persona"]').click();
+  await expect(
+    page.locator('dialog[data-overlay="agent-subloading"]'),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(
+    page.locator('dialog[data-overlay="agent-primary"]'),
+  ).toBeVisible();
+  releasePersona();
+  holdPersona = null;
+  await expect(page.locator("#persona-form")).toHaveCount(0);
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(page).toHaveURL(origin + "/agents");
+  await page
+    .getByRole("button", { name: "Profil de " + longName, exact: true })
+    .click();
+  await expect(
+    page.locator('dialog[data-overlay="agent-primary"]'),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(origin + "/agents");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  report.checks.delayedChildCancelledAndBrowserBackClosesProfile = true;
+  await page.goto(origin + "/reglages");
+  await expect(
+    page.locator(
+      '[name="assistantName"],[name="assistantAvatar"],[data-action="execution-global"]',
+    ),
+  ).toHaveCount(0);
+  report.checks.primaryAgentProfileOwnsIdentityPersonalityAndExecution = true;
+  const isolated = await browser.newContext();
+  await isolated.route("**/ui/**", backend);
+  let releaseMode, beganMode;
+  const modeHeld = new Promise((resolve) => (releaseMode = resolve));
+  const modeStarted = new Promise((resolve) => (beganMode = resolve));
+  await isolated.route("**/ui/execution", async (r) => {
+    if (r.request().method() === "PATCH") {
+      beganMode();
+      await modeHeld;
+      return r.fulfill({
+        json: {
+          defaultPolicy: "yolo",
+          availablePolicies: ["read-only", "workspace-write", "yolo"],
+        },
+      });
+    }
+    return r.fulfill({
+      json: {
+        defaultPolicy: "read-only",
+        availablePolicies: ["read-only", "workspace-write", "yolo"],
+      },
+    });
+  });
+  const guarded = await isolated.newPage();
+  await guarded.clock.install();
+  await guarded.goto(origin + "/agents?agent=principal");
+  await guarded.locator('[data-action="agent-primary-execution"]').click();
+  await guarded.locator('[name="policy"][value="yolo"]').check();
+  const savingMode = guarded.evaluate(async () => {
+    const execution = await import("/assets/execution.js");
+    await execution.submitExecution(
+      document.querySelector("#execution-form"),
+      () => {},
+    );
+    return execution.executionSummary();
+  });
+  await modeStarted;
+  await guarded.evaluate(async () => {
+    const { state } = await import("/assets/state.js"),
+      execution = await import("/assets/execution.js");
+    execution.resetExecution();
+    state.account.account.id = "00000000-0000-4000-8000-000000000099";
+  });
+  releaseMode();
+  expect(await savingMode).toBe("Configurer les permissions");
+  await isolated.close();
+  report.checks.lateModeSaveCannotPopulateAnotherProfile = true;
   const clean = await browser.newContext({
     viewport: { width: 390, height: 700 },
   });
@@ -486,11 +650,23 @@ try {
       path: folder + "/conversation-" + width + ".png",
       fullPage: true,
     });
+    await page.goto(origin + "/agents?agent=principal");
+    await expect(
+      page.locator('dialog[data-overlay="agent-primary"]'),
+    ).toBeVisible();
     await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+    await expect(
+      page.getByRole("button", { name: "Modifier le profil", exact: true }),
+    ).toBeEnabled();
     await page.screenshot({
       path: folder + "/settings-" + width + ".png",
       fullPage: true,
     });
+    await page
+      .getByRole("button", { name: "Modifier le profil", exact: true })
+      .click();
+    await page.screenshot({ path: folder + "/primary-edit-" + width + ".png" });
+    await page.getByRole("button", { name: "Fermer", exact: true }).click();
   }
   if (process.argv.includes("--audit-all")) {
     const catalog = JSON.parse(

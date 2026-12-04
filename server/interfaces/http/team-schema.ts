@@ -13,6 +13,9 @@ const guide = z.strictObject({
 export const teamValue = z
   .strictObject({
     enabled: z.boolean(),
+    executionPolicy: z
+      .enum(["inherit", "read-only", "workspace-write", "yolo"])
+      .optional(),
     personality: text(5000),
     skills: z.array(z.string().max(64)).max(12),
     definition: z

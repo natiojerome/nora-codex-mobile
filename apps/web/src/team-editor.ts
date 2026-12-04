@@ -1,3 +1,5 @@
+import { policyLabels } from "./execution.js";
+import { agentProfileHero, agentSection } from "./agent-profile-view.js";
 import { icon } from "./design-kit.js";
 import { avatar, characters } from "./avatars.js";
 import { assistantName } from "./assistant.js";
@@ -73,6 +75,51 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
             (e.intent === "delete" ? "Supprimer de mon équipe" : "Restaurer") +
             "</button>",
     };
+  if (e.view && !e.pending && !e.needsRead)
+    return {
+      body:
+        agentProfileHero(
+          {
+            name: d.name,
+            role: d.role,
+            portrait: d.avatar,
+            enabled: d.enabled,
+            mission: d.guide.mission,
+          },
+          "team-edit",
+        ) +
+        '<div class="agent-profile-sections">' +
+        agentSection(
+          "team-tab",
+          "Personnalité",
+          "persona",
+          d.personality.slice(0, 100),
+          "style",
+        ) +
+        agentSection(
+          "team-tab",
+          "Outils et skills",
+          "puzzle",
+          d.skills.length + " skills sélectionnés",
+          "skills",
+        ) +
+        agentSection(
+          "team-tab",
+          "Exécution",
+          "cpu",
+          (d.routing.mode === "inherit"
+            ? "Modèle hérité"
+            : "Modèle personnalisé") +
+            " · " +
+            (d.executionPolicy === "inherit"
+              ? "Droits hérités"
+              : policyLabels[d.executionPolicy]),
+          "execution",
+        ) +
+        "</div>",
+      footer:
+        '<button class="button primary" data-action="team-edit">Modifier le profil</button>',
+    };
   const skillsHtml =
     '<fieldset class="team-skills"><legend>Skills de l’équipe</legend>' +
     skills
@@ -112,7 +159,7 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
       skillsHtml;
   else if (e.tab === "profile")
     fields =
-      input("name", "Prénom", d.name, 50) +
+      input("name", "Nom", d.name, 50) +
       input("role", "Rôle", d.role, 100) +
       '<fieldset class="team-portraits"><legend>Portrait</legend><div class="team-portrait-options">' +
       characters
@@ -146,19 +193,51 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
   else if (e.tab === "style")
     fields =
       area("personality", "Personnalité et posture", d.personality, 5000) +
-      '<p class="hint">Les procédures détaillées restent dans les skills.</p>';
+      '<details class="agent-advanced"><summary>Instructions avancées</summary>' +
+      Object.entries(guideLabels)
+        .map(([k, label]) =>
+          area(
+            "guide-" + k,
+            label,
+            d.guide[k as keyof typeof guideLabels],
+            1800,
+          ),
+        )
+        .join("") +
+      "</details>";
+  else if (e.tab === "skills")
+    fields =
+      skillsHtml +
+      '<p class="hint">Les outils sont hérités de la demande. Les connexions MCP ne sont pas transmises aux spécialistes.</p>';
   else
     fields =
       model +
-      skillsHtml +
-      '<a class="button text" href="/skills">Gérer les skills</a><p class="hint">Les permissions restent celles de la demande.</p>';
+      '<label class="field"><span>Mode d’exécution</span><select name="executionPolicy">' +
+      Object.entries({
+        inherit: "Hériter de la demande",
+        "read-only": "Lecture seule",
+        "workspace-write": "Écriture du projet",
+        yolo: "YOLO",
+      })
+        .map(
+          ([value, label]) =>
+            '<option value="' +
+            value +
+            '" ' +
+            (d.executionPolicy === value ? "selected" : "") +
+            ">" +
+            label +
+            "</option>",
+        )
+        .join("") +
+      '</select></label><p class="hint">Au plus les droits de la demande confiée. Un spécialiste ne peut pas les élargir.</p>';
   const tabs = e.legacy
     ? ""
     : '<div class="segment team-tabs" role="group" aria-label="Fiche de l’agent">' +
       Object.entries({
         profile: "Profil",
-        mission: "Mission",
         style: "Style",
+        skills: "Skills",
         execution: "Exécution",
       })
         .map(
@@ -176,9 +255,11 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
         .join("") +
       "</div>";
   const body =
-    '<p class="overlay-caption">Spécialiste de ' +
-    esc(assistantName()) +
-    "</p>" +
+    '<div class="agent-edit-heading">' +
+    (e.intent === "update"
+      ? '<button class="button text" data-action="team-profile-view">Annuler l’édition</button>'
+      : "") +
+    "</div>" +
     tabs +
     (e.error
       ? '<p role="alert" class="account-error">' + esc(e.error) + "</p>"
@@ -211,11 +292,14 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
     esc(e.id) +
     '" ' +
     (locked ? 'inert aria-busy="true"' : "") +
-    '><label class="team-switch"><span><strong>Disponible pour ' +
-    esc(assistantName()) +
-    '</strong><small>Appliqué aux prochaines délégations.</small></span><input name="enabled" type="checkbox" ' +
-    (d.enabled ? "checked" : "") +
-    "></label>" +
+    ">" +
+    (e.tab === "profile" || e.legacy
+      ? '<label class="team-switch"><span><strong>Disponible pour ' +
+        esc(assistantName()) +
+        '</strong></span><input name="enabled" type="checkbox" ' +
+        (d.enabled ? "checked" : "") +
+        "></label>"
+      : "") +
     fields +
     "</form>" +
     (!e.legacy && !locked && e.intent === "update"

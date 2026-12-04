@@ -150,10 +150,10 @@ try {
   report.checks.liveConversationAndMenuFiveViewports = true;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(origin + "/#/S150");
-  await expect(page.locator(".character-grid figure")).toHaveCount(11);
+  await expect(page.locator(".character-grid figure")).toHaveCount(8);
   await page.screenshot({ path: folder + "/live-characters-390.png" });
-  await expect(page.locator(".coordinator")).toContainText("Nora");
-  report.checks.liveTwelveCharacters = true;
+  await expect(page.locator('[data-agent="principal"]')).toContainText("Nora");
+  report.checks.livePrincipalAndSevenSpecialists = true;
   for (const screen of ["S003", "S007", "S019", "S055", "S061", "S079"]) {
     await page.goto(origin + "/#/" + screen);
     await expect(page.locator(".app-head")).toBeVisible();
@@ -516,8 +516,8 @@ try {
       report.routeAudit.push(row);
     }
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto(origin + "/reglages");
-    await page.getByRole("button", { name: /Mode d’exécution ·/ }).click();
+    await page.goto(origin + "/agents?agent=principal");
+    await page.locator('[data-action="agent-primary-execution"]').click();
     await expect(page.locator("#execution-form input[type=radio]")).toHaveCount(
       3,
     );

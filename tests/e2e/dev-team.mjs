@@ -228,7 +228,7 @@ try {
   await expect(
     page.getByRole("button", { name: "Profil de Iris", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".character-grid figure")).toHaveCount(11);
+  await expect(page.locator(".character-grid figure")).toHaveCount(8);
   await page
     .getByRole("button", { name: "Profil de Iris", exact: true })
     .click();
@@ -325,7 +325,7 @@ try {
     });
     await page.getByRole("button", { name: "Fermer", exact: true }).click();
   }
-  report.checks.twelvePortraitsAndFourFormats = true;
+  report.checks.principalAndSevenSpecialistsFourFormats = true;
   unavailable = true;
   await page.reload();
   await expect(

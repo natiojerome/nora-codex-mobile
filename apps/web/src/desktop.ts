@@ -26,7 +26,7 @@ export function desktopNavigation() {
         `<section><h2>${esc(name)}</h2>${ids
           .map((id) => {
             const entry = navigation.find((n) => n[0] === id)!;
-            return `<a href="${navigationHref(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(entry[2], 18)}<span>${esc(id === "S055" ? "Fournisseurs et modèles" : entry[1])}</span></a>`;
+            return `<a href="${navigationHref(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(entry[2], 18)}<span>${esc(id === "S055" ? "Fournisseurs" : entry[1])}</span></a>`;
           })
           .join("")}</section>`,
     )

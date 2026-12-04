@@ -139,3 +139,8 @@ CRUD par compte et guides structurés implémentés ; migration020 additive, re�
 Portraits v7 intégrés ; en-tête et menu commun corrigés, destinations Mémoire/Personnalité rétablies, contexte des liens/Prompts explicite, modèle de fil et retours sans sélection rectifiés. Matrice de qualification : reviews/AUDIT-GLOBAL-PARCOURS.md ; auto-revue : reviews/AUDIT-GLOBAL-ET-AVATARS.md. Finaliser publication et preuves HTTPS sans altérer les connexions existantes. Notifications physiques distinctes.
 
 Lot publié et qualifié en HTTPS (source c3e43ae) : voir output/playwright/global-audit. Recueillir le retour utilisateur sur l’interface corrigée ; notifications physiques restent à qualifier séparément.
+
+
+## 4 décembre — Gestion commune des agents
+
+Périmètre du lot : fiche principale composée des services existants, présentation commune avec les spécialistes, Settings recentré sur le compte, limites d’exécution des spécialistes effectivement appliquées et figées. Contrat et critères : [FICHES-AGENTS-UNIFIEES.md](specs/FICHES-AGENTS-UNIFIEES.md). Régression et publication conditionnent la livraison ; aucun outil externe ou nouveau rôle n’est activé par ce lot.

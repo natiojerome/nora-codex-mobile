@@ -111,9 +111,16 @@ class CompatibilityTests(unittest.TestCase):
         for replies in [[""],["dev_team_operations","f"]]:
             with patch.object(module.subprocess,"run",side_effect=[SimpleNamespace(stdout=v) for v in replies]):module.require_team_catalog_compatibility("/absent-fixture-release")
 
-    def test_team_catalog_marker_needs_no_probe(self):
+    def test_specialist_limits_block_old_team_release(self):
         with tempfile.TemporaryDirectory() as folder:
             file=Path(folder)/"dist/server/core/agent-profile.js";file.parent.mkdir(parents=True);file.touch()
+            with patch.object(module.subprocess,"run",return_value=SimpleNamespace(stdout="t")):
+                with self.assertRaises(SystemExit):module.require_team_catalog_compatibility(folder)
+            with patch.object(module.subprocess,"run",return_value=SimpleNamespace(stdout="f")):module.require_team_catalog_compatibility(folder)
+
+    def test_team_catalog_marker_needs_no_probe(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file=Path(folder)/"dist/server/core/agent-profile.js";file.parent.mkdir(parents=True);file.touch();(file.parent/"agent-execution.js").touch()
             with patch.object(module.subprocess,"run") as query:
                 module.require_team_catalog_compatibility(folder);query.assert_not_called()
 

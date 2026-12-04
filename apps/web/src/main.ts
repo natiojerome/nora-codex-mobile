@@ -1,3 +1,12 @@
+import {
+  openPrimaryAgent,
+  closePrimaryAgent,
+  renderPrimaryAgent,
+  primaryAgentAction,
+  primaryAgentChild,
+  resumePrimaryAgent,
+  submitPrimaryAgent,
+} from "./primary-agent.js";
 import { setupInput } from "./setup-flow.js";
 import { assistantName, assistantLabel } from "./assistant.js";
 import {
@@ -319,7 +328,7 @@ function renderPage() {
       return;
     }
     if (["S055", "S060"].includes(r.id)) {
-      document.title = "Fournisseurs et modèles · " + assistantName();
+      document.title = "Fournisseurs · " + assistantName();
       applyHtml(enginePage(screenById(r.id)!));
       return;
     }
@@ -387,7 +396,8 @@ export function render() {
   renderDataOverlay();
   renderConnections();
   renderMemoryDialog();
-  if (route().id === "S152") renderPersonaEditor();
+  if (route().id === "S152" || primaryAgentChild() === "persona")
+    renderPersonaEditor();
   if (route().id === "S151") renderSkillEditor();
   renderRemoteMcp();
   renderPageOverlay();
@@ -406,6 +416,7 @@ export function render() {
   syncNavigation();
   syncComposer();
   renderExecution();
+  renderPrimaryAgent();
 }
 function error(e: unknown) {
   if (!state.authenticated && state.initialized) render();
@@ -454,6 +465,26 @@ document.addEventListener("click", (event) => {
     closeEventRules();
     closeWebhooks();
     void automationAction(name, target, render).catch(error);
+    return;
+  }
+  if (name === "agent-primary-open") {
+    closeDevTeam();
+    if (route().id !== "S150" || route().agent !== "principal")
+      go("S150", { agent: "principal", session: "" });
+    else void openPrimaryAgent(render).catch(error);
+    return;
+  }
+  if (name.startsWith("agent-primary-")) {
+    void primaryAgentAction(name, render).catch(error);
+    return;
+  }
+  if (name === "close-panel" && primaryAgentChild()) {
+    closeExecution();
+    closePersonaEditor();
+    closeProviderOverlay();
+    closeOverlay();
+    resumePrimaryAgent();
+    render();
     return;
   }
   if (name.startsWith("team-model-")) {
@@ -574,6 +605,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (name === "close-panel") {
+    closePrimaryAgent();
     closeConversationTrash();
     closeExecution();
     closePersonaEditor();
@@ -652,6 +684,15 @@ document.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("submit", (event) => {
+  if (
+    event.target instanceof HTMLFormElement &&
+    event.target.id === "primary-agent-form"
+  ) {
+    event.preventDefault();
+    void submitPrimaryAgent(event.target, render).catch(error);
+    return;
+  }
+
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
@@ -859,6 +900,21 @@ async function navigate() {
   if (legacyMenu) history.replaceState(history.state, "", href("S003"));
   normalizeLocation();
   const r = route();
+  if (r.id !== "S150" || r.agent !== "principal") closePrimaryAgent(false);
+  if (
+    state.authenticated &&
+    state.engine?.ready &&
+    r.id === "S152" &&
+    !r.session
+  ) {
+    history.replaceState(
+      { nora: true },
+      "",
+      href("S150", { agent: "principal", session: "" }),
+    );
+    await navigate();
+    return;
+  }
   if (state.authenticated && state.engine?.ready) {
     const missingDestination =
       ["S115", "S116", "S121", "S128"].includes(r.id) && !r.session
@@ -944,6 +1000,15 @@ async function navigate() {
   if (!current()) return;
   if (r.id === "S150" && state.authenticated) await prepareDevTeam(render);
   if (!current()) return;
+  if (
+    r.id === "S150" &&
+    r.agent === "principal" &&
+    state.authenticated &&
+    state.engine?.ready
+  ) {
+    await openPrimaryAgent(render);
+    if (!current()) return;
+  }
   if (r.id === "S113") state.promptTab = "active";
   if (r.id === "S122" && state.authenticated) {
     history.replaceState({ nora: true }, "", href("S019", { session: "" }));
@@ -1343,6 +1408,7 @@ document.addEventListener("nora-auth-expired", () => {
   closeConnections();
   closeResume();
   resetDevTeam();
+  closePrimaryAgent();
   resetAutomations();
   resetEventRules();
   resetWebhooks();
@@ -1362,7 +1428,18 @@ root.innerHTML =
   '<div class="initial-loading" role="status">Nora · Chargement de ton espace…</div>';
 void start();
 
-document.querySelector("#settings")?.addEventListener("cancel", () => {
+document.querySelector("#settings")?.addEventListener("cancel", (event) => {
+  if (primaryAgentChild()) {
+    event.preventDefault();
+    closeExecution();
+    closePersonaEditor();
+    closeProviderOverlay();
+    closeOverlay();
+    resumePrimaryAgent();
+    render();
+    return;
+  }
+  closePrimaryAgent();
   closeConversationTrash();
   closeExecution();
   closeSharedPublication();
@@ -1432,3 +1509,12 @@ document.addEventListener(
   },
   true,
 );
+
+document.querySelector("#settings")?.addEventListener("close", () => {
+  if (primaryAgentChild()) {
+    closeExecution();
+    closePersonaEditor();
+    closeProviderOverlay();
+    if (resumePrimaryAgent()) render();
+  }
+});

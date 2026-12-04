@@ -236,14 +236,22 @@ try {
   await expect(page.locator("#prompt")).toHaveValue("Texte à insérer");
   expect(sessionInUrl(page.url())).toBe(first);
   report.checks.resumeReloadAndPromptReturn = true;
-  await page.goto(origin + "/#/S055");
-  await page.getByRole("button", { name: "Modifier", exact: true }).click();
+  await page.goto(origin + "/agents?agent=principal");
+  await page
+    .getByRole("button", { name: "Modifier le profil", exact: true })
+    .waitFor({ state: "visible" });
+  await expect(
+    page.getByRole("button", { name: "Modifier le profil", exact: true }),
+  ).toBeEnabled();
+  await page.locator('[data-action="agent-primary-model"]').click();
   await expect(page.locator("#settings")).toContainText(
     "Défaut des nouvelles conversations",
   );
   await page.locator('[data-model="medium"]').click();
   await page.locator("#conversation-model-form button.primary").click();
-  await expect(page.locator(".default-model-card")).toContainText("medium");
+  await expect(
+    page.locator('[data-action="agent-primary-model"]'),
+  ).toContainText("medium");
   expect(defaultWrites).toBe(1);
   await page.goto(origin + "/#/S021?session=" + first);
   await expect(page.locator(".engine-model-label")).toHaveText("large");

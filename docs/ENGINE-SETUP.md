@@ -7,8 +7,7 @@ présentés comme prêts à la seule validation du compte MCP.
 ## Parcours
 
 Compte MCP → fournisseur → authentification → modèle et effort → nom et fuseau
-→ confirmation → QG. Les réglages Fournisseurs et Modèles permettent ensuite
-de revoir ce choix. Le choix porte actuellement sur le modèle par défaut de
+→ confirmation → QG. Fournisseurs gère ensuite les connexions. La fiche de l’agent principal dans Agents permet de changer le modèle par défaut et son mode d’exécution. Le choix porte actuellement sur le modèle par défaut de
 profil ; le modèle propre au fil et les routes par spécialiste sont indépendants.
 
 - ChatGPT : compte et abonnement reconnus par le Codex natif. Nora démarre

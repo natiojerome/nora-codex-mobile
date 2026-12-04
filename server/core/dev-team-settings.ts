@@ -40,6 +40,7 @@ export function resolveDevTeam(raw: unknown, includeDeleted = false) {
         personality: custom?.personality ?? agent.personality,
         selectedSkills,
         routing: custom?.routing ?? { mode: "inherit" as const },
+        executionPolicy: custom?.executionPolicy ?? ("inherit" as const),
         skills: teamSkills.filter((s) => selectedSkills.includes(s.name)),
       },
     ];

@@ -156,3 +156,11 @@ Dispatcher : POST /v1/push/outbox/claim {}, /:id/ready {token},
 inaccessibles depuis le navigateur/Caddy. Lease/token, erreurs typées et états
 accepted/rejected/skipped/expired. Accepté ne signifie pas affiché sur téléphone.
 Voir specs/NOTIFICATIONS-PUSH.md.
+
+## Profils d’agents — 4 décembre
+
+La fiche principale compose les routes existantes de préférences, personnalité installation, moteur et exécution. Le catalogue /v1/team demeure celui des spécialistes ; une opération sur principal ne crée ni ne supprime la coordinatrice.
+
+Les valeurs create/update de /v1/team/operations et les surcharges historiques peuvent inclure executionPolicy : inherit, read-only, workspace-write ou yolo. Champ absent = inherit. Le schéma reste fermé ; un autre mode est refusé. Version attendue, reçu d’opération et RLS restent obligatoires comme précédemment. GET /v1/team fournit le choix résolu pour chaque spécialiste.
+
+Au plan de délégation, le mode effectif est le moins permissif entre la mission parent et ce choix. Le mode, le guide et l’identité sont figés pour les étapes ; modifier ou supprimer un profil ensuite ne change pas un plan préparé. Aucun droit MCP supplémentaire n’est accordé.

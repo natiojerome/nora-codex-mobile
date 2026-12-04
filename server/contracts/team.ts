@@ -27,7 +27,9 @@ export interface AgentDefinition {
   avatar: AgentPortrait;
   guide: AgentGuide;
 }
+export type AgentExecution = "inherit" | import("./mission.js").ExecutionPolicy;
 export interface AgentOverride {
+  executionPolicy?: AgentExecution | undefined;
   enabled: boolean;
   personality: string;
   skills: string[];

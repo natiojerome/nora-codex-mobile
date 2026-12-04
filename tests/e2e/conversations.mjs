@@ -622,9 +622,9 @@ try {
   }
   report.checks.ondeFixedChromeAndAccessibleMenu = true;
   await page.goto(origin + "/#/S150");
-  await expect(page.locator(".character-grid figure")).toHaveCount(11);
+  await expect(page.locator(".character-grid figure")).toHaveCount(8);
   const backgrounds = await page
-    .locator(".coordinator .avatar,.character-grid .avatar")
+    .locator(".character-grid .avatar")
     .evaluateAll((els) =>
       els.map(
         (el) =>
@@ -633,7 +633,7 @@ try {
           getComputedStyle(el).backgroundPosition,
       ),
     );
-  expect(new Set(backgrounds).size).toBe(12);
+  expect(new Set(backgrounds).size).toBe(8);
   expect(
     await page
       .locator(".brand-avatar")
@@ -643,7 +643,7 @@ try {
   await page.screenshot({
     path: "qualification/ui/onde-product/regression/aurore/characters-390.png",
   });
-  report.checks.twelveApprovedAvatars = true;
+  report.checks.principalAndSevenSpecialistsApprovedPortraits = true;
   for (const url of ["/", "/agents", "/reglages", "/conversations"]) {
     await page.goto(origin + url);
     await expect(page.locator(".app-head")).toBeVisible();

@@ -1,3 +1,4 @@
+import { assistantName } from "./assistant.js";
 import { request } from "./api.js";
 import { details } from "./conversations.js";
 import { state } from "./state.js";
@@ -11,6 +12,8 @@ interface Preferences {
 }
 let preferences: Preferences | undefined;
 let loaded = 0;
+let loadGeneration = 0;
+let accountGeneration = 0;
 let editor:
   | {
       scope: "global" | "conversation";
@@ -31,7 +34,16 @@ export async function loadExecution(force = false) {
     (!force && preferences && Date.now() - loaded < 30000)
   )
     return;
-  preferences = await request<Preferences>("/execution");
+  const ticket = ++loadGeneration,
+    owner = state.account?.account?.id;
+  const value = await request<Preferences>("/execution");
+  if (
+    ticket !== loadGeneration ||
+    owner !== state.account?.account?.id ||
+    !state.authenticated
+  )
+    return;
+  preferences = value;
   loaded = Date.now();
   document
     .querySelectorAll<HTMLElement>(".execution-indicator")
@@ -69,15 +81,19 @@ export function executionSummary() {
 export async function openExecution(
   scope: "global" | "conversation",
   render: () => void,
+  current: () => boolean = () => true,
 ) {
   const origin = location.pathname + location.search;
   const initiatingSession = state.session;
   await loadExecution(true);
   if (
+    !current() ||
     origin !== location.pathname + location.search ||
     initiatingSession !== state.session
   )
     return;
+  if (!preferences)
+    throw Error("Le mode n’a pas pu être relu. Réessaie son ouverture.");
   const session = scope === "conversation" ? state.session : undefined;
   if (scope === "conversation" && !session)
     throw Error("Ouvre une conversation pour choisir son mode.");
@@ -97,6 +113,8 @@ export function closeExecution() {
   editor = undefined;
 }
 export function resetExecution() {
+  accountGeneration++;
+  loadGeneration++;
   closeExecution();
   preferences = undefined;
   loaded = 0;
@@ -109,8 +127,8 @@ export function renderExecution() {
       ? [
           [
             "inherit",
-            `Hériter du global · ${policyLabels[preferences.defaultPolicy]}`,
-            "Suit le réglage global tant que ce fil n’a pas de surcharge.",
+            `Suivre le mode de ${assistantName()} · ${policyLabels[preferences.defaultPolicy]}`,
+            "Suit le mode de l’agent principal tant que ce fil n’a pas de surcharge.",
           ] as [string, string, string],
         ]
       : []),
@@ -133,9 +151,9 @@ export function renderExecution() {
   showOverlay(
     "execution",
     e.scope === "global"
-      ? "Mode d’exécution global"
+      ? "Mode par défaut de " + assistantName()
       : "Mode de cette conversation",
-    `<form id="execution-form"><p class="overlay-caption">${e.scope === "global" ? "S’applique aux fils en héritage, sur tous tes appareils." : "Ce choix ne change pas le défaut global."}</p><fieldset class="execution-choices" ${e.saving ? "disabled" : ""}><legend class="sr-only">Permissions de l’assistante</legend>${choices.map(([value, label, description]) => `<label class="execution-choice"><input type="radio" name="policy" value="${value}" ${e.value === value ? "checked" : ""} ${value !== "inherit" && !preferences!.availablePolicies.includes(value as ExecutionPolicy) ? "disabled" : ""}><span><strong>${esc(label)}</strong><small>${esc(description)}</small></span></label>`).join("")}</fieldset><p class="execution-footnote">Tous les fournisseurs utilisent ces permissions. Les secrets et protections du serveur restent préservés. Les demandes déjà envoyées gardent leur mode.</p>${e.error ? `<p class="form-error" role="alert">${esc(e.error)}</p>` : ""}<button class="button primary" ${e.saving ? "disabled" : ""}>${e.saving ? "Enregistrement…" : "Appliquer"}</button></form>`,
+    `<form id="execution-form"><p class="overlay-caption">${e.scope === "global" ? "Mode de l’agent principal, appliqué aux prochains envois des conversations en héritage." : "Ce choix ne change pas le mode par défaut de l’agent principal."}</p><fieldset class="execution-choices" ${e.saving ? "disabled" : ""}><legend class="sr-only">Permissions de l’assistante</legend>${choices.map(([value, label, description]) => `<label class="execution-choice"><input type="radio" name="policy" value="${value}" ${e.value === value ? "checked" : ""} ${value !== "inherit" && !preferences!.availablePolicies.includes(value as ExecutionPolicy) ? "disabled" : ""}><span><strong>${esc(label)}</strong><small>${esc(description)}</small></span></label>`).join("")}</fieldset><p class="execution-footnote">Tous les fournisseurs utilisent ces permissions. Les secrets et protections du serveur restent préservés. Les demandes déjà envoyées gardent leur mode.</p>${e.error ? `<p class="form-error" role="alert">${esc(e.error)}</p>` : ""}<button class="button primary" ${e.saving ? "disabled" : ""}>${e.saving ? "Enregistrement…" : "Appliquer"}</button></form>`,
   );
 }
 export async function submitExecution(
@@ -147,29 +165,39 @@ export async function submitExecution(
   e.value = String(new FormData(form).get("policy") ?? e.value);
   if (!["inherit", "read-only", "workspace-write", "yolo"].includes(e.value))
     return;
+  const owner = state.account?.account?.id,
+    epoch = accountGeneration;
+  const sameAccount = () =>
+    epoch === accountGeneration &&
+    owner === state.account?.account?.id &&
+    state.authenticated;
   e.saving = true;
   e.error = "";
   renderExecution();
   try {
-    if (e.scope === "global")
-      preferences = await request<Preferences>("/execution", "PATCH", {
+    if (e.scope === "global") {
+      const value = await request<Preferences>("/execution", "PATCH", {
         defaultPolicy: e.value,
       });
-    else {
+      if (!sameAccount()) return;
+      preferences = value;
+    } else {
       const saved = await request<import("./conversations.js").Conversation>(
         "/sessions/" + e.session,
         "PATCH",
         { policy: e.value === "inherit" ? null : e.value },
       );
+      if (!sameAccount()) return;
       details.set(saved.id, saved);
     }
     if (editor === e) {
       editor = undefined;
       closeOverlay();
-      render();
     }
+    render();
     notify("Mode d’exécution enregistré.");
   } catch (error) {
+    if (!sameAccount()) return;
     e.error = (error as Error).message;
     e.saving = false;
     if (editor === e) renderExecution();

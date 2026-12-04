@@ -8,6 +8,6 @@ L’onboarding confirme les préférences avant /engine/save. Une opération à 
 
 À la soumission d’une mission, profileAssistantName lit le document sur la transaction déjà empruntée. resolvePersona ajoute le nom cité aux instructions puis calcule leur révision. Les snapshots antérieurs ne sont pas réécrits. L’avatar est exclusivement visuel. Les identifiants MCP, rôles, permissions et modèles ne dépendent pas du nom.
 
-apps/web/src/assistant.ts centralise la résolution de l’identité authentifiée ; assistant-settings.ts fournit le même champ et les mêmes choix dans l’onboarding et les réglages. Les remplacements portent uniquement sur les textes statiques explicitement sélectionnés. Les contenus utilisateur et le nom du produit conservent leur valeur.
+apps/web/src/assistant.ts centralise la résolution de l’identité authentifiée ; assistant-settings.ts fournit le même champ et les mêmes choix dans l’onboarding et la fiche de l’agent principal. Les remplacements portent uniquement sur les textes statiques explicitement sélectionnés. Les contenus utilisateur et le nom du produit conservent leur valeur.
 
 Déploiement : aucune migration SQL destructive. Le rollback vérifie aussi qu’un ancien validateur accepte les deux nouveaux IDs lorsqu’ils sont utilisés, puis la présence de champs d’identité avant de relancer une ancienne API dont le schéma strict les refuserait.

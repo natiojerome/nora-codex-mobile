@@ -347,12 +347,9 @@ try {
   await context.route("**/ui/**", backend);
   const page = await context.newPage();
   page.on("pageerror", (e) => report.errors.push(e.message));
-  await page.goto(origin + "/reglages");
-  await page
-    .getByRole("link", { name: "Personnalité de Nora", exact: true })
-    .click();
-  await expect(page).toHaveURL(origin + "/reglages/personnalite");
-  await page.getByRole("button", { name: "Modifier", exact: true }).click();
+  await page.goto(origin + "/agents?agent=principal");
+  await expect(page).toHaveURL(origin + "/agents?agent=principal");
+  await page.locator('[data-action="agent-primary-persona"]').click();
   await page.locator('[name="persona-mode"]').selectOption("custom");
   await page.locator('[name="persona-name"]').fill("Nora directe");
   await page
@@ -361,9 +358,9 @@ try {
   await page.locator('[name="persona-language"]').selectOption("fr");
   await page.locator('[name="persona-tone"]').selectOption("direct");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await expect(page.locator(".content")).toContainText("Nora directe");
+  await expect(page.locator("#settings")).toContainText("Nora directe");
   await page.reload();
-  await expect(page.locator(".content")).toContainText("Nora directe");
+  await expect(page.locator("#settings")).toContainText("Nora directe");
   expect(personaWrites.length).toBe(1);
   report.checks.installationPersistsOnServer = true;
   const session = "10000000-0000-4000-8000-000000000001";
@@ -378,6 +375,14 @@ try {
   await expect(page).toHaveURL(
     new RegExp("/reglages/personnalite\\?conversation=" + session),
   );
+  await page.getByRole("button", { name: "Profil", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Gérer Nora", exact: true }),
+  ).toHaveAttribute("href", "/agents?agent=principal");
+  await expect(
+    page.getByRole("button", { name: "Modifier", exact: true }),
+  ).toHaveCount(0);
+  report.checks.inheritedPrincipalManagedOnlyFromAgentProfile = true;
   await page.getByRole("button", { name: "Projet", exact: true }).click();
   await page.getByRole("button", { name: "Modifier", exact: true }).click();
   await page.locator('[name="persona-mode"]').selectOption("custom");
@@ -459,16 +464,13 @@ try {
   await page.keyboard.press("Escape");
   await page.goto(origin + "/conversations/" + session);
   await expect(page.locator("#prompt")).toHaveValue("Brouillon conservé");
-  await page.goto(origin + "/reglages");
-  await page
-    .getByRole("link", { name: "Personnalité de Nora", exact: true })
-    .click();
-  await expect(page).toHaveURL(origin + "/reglages/personnalite");
+  await page.goto(origin + "/agents?agent=principal");
+  await expect(page).toHaveURL(origin + "/agents?agent=principal");
   const clean = await browser.newContext();
   await clean.route("**/ui/**", backend);
   const fresh = await clean.newPage();
   await fresh.goto(origin + "/reglages/personnalite");
-  await expect(fresh.locator(".content")).toContainText("Nora directe");
+  await expect(fresh.locator("#settings")).toContainText("Nora directe");
   await clean.close();
   report.checks.cleanBrowserAndConversationDraftPreserved = true;
   report.checks.mobileDesktopOverlay = true;

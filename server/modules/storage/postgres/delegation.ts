@@ -1,3 +1,4 @@
+import { agentExecution } from "../../../core/agent-execution.js";
 import type { ResolveRoutingPlan } from "../../../contracts/routing.js";
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
@@ -17,6 +18,7 @@ import { resolveDevTeam } from "../../../core/dev-team-settings.js";
 import { specialistInstructions } from "../../../core/dev-team.js";
 import { event, transaction } from "./database.js";
 interface FrozenStep {
+  policy?: import("../../../contracts/mission.js").ExecutionPolicy;
   agentId: string;
   objective: string;
   context: string;
@@ -122,6 +124,7 @@ export class PostgresDelegation implements Delegation {
           );
         return {
           ...step,
+          policy: agentExecution(parent.policy, agent.executionPolicy),
           ...(choices ? choices.engines[index] : {}),
           specialist: {
             id: agent.id,
@@ -199,7 +202,7 @@ export class PostgresDelegation implements Delegation {
             (step.engine ?? parent.engine)
               ? JSON.stringify(step.engine ?? parent.engine)
               : null,
-            parent.policy,
+            step.policy ?? parent.policy,
             session.profile_id,
           ],
         );
@@ -239,7 +242,7 @@ export class PostgresDelegation implements Delegation {
             sessionId,
             parent.workspace,
             prompt,
-            parent.policy,
+            step.policy ?? parent.policy,
             (step.engine ?? parent.engine)
               ? JSON.stringify(step.engine ?? parent.engine)
               : null,
@@ -252,7 +255,7 @@ export class PostgresDelegation implements Delegation {
         await event(db, id, "mission.created", {
           sessionId,
           workspace: parent.workspace,
-          policy: parent.policy,
+          policy: step.policy ?? parent.policy,
           parentId: parent.id,
           agentId: step.agentId,
         });

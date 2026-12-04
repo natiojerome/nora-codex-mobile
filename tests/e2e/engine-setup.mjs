@@ -131,6 +131,26 @@ try {
         },
         services: ["memory", "projects", "vault"],
       });
+    if (p === "/ui/team")
+      return send({
+        management: true,
+        version: 0,
+        agents: [],
+        archived: [],
+        skills: [],
+      });
+    if (p === "/ui/personas")
+      return send({
+        layers: [],
+        effective: {
+          name: "Socle Nora",
+          preferences: {
+            language: "auto",
+            tone: "neutral",
+            verbosity: "balanced",
+          },
+        },
+      });
     if (p === "/ui/engine") return send(state());
     if (p === "/ui/engine/login") {
       login = {
@@ -247,17 +267,14 @@ try {
   await page.getByRole("button", { name: "Commencer avec Nora" }).click();
   await expect(page.locator('[data-screen="S003"]')).toBeVisible();
   await page.evaluate(() => (location.hash = "/S055"));
-  await expect(page.locator(".default-model-card")).toContainText(
-    "fixture-large",
-  );
-  await page
-    .locator('.default-model-card [data-action="model-open-default"]')
-    .click();
+  await page.goto(origin + "/agents?agent=principal");
+  await page.locator('[data-action="agent-primary-model"]').click();
   await expect(page.locator("#settings")).toContainText(
     "Défaut des nouvelles conversations",
   );
   await expect(page.locator('select[name="effort"]')).toHaveValue("high");
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.goto(origin + "/reglages/fournisseurs");
   await page
     .locator('[data-action="engine-connect"][data-provider="openai-api"]')
     .click();
