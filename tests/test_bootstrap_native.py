@@ -138,7 +138,7 @@ class InstallerContracts(unittest.TestCase):
             self.skipTest("Source archives deliberately exclude Git metadata")
         path=self.root/"runtime.tar"
         with path.open("wb") as out:
-            subprocess.run(["git","archive","--worktree-attributes","HEAD"],cwd=root,stdout=out,check=True)
+            subprocess.run(["git","-c","safe.directory="+str(root),"archive","--worktree-attributes","HEAD"],cwd=root,stdout=out,check=True)
         with tarfile.open(path) as source:
             names=source.getnames()
         self.assertTrue(any(n.startswith("design/station-claire/renderer/") for n in names))
@@ -155,7 +155,12 @@ class InstallerContracts(unittest.TestCase):
                 if "/tarball/" in request.full_url:return io.BytesIO(body)
                 return io.BytesIO(json.dumps({"sha":"a"*40}).encode())
         with patch.object(bootstrap,"build_opener",return_value=Opener()):
-            sha=bootstrap.github_source("owner/repo","main",self.root/"checkout",key,prompt=False)
+            previous=os.umask(0o002)
+            try:
+                sha=bootstrap.github_source("owner/repo","main",self.root/"checkout",key,prompt=False)
+            finally:
+                os.umask(previous)
+        self.assertEqual((self.root/"checkout").stat().st_mode&0o777,0o755)
         self.assertEqual(sha,"a"*40)
         self.assertEqual(len(requests),2)
         for request in requests:

@@ -109,7 +109,7 @@ def github_source(repo, ref, destination, token=None, prompt=True):
         sha = metadata.get("sha", "")
         if not re.fullmatch(r"[a-f0-9]{40}", sha):
             raise ValueError("Révision GitHub invalide.")
-        destination.mkdir(parents=True, exist_ok=False)
+        destination.mkdir(parents=True, exist_ok=False, mode=0o755)
         archive = destination.parent / (sha + ".tar.gz")
         try:
             with request("/tarball/" + sha) as source, open(archive, "xb") as output:
@@ -136,6 +136,8 @@ def main():
     args = parser.parse_args()
     if os.geteuid() != 0:
         raise ValueError("Root requis.")
+    # Never inherit a group-writable operator umask for immutable source files.
+    os.umask(0o022)
     if args.check:
         print(json.dumps({"readOnly":True, "repository":os.environ.get("NORA_GITHUB_REPO", REPO), "version":os.environ.get("NORA_VERSION", "main"), "origin":os.environ.get("NORA_PUBLIC_ORIGIN") or "auto-IP-publique", "installed":Path("/etc/nora/installation.json").exists()}))
         return
