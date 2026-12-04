@@ -149,8 +149,9 @@ def release_source(build, sha):
                 shutil.copyfile(package/"package.json",target/"package.json")
                 if (package/"dist").is_dir():
                     shutil.copytree(package/"dist",target/"dist",symlinks=True)
-        for name in ("package.json","package-lock.json"):
+        for name in ("package.json","package-lock.json","install.sh"):
             shutil.copyfile(ROOT/name,stage/name)
+            if name=="install.sh":(stage/name).chmod(0o755)
         shutil.copytree(build/"apps/web/dist",stage/"public")
         shutil.copytree(ROOT/"deploy",stage/"deploy",ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(ROOT/"scripts",stage/"scripts",ignore=shutil.ignore_patterns("__pycache__"))

@@ -50,19 +50,14 @@ jobs:
             echo 'Docker must be absent before the fresh-dependency acceptance test.' >&2
             exit 1
           fi
-      - name: Install using the downloaded public entry and private GitHub archive
+      - name: Install using the downloaded GitHub entry and public archive without credentials
         shell: bash
         env:
-          GH_BOOTSTRAP_KEY: ${{ github.token }}
           NORA_VERSION: ${{ github.sha }}
         run: |
           set -euo pipefail
-          token_file=$(mktemp)
-          chmod 600 "$token_file"
-          trap 'rm -f "$token_file"' EXIT
-          printf '%s' "$GH_BOOTSTRAP_KEY" > "$token_file"
-          curl -fsSL --proto '=https' https://dev.natio.re/install.sh -o "$RUNNER_TEMP/nora-install.sh"
-          sudo env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NORA_GITHUB_TOKEN_FILE="$token_file" NORA_VERSION="$NORA_VERSION" NORA_PUBLIC_ORIGIN=https://127.0.0.1 NORA_TLS_MODE=internal bash "$RUNNER_TEMP/nora-install.sh"
+          curl -fsSL --proto '=https' https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/install.sh -o "$RUNNER_TEMP/nora-install.sh"
+          sudo env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NORA_VERSION="$NORA_VERSION" NORA_PUBLIC_ORIGIN=https://127.0.0.1 NORA_TLS_MODE=internal bash "$RUNNER_TEMP/nora-install.sh"
       - name: Verify native services, secure IP access, re-run and address change
         run: sudo python3 scripts/qualify-bootstrap-native.py --isolated-host
       - name: Installer unit contracts, including recovery

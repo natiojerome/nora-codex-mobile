@@ -2,7 +2,7 @@
 
 ## Commande unique
 
-    curl -fsSL https://dev.natio.re/install.sh | sudo bash
+    curl -fsSL https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/install.sh | sudo bash
 
 Cible : Ubuntu22.04 et versions suivantes avec dépôts actifs, amd64/arm64.
 La commande nécessite curl et sudo/root ; le bootstrap installe Python3, Node24
@@ -14,12 +14,12 @@ une compatibilité Ubuntu. Les preuves exactes sont dans docs/QUALIFICATION.md.
 
 Sur une image Ubuntu minimale sans curl, cette variante installe aussi l’outil de téléchargement en une commande :
 
-    sudo bash -c 'set -euo pipefail; apt-get update -qq; apt-get install -y ca-certificates curl; curl -fsSL --proto "=https" https://dev.natio.re/install.sh | bash'
+    sudo bash -c 'set -euo pipefail; apt-get update -qq; apt-get install -y ca-certificates curl; curl -fsSL --proto "=https" https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/install.sh | bash'
 
 Aucun domaine requis. L’IP publique est détectée depuis SSH, la route locale,
 puis un service IP HTTPS en secours. Une origine explicite est prioritaire :
 
-    curl -fsSL https://dev.natio.re/install.sh | sudo env NORA_PUBLIC_ORIGIN=https://IP-publique bash
+    curl -fsSL https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/install.sh | sudo env NORA_PUBLIC_ORIGIN=https://IP-publique bash
 
 Un certificat public IP Let’s Encrypt shortlived est demandé et son renouvellement
 est géré par Caddy. Les ports80/443 doivent être joignables depuis Internet.
@@ -35,11 +35,18 @@ ni liens, et terminée avant exécution. Les images historiques et preuves ne so
 pas nécessaires sur le serveur : export-ignore les écarte de l’archive GitHub,
 et l’extraction applique aussi ses propres exclusions.
 
-Le dépôt est privé : fournir un accès GitHub Contents:read pour ce dépôt.
-Une clé est demandée avec saisie masquée dans le terminal si l’accès anonyme
-est refusé. Ne jamais placer la clé dans l’URL ou les arguments. Pour automatiser :
+Le dépôt Nora est public : aucune clé ni connexion GitHub n’est nécessaire.
+Le script canonique est install.sh à la racine, son helper dans
+deploy/ubuntu/bootstrap.py. Les deux sont téléchargés depuis GitHub, sans
+dépendance à dev.natio.re ; le helper est vérifié avec le SHA256 épinglé dans
+install.sh. Un changement du helper doit actualiser cette empreinte ; le build
+et les tests refusent une empreinte périmée. L’ancienne entrée
+deploy/ubuntu/bootstrap.sh redirige vers le script racine dans un checkout.
 
-    curl -fsSL https://dev.natio.re/install.sh | sudo env NORA_GITHUB_TOKEN_FILE=/chemin/prive/github-token bash
+Pour un fork privé seulement, un accès GitHub Contents:read peut être fourni
+par fichier privé ou saisi masqué. Ne jamais placer la clé dans l’URL ou les arguments :
+
+    curl -fsSL https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/install.sh | sudo env NORA_GITHUB_TOKEN_FILE=/chemin/prive/github-token bash
 
 Ce fichier doit être privé0600, appartenir à root ou à l’utilisateur sudo.
 La clé ne reste qu’en mémoire du bootstrap et ne passe pas aux processus enfants.

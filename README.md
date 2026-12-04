@@ -104,12 +104,13 @@ Ubuntu22.04+ (amd64/arm64), avec dépôts actifs et accès administrateur.
 Le domaine est facultatif : Nora détecte l’IP publique et configure HTTPS.
 Ports80/443 joignables requis pour le certificat ; état réel des versions testées dans docs/QUALIFICATION.md.
 
-    sudo bash -c 'set -euo pipefail; apt-get update -qq; apt-get install -y ca-certificates curl; curl -fsSL --proto "=https" https://dev.natio.re/install.sh | bash'
+    sudo bash -c 'set -euo pipefail; apt-get update -qq; apt-get install -y ca-certificates curl; curl -fsSL --proto "=https" https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/install.sh | bash'
 
 Le bootstrap public télécharge une révision GitHub vérifiée, installe les dépendances
-et les services, puis prépare l’accès à l’onboarding. Le dépôt étant privé, une clé
-GitHub Contents:read est demandée dans le terminal si nécessaire ; elle n’est pas enregistrée.
-Un fichier privé NORA_GITHUB_TOKEN_FILE permet l’exécution sans saisie.
+et les services, puis prépare l’accès à l’onboarding. Le dépôt est public : aucun
+compte ou jeton GitHub n’est requis pour installer Nora. Le script canonique
+[install.sh](install.sh) est à la racine du dépôt et fonctionne sans dev.natio.re.
+Les forks privés peuvent utiliser NORA_GITHUB_TOKEN_FILE.
 
 Node/Codex/Caddy et services systemd natifs ; PostgreSQL dans Docker. API et base
 restent en loopback. Aucun compte MCP, fournisseur ou projet utilisateur n’est importé.

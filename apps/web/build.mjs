@@ -74,7 +74,7 @@ await cp(
   { recursive: true, filter: (source) => !source.endsWith(".png") },
 );
 
-// The public bootstrap exposes no application credentials or private repository code.
+// Publish the same checked-in installer; GitHub remains the default download source.
 const ubuntuInstaller = new URL("../../deploy/ubuntu/", import.meta.url);
 const bootstrapHelper = await readFile(
   new URL("bootstrap.py", ubuntuInstaller),
@@ -87,10 +87,13 @@ await writeFile(
   new URL("./dist/install/bootstrap.py", import.meta.url),
   bootstrapHelper,
 );
-await writeFile(
-  new URL("./dist/install.sh", import.meta.url),
-  (await readFile(new URL("bootstrap.sh", ubuntuInstaller), "utf8")).replace(
-    "@BOOTSTRAP_SHA256@",
-    bootstrapHash,
-  ),
+const bootstrapEntry = await readFile(
+  new URL("../../install.sh", import.meta.url),
+  "utf8",
 );
+if (!bootstrapEntry.includes(bootstrapHash)) {
+  throw new Error(
+    "install.sh helper SHA256 is stale; update it from deploy/ubuntu/bootstrap.py",
+  );
+}
+await writeFile(new URL("./dist/install.sh", import.meta.url), bootstrapEntry);

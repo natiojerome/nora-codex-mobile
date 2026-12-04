@@ -101,15 +101,19 @@ class InstallerContracts(unittest.TestCase):
 
     def test_public_bundle_checks_helper_digest_and_truncated_entry_cannot_run(self):
         import hashlib
+        source=(CONTROL.parents[1]/"install.sh").read_text()
         public=CONTROL.parents[1]/"apps/web/dist"
         if (public/"install.sh").is_file():
             helper=(public/"install/bootstrap.py").read_bytes()
             entry=(public/"install.sh").read_text()
             self.assertIn(hashlib.sha256(helper).hexdigest(),entry)
             self.assertNotIn("@BOOTSTRAP_SHA256@",entry)
+            self.assertEqual(entry,source)
             self.assertEqual(helper,(CONTROL/"bootstrap.py").read_bytes())
-        source=(CONTROL/"bootstrap.sh").read_text()
         self.assertIn("nora_bootstrap() {",source)
+        self.assertIn("https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/deploy/ubuntu/bootstrap.py",source)
+        self.assertNotIn("https://dev.natio.re",source)
+        self.assertIn(hashlib.sha256((CONTROL/"bootstrap.py").read_bytes()).hexdigest(),source)
         partial=source.split('python3 "$bootstrap_dir/bootstrap.py"')[0]
         result=subprocess.run(["bash"],input=partial,text=True,capture_output=True)
         self.assertNotEqual(result.returncode,0)

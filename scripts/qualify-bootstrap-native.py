@@ -57,6 +57,9 @@ def main():
     units=("nora-api","nora-web","nora-worker","nora-engine-setup","nora-automations","caddy")
     run("systemctl","is-active","--quiet",*units)
     report["checks"]["allNativeServicesActive"]=True
+    assert Path("/opt/nora/current/install.sh").is_file()
+    assert json.loads(run("bash","/opt/nora/current/deploy/ubuntu/bootstrap.sh","--check"))["installed"]
+    report["checks"]["canonicalInstallerAvailableInRelease"]=True
     # Real fresh-database schema and receipts, isolated from account onboarding.
     import uuid
     from urllib.request import urlopen
