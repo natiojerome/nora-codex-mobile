@@ -40,7 +40,7 @@ def read_token(path):
     if not stat.S_ISREG(info.st_mode) or info.st_uid not in allowed or stat.S_IMODE(info.st_mode) & 0o077:
         raise ValueError("Fichier GitHub privé mode0600 appartenant à l’opérateur requis.")
     value = p.read_text().strip()
-    if not re.fullmatch(r"[A-Za-z0-9_-]+",value):
+    if not value or any(not 33<=ord(c)<=126 for c in value):
         raise ValueError("Credential GitHub invalide.")
     return value
 
@@ -101,7 +101,7 @@ def github_source(repo, ref, destination, token=None, prompt=True):
                     token = getpass.getpass("Clé GitHub (masquée) : ", stream=terminal)
             except (OSError, EOFError):
                 raise ValueError("Dépôt privé : fournir NORA_GITHUB_TOKEN_FILE ou lancer dans un terminal.") from None
-            if not re.fullmatch(r"[A-Za-z0-9_-]+",token):
+            if not token or any(not 33<=ord(c)<=126 for c in token):
                 raise ValueError("Credential GitHub invalide.")
             response = request("/commits/" + quote(ref, safe=""))
         with response:

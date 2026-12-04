@@ -11,7 +11,10 @@ privés et root-owned, mutex dédiés, secrets conservés lors d’une reprise. 
 installation historique ou un volume sans credentials ne sont pas adoptés.
 L’installateur crée API/worker/web/broker moteur-voix/horloge ; aucune définition de
 tâche ou connexion de compte n’est créée. Le source et les artefacts compilés
-restent distincts des données. Node et Codex incompatibles ne sont pas écrasés.
+restent distincts des données. Le Node incompatible n’est pas écrasé ; le Codex épinglé est privé à Nora, sans
+remplacer un Codex global existant. Les formats de jetons GitHub opaques, y
+compris JWT, sont traités comme valeurs opaques d’en-tête HTTP ; les contrôles et espaces
+et caractères d’injection restent refusés.
 
 Le support Ubuntu est contrôlé par version minimale et architecture, puis par
 fonction noyau réelle pour userns. Aucun sysctl n’est changé ; le grant AppArmor

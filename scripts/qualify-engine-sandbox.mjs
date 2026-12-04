@@ -1,3 +1,4 @@
+const codexBin = process.env.NORA_QUALIFY_CODEX_BIN ?? "/usr/local/bin/codex";
 import path from "node:path";
 import { engineOptions, loadConfig } from "../dist/server/app/config.js";
 import { mkdtemp, mkdir, writeFile, chown, chmod, rm } from "node:fs/promises";
@@ -33,7 +34,7 @@ const report = {
   passed: false,
   realCodex: true,
   version:
-    execFileSync("/usr/local/bin/codex", ["--version"], {
+    execFileSync(codexBin, ["--version"], {
       encoding: "utf8",
     }).match(/\d+\.\d+\.\d+/)?.[0] ?? "unknown",
   modelCalls: 0,
@@ -42,7 +43,7 @@ const report = {
 };
 const run = (policy, args) =>
   spawnSync(
-    "/usr/local/bin/codex",
+    codexBin,
     ["sandbox", "-C", work, "-P", policy.name, ...policy.args, "--", ...args],
     { cwd: work, env, uid, gid, timeout: 15000, encoding: "utf8" },
   );
@@ -98,7 +99,7 @@ try {
       await chown(home + "/config.toml", uid, gid);
     }
     const rpc = new CodexRpc({
-      command: "/usr/local/bin/codex",
+      command: codexBin,
       args: ["app-server", "--stdio", ...extraArgs, ...selected.args],
       cwd: work,
       env: { ...env, ...extraEnv },

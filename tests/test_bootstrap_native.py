@@ -160,6 +160,8 @@ class InstallerContracts(unittest.TestCase):
     def test_token_files_private_and_never_adopt_symlinks(self):
         private=self.root/"token";private.write_text("SYNTHETIC");private.chmod(0o600)
         self.assertEqual(bootstrap.read_token(private),"SYNTHETIC")
+        private.write_text("v1.SYNTHETIC.jwt.token:+/=|")
+        self.assertEqual(bootstrap.read_token(private),"v1.SYNTHETIC.jwt.token:+/=|")
         private.chmod(0o644)
         with self.assertRaises(ValueError):bootstrap.read_token(private)
         private.chmod(0o600);link=self.root/"link";link.symlink_to(private)

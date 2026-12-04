@@ -284,14 +284,18 @@ def main():
             for name in ("current","api-current","worker-current","web-current","engine-current"):
                 symlink(Path("/opt/nora")/name,release)
             common={"PATH":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","NORA_DATABASE_URL":database.format(user="nora_app",password=cfg["appPassword"]),"NORA_WORKSPACES_ROOT":"/srv/nora/projects","NORA_CODEX_HOME":"/var/lib/nora/codex","NORA_INSTRUCTIONS_FILE":"/opt/nora/current/profile/instructions.md","NORA_CAPACITY":str(cfg["capacity"]),"NORA_DB_POOL_SIZE":"2","NORA_MAX_ATTEMPTS":"1","NORA_ALLOW_WORKSPACE_WRITE":"true"}
-            worker={**common,"NORA_WEB_TOKEN_FILE":str(ETC/"web-api-token"),"NORA_CODEX_BIN":shutil.which("codex"),"NORA_CODEX_UID":str(engine.pw_uid),"NORA_CODEX_GID":str(engine.pw_gid)}
+            private_codex="/opt/nora/codex-cli/bin/codex"
+            worker={**common,"NORA_WEB_TOKEN_FILE":str(ETC/"web-api-token"),"NORA_CODEX_BIN":private_codex,"NORA_CODEX_UID":str(engine.pw_uid),"NORA_CODEX_GID":str(engine.pw_gid)}
             configs={"api.env":{**common,"NORA_WEBHOOK_KEY_FILE":"/var/lib/nora/webhooks/master-key","NORA_API_HOST":"127.0.0.1","NORA_API_TOKEN_FILE":str(ETC/"api-token")},"worker.env":worker,"web.env":{"NORA_PUSH_KEY_FILE":"/var/lib/nora/web/push-vapid.json","PATH":common["PATH"],"NORA_WEB_ORIGIN":value,"NORA_WEB_TOKEN_FILE":str(ETC/"web-api-token"),"NORA_WEB_STATE":"/var/lib/nora/web"}}
             for name,settings in configs.items():
                 atomic(ETC/name,"".join(k+"="+json.dumps(v)+"\n" for k,v in settings.items()))
-            package=Path(shutil.which("codex")).resolve().parent.parent
+            package=Path(private_codex).resolve().parent.parent
             binaries=list(package.glob("node_modules/@openai/codex-linux-*/vendor/*/bin/codex"))
             if len(binaries)!=1:
                 raise ValueError("Binaire natif Codex épinglé introuvable.")
+            info=binaries[0].stat()
+            if info.st_uid!=0 or info.st_mode&0o022:
+                raise ValueError("Le binaire Codex privé doit appartenir à root et être non modifiable.")
             configure_codex_apparmor(binaries[0])
             for name,text in services().items():
                 atomic(Path("/etc/systemd/system")/(name+".service"),text,0o644)
@@ -305,7 +309,7 @@ def main():
             wait_json("http://127.0.0.1:8788/ui/session",lambda x:x.get("accountRequired") is True and x.get("authenticated") is False)
             checks=Path("/var/lib/nora/installation-checks");checks.mkdir(mode=0o700,exist_ok=True)
             print("Qualification de la sandbox Codex, sans appel de modèle…",flush=True)
-            run(["/usr/local/bin/node",str(release/"scripts/qualify-engine-sandbox.mjs")],cwd=checks)
+            run(["/usr/local/bin/node",str(release/"scripts/qualify-engine-sandbox.mjs")],cwd=checks,env={"PATH":common["PATH"],"LANG":"C.UTF-8","NORA_QUALIFY_CODEX_BIN":private_codex,"NORA_SANDBOX_REPORT_FILE":str(checks/"qualification/native/engine-setup-sandbox.json")})
             public=Path("/var/www/neo-nora");public.parent.mkdir(parents=True,exist_ok=True);symlink(public,release/"public")
             import hashlib
             metadata={"sourceCommit":sha,"installationId":record["installationId"],"screens":len(json.loads((release/"public/assets/catalog.json").read_text())),"assetsSha256":{str(p.relative_to(release/"public")):hashlib.sha256(p.read_bytes()).hexdigest() for p in (release/"public").rglob("*") if p.is_file() and p != release/"public/release.json"}}

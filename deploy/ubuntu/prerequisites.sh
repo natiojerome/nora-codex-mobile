@@ -17,10 +17,12 @@ if ! command -v docker >/dev/null; then
   apt-get install -y --no-install-recommends docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
 docker compose version >/dev/null || { echo "Plugin Docker Compose requis ; Docker existant conservé." >&2; exit 1; }
-if command -v codex >/dev/null; then
-  [[ $(codex --version) == 'codex-cli 0.167.0' ]] || { echo 'Codex existant différent ; il est conservé. Version0.167.0 requise.' >&2; exit 1; }
-else
+# Nora owns its pinned CLI, independently from another globally installed harness.
+if [[ ! -x /opt/nora/codex-cli/bin/codex ]]; then
   npm install --global --prefix /opt/nora/codex-cli @openai/codex@0.167.0 --ignore-scripts --no-audit --no-fund
+fi
+[[ $(/opt/nora/codex-cli/bin/codex --version) == 'codex-cli 0.167.0' ]] || { echo 'Le Codex privé de Nora diffère ; il est conservé.' >&2; exit 1; }
+if ! command -v codex >/dev/null; then
   [[ ! -e /usr/local/bin/codex && ! -L /usr/local/bin/codex ]] || exit 1
   ln -s /opt/nora/codex-cli/bin/codex /usr/local/bin/codex
 fi
