@@ -1,0 +1,15 @@
+# Installation en une commande — 4 décembre 2026
+
+Demande : commande distante qui télécharge l’installateur, puis Nora depuis GitHub et ses dépendances/services, sur Ubuntu22.04+. Domaine facultatif : détecter une IP publique et utiliser HTTPS. Passage ultérieur à un domaine/sous-domaine sans réinstaller ni perdre comptes, données, clés ou projets.
+
+Le dépôt demeure privé. Un bootstrap public ne contient aucun secret ni code métier ; accès GitHub demandé dans le terminal seulement si nécessaire ou fourni par fichier privé. Jamais de clé dans l’URL, les arguments du processus, les rapports ou un fichier de skill. Une révision résolue en SHA est téléchargée ; archive bornée, chemins et liens contrôlés, téléchargement terminé avant toute exécution. Construction sous un compte dédié sans privilèges ; scripts de contrôle conservés root-owned. État de reprise root-only, concurrence verrouillée, aucune suppression d’état ou volume.
+
+Cibles : Ubuntu>=22.04 avec dépôts actifs, amd64 et arm64 lorsque les binaires épinglés existent. Tests par version/architecture réellement effectués distingués du support prévu. Node24 et Codex0.167.0 épinglés, Docker/Compose pour PostgreSQL, Caddy>=2.11 pour HTTPS public par IP, UFW conservant SSH, API/worker/passerelle/broker moteur-voix/horloge sous systemd. Dictée native : aucun téléchargement Whisper requis. Aucun appel de génération, compte fournisseur ou routine créé par installation.
+
+HTTPS sur IP publique via ACME Let’s Encrypt shortlived et renouvellement Caddy ; ports80/443 joignables. Aucun fallback HTTP/cookie moins sûr ni avertissement certificat masqué. TLS interne seulement sur demande explicite pour réseaux privés/tests. Échec d’émission = installation non présentée comme prête ; reprise possible. Par défaut detection IP locale routée/SSH puis service IP HTTPS validé ; origine explicite prioritaire.
+
+Changement d’adresse par commande locale dédiée, avec validation, sauvegarde privée, prévalidation Caddy, relecture santé et retour arrière. Sessions navigateur et notifications sont propres à leur origine : nouvelle connexion/autorisation sur la nouvelle adresse ; données et credentials serveur conservés. Ne pas prétendre transférer cookies ou abonnements Push entre origines.
+
+Installer neuf : inventaire avant mutation, refus ports occupés par services tiers et noms Nora étrangers, secrets une seule fois, migrations vérifiées, services sains, lien initial privé émis automatiquement. Reprise d’un échec partiel ne régénère aucun secret. Une installation historique existante n’est pas écrasée ; mise à jour distincte et protégée. Désinstallation/restauration destructive hors périmètre.
+
+Réception : tests archives/auth/redirections/secrets/reprise ; matrices Ubuntu/AppArmor/Caddy/origines, unités et syntaxe ; PostgreSQL temporaire et gates projet ; installation native isolée lorsque disponible, HTTPS public IP réel, site existant inchangé, bootstrap téléchargeable, documentation/revue/GitHub et limites vérifiables.

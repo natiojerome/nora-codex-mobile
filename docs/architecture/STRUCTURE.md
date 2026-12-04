@@ -179,3 +179,17 @@ L'horloge autonome est server/app/automations.ts pendant la transition ; domaine
 calendaire pur server/core/schedule.ts, outbox/application et stockage PostgreSQL
 séparés. Exécuteur déterministe fermé dans server/modules/automation-scripts.
 Aucun déplacement du backend vers services/ ni dossier futur vide créé.
+
+## Bootstrap natif
+
+deploy/ubuntu/bootstrap.sh et bootstrap.py forment l’entrée publique et le
+téléchargement GitHub contrôlé. native_install.py orchestre construction, état
+et services ; native_services.py décrit les unités ; platform_check.py contient
+les conditions Ubuntu/AppArmor ; public_origin.py valide et rend les origines/Caddy ;
+change-origin.py fournit la commande d’adresse avec journal et sauvegarde.
+Les helpers sont stdlib Python ; aucun framework d’installation supplémentaire.
+Les contrôles root et les constructions sans privilèges ont des arbres distincts.
+
+L’ancienne configure.py reste historique ; install-native.sh utilise désormais
+native_install.py. Les mises à jour d’installations existantes restent séparées
+du bootstrap initial. L’état applicatif ne réside pas dans les releases.

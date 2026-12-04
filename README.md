@@ -100,23 +100,28 @@ Les sous-agents natifs Codex restent désactivés ; Nora orchestre les sous-runs
 
 ## Installation Ubuntu native
 
-Ubuntu24.04 x86_64, Git et Python3 ; le script installe les autres prérequis.
-Le domaine doit pointer sur la machine. Autoriser l’accès au dépôt privé sans
-placer de token dans son URL :
+Ubuntu22.04+ (amd64/arm64), avec dépôts actifs et accès administrateur.
+Le domaine est facultatif : Nora détecte l’IP publique et configure HTTPS.
+Ports80/443 joignables requis pour le certificat ; état réel des versions testées dans docs/QUALIFICATION.md.
 
-```bash
-git clone https://github.com/natiojerome/nora-codex-mobile.git
-cd nora-codex-mobile
-sudo env NORA_PUBLIC_ORIGIN=https://votre-domaine bash deploy/ubuntu/install-native.sh
-```
+    curl -fsSL https://dev.natio.re/install.sh | sudo bash
 
-Puis émettre un lien d’accès personnel et terminer le compte MCP et le fournisseur dans Nora.
-[Guide natif, connexion et exploitation](deploy/ubuntu/README.md).
+Le bootstrap public télécharge une révision GitHub vérifiée, installe les dépendances
+et les services, puis prépare l’accès à l’onboarding. Le dépôt étant privé, une clé
+GitHub Contents:read est demandée dans le terminal si nécessaire ; elle n’est pas enregistrée.
+Un fichier privé NORA_GITHUB_TOKEN_FILE permet l’exécution sans saisie.
 
-API et base restent en loopback ; Caddy sert les fichiers publics et transmet
-les appels navigateur à une passerelle avec sessions privées. Secrets et état
-ne sont pas dans Git. Le déploiement tout-Compose précédent reste conservé comme
-[option historique](deploy/UBUNTU.md), pas comme commande d’installation par défaut.
+Node/Codex/Caddy et services systemd natifs ; PostgreSQL dans Docker. API et base
+restent en loopback. Aucun compte MCP, fournisseur ou projet utilisateur n’est importé.
+Termine ton compte MCP et ton fournisseur depuis Nora.
+
+Changement ultérieur d’adresse, sans réinstaller :
+
+    sudo nora-server address https://nora.votre-domaine
+
+[Guide d’installation, reprise et exploitation](deploy/ubuntu/README.md).
+L’ancien déploiement tout-Compose reste une [option historique](deploy/UBUNTU.md).
+
 
 ## Développement
 

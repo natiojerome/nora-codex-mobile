@@ -1,3 +1,4 @@
+import path from "node:path";
 import { engineOptions, loadConfig } from "../dist/server/app/config.js";
 import { mkdtemp, mkdir, writeFile, chown, chmod, rm } from "node:fs/promises";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -163,10 +164,13 @@ try {
     console.log(JSON.stringify(report));
     throw Error("Native policy qualification failed");
   }
-  await writeFile(
-    "/projects/nora-codex-mobile/qualification/native/engine-setup-sandbox.json",
-    JSON.stringify(report, null, 2) + "\n",
-  );
+  const reportFile =
+    process.env.NORA_SANDBOX_REPORT_FILE ??
+    path.resolve("qualification/native/engine-setup-sandbox.json");
+  await mkdir(path.dirname(reportFile), { recursive: true, mode: 0o700 });
+  await writeFile(reportFile, JSON.stringify(report, null, 2) + "\n", {
+    mode: 0o600,
+  });
   console.log(JSON.stringify(report));
 } finally {
   await rm(root, { recursive: true, force: true });

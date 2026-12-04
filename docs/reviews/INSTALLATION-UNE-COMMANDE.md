@@ -1,0 +1,38 @@
+# Bootstrap Ubuntu et IP — auto-revue du 4 décembre
+
+La commande d’installation télécharge une entrée publique générique, puis un
+helper dont le SHA256 est intégré au bundle. L’archive GitHub est résolue en
+révision exacte, bornée et vérifiée contre chemins/liens. Le dépôt demeure privé :
+clé masquée ou fichier privé, header non transmis au codeload, environnement enfant
+limité. Un téléchargement tronqué ne doit pas exécuter un début de bootstrap.
+
+Construction sous nora-build, scripts de contrôle root-owned, fichiers d’état
+privés et root-owned, mutex dédiés, secrets conservés lors d’une reprise. Une
+installation historique ou un volume sans credentials ne sont pas adoptés.
+L’installateur crée API/worker/web/broker moteur-voix/horloge ; aucune définition de
+tâche ou connexion de compte n’est créée. Le source et les artefacts compilés
+restent distincts des données. Node et Codex incompatibles ne sont pas écrasés.
+
+Le support Ubuntu est contrôlé par version minimale et architecture, puis par
+fonction noyau réelle pour userns. Aucun sysctl n’est changé ; le grant AppArmor
+vise le seul binaire épinglé lorsque nécessaire. La qualification native
+lecture/écriture/réseau/cache/config est réutilisée sans appel de génération ;
+sa sortie a été rendue portable, hors chemin /projects propre au développeur.
+
+Adresses HTTPS canoniques fermées, issuers publics explicites pour IP et aucun
+fallback HTTP. Caddy>=2.11, profil shortlived et default_sni pour clients IP/NAT.
+Les options globales étrangères ne sont pas écrasées. L’adresse de remplacement
+est sauvegardée, prévalidée puis confirmée par HTTPS et nonce de l’installation.
+Le journal permet de restaurer un changement interrompu ; toutes ses sauvegardes
+sont validées avant écriture. Les cookies et Push ne sont pas annoncés comme
+transférables entre origines.
+
+Le certificat IP public a effectivement été émis/vérifié sur le serveur de dev
+avec un endpoint temporaire, retiré et ancienne configuration restaurée. Cela ne
+remplace pas les essais de l’application complète sur VM : le workflow dédié
+utilise des Ubuntu GitHub prééquipés et TLS interne explicitement approuvé, sans
+compte MCP/LLM. Les résultats doivent être lus dans les preuves, pas déduits de
+la présence du workflow. Pas de nouveau serveur Hetzner ni déplacement de données.
+
+Auto-revue uniquement. Résultats finaux et limites dans docs/QUALIFICATION.md et
+output/qualification/bootstrap.

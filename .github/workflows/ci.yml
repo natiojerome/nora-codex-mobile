@@ -22,6 +22,8 @@ jobs:
       - run: python3 tests/check-product-build.py
       - run: python3 tests/test_private_state.py
       - run: python3 tests/test_deploy_compatibility.py
+      - run: python3 tests/test_bootstrap_native.py
+      - run: bash -n deploy/ubuntu/bootstrap.sh deploy/ubuntu/install-native.sh deploy/ubuntu/install-node.sh deploy/ubuntu/prerequisites.sh
       - run: node teams/development/generate-catalog.mjs --check
       - run: bash -n deploy/ubuntu/doctor.sh
       - run: node scripts/check-systemd.mjs

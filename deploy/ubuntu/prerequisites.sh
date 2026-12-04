@@ -1,30 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ $(id -u) == 0 ]] || exit 1
+root=$(cd "$(dirname "$0")/../.." && pwd)
+python3 -c 'import sys;sys.path.insert(0,sys.argv[1]);from platform_check import host;host()' "$root/deploy/ubuntu"
 . /etc/os-release
-[[ $ID == ubuntu && $VERSION_ID == 24.04 && $(uname -m) == x86_64 ]] || { echo "Qualified target: Ubuntu24.04 x86_64" >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y --no-install-recommends ca-certificates curl git bubblewrap apparmor-utils ufw
+apt-get install -y --no-install-recommends ca-certificates curl git bubblewrap apparmor-utils ufw iproute2 xz-utils
 if ! command -v docker >/dev/null; then
   install -d -m 0755 /etc/apt/keyrings
-  curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  curl -fsSL --proto '=https' https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
   chmod 0644 /etc/apt/keyrings/docker.asc
-  printf '%s\n' 'Types: deb' 'URIs: https://download.docker.com/linux/ubuntu' "Suites: $VERSION_CODENAME" 'Components: stable' 'Architectures: amd64' 'Signed-By: /etc/apt/keyrings/docker.asc' > /etc/apt/sources.list.d/docker.sources
+  architecture=$(dpkg --print-architecture)
+  printf '%s\n' 'Types: deb' 'URIs: https://download.docker.com/linux/ubuntu' "Suites: $VERSION_CODENAME" 'Components: stable' "Architectures: $architecture" 'Signed-By: /etc/apt/keyrings/docker.asc' > /etc/apt/sources.list.d/docker.sources
   apt-get update -qq
   apt-get install -y --no-install-recommends docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
+docker compose version >/dev/null || { echo "Plugin Docker Compose requis ; Docker existant conservé." >&2; exit 1; }
 if command -v codex >/dev/null; then
-  [[ $(codex --version) == 'codex-cli 0.167.0' ]] || { echo 'Codex version differs; not overwritten.' >&2; exit 1; }
+  [[ $(codex --version) == 'codex-cli 0.167.0' ]] || { echo 'Codex existant différent ; il est conservé. Version0.167.0 requise.' >&2; exit 1; }
 else
-  prefix=$(npm prefix -g)
-  if [[ ! -x "$prefix/bin/codex" ]]; then npm install --global @openai/codex@0.167.0 --ignore-scripts; fi
-  if ! command -v codex >/dev/null; then ln -s "$prefix/bin/codex" /usr/local/bin/codex; fi
-  [[ $(codex --version) == 'codex-cli 0.167.0' ]] || exit 1
+  npm install --global --prefix /opt/nora/codex-cli @openai/codex@0.167.0 --ignore-scripts --no-audit --no-fund
+  [[ ! -e /usr/local/bin/codex && ! -L /usr/local/bin/codex ]] || exit 1
+  ln -s /opt/nora/codex-cli/bin/codex /usr/local/bin/codex
 fi
 systemctl enable --now docker
-# Caddy and Node are installed separately; preserve existing versions/configuration.
-bash "$(dirname "$0")/install-caddy.sh"
-node --version
-codex --version
-docker compose version
+bash "$root/deploy/ubuntu/install-caddy.sh"
+python3 -c 'import sys;sys.path.insert(0,sys.argv[1]);from public_origin import caddy_version;caddy_version(sys.argv[2])' "$root/deploy/ubuntu" "$(caddy version)"

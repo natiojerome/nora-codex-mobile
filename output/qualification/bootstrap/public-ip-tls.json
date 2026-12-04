@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "publicIp": "2.29.218.6",
+  "trustedTls": true,
+  "temporarySiteRemoved": true,
+  "existingOriginPreserved": true,
+  "modelCalls": 0,
+  "certificateLifetimeHours": 159.99972222222223,
+  "ipSubjectVerified": true
+}

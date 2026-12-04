@@ -1,136 +1,118 @@
 # Installation native Ubuntu
 
-Cible qualifiée : Ubuntu24.04 x86_64. Nora/Node/Codex/Caddy natifs, PostgreSQL
-Docker, API en loopback et navigateur via une passerelle distincte.
+## Commande unique
 
-Depuis un checkout privé autorisé :
+    curl -fsSL https://dev.natio.re/install.sh | sudo bash
 
-```bash
-sudo env NORA_PUBLIC_ORIGIN=https://votre-domaine bash deploy/ubuntu/install-native.sh
-```
+Cible : Ubuntu22.04 et versions suivantes avec dépôts actifs, amd64/arm64.
+La commande nécessite curl et sudo/root ; le bootstrap installe Python3, Node24
+épinglé, Git, Docker/Compose, Codex0.167.0, Caddy>=2.11, UFW et le reste des
+dépendances. Un Node ou Codex existant incompatible est conservé et l’installation
+s’arrête avec un diagnostic. Ne pas présenter un contournement de sandbox comme
+une compatibilité Ubuntu. Les preuves exactes sont dans docs/QUALIFICATION.md.
 
-Le domaine doit pointer vers la machine et les ports80/443 être disponibles.
-L’installateur préserve une installation Node compatible, installe Docker/Compose,
-Codex0.167.0 et Caddy si absents, construit le code sous le propriétaire du
-checkout, applique les migrations et prépare les services. UFW préserve les
-ports SSH configurés et celui de la connexion courante. Aucun reset UFW, volume
-supprimé ou service tiers arrêté. Le compte Codex est distinct du superviseur.
+Aucun domaine requis. L’IP publique est détectée depuis SSH, la route locale,
+puis un service IP HTTPS en secours. Une origine explicite est prioritaire :
 
-Secrets dans `/etc/nora`, état Codex et sessions navigateur dans `/var/lib/nora`,
-workspaces dans `/srv/nora/projects`. Ne pas les commiter. L’état SQL est un
-volume Docker. Les migrations sont vérifiées par checksum. Une nouvelle
-exécution préserve les identifiants et données. Les versions déployées sont
-sous `/opt/nora/releases`, avec un lien `current` ; ne pas supprimer les données
-pour changer de version. Le retour arrière de migrations n’est pas automatisé.
+    curl -fsSL https://dev.natio.re/install.sh | sudo env NORA_PUBLIC_ORIGIN=https://IP-publique bash
 
-## Connexion du moteur
+Un certificat public IP Let’s Encrypt shortlived est demandé et son renouvellement
+est géré par Caddy. Les ports80/443 doivent être joignables depuis Internet.
+Pas de fallback HTTP ni de cookie moins sûr ; HTTPS doit être confirmé avant
+d’annoncer Nora prête. Un serveur derrière NAT doit rediriger80/443 vers Nora.
 
-Une installation fraîche ne récupère pas la session Codex d’une autre machine.
-Après connexion au compte MCP, choisir ChatGPT, OpenAI API ou OpenRouter dans
-Nora, autoriser le fournisseur, choisir modèle/effort, puis nom et fuseau.
-ChatGPT utilise le device flow officiel OpenAI ; aucun mot de passe fournisseur
-n’est demandé par Nora. Les clés API sont vérifiées et conservées privées.
-[Contrat, services et limites](../../docs/ENGINE-SETUP.md).
+## Sources et accès GitHub
 
-Le broker nora-engine-setup dispose d’un socket Unix privé, sans port TCP.
-Les réglages persistés sont relus à chaque run. Un changement est refusé si
-des demandes sont actives ; le lecteur et l’annulation restent disponibles.
-Sur nora-dev, la configuration OpenRouter historique reste conservée jusqu’au
-choix du propriétaire. Aucun compte ChatGPT n’est connecté implicitement.
+Le bootstrap et son helper générique sont publics, sans secret. Le helper est
+vérifié par SHA256 avant exécution. Le code est téléchargé depuis GitHub, après
+résolution de la révision en SHA. L’archive est bornée, sans chemins traversants
+ni liens, et terminée avant exécution. Les images historiques et preuves ne sont
+pas nécessaires sur le serveur et sont exclues de l’extraction.
 
-## Accès à l’interface
+Le dépôt est privé : fournir un accès GitHub Contents:read pour ce dépôt.
+Une clé est demandée avec saisie masquée dans le terminal si l’accès anonyme
+est refusé. Ne jamais placer la clé dans l’URL ou les arguments. Pour automatiser :
 
-L’application expose uniquement les parcours produit. La connexion au compte MCP
-et une session privée sont nécessaires ; aucun catalogue de maquettes public.
-L’opérateur émet un lien personnel, valable30 minutes et utilisable une seule fois :
+    curl -fsSL https://dev.natio.re/install.sh | sudo env NORA_GITHUB_TOKEN_FILE=/chemin/prive/github-token bash
 
-```bash
-sudo node scripts/issue-ui-access.mjs /etc/nora/owner-link-prive
-```
+Ce fichier doit être privé0600, appartenir à root ou à l’utilisateur sudo.
+La clé ne reste qu’en mémoire du bootstrap et ne passe pas aux processus enfants.
+NORA_VERSION permet de sélectionner une révision compatible ; NORA_GITHUB_REPO
+permet un fork autorisé. Aucune visibilité GitHub n’est modifiée implicitement.
 
-Lire ce fichier en privé pour ouvrir le lien. Le fragment est consommé par le
-navigateur puis retiré de l’adresse. Il prépare le premier rattachement au compte MCP ;
-la connexion au propriétaire est ensuite obligatoire pour les missions. La session utilise un cookie Secure,
-HttpOnly, SameSite=Strict, et peut être révoquée par déconnexion. Aucun jeton
-API ne passe dans le navigateur. La session expire après7 jours. Cette version
-permet plusieurs profils privés simultanés, après autorisation depuis un
-profil déjà connecté. La récupération autonome des accès reste à développer. Ne pas publier le lien personnel dans un ticket ou un dépôt.
+## Services et état
 
-## Exploitation et limites
+API, worker, passerelle web, broker privé moteur/voix et horloge des automatisations
+sont installés sous systemd. Caddy publie les assets et la passerelle ; API et
+PostgreSQL restent locaux. La dictée est native Codex ; Whisper reste une option
+distincte, sans téléchargement inutile de modèle audio.
 
-`bash deploy/ubuntu/doctor.sh` lit les dépendances. Les unités API/worker/web
-sont générées avec le chemin Node réel et gérées par systemd. Le worker arrête
-tout le groupe de processus à l’arrêt. Les observateurs MCP lecture sont
-installés sur demande, pas activés en permanence sur la machine1Go.
-Leur socket et leur groupe sont séparés ; UFW n’a d’accès d’écriture qu’à son
-verrou temporaire, pas aux fichiers de règles. Les mutations restent à réaliser.
+La construction utilise nora-build avec un environnement limité. Les scripts de
+contrôle restent root-owned ; les processus de commandes Codex utilisent
+nora-engine et les permissions choisies. Sur les noyaux imposant la médiation
+userns AppArmor, un grant limité au binaire Codex épinglé est installé ; aucun
+sysctl hôte n’est relâché. Lecture, refus d’écriture/réseau, caches privés et
+configurations natives sont qualifiés sans appel de génération avant succès.
 
-Les paramètres sont locaux : capacité initiale1, PostgreSQL192Mo, API/web128Mo
-et worker512Mo. Ce sont des réglages pour le petit serveur, modifiables via
-configuration Compose et drop-ins systemd, pas des plafonds produit. Les
-sessions/API/configurations privées sont indépendantes des fichiers statiques.
-La sandbox Codex a été testée en commande positive, refus d’écriture et de
-réseau. Son profil AppArmor autorise les namespaces uniquement pour le binaire
-natif épinglé ; aucune désactivation globale d’AppArmor.
+Sources : /opt/nora/source-releases ; releases : /opt/nora/releases et liens
+current/api-current/worker-current/web-current/engine-current.
+Credentials/configuration : /etc/nora. État privé : /var/lib/nora.
+Projets : /srv/nora/projects. PostgreSQL : volume Docker durable.
+Journal privé de l’installation : /var/log/nora. Aucun secret dans Git.
 
-La qualification de ce lot couvre l’installation par étapes puis la réexécution
-du script sur nora-dev, une mission réelle, la reprise d’un fil et la persistance
-après redémarrage. Un second test depuis une VM vierge n’a pas été réalisé.
-La sauvegarde/restauration complète du harness reste reportée ; Git conserve
-le code, pas la base ou les credentials.
+UFW conserve ses règles et autorise les ports SSH configurés/en écoute, la
+connexion SSH courante si disponible,80 et443. Pas de reset ni de suppression
+de volume. Les services tiers occupant les ports nécessaires sont détectés.
 
+## Premier accès et reprise
 
-Mises à jour de la passerelle seules : `deploy-gateway.py`, après build, sous
-root. Release et lien web-current distincts ; redémarre seulement nora-web et
-revient à la release précédente si sa santé échoue. L’état privé du compte et
-les sessions ne sont pas copiés dans les releases. Une réinstallation native
-met également à jour web-current. Voir [onboarding](../../docs/ONBOARDING.md).
+À la fin, lire le lien privé indiqué par l’installateur :
 
-## Mise à jour du runtime et dictée locale
-Après construction et qualification, `sudo python3 deploy/ubuntu/deploy-runtime.py` applique les migrations additives et met à jour l’API. La passerelle est brièvement arrêtée, le worker doit être inactif, une sauvegarde PostgreSQL privée est produite. Un échec restaure le code API précédent sans supprimer les nouvelles colonnes. Déployer ensuite moteur et passerelle avec leurs scripts dédiés, puis le web. Ne pas lancer une migration destructive avec ce script.
+    sudo cat /etc/nora/owner-link-prive
 
-Le micro produit utilise désormais le backend vocal natif Codex 0.167.0 via WebRTC
-(AVAS v3), avec la connexion ChatGPT existante. Le broker privé négocie le SDP ;
-l’audio circule entre navigateur et Codex. Pas de paquet vocal, modèle Whisper ou
-clé API séparée à installer pour ce parcours. La saisie reste un brouillon avant
-envoi. Les tours internes de voix sont contenus dans une réservation de la file,
-un cwd temporaire privé et un profil interdisant les fichiers des projets/outils.
-Plafond mémoire du broker : 256 Mo. Source et réception :
-[VOIX-NATIVE-CODEX](../../docs/specs/VOIX-NATIVE-CODEX.md).
+Lien utilisable une fois, valable30minutes. Puis créer/se connecter au compte MCP
+et choisir fournisseur/modèle/identité dans l’onboarding. Aucune session Codex
+d’une autre machine n’est reprise. Pour un nouveau lien :
 
-L’ancien service Unix `nora-voice` est désactivé sur dev et ne sert plus le bouton
-micro. Les scripts `install-voice-assets.sh` / `deploy-voice.py` restent optionnels
-pour diagnostic/rollback ; les exécuter ne rebranche pas l’interface. Ils utilisent
-Whisper small Q5_1 (181 Mio), SHA-256 vérifié, limite 30 s/concurrence 1, plafond
-640 Mo et CPU 80 %. La compilation complète sur une installation vierge reste à
-qualifier.
+    sudo nora-server access
 
-Les nouveaux fils peuvent disposer de deux outils Projets MCP en lecture, activés dans Connexions. Le paramètre est privé dans `NORA_WEB_STATE/mcp-policy.json`. Les secrets MCP ne sont jamais exposés au processus Codex. Les outils dynamiques constituent une extension expérimentale du protocole Codex 0.167.0, explicitement vérifiée lors de la qualification native.
+Une installation partielle reprend avec sa révision et son adresse initiales ;
+les secrets ne sont pas régénérés. Relancer la commande après correction du
+diagnostic. Une installation terminée est reconnue et préservée. Une ancienne
+installation sans marqueur bootstrap n’est pas écrasée ; son chemin de mise à jour
+reste distinct. Le bootstrap n’est pas un remplacement de la restauration de données.
 
-### Modes d’exécution dans Nora
-Le mode global et les surcharges de conversation sont conservés dans PostgreSQL
-(migration additive 007). Le défaut reste `read-only`. Les choix `workspace-write`
-et `yolo` ne sont proposés comme disponibles que si l’opérateur a autorisé
-`NORA_ALLOW_WORKSPACE_WRITE=true` pour l’API et le worker. Cette disponibilité
-n’active aucun mode à elle seule : l’utilisateur choisit ensuite dans Nora.
-YOLO utilise le même contrôle Codex pour ChatGPT/OpenAI API/OpenRouter, avec UID
-non-root, protections Ubuntu et credentials du moteur toujours inaccessibles aux
-commandes. Un incident aux effets inconnus exige une vérification puis une clôture
-explicite ; aucune reprise automatique avec écriture.
+## Ajouter un domaine ou changer d’IP
 
-## Sauvegarde automatique des conversations
-La migration 008 et les nouveaux modules activent la sauvegarde de tous les fils
-lorsque Conversations est connecté. Après build et qualification, utiliser les
-déploiements runtime/gateway/worker/web : deploy-worker.py ne remplace pas les
-brokers moteur/voix. Le déploiement runtime crée une sauvegarde SQL privée ; les
-opérations MCP déjà reçues ne sont pas annulées par un rollback local.
-Vérification réelle sans nouvelle écriture ni LLM : scripts/qualify-automatic-sync.py,
-à exécuter en opérateur root. Il compare tous les messages locaux aux fils MCP
-liés et ne publie ni credentials ni contenu dans son rapport.
+Configurer le DNS ou la nouvelle IP, puis :
 
-\nLes personnalités utilisent /var/lib/nora/personas, privé et possédé par nora-api,
-avec un chemin d'écriture explicite dans l'unité protégée. L'installateur initial
-et le déploiement runtime emploient la même vérification ; un répertoire existant
-étranger ou trop permissif est refusé sans en adopter les données.
-Voir [bilan actuel](../../docs/BILAN-2026-12-01.md). Les consignes générées des nouveaux
-workspaces respectent le mode effectif ; les anciens AGENTS.md ne sont pas réécrits.
+    sudo nora-server address https://nora.votre-domaine
+
+La commande sauvegarde en privé la configuration, vérifie Caddy et HTTPS, conserve
+comptes/credentials/projets/conversations et revient à l’ancienne adresse en cas
+d’échec. Un journal de reprise protège un arrêt pendant le changement. Les
+modifications globales Caddy étrangères ne sont pas écrasées silencieusement.
+
+Cookies, connexions navigateur et abonnements Push sont attachés à leur origine :
+reconnexion et autorisation des notifications sur la nouvelle adresse nécessaires.
+Certains OAuth externes peuvent également nécessiter de reconnecter leur callback.
+
+Pour réseau privé/test seulement, TLS interne explicitement demandé :
+
+    sudo nora-server address https://IP-privee --tls internal
+
+Sa racine Caddy doit être approuvée sur chaque client. Cela ne remplace pas le
+certificat public utilisé par défaut pour une IP publique.
+
+## Qualification et limites
+
+Contrats d’archives, credentials, racines, Caddy réel, matrices de version/architecture,
+AppArmor conditionnel, services et reprise couverts par tests. Le workflow manuel
+Native installer matrix installe Nora sur VM GitHub Ubuntu22.04/24.04/26.04 et
+Ubuntu24.04 ARM ; ces images ont des outils préinstallés, pas un OS vierge minimal.
+Le test natif refuse tout hôte non explicitement isolé et n’appelle aucun LLM.
+
+Les résultats réellement obtenus, la vérification HTTPS public par IP et les
+limitations restantes sont consignés dans docs/QUALIFICATION.md ; un workflow
+ajouté ne constitue pas à lui seul un test réussi. Les tests physiques microphone/
+notifications et la restauration complète restent des qualifications distinctes.

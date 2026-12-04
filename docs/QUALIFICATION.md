@@ -1749,3 +1749,17 @@ Preuves : output/playwright/unified-agents. Publication native et vérifications
 Publication du lot confirmée en HTTPS : source 7c44124 et81assets contrôlés. Sauvegarde privée et archives vérifiées, credentials existants identiques et horloge restaurée. API réelle CRUD/CAS/reçu/retrait/restauration, mode persistant et principal protégé testés sur un profil synthétique ensuite nettoyé. Fiches et onboarding requalifiés sur le site avec mutations interceptées, moteur natif prêt et sessions QA révoquées. Inventaire MCP réel conservé (12locaux,44annoncés sur4connexions,5skills natifs et7d’équipe). Voir output/playwright/unified-agents/publication.json.
 
 Retouche finale d’accord du compteur de skills après revue visuelle : types/format/build/backend et parcours spécialistes repassés, sauvegarde native et trois contrôles HTTPS renouvelés. Source finale déployée7c44124 ; preuves actualisées dans le même dossier.
+
+## 4 décembre — bootstrap Ubuntu22+ et adresse IP
+
+Demande et contrat : docs/specs/INSTALLATION-UNE-COMMANDE.md. Nouveau bootstrap
+public avec helper SHA256, téléchargement GitHub privé sans copie de token,
+révision figée, archive bornée, construction sous UID séparé et services natifs
+complets. Nouvelle commande administrative d’adresse avec sauvegarde/reprise.
+
+Tests locaux du contrat :16cas, dont une reprise root de sauvegardes ;
+adaptation réelle Caddy2.11.9 sur IPv4/IPv6/TLS interne. Image PostgreSQL18.4
+épinglée confirmée comme index OCI contenant amd64 et arm64 par le registre
+officiel ; pas de remplacement de l’image du serveur existant. Les étapes
+native VM/HTTPS public et la publication du bootstrap doivent être confirmées
+ci-dessous ; pas de qualification déclarée à partir du seul workflow.

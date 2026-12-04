@@ -700,3 +700,12 @@ Publication de ce lot confirmée en HTTPS :79assets vérifiés et160combinaisons
 ## 4 décembre — Nora dans Agents
 
 Décision utilisateur : Nora reste l’agent principal, géré avec l’équipe. Fiches de profil avec identité modifiable et sections explicites ; personnalité, modèle et mode par défaut regroupés dans sa fiche. Réglages réservé au compte et à l’application. Les surcharges de conversation restent au fil. Les spécialistes peuvent restreindre le mode reçu sans élévation de droits ; la politique effective est figée dans le plan. Spécification : docs/specs/FICHES-AGENTS-UNIFIEES.md.
+
+## 4 décembre — installation autonome sans domaine
+
+Demande confirmée : commande distante qui télécharge l’installateur, les sources
+GitHub et les dépendances/services ; Ubuntu22.04+ ; IP publique utilisable avant
+d’avoir un domaine, puis adresse modifiable. HTTPS conservé pour voix, notifications
+et cookies. Le dépôt privé conserve son authentification GitHub, sans clé dans URL.
+Implémentation et premières qualifications dans docs/specs/INSTALLATION-UNE-COMMANDE.md ;
+matrice native VM et publication du bootstrap suivies dans docs/QUALIFICATION.md.

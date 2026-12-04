@@ -1,4 +1,5 @@
-import { cp, mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { cp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { paths } from "./dist/assets/route-paths.js";
 import { productScreens } from "./dist/assets/catalog.js";
 const design = new URL(
@@ -71,4 +72,25 @@ await cp(
   new URL("./assets/portraits/", import.meta.url),
   new URL("portraits/", assets),
   { recursive: true, filter: (source) => !source.endsWith(".png") },
+);
+
+// The public bootstrap exposes no application credentials or private repository code.
+const ubuntuInstaller = new URL("../../deploy/ubuntu/", import.meta.url);
+const bootstrapHelper = await readFile(
+  new URL("bootstrap.py", ubuntuInstaller),
+);
+const bootstrapHash = createHash("sha256")
+  .update(bootstrapHelper)
+  .digest("hex");
+await mkdir(new URL("./dist/install/", import.meta.url), { recursive: true });
+await writeFile(
+  new URL("./dist/install/bootstrap.py", import.meta.url),
+  bootstrapHelper,
+);
+await writeFile(
+  new URL("./dist/install.sh", import.meta.url),
+  (await readFile(new URL("bootstrap.sh", ubuntuInstaller), "utf8")).replace(
+    "@BOOTSTRAP_SHA256@",
+    bootstrapHash,
+  ),
 );
