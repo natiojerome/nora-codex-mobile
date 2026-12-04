@@ -17,15 +17,19 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: '24'
-      - name: Prepare the hosted runner's already installed Node
+      - name: Prepare a protected installation root and test Node installation from zero
         shell: bash
         run: |
-          # Runners are prepared Ubuntu VMs, not blank OS images.
-          for executable in node npm npx; do
-            sudo ln -sf "$(command -v "$executable")" "/usr/local/bin/$executable"
+          # Hosted VMs are pre-equipped. Their /opt is intentionally mode0777;
+          # production Nora requires protected ancestors for its pinned helpers.
+          sudo chmod go-w /opt
+          sudo mkdir -m 700 "$RUNNER_TEMP/nora-original-bin"
+          for location in /usr/local/bin /usr/bin; do
+            for executable in node npm npx; do
+              if [[ -e "$location/$executable" || -L "$location/$executable" ]]; then
+                sudo mv "$location/$executable" "$RUNNER_TEMP/nora-original-bin/$(basename "$(dirname "$location")")-$executable"
+              fi
+            done
           done
           sudo mkdir -p /run/sshd
       - name: Install using the downloaded public entry and private GitHub archive
@@ -40,7 +44,7 @@ jobs:
           trap 'rm -f "$token_file"' EXIT
           printf '%s' "$GH_BOOTSTRAP_KEY" > "$token_file"
           curl -fsSL --proto '=https' https://dev.natio.re/install.sh -o "$RUNNER_TEMP/nora-install.sh"
-          sudo env NORA_GITHUB_TOKEN_FILE="$token_file" NORA_VERSION="$NORA_VERSION" NORA_PUBLIC_ORIGIN=https://127.0.0.1 NORA_TLS_MODE=internal bash "$RUNNER_TEMP/nora-install.sh"
+          sudo env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NORA_GITHUB_TOKEN_FILE="$token_file" NORA_VERSION="$NORA_VERSION" NORA_PUBLIC_ORIGIN=https://127.0.0.1 NORA_TLS_MODE=internal bash "$RUNNER_TEMP/nora-install.sh"
       - name: Verify native services, secure IP access, re-run and address change
         run: sudo python3 scripts/qualify-bootstrap-native.py --isolated-host
       - name: Installer unit contracts, including recovery

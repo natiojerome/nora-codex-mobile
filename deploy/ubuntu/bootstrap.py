@@ -130,6 +130,18 @@ def github_source(repo, ref, destination, token=None, prompt=True):
         raise ValueError("Téléchargement GitHub refusé ou indisponible ; vérifie le dépôt et son accès Contents:read.") from None
 
 
+def trusted_source_directory(folder, base=Path("/opt")):
+    # An immutable child is replaceable when an ancestor is writable by others.
+    relative=folder.relative_to(base)
+    current=base
+    for part in (None,*relative.parts):
+        if part is not None:current=current/part
+        current.mkdir(exist_ok=True,mode=0o755)
+        info=current.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid!=0 or info.st_mode&0o022:
+            raise ValueError("Ancêtre des sources non sûr : "+str(current)+" ; droits root sans écriture groupe/autres requis.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Installer Nora depuis GitHub")
     parser.add_argument("--check", action="store_true")
@@ -161,7 +173,7 @@ def main():
         repo = record.get("repository") or os.environ.get("NORA_GITHUB_REPO", REPO)
         ref = record.get("sha") or os.environ.get("NORA_VERSION", "main")
         folder = Path("/opt/nora/source-releases")
-        folder.mkdir(parents=True, exist_ok=True, mode=0o755)
+        trusted_source_directory(folder)
         if folder.is_symlink() or folder.stat().st_uid != 0 or folder.stat().st_mode & 0o022:
             raise ValueError("Répertoire de sources non sûr.")
         source = folder / ref if re.fullmatch(r"[a-f0-9]{40}", ref) else None

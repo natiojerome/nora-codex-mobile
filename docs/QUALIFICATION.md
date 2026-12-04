@@ -1757,7 +1757,7 @@ public avec helper SHA256, téléchargement GitHub privé sans copie de token,
 révision figée, archive bornée, construction sous UID séparé et services natifs
 complets. Nouvelle commande administrative d’adresse avec sauvegarde/reprise.
 
-Tests locaux du contrat :18cas, dont une reprise root de sauvegardes ;
+Tests locaux du contrat :19cas, dont une reprise root de sauvegardes ;
 adaptation réelle Caddy2.11.9 sur IPv4/IPv6/TLS interne. Image PostgreSQL18.4
 épinglée confirmée comme index OCI contenant amd64 et arm64 par le registre
 officiel ; pas de remplacement de l’image du serveur existant. Les étapes

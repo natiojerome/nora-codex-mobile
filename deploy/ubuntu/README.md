@@ -117,7 +117,10 @@ certificat public utilisé par défaut pour une IP publique.
 Contrats d’archives, credentials, racines, Caddy réel, matrices de version/architecture,
 AppArmor conditionnel, services et reprise couverts par tests. Le workflow manuel
 Native installer matrix installe Nora sur VM GitHub Ubuntu22.04/24.04/26.04 et
-Ubuntu24.04 ARM ; ces images ont des outils préinstallés, pas un OS vierge minimal.
+Ubuntu24.04 ARM ; ces images ont des outils préinstallés, pas un OS vierge minimal. Le workflow protège
+/opt (mode0777 propre aux runners) et écarte leur Node pour tester le téléchargement
+officiel épinglé. Un serveur réel avec /opt modifiable par d’autres utilisateurs
+est refusé avec diagnostic, sans changement silencieux de ses permissions.
 Le test natif refuse tout hôte non explicitement isolé et n’appelle aucun LLM.
 
 Les résultats réellement obtenus, la vérification HTTPS public par IP et les

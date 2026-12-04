@@ -209,6 +209,18 @@ class InstallerContracts(unittest.TestCase):
         self.assertIn("profile nora-codex-native /opt/nora/codex", (self.root/"profile").read_text())
         self.assertEqual(sysctl.read_text(),"1")
 
+    @unittest.skipUnless(os.geteuid()==0,"Ancestor trust fixtures require root ownership")
+    def test_source_ancestors_cannot_be_replaced_through_writable_opt(self):
+        base=self.root/"opt";base.mkdir(mode=0o755)
+        source=base/"nora/source-releases"
+        bootstrap.trusted_source_directory(source,base)
+        base.chmod(0o777)
+        with self.assertRaises(ValueError):bootstrap.trusted_source_directory(source,base)
+        base.chmod(0o755)
+        (base/"nora").rename(base/"real-nora")
+        (base/"nora").symlink_to(base/"real-nora",target_is_directory=True)
+        with self.assertRaises(ValueError):bootstrap.trusted_source_directory(source,base)
+
     def test_firewall_preserves_socket_activated_ssh_without_sudo_environment(self):
         calls=[]
         def command(args,**kw):
