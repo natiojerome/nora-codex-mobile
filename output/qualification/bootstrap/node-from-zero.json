@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "environment": "disposable Ubuntu22.04 amd64 container; Node component only, not a native systemd installation",
+  "image": "ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+  "node": "v24.22.3",
+  "npm": "11.19.1",
+  "officialArchiveSha256Checked": true,
+  "initialNodeAbsent": true,
+  "rerunPreservedInstallation": true,
+  "stableNodeNpmNpxLinksVerified": true,
+  "containerRemoved": true,
+  "modelCalls": 0
+}

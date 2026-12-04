@@ -122,6 +122,8 @@ Ubuntu24.04 ARM ; ces images ont des outils préinstallés, pas un OS vierge min
 officiel épinglé. Un serveur réel avec /opt modifiable par d’autres utilisateurs
 est refusé avec diagnostic, sans changement silencieux de ses permissions.
 Le test natif refuse tout hôte non explicitement isolé et n’appelle aucun LLM.
+Sur Ubuntu22, un essai retire également Docker/Compose et leur ancien dépôt
+de cette seule VM, pour exercer leur installation depuis le dépôt officiel.
 
 Les résultats réellement obtenus, la vérification HTTPS public par IP et les
 limitations restantes sont consignés dans docs/QUALIFICATION.md ; un workflow

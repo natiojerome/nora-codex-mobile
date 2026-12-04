@@ -1760,6 +1760,58 @@ complets. Nouvelle commande administrative d’adresse avec sauvegarde/reprise.
 Tests locaux du contrat :19cas, dont une reprise root de sauvegardes ;
 adaptation réelle Caddy2.11.9 sur IPv4/IPv6/TLS interne. Image PostgreSQL18.4
 épinglée confirmée comme index OCI contenant amd64 et arm64 par le registre
-officiel ; pas de remplacement de l’image du serveur existant. Les étapes
-native VM/HTTPS public et la publication du bootstrap doivent être confirmées
-ci-dessous ; pas de qualification déclarée à partir du seul workflow.
+officiel ; pas de remplacement de l’image du serveur existant. Les résultats natifs, HTTPS public et publication sont détaillés ci-dessous.
+
+
+Matrice native **47313833505**, source1788e09 : quatre installations complètes
+réussies, Ubuntu22.04/24.04/26.04 x86_64 et Ubuntu24.04 aarch64. VM GitHub
+prééquipées, avec /opt protégé dans la préparation du test et ancien Node écarté :
+Node24.22.3 est téléchargé et vérifié par l’installateur. Docker est préinstallé
+dans cette première matrice ; l’essai de provisionnement Docker neuf est suivi séparément.
+
+Sur chacun : services natifs actifs, base neuve migrée et CRUD/reçus/isolation des
+profils réels, sandbox Codex0.167.0 dans les trois modes sans génération, HTTPS sur
+IP loopback avec racine interne explicitement approuvée, lien à usage unique et
+cookie sécurisé, refus d’origine, seconde installation sans régénérer les clés,
+changement d’adresse aller/retour préservant les données et redémarrage sain.
+Les19tests du contrat passent aussi sur chacune des quatre VM.
+
+Le certificat IP **public** a été émis/vérifié séparément sur nora-dev via un
+endpoint temporaire : chaîne de confiance système et SAN IP confirmés, durée
+environ160h, configuration retirée et origine dev.natio.re conservée. Ce test ne
+doit pas être confondu avec le TLS interne des VM GitHub. Node depuis zéro et
+son second lancement sont également qualifiés dans un Ubuntu22 jetable ; cette
+vérification de composant n’est pas une installation systemd dans un conteneur.
+
+Gates du lot :624frontières/types, format/build,116backend dont115passés et1opt-in
+ignoré,19contrats root réussis, syntaxe Bash. Ubuntu22 a révélé le helper système
+Bubblewrap0.6 et les droits777 propres aux runners GitHub : reproduction réelle,
+helper Codex épinglé dans un PATH privé et refus des ancêtres modifiables ; aucun
+binaire système ni sysctl relâché. UFW inventorie aussi les sockets SSH.
+
+Bootstrap générique publié sur https://dev.natio.re/install.sh ; helper conforme
+au source et SHA256 intégré vérifié.99fichiers publics contrôlés par HTTPS,
+onboarding requalifié avec API interceptée,0écriture métier/LLM et session QA
+révoquée. Les services existants restent actifs et l’installation historique
+n’a pas été remplacée. Preuves : output/qualification/bootstrap.
+
+Limites : VM prééquipées, pas une collection d’images Ubuntu minimales vierges ;
+les arrêts à chaque étape du bootstrap ne sont pas tous injectés. Seconde
+installation terminée et reprise du journal d’adresse testées, code de reprise
+partielle livré. Pas de nouveau test physique microphone/notifications, ni de
+restauration complète ou de mise à jour automatique des installations historiques.
+
+
+Essai supplémentaire réussi sur Ubuntu22.04, source34814b1 et job144979723966 du
+workflow47315017568 : Node **et** Docker/Compose retirés de la seule VM de test,
+puis bootstrap public, téléchargement GitHub privé et dépendances officielles
+installées. Qualification native complète et19contrats réussis,0appel LLM.
+Preuve dédiée : output/qualification/bootstrap/fresh-docker-ubuntu22.json.
+Cette étape n’a modifié aucun Docker, Node, compte ou volume du serveur de dev.
+
+Confirmation finale : workflow47315017568, source34814b1, **quatre jobs réussis**.
+Ubuntu22.04/24.04/26.04 x64 et24.04ARM ont de nouveau passé toute la qualification
+native et19contrats chacun. Le job Ubuntu22 exerce les dépendances Docker neuves ;
+les trois autres conservent Docker préinstallé. Le rapport native-matrix.json
+consigne cette seconde matrice et référence la première, sans les confondre avec
+le test de certificat IP public.

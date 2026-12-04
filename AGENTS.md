@@ -46,7 +46,7 @@ Ce projet construit une assistante mobile autour du moteur Codex CLI. Lire `CADR
 - Workspaces initiaux : packages/admin-core, mcps/firewall et mcps/reverse-proxy. Chaque package déclare ses dépendances et ses exports ; pas d’import source entre workspaces.
 - npm run check et npm run build construisent les workspaces avant de contrôler le backend existant. Ne pas déplacer server/ sans un lot de migration dédié.
 - Les MCP locaux actuels ne font que lire et préparer des aperçus non exécutables. Ne pas exposer une mutation tant que son audit, verrouillage, idempotence et retour arrière ne sont pas qualifiés.
-- Les unités natives d’observation sont des modèles non déployés. Le diagnostic Ubuntu est en lecture seule ; l’installation native complète reste à qualifier.
+- Les unités natives d’observation sont des modèles non déployés. Le diagnostic Ubuntu est en lecture seule ; le bootstrap natif Ubuntu22.04+ est qualifié selon docs/QUALIFICATION.md et output/qualification/bootstrap. Les observations optionnelles restent distinctes des services requis.
 
 ## Première tranche native et web
 

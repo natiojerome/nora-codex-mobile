@@ -709,3 +709,10 @@ d’avoir un domaine, puis adresse modifiable. HTTPS conservé pour voix, notifi
 et cookies. Le dépôt privé conserve son authentification GitHub, sans clé dans URL.
 Implémentation et premières qualifications dans docs/specs/INSTALLATION-UNE-COMMANDE.md ;
 matrice native VM et publication du bootstrap suivies dans docs/QUALIFICATION.md.
+
+Qualification obtenue : bootstrap téléchargeable, quatre VM natives Ubuntu22.04/
+24.04/26.04 x64 et24.04ARM,19contrats root chacune, code et services réels sans
+appel LLM. Installation de Node/Docker/Compose depuis zéro confirmée sur Ubuntu22
+isolé ; HTTPS IP public vérifié séparément, sans changer l’origine du site de dev.
+Adresse modifiable par nora-server, état et clés conservés. Mise à jour des
+installations historiques et restauration complète restent des lots distincts.

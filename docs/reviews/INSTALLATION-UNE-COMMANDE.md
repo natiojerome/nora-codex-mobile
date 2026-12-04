@@ -44,5 +44,13 @@ utilise des Ubuntu GitHub prééquipés et TLS interne explicitement approuvé, 
 compte MCP/LLM. Les résultats doivent être lus dans les preuves, pas déduits de
 la présence du workflow. Pas de nouveau serveur Hetzner ni déplacement de données.
 
+Le chemin immuable est contrôlé avec ses ancêtres : /opt modifiable est refusé.
+Les VM GitHub, volontairement permissives à cet endroit, sont préparées avec
+des droits normaux avant l’essai. Node est retiré du PATH système de ces seules
+VM pour qualifier son téléchargement officiel, sans modifier le serveur de dev.
+La matrice1788e09 passe réellement sur les quatre cibles ; limites et second
+essai Docker neuf sont explicités dans les preuves. Ce second essai Ubuntu22
+a lui aussi réussi avec les services et la base réels.
+
 Auto-revue uniquement. Résultats finaux et limites dans docs/QUALIFICATION.md et
 output/qualification/bootstrap.

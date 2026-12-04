@@ -104,7 +104,7 @@ Ubuntu22.04+ (amd64/arm64), avec dépôts actifs et accès administrateur.
 Le domaine est facultatif : Nora détecte l’IP publique et configure HTTPS.
 Ports80/443 joignables requis pour le certificat ; état réel des versions testées dans docs/QUALIFICATION.md.
 
-    curl -fsSL https://dev.natio.re/install.sh | sudo bash
+    sudo bash -c 'set -euo pipefail; apt-get update -qq; apt-get install -y ca-certificates curl; curl -fsSL --proto "=https" https://dev.natio.re/install.sh | bash'
 
 Le bootstrap public télécharge une révision GitHub vérifiée, installe les dépendances
 et les services, puis prépare l’accès à l’onboarding. Le dépôt étant privé, une clé

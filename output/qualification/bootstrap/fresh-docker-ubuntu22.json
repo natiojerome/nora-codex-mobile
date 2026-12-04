@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "sourceCommit": "34814b138a2a1c6cfc9fa15472a1622feb0aa07b",
+  "workflow": "https://github.com/natiojerome/nora-codex-mobile/actions/runs/47315017568",
+  "job": "https://github.com/natiojerome/nora-codex-mobile/actions/runs/47315017568/job/144979723966",
+  "freshDependencies": [
+    "Node24.22.3",
+    "Docker CE",
+    "Docker Compose"
+  ],
+  "preparation": "ephemeral GitHub Ubuntu22 VM; existing Node/Docker packages removed; protected /opt",
+  "nativeAcceptance": {
+    "passed": true,
+    "modelCalls": 0,
+    "isolatedHost": true,
+    "checks": {
+      "allNativeServicesActive": true,
+      "freshDatabaseRealCrudReceiptsModesAndProfileIsolation": true,
+      "realCodexSandboxWithoutGeneration": true,
+      "ownReleaseOverTrustedIpTls": true,
+      "oneUseBootstrapSecureHostCookieAndExactOrigin": true,
+      "completedRerunDoesNotRegenerateState": true,
+      "invalidAddressCannotChangeState": true,
+      "addressChangePreservesDataKeysAndSeparatesBrowserOrigin": true,
+      "servicesHealthyAfterRestart": true
+    },
+    "ubuntu": {
+      "VERSION_ID": "22.04",
+      "ID": "ubuntu",
+      "architecture": "x86_64"
+    }
+  },
+  "unitCasesPassed": 19,
+  "modelCalls": 0
+}

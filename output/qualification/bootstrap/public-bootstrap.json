@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "buildSourceCommit": "1788e09f2588fb331b78eda0e14db2619feb6c07",
+  "httpsOrigin": "https://dev.natio.re",
+  "assetsVerified": 99,
+  "helperMatchesSource": true,
+  "helperDigestChecked": true,
+  "accountGatePreserved": true,
+  "existingNativeServicesActive": true,
+  "modelCalls": 0
+}

@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "reproductionHost": "nora-dev (not an Ubuntu22 native VM)",
+  "ubuntu22Package": "bubblewrap0.6.1-1 amd64 from archive.ubuntu.com",
+  "systemHelperFailed": true,
+  "systemHelperError": "bwrap: execvp codex-linux-sandbox: Permission denied",
+  "pinnedBundledHelper": {
+    "at": "2026-12-04T10:03:18.529Z",
+    "passed": true,
+    "realCodex": true,
+    "version": "0.167.0",
+    "modelCalls": 0,
+    "syntheticCredentialsOnly": true,
+    "checks": {
+      "workspaceReadable": true,
+      "authCacheDenied": true,
+      "workspaceWriteDenied": true,
+      "networkDenied": true,
+      "workspaceWriteAllowedWhenAuthorized": true,
+      "envTempWriteDenied": true,
+      "authCacheStillDeniedWithWorkspaceWrites": true,
+      "yoloWriteOutsideWorkspace": true,
+      "yoloAuthCacheDenied": true,
+      "yoloNetworkAllowed": true,
+      "freshProviderWithoutLegacyConfig": true,
+      "realAppServerPolicyVerified": true,
+      "realYoloAppServerPolicyVerified": true,
+      "legacyOverrideRejected": true
+    }
+  }
+}
