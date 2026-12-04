@@ -57,7 +57,9 @@ La construction utilise nora-build avec un environnement limité. Les scripts de
 contrôle restent root-owned ; les processus de commandes Codex utilisent
 nora-engine et les permissions choisies. Sur les noyaux imposant la médiation
 userns AppArmor, un grant limité au binaire Codex épinglé est installé ; aucun
-sysctl hôte n’est relâché. Lecture, refus d’écriture/réseau, caches privés et
+sysctl hôte n’est relâché. Le Bubblewrap embarqué dans ce Codex épinglé est
+exposé dans le PATH privé de Nora : la version système0.6 d’Ubuntu22 reste
+intacte. Lecture, refus d’écriture/réseau, caches privés et
 configurations natives sont qualifiés sans appel de génération avant succès.
 
 Sources : /opt/nora/source-releases ; releases : /opt/nora/releases et liens

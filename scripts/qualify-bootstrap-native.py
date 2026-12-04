@@ -25,11 +25,16 @@ def diagnostics():
         return
     files=sorted(Path("/var/log/nora").glob("installation-*.log"))
     text=files[-1].read_text(errors="replace") if files else "No installation journal."
+    units=("nora-api","nora-web","nora-worker","nora-engine-setup","nora-automations")
+    command=["journalctl","--no-pager","-o","cat","-n","60"]
+    for unit in units:command.extend(["-u",unit])
+    journal=subprocess.run(command,capture_output=True,text=True)
+    text="\n".join(text.splitlines()[-80:])+"\nNative services:\n"+journal.stdout
     # This host has only installer-generated synthetic state, no connected account.
     text=re.sub(r"postgres(?:ql)?://\S+","[DATABASE_URI]",text,flags=re.I)
     text=re.sub(r"Bearer\s+\S+","Bearer [REDACTED]",text,flags=re.I)
     text=re.sub(r"[A-Za-z0-9_+/=-]{32,}","[REDACTED]",text)
-    print("\n".join(text.splitlines()[-80:]))
+    print(text)
 
 
 def main():

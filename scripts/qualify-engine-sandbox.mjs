@@ -24,7 +24,8 @@ await mkdir(root + "/temp", { mode: 0o700 });
 await chown(root + "/temp", uid, gid);
 const env = {
   TMPDIR: root + "/temp",
-  PATH: "/usr/local/bin:/usr/bin:/bin",
+  PATH:
+    process.env.NORA_QUALIFY_EXECUTABLE_PATH ?? "/usr/local/bin:/usr/bin:/bin",
   HOME: root,
   CODEX_HOME: home,
   LANG: "C.UTF-8",
@@ -41,12 +42,24 @@ const report = {
   syntheticCredentialsOnly: true,
   checks: {},
 };
-const run = (policy, args) =>
-  spawnSync(
+const sandboxFailures = [];
+const run = (policy, args) => {
+  const result = spawnSync(
     codexBin,
     ["sandbox", "-C", work, "-P", policy.name, ...policy.args, "--", ...args],
     { cwd: work, env, uid, gid, timeout: 15000, encoding: "utf8" },
   );
+  if (result.status !== 0) {
+    sandboxFailures.push({
+      policy: policy.name,
+      executable: path.basename(args[0]),
+      status: result.status,
+      error: result.error?.code ?? null,
+      stderr: (result.stderr ?? "").slice(0, 2048),
+    });
+  }
+  return result;
+};
 try {
   await writeFile(
     home + "/auth.json",
@@ -162,7 +175,7 @@ try {
   }
   report.passed = Object.values(report.checks).every(Boolean);
   if (!report.passed) {
-    console.log(JSON.stringify(report));
+    console.log(JSON.stringify({ ...report, sandboxFailures }));
     throw Error("Native policy qualification failed");
   }
   const reportFile =

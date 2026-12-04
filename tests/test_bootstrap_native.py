@@ -209,6 +209,18 @@ class InstallerContracts(unittest.TestCase):
         self.assertIn("profile nora-codex-native /opt/nora/codex", (self.root/"profile").read_text())
         self.assertEqual(sysctl.read_text(),"1")
 
+    def test_firewall_preserves_socket_activated_ssh_without_sudo_environment(self):
+        calls=[]
+        def command(args,**kw):
+            value="0.0.0.0:2222 (Stream) [::]:2222 (Stream)" if "ssh.socket" in args else "port 22" if "-T" in args else ""
+            return subprocess.CompletedProcess(args,0,value,"")
+        with patch.dict(os.environ,{"SSH_CONNECTION":""}),patch.object(native_install.subprocess,"check_output",return_value="LISTEN 0 1 0.0.0.0:2222 *:* users:((\"systemd\",pid=1,fd=3))"),patch.object(native_install.subprocess,"run",side_effect=command),patch.object(native_install.shutil,"which",return_value="/fake/sshd"),patch.object(Path,"exists",return_value=True):
+            native_install.configure_firewall(calls.append)
+        self.assertIn(["ufw","allow","2222/tcp"],calls)
+        self.assertIn(["ufw","allow","22/tcp"],calls)
+        self.assertEqual(calls[-1],["ufw","--force","enable"])
+        self.assertFalse(any("reset" in call for call in calls))
+
     def test_all_necessary_services_private_state_and_no_extra_whisper_install(self):
         units=native_services.services()
         self.assertEqual(set(units),{"nora-api","nora-worker","nora-web","nora-engine-setup","nora-automations"})

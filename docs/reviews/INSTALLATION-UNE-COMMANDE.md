@@ -23,6 +23,11 @@ fonction noyau réelle pour userns. Aucun sysctl n’est changé ; le grant AppA
 vise le seul binaire épinglé lorsque nécessaire. La qualification native
 lecture/écriture/réseau/cache/config est réutilisée sans appel de génération ;
 sa sortie a été rendue portable, hors chemin /projects propre au développeur.
+La matrice a révélé le re-exec incompatible avec Bubblewrap0.6 d’Ubuntu22 ;
+l’erreur a été reproduite avec ce paquet sur le serveur de dev. Le helper
+embarqué épinglé passe les mêmes contrôles et reste dans le PATH privé de Nora.
+Aucun binaire système ni contrôle de permission n’est supprimé. L’inventaire UFW
+inclut les ports des sockets SSH, même sans SSH_CONNECTION après sudo.
 
 Adresses HTTPS canoniques fermées, issuers publics explicites pour IP et aucun
 fallback HTTP. Caddy>=2.11, profil shortlived et default_sni pour clients IP/NAT.

@@ -59,7 +59,7 @@ def symlink(path, target):
     if path.exists() and not path.is_symlink():
         raise ValueError("Destination de release étrangère.")
     temporary = path.with_name(".next-" + secrets.token_hex(8))
-    temporary.symlink_to(target, target_is_directory=True)
+    temporary.symlink_to(target, target_is_directory=Path(target).is_dir())
     os.replace(temporary, path)
 
 
@@ -177,6 +177,14 @@ def configure_firewall(run):
         if '"sshd"' in line:
             port=line.split()[3].rsplit(":",1)[-1]
             if port.isdigit():ports.add(int(port))
+    # Socket activation may listen on a port absent from sshd_config and the
+    # sudo environment may not preserve SSH_CONNECTION. Read actual SSH units.
+    for unit in ("ssh.socket","sshd.socket"):
+        sockets=subprocess.run(["systemctl","show",unit,"-p","Listen","--value"],capture_output=True,text=True)
+        if sockets.returncode==0:
+            for address in re.findall(r"(\S+) \(Stream\)",sockets.stdout):
+                port=address.rsplit(":",1)[-1]
+                if port.isdigit():ports.add(int(port))
     sshd=shutil.which("sshd") or "/usr/sbin/sshd"
     if Path(sshd).exists():
         check=subprocess.run([sshd,"-T"],capture_output=True,text=True)
@@ -283,7 +291,7 @@ def main():
             run(["/usr/local/bin/node",str(release/"dist/server/app/migrate.js")],cwd=release,env={**os.environ,"NORA_MIGRATION_DATABASE_URL":database.format(user="nora_owner",password=cfg["adminPassword"]),"NORA_RUNTIME_DATABASE_PASSWORD":cfg["appPassword"],"NORA_CAPACITY":str(cfg["capacity"])})
             for name in ("current","api-current","worker-current","web-current","engine-current"):
                 symlink(Path("/opt/nora")/name,release)
-            common={"PATH":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","NORA_DATABASE_URL":database.format(user="nora_app",password=cfg["appPassword"]),"NORA_WORKSPACES_ROOT":"/srv/nora/projects","NORA_CODEX_HOME":"/var/lib/nora/codex","NORA_INSTRUCTIONS_FILE":"/opt/nora/current/profile/instructions.md","NORA_CAPACITY":str(cfg["capacity"]),"NORA_DB_POOL_SIZE":"2","NORA_MAX_ATTEMPTS":"1","NORA_ALLOW_WORKSPACE_WRITE":"true"}
+            common={"PATH":"/opt/nora/codex-cli/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","NORA_DATABASE_URL":database.format(user="nora_app",password=cfg["appPassword"]),"NORA_WORKSPACES_ROOT":"/srv/nora/projects","NORA_CODEX_HOME":"/var/lib/nora/codex","NORA_INSTRUCTIONS_FILE":"/opt/nora/current/profile/instructions.md","NORA_CAPACITY":str(cfg["capacity"]),"NORA_DB_POOL_SIZE":"2","NORA_MAX_ATTEMPTS":"1","NORA_ALLOW_WORKSPACE_WRITE":"true"}
             private_codex="/opt/nora/codex-cli/bin/codex"
             worker={**common,"NORA_WEB_TOKEN_FILE":str(ETC/"web-api-token"),"NORA_CODEX_BIN":private_codex,"NORA_CODEX_UID":str(engine.pw_uid),"NORA_CODEX_GID":str(engine.pw_gid)}
             configs={"api.env":{**common,"NORA_WEBHOOK_KEY_FILE":"/var/lib/nora/webhooks/master-key","NORA_API_HOST":"127.0.0.1","NORA_API_TOKEN_FILE":str(ETC/"api-token")},"worker.env":worker,"web.env":{"NORA_PUSH_KEY_FILE":"/var/lib/nora/web/push-vapid.json","PATH":common["PATH"],"NORA_WEB_ORIGIN":value,"NORA_WEB_TOKEN_FILE":str(ETC/"web-api-token"),"NORA_WEB_STATE":"/var/lib/nora/web"}}
@@ -296,6 +304,13 @@ def main():
             info=binaries[0].stat()
             if info.st_uid!=0 or info.st_mode&0o022:
                 raise ValueError("Le binaire Codex privé doit appartenir à root et être non modifiable.")
+            # Use the helper shipped with the pinned CLI. Ubuntu22's system
+            # bwrap0.6 cannot execute this CLI's protected re-exec path.
+            bwrap=binaries[0].parent.parent/"codex-resources/bwrap"
+            info=bwrap.stat()
+            if not bwrap.is_file() or bwrap.is_symlink() or info.st_uid!=0 or info.st_mode&0o022:
+                raise ValueError("Helper Bubblewrap privé root non modifiable requis.")
+            symlink(Path(private_codex).parent/"bwrap",bwrap)
             configure_codex_apparmor(binaries[0])
             for name,text in services().items():
                 atomic(Path("/etc/systemd/system")/(name+".service"),text,0o644)
@@ -309,7 +324,7 @@ def main():
             wait_json("http://127.0.0.1:8788/ui/session",lambda x:x.get("accountRequired") is True and x.get("authenticated") is False)
             checks=Path("/var/lib/nora/installation-checks");checks.mkdir(mode=0o700,exist_ok=True)
             print("Qualification de la sandbox Codex, sans appel de modèle…",flush=True)
-            run(["/usr/local/bin/node",str(release/"scripts/qualify-engine-sandbox.mjs")],cwd=checks,env={"PATH":common["PATH"],"LANG":"C.UTF-8","NORA_QUALIFY_CODEX_BIN":private_codex,"NORA_SANDBOX_REPORT_FILE":str(checks/"qualification/native/engine-setup-sandbox.json")})
+            run(["/usr/local/bin/node",str(release/"scripts/qualify-engine-sandbox.mjs")],cwd=checks,env={"PATH":common["PATH"],"LANG":"C.UTF-8","NORA_QUALIFY_CODEX_BIN":private_codex,"NORA_QUALIFY_EXECUTABLE_PATH":common["PATH"],"NORA_SANDBOX_REPORT_FILE":str(checks/"qualification/native/engine-setup-sandbox.json")})
             public=Path("/var/www/neo-nora");public.parent.mkdir(parents=True,exist_ok=True);symlink(public,release/"public")
             import hashlib
             metadata={"sourceCommit":sha,"installationId":record["installationId"],"screens":len(json.loads((release/"public/assets/catalog.json").read_text())),"assetsSha256":{str(p.relative_to(release/"public")):hashlib.sha256(p.read_bytes()).hexdigest() for p in (release/"public").rglob("*") if p.is_file() and p != release/"public/release.json"}}
