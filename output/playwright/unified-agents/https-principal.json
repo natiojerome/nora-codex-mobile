@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-04T00:39:16.694Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "errors": [],
+  "screens": [
+    "output/playwright/unified-agents/https-principal-390.png",
+    "output/playwright/unified-agents/https-principal-edit-390.png"
+  ],
+  "assetsMatchBuild": 81,
+  "checks": {
+    "consistentProgressAndResumeWithoutSecrets": true,
+    "failedIdentityNeverCompletesEngineAndLatestRetryWins": true,
+    "delayedChildCancelledAndBrowserBackClosesProfile": true,
+    "primaryAgentProfileOwnsIdentityPersonalityAndExecution": true,
+    "lateModeSaveCannotPopulateAnotherProfile": true,
+    "persistedAcrossCleanBrowserAndUserContentUnchanged": true,
+    "activePromptsUseExplicitConversationContext": true,
+    "otherProfileDefaultsAndExistingAccountNoReonboarding": true,
+    "loggedOutIdentityNotLeaked": true
+  },
+  "unavailableEndpoints": [
+    "/ui/team"
+  ],
+  "deployed": true,
+  "businessWrites": 0,
+  "apiIntercepted": true,
+  "qaSessionRevoked": true,
+  "capturedScreensCount": 20
+}

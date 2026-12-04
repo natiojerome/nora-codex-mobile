@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "isolatedSyntheticProfile": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "cleaned": true,
+  "principalProtected": true,
+  "executionPolicyPersists": true,
+  "crudRealHttp": true,
+  "receiptReplay": true,
+  "conflict": true,
+  "separateProfile": true,
+  "restoreSameIdentity": true
+}

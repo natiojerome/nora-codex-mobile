@@ -1745,3 +1745,5 @@ Nora et spécialistes utilisent une présentation de profil commune ; principal 
 Les limites spécialistes sont appliquées et figées avant création du fil/mission enfant ; matrice des9combinaisons et héritage testés. Aucun nouveau rôle, grant MCP ou outil externe de spécialiste activé. Pas de nouvelle migration SQL ; rollback ancien runtime ignorant les limites bloqué. Pas d’appel LLM ni de qualification physique microphone/notifications dans ce lot.
 
 Preuves : output/playwright/unified-agents. Publication native et vérifications HTTPS suivies ci-dessous après sauvegarde.
+
+Publication du lot confirmée en HTTPS : source c4a5dba et81assets contrôlés. Sauvegarde privée et archives vérifiées, credentials existants identiques et horloge restaurée. API réelle CRUD/CAS/reçu/retrait/restauration, mode persistant et principal protégé testés sur un profil synthétique ensuite nettoyé. Fiches et onboarding requalifiés sur le site avec mutations interceptées, moteur natif prêt et sessions QA révoquées. Inventaire MCP réel conservé (12locaux,44annoncés sur4connexions,5skills natifs et7d’équipe). Voir output/playwright/unified-agents/publication.json.

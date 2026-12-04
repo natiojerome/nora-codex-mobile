@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "errors": [],
+  "checks": {
+    "createConflictAndLostReplySingleIdentity": true,
+    "specialistProfileBeforeEditingFourFormats": true,
+    "fourFormatsTabsAndNoOverflow": true,
+    "updateConflictShowsCompleteCurrentProfile": true,
+    "executionLimitPersistsAndAppearsInProfile": true,
+    "editExportAndCleanBrowserPersistence": true,
+    "deleteCancelUnknownReceiptReloadAndRestoreSameIdentity": true,
+    "separateProfiles": true,
+    "searchAndHumanoidPortraits": true
+  },
+  "screens": [
+    "output/playwright/unified-agents/https-specialist-profile-390.png",
+    "output/playwright/unified-agents/https-gallery-390.png"
+  ],
+  "assetsMatchBuild": 81,
+  "realTeamRead": true,
+  "deployed": true,
+  "qaSessionRevoked": true,
+  "capturedScreensCount": 24
+}
