@@ -32,6 +32,24 @@ jobs:
             done
           done
           sudo mkdir -p /run/sshd
+      - name: Exercise the fresh Docker dependency path on Ubuntu22
+        if: matrix.os == 'ubuntu-22.04'
+        shell: bash
+        run: |
+          # Ephemeral test VM only. Other matrix jobs retain their existing Docker.
+          sudo systemctl stop docker.service docker.socket containerd.service || true
+          readarray -t docker_packages < <(dpkg-query -W -f='${binary:Package} ${db:Status-Status}\n' 'docker*' 'containerd*' 'moby*' 'runc' 2>/dev/null | awk '$2 == "installed" { print $1 }' || true)
+          if (( ${#docker_packages[@]} )); then
+            sudo apt-get purge -y "${docker_packages[@]}"
+          fi
+          sudo rm -f /etc/apt/sources.list.d/docker.list /etc/apt/sources.list.d/docker.sources
+          if [[ -e /usr/local/bin/docker || -L /usr/local/bin/docker ]]; then
+            sudo mv /usr/local/bin/docker "$RUNNER_TEMP/nora-original-bin/docker-local"
+          fi
+          if sudo env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash -c 'command -v docker'; then
+            echo 'Docker must be absent before the fresh-dependency acceptance test.' >&2
+            exit 1
+          fi
       - name: Install using the downloaded public entry and private GitHub archive
         shell: bash
         env:
