@@ -5,3 +5,12 @@
 *.webp binary
 *.pdf binary
 *.zip binary
+
+# Runtime source archives exclude screenshots and historical design deliverables.
+/output export-ignore
+/qualification export-ignore
+/.nora export-ignore
+/design/* export-ignore
+/design/station-claire -export-ignore
+/design/station-claire/* export-ignore
+/design/station-claire/renderer -export-ignore

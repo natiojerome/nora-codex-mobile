@@ -2,7 +2,9 @@
 
 La commande d’installation télécharge une entrée publique générique, puis un
 helper dont le SHA256 est intégré au bundle. L’archive GitHub est résolue en
-révision exacte, bornée et vérifiée contre chemins/liens. Le dépôt demeure privé :
+révision exacte, bornée et vérifiée contre chemins/liens. Les attributs Git export-ignore
+écartent les preuves et livrables graphiques historiques de l’archive, tout en
+conservant le renderer utilisé par le build ; contrat contrôlé par git archive. Le dépôt demeure privé :
 clé masquée ou fichier privé, header non transmis au codeload, environnement enfant
 limité. Un téléchargement tronqué ne doit pas exécuter un début de bootstrap.
 

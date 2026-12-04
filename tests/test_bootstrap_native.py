@@ -132,6 +132,20 @@ class InstallerContracts(unittest.TestCase):
             with self.assertRaises(ValueError):bootstrap.extract_source(file,self.root/"bad-limit")
         self.assertFalse((self.root.parent/"escape").exists())
 
+    def test_runtime_git_archive_excludes_history_but_keeps_renderer(self):
+        root=CONTROL.parents[1]
+        if not (root/".git").exists():
+            self.skipTest("Source archives deliberately exclude Git metadata")
+        path=self.root/"runtime.tar"
+        with path.open("wb") as out:
+            subprocess.run(["git","archive","--worktree-attributes","HEAD"],cwd=root,stdout=out,check=True)
+        with tarfile.open(path) as source:
+            names=source.getnames()
+        self.assertTrue(any(n.startswith("design/station-claire/renderer/") for n in names))
+        self.assertFalse(any(n.startswith(("output/","qualification/",".nora/")) for n in names))
+        self.assertFalse(any(n.startswith("design/") and n!="design/station-claire" and not n.startswith("design/station-claire/renderer") for n in names))
+        self.assertLess(path.stat().st_size,bootstrap.MAX_ARCHIVE)
+
     def test_github_revision_and_archive_download_never_put_credentials_in_urls(self):
         key="SYNTHETIC_GITHUB_TOKEN"
         body=archive();requests=[]
