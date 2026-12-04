@@ -22,7 +22,8 @@
     "execution.js": "980febf472213c5dd7d04bf65c0c5dca9407f7181db6a769acb32048638ed704",
     "primary-agent.js": "c964ad919f5a38e8d95cda0b9c6d8eb407d4d4420706d5c6866dd3f68428c42a",
     "agent-profile-view.js": "69172b19a08aa24e7bb286c2a1c426686948a8eead56efeca80462d446ff5aa3",
-    "team-editor.js": "5794718c983d4e04e3c68823d21d3421300b7b2d1983552d48e312d39a66e0f4",
+    "team-editor.js": "43d52bef5b5ae24c2a1a9dd13495fe8b8b1aca16dbb340af827e07e3996abac7",
     "personas.js": "0040925177b349ccba87d74d9e3bc3b5a8244e7be5912e407e03b4c307a9423b"
-  }
+  },
+  "specialistProfileRequalifiedAfterCopyEdit": true
 }
