@@ -305,7 +305,8 @@ try {
     await expect(page.locator(".connection-permission")).toHaveCount(0);
     await expect(
       page.locator(".remote-mcp-section [data-action=mcp-open]"),
-    ).toHaveCount(0);
+    ).toHaveCount(4);
+    await expect(page.locator(".mcp-required")).toHaveCount(3);
     await page
       .locator("[data-service=projects] [data-action=mcp-open]")
       .click();
@@ -322,6 +323,7 @@ try {
       page.locator("#remote-mcp-form input[name=token]"),
     ).toHaveCount(0);
     await expect(page.locator("[data-action=mcp-delete]")).toHaveCount(0);
+    await expect(page.locator("input[name=enabled]")).toBeDisabled();
     await page.locator(".mcp-configuration summary").click();
     await page.locator("input[name=grant][value=projects_search]").uncheck();
     await page.locator("input[name=grant][value=projects_overview]").uncheck();
@@ -387,36 +389,84 @@ try {
     await page
       .getByRole("button", { name: "Remplacer la clé", exact: true })
       .click();
+    await page.locator("#connection-form input[name=password]").fill("wrong");
+    fail = true;
+    await page.locator("button[form=connection-form]").click();
+    await expect(page.locator("#settings [role=alert]")).toBeVisible();
+    await expect(
+      page.locator("#connection-form input[name=password]"),
+    ).toHaveValue("");
+    expect(enabled.get(a.id).has("projects")).toBe(true);
+    fail = false;
     await page
       .locator("#connection-form input[name=password]")
       .fill("fixture-password");
     await page.locator("button[form=connection-form]").click();
     await expect(
       page.locator("[data-service=projects] [data-action=mcp-open]"),
-    ).toHaveText("Outils · 0/3");
+    ).toHaveText("Gérer");
+    await expect(page.locator("[data-service=projects]")).toContainText(
+      "0/3 outils autorisés",
+    );
     await page
-      .locator("[data-service=projects] [data-action=connection-manage]")
+      .locator("[data-service=projects] [data-action=mcp-open]")
+      .click();
+    await expect(page.locator("input[name=enabled]")).toBeChecked();
+    await expect(page.locator("input[name=enabled]")).toBeDisabled();
+    await page
+      .getByRole("button", { name: "Gérer l’accès du compte", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Déconnecter", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText("Service essentiel à Nora : la connexion reste active."),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.locator("[data-service=vault] [data-action=mcp-open]").click();
+    await expect(page.locator("input[name=enabled]")).toBeEnabled();
+    await page.locator("input[name=enabled]").uncheck();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
+    await page.keyboard.press("Escape");
+    await expect(
+      page.locator("[data-service=vault] .connection-service-heading .badge"),
+    ).toHaveText("Suspendu");
+    await page.locator("[data-service=vault] [data-action=mcp-open]").click();
+    await page.locator("input[name=enabled]").check();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
+    await page
+      .getByRole("button", { name: "Gérer l’accès du compte", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Déconnecter", exact: true })
+      .click();
+    const beforeCancel = writes;
+    await page.getByRole("button", { name: "Annuler", exact: true }).click();
+    expect(writes).toBe(beforeCancel);
+    await page.locator("[data-service=vault] [data-action=mcp-open]").click();
+    await page
+      .getByRole("button", { name: "Gérer l’accès du compte", exact: true })
       .click();
     await page
       .getByRole("button", { name: "Déconnecter", exact: true })
       .click();
     await page.locator("button[form=connection-form]").click();
-    await expect(page.locator("[data-service=projects] .badge")).toHaveText(
-      "Déconnecté",
-    );
+    await expect(
+      page.locator("[data-service=vault] [data-action=connection-manage]"),
+    ).toBeVisible();
     await page
-      .locator("[data-service=projects] [data-action=connection-manage]")
+      .locator("[data-service=vault] [data-action=connection-manage]")
       .click();
     await page
       .locator("#connection-form input[name=password]")
       .fill("fixture-password");
     await page.locator("button[form=connection-form]").click();
-    await expect(page.locator("[data-service=projects] .badge")).toHaveText(
-      "Connecté",
-    );
     await expect(
-      page.locator("[data-service=projects] [data-action=mcp-open]"),
-    ).toHaveText("Outils · 0/3");
+      page.locator("[data-service=vault] .connection-service-heading .badge"),
+    ).toHaveText("Connecté");
+    await expect(page.locator(".mcp-required")).toHaveCount(3);
     report.checks.accountRotationDisconnectReconnectNoGrantResurrection = true;
     await page.getByRole("button", { name: "Profils", exact: true }).click();
     await page
@@ -430,7 +480,33 @@ try {
     await expect(page.locator(".connection-profile")).toContainText(b.email);
     await expect(
       page.locator("[data-service=projects] [data-action=mcp-open]"),
-    ).toHaveText("Outils · 0/3");
+    ).toHaveText("Gérer");
+    await page.getByRole("button", { name: "Profils", exact: true }).click();
+    await page
+      .locator("[data-action=connection-pick-profile]")
+      .filter({ hasText: a.email })
+      .click();
+    await page
+      .locator("#connection-form input[name=password]")
+      .fill("fixture-password");
+    await page.locator("button[form=connection-form]").click();
+    await expect(page.locator(".connection-profile")).toContainText(a.email);
+    await expect(page.locator("[data-service=projects]")).toContainText(
+      "0/3 outils autorisés",
+    );
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: folder + "/connections-" + width + ".png",
+        fullPage: true,
+      });
+    }
+    report.checks.cancelNoWriteAndFailedRenewalPreservesAccess = true;
     report.checks.separateProfiles = true;
     expect(f.writes).toBe(0);
     expect(report.errors).toEqual([]);
@@ -562,7 +638,7 @@ try {
       await current().catalog({ projectId: project.id, policy: "yolo" }),
     ).toHaveLength(0);
     await page.locator("[data-action=mcp-reconnect]").click();
-    await expect(page.locator(".remote-mcp-section")).toContainText("Vérifié");
+    await expect(page.locator(".remote-mcp-section")).toContainText("Connecté");
     await page.keyboard.press("Escape");
     await page
       .locator(".capability-navigation")

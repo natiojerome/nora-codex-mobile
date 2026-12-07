@@ -1,3 +1,4 @@
+import { isRequiredMcpService } from "../../contracts/mcp-services.js";
 import {
   DataFailure,
   type DataMethod,
@@ -80,7 +81,10 @@ export class RemoteMcpConnections implements McpConnections {
       sources.some(
         (source) =>
           records.find((r) => r.id === managedId(source.service))
-            ?.sourceHash !== stamp(source),
+            ?.sourceHash !== stamp(source) ||
+          (isRequiredMcpService(source.service) &&
+            records.find((r) => r.id === managedId(source.service))?.enabled ===
+              false),
       )
     ) {
       await this.files.update((items) => {
@@ -124,6 +128,10 @@ export class RemoteMcpConnections implements McpConnections {
             r.error = null;
             r.legacyReads = [];
           }
+          if (isRequiredMcpService(source.service) && !r.enabled) {
+            r.enabled = true;
+            r.version++;
+          }
         }
       });
     }
@@ -153,6 +161,7 @@ export class RemoteMcpConnections implements McpConnections {
       ...(r.managedService
         ? { managedService: r.managedService, configured: !!r.sourceHash }
         : {}),
+      required: isRequiredMcpService(r.managedService),
       id: r.id,
       name: r.name,
       url: r.url,
@@ -279,6 +288,9 @@ export class RemoteMcpConnections implements McpConnections {
       )
         throw new McpConnectionFailure("DENIED");
 
+      if (isRequiredMcpService(r.managedService) && input.enabled === false)
+        throw new McpConnectionFailure("REQUIRED");
+
       const credentialsChanged =
         (input.auth !== undefined && input.auth !== r.auth) ||
         input.clientId !== undefined;
@@ -336,6 +348,8 @@ export class RemoteMcpConnections implements McpConnections {
     await this.files.update((items) => {
       const index = items.findIndex((r) => r.id === id);
       if (index === -1) return;
+      if (isRequiredMcpService(items[index]!.managedService))
+        throw new McpConnectionFailure("REQUIRED");
       if (items[index]!.managedService)
         throw new McpConnectionFailure("DENIED");
       if (items[index]!.version !== version)
@@ -703,6 +717,7 @@ export class RemoteMcpConnections implements McpConnections {
         .filter((r) => r.managedService)
         .map((r) => ({
           id: r.managedService!,
+          required: isRequiredMcpService(r.managedService),
           configured: !!r.sourceHash,
           connected: r.enabled && r.status === "connected",
           tools: r.tools.length,

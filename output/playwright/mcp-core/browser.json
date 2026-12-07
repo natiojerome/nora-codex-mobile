@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "sameOverlayAndHistoricalReadMigration": true,
+    "inventoryNoDuplicatesAndActionPolicy": true,
+    "accountRotationDisconnectReconnectNoGrantResurrection": true,
+    "cancelNoWriteAndFailedRenewalPreservesAccess": true,
+    "separateProfiles": true
+  },
+  "errors": [],
+  "realMcpProtocol": true
+}

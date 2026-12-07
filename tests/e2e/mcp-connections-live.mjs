@@ -187,9 +187,7 @@ try {
     await page.goto(origin + "/connexions");
     await expect(
       page.locator(".remote-mcp-section [data-action=mcp-open]"),
-    ).toHaveCount(
-      initial.items.filter((item) => !item.managedService).length + 3,
-    );
+    ).toHaveCount(initial.items.length + 3);
     await page
       .locator(".capability-navigation")
       .getByRole("link", { name: "Outils", exact: true })

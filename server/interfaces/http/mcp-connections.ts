@@ -34,7 +34,9 @@ export function registerMcpConnections(
             ? 400
             : code === "NOT_FOUND"
               ? 404
-              : code === "CONFLICT" || code === "OAUTH_EXPIRED"
+              : code === "CONFLICT" ||
+                  code === "OAUTH_EXPIRED" ||
+                  code === "REQUIRED"
                 ? 409
                 : code === "DENIED"
                   ? 403

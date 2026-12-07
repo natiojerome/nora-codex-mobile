@@ -327,19 +327,10 @@ try {
   report.checks.originsCountsAndLongCatalogue = true;
   report.checks.searchAliasEscapeAndUnknownPermissions = true;
   report.checks.fixedHeaderFourFormats = true;
-  await page
-    .locator(".capability-navigation")
-    .getByRole("link", { name: "Connexions MCP", exact: true })
-    .click();
-  await expect(page.locator(".connection-service")).toHaveCount(4);
-  await page
-    .locator('.connection-service[data-service="projects"] [role=switch]')
-    .click();
-  expect(policy.projectTools).toBe(true);
-  await page
-    .locator(".capability-navigation")
-    .getByRole("link", { name: "Outils", exact: true })
-    .click();
+  // Legacy inventory reflects backend grants; editing them is exercised with
+  // the actual shared broker/SDK in unified-mcp.mjs.
+  policy.projectTools = true;
+  await page.reload();
   await page.locator("#tool-search").fill("projects_search");
   await expect(page.locator(".capability-row")).toContainText("Nora · lecture");
   metadataFailed = true;
@@ -397,7 +388,9 @@ try {
     .locator(".capability-navigation")
     .getByRole("link", { name: "Connexions MCP", exact: true })
     .click();
-  await expect(page.locator(".connection-service")).toHaveCount(4);
+  await expect(page.getByRole("alert")).toContainText(
+    "La gestion des connexions MCP est indisponible",
+  );
   await page.evaluate(async () => {
     const data = await import("/assets/remote-data.js");
     data.resetData();
@@ -406,8 +399,10 @@ try {
       (await import("/assets/main.js")).render,
     );
   });
-  await expect(page.locator(".connection-service")).toHaveCount(4);
-  report.checks.resetInvalidatesConnectionCacheAndPolicy = true;
+  await expect(page.getByRole("alert")).toContainText(
+    "La gestion des connexions MCP est indisponible",
+  );
+  report.checks.missingBrokerVisibleAfterReset = true;
   metadataWait = true;
   await page
     .locator(".capability-navigation")

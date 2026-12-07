@@ -14,6 +14,7 @@ interface Tool {
   alias: string;
 }
 export interface McpSummary {
+  required?: boolean;
   managedService?: string;
   configured?: boolean;
   id: string;
@@ -70,7 +71,7 @@ let items: McpSummary[] = [],
   generation = 0,
   dialog: Dialog | null = null;
 const labels: Record<string, string> = {
-  connected: "Vérifié",
+  connected: "Connecté",
   auth_required: "À reconnecter",
   disconnected: "À connecter",
   error: "À vérifier",
@@ -78,6 +79,8 @@ const labels: Record<string, string> = {
 const message = (e: unknown) =>
   e instanceof ApiError
     ? ({
+        MCP_REQUIRED:
+          "Ce service est essentiel à Nora et doit rester connecté.",
         MCP_CONFLICT:
           "La connexion a changé. Actualise ses réglages avant d’enregistrer.",
         MCP_INVALID: "Vérifie l’URL, l’authentification et les champs saisis.",
@@ -176,16 +179,23 @@ export async function prepareRemoteMcp(id: string, render: () => void) {
 export function managedConnection(service: string) {
   return items.find((item) => item.managedService === service);
 }
-export function managedToolsButton(service: string) {
-  const item = managedConnection(service);
-  return item
-    ? `<button class="button soft" data-action="mcp-open" data-mcp="${item.id}">Outils · ${item.allowedTools}/${item.tools}</button>`
-    : "";
+function connectionCard(item: McpSummary) {
+  const status = !item.enabled
+    ? "Suspendu"
+    : item.status === "connected"
+      ? "Connecté"
+      : (labels[item.status] ?? "À vérifier");
+  const repair =
+    item.managedService &&
+    (!item.configured || item.status === "auth_required");
+  return `<article class="card mcp-service connection-service" data-service="${esc(item.managedService ?? item.id)}"><div class="connection-service-heading"><h2>${esc(item.name)}</h2><span class="badge ${item.status === "connected" && item.enabled ? "" : "warn"}">${esc(status)}</span></div><div class="connection-catalog-count"><span class="badge ${item.required ? "mcp-required" : ""}">${item.required ? "Obligatoire" : "Facultatif"}</span><span>${item.allowedTools}/${item.tools} outils autorisés${item.truncated ? " · catalogue partiel" : ""}</span><span>${item.projectIds === null ? "Tout le profil" : item.projectIds.length + " projet(s)"}</span></div><p class="mcp-endpoint">${esc(item.url)}</p><div class="connection-service-actions"><button class="button soft" data-action="mcp-open" data-mcp="${item.id}">Gérer</button>${repair ? `<button class="button text" data-action="connection-manage" data-service="${esc(item.managedService)}" data-connected="${!!item.configured}">Reconnecter</button>` : ""}</div></article>`;
 }
 export function remoteMcpSection() {
-  if (!state.account?.mcpConnections) return "";
-  const manual = items.filter((item) => !item.managedService);
-  return `<section class="remote-mcp-section"><div class="skills-heading"><h2>Serveurs ajoutés</h2><button class="iconbutton paper" data-action="mcp-list-refresh" aria-label="Actualiser les serveurs MCP" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${loading ? '<p role="status"><span class="spinner"></span> Chargement des connexions…</p>' : ""}${issue ? `<p class="account-error" role="alert">${esc(issue)}</p>` : ""}${manual.length ? `<div class="capability-list">${manual.map((item) => `<button class="capability-row" data-action="mcp-open" data-mcp="${item.id}"><span class="capability-symbol">${icon("plug", 18)}</span><span class="capability-copy"><strong>${esc(item.name)}</strong><small>${esc(item.url)}</small><span class="capability-facts"><span>${!item.enabled ? "Suspendu" : esc(labels[item.status] ?? item.status)}</span><span>${item.allowedTools}/${item.tools} outils autorisés</span><span>${item.projectIds === null ? "Tout le profil" : item.projectIds.length + " projet(s)"}</span></span></span>${icon("chevron", 16)}</button>`).join("")}</div>` : !loading && !issue ? `<p class="hint">Ajoute un serveur MCP avec le bouton +, puis choisis les outils que ${esc(assistantName())} pourra utiliser.</p>` : ""}</section>`;
+  if (!state.account?.mcpConnections)
+    return '<p class="account-error" role="alert">La gestion des connexions MCP est indisponible. Actualise la page.</p>';
+  const essential = items.filter((item) => item.required);
+  const optional = items.filter((item) => !item.required);
+  return `<section class="remote-mcp-section"><div class="skills-heading"><h2>Connexions</h2><button class="iconbutton paper" data-action="mcp-list-refresh" aria-label="Actualiser les serveurs MCP" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${loading ? '<p role="status"><span class="spinner"></span> Chargement des connexions…</p>' : ""}${issue ? `<p class="account-error" role="alert">${esc(issue)}</p>` : ""}${essential.length ? `<h3 class="mcp-group-title">Services essentiels</h3><div class="connection-services">${essential.map(connectionCard).join("")}</div>` : ""}${optional.length ? `<h3 class="mcp-group-title">Connexions facultatives</h3><div class="connection-services">${optional.map(connectionCard).join("")}</div>` : ""}${!items.length && !loading && !issue ? '<p class="hint">Aucune connexion disponible.</p>' : ""}</section>`;
 }
 const choices = (value: string) =>
   [
@@ -237,7 +247,7 @@ export function renderRemoteMcp() {
       managed = d.item?.managedService;
     if (!create)
       toolbar = `<label class="field"><span class="sr-only">Rechercher un outil MCP</span><input id="mcp-tool-search" type="search" placeholder="Filtrer les outils…" value="${esc(d.query)}"></label>`;
-    body = `<form id="remote-mcp-form" class="data-form">${create ? "" : `<details class="mcp-configuration" ${d.configurationOpen ? "open" : ""}><summary>Connexion et authentification</summary><div>`}<label class="field"><span>Nom du serveur</span><input name="name" required maxlength="80" value="${esc(draft.name)}" ${d.busy || managed ? "disabled" : ""}></label>${create ? `<label class="field"><span>URL du serveur MCP</span><input name="url" type="url" required maxlength="2048" placeholder="https://service.example/mcp" value="${esc(draft.url)}" ${d.busy ? "disabled" : ""}></label><p class="hint">Serveur distant Streamable HTTP. Les commandes locales stdio se raccordent séparément.</p>` : `<p class="mcp-endpoint">${esc(d.item?.url)}</p>`}<label class="field"><span>Authentification</span><select name="auth" ${d.busy || managed ? "disabled" : ""}>${choices(draft.auth)}</select></label>${draft.auth === "bearer" && !managed ? `<label class="field"><span>${create ? "Clé d’accès" : "Nouvelle clé · facultative"}</span><input name="token" type="password" autocomplete="off" maxlength="8192" value="${esc(draft.token)}" ${create ? "required" : ""} ${d.busy ? "disabled" : ""}></label><p class="hint">La clé reste côté serveur. Son remplacement retire les outils autorisés pour vérification.</p>` : ""}${draft.auth === "oauth" && !managed ? `<label class="field"><span>Client ID OAuth · facultatif</span><input name="clientId" autocomplete="off" maxlength="500" value="${esc(draft.clientId)}" ${d.busy ? "disabled" : ""}></label><p class="hint">Laisse vide si le fournisseur accepte l’enregistrement automatique de Nora.</p>` : ""}${managed ? '<p class="hint">Clé liée à ton compte Nora. Le remplacement et la déconnexion se gèrent depuis l’accès du service.</p>' : ""}${create ? "" : "</div></details>"}${!create ? `<label class="checkrow"><input name="enabled" type="checkbox" ${draft.enabled ? "checked" : ""} ${d.busy ? "disabled" : ""}>Connexion active</label>${managed ? '<p class="hint">La suspension arrête aussi les lectures et sauvegardes de ce service. La portée ci-dessous concerne uniquement les outils de Nora.</p>' : ""}<label class="field"><span>Portée des outils</span><select name="scope" ${d.busy ? "disabled" : ""}><option value="all" ${draft.projectIds === null ? "selected" : ""}>Tout ce profil</option><option value="projects" ${draft.projectIds !== null ? "selected" : ""}>Projets choisis</option></select></label>${draft.projectIds !== null ? `<button class="button soft" type="button" data-action="mcp-projects" ${d.busy ? "disabled" : ""}>${icon("folder", 16)}${draft.projectIds.length} projet(s) sélectionné(s)</button>` : ""}<div class="mcp-access-heading"><h3>Outils pour ${esc(assistantName())}</h3><button type="button" class="iconbutton paper" data-action="mcp-refresh" aria-label="Découvrir les outils" ${d.busy ? "disabled" : ""}>${icon("refresh", 18)}</button></div><p class="hint">Les actions suivent le mode d’exécution du fil. « Lecture déclarée » reste une indication du serveur.</p>${d.item?.truncated ? '<p class="hint">Catalogue partiel :300outils/10pages au maximum.</p>' : ""}<div id="mcp-tools-results">${toolRows(d)}</div>` : '<p class="hint">Aucun outil n’est autorisé avant ta sélection.</p>'}<button class="button primary" ${d.busy ? "disabled" : ""}>${d.busy ? '<span class="spinner"></span> ' + esc(d.busyLabel || "Chargement…") : create ? "Connecter et découvrir" : "Enregistrer les accès"}</button></form>${!create ? `<div class="mcp-management-actions"><button class="button soft" data-action="mcp-reconnect" ${d.busy ? "disabled" : ""}>${d.item?.auth === "oauth" ? "Reconnecter le compte OAuth" : "Vérifier la connexion"}</button>${managed ? `<button class="button soft" data-action="connection-manage" data-service="${esc(managed)}" data-connected="${!!d.item?.configured}">Gérer l’accès du compte</button>` : `<button class="button text danger" data-action="mcp-delete" ${d.busy ? "disabled" : ""}>Supprimer</button>`}</div>` : ""}`;
+    body = `<form id="remote-mcp-form" class="data-form">${create ? "" : `<details class="mcp-configuration" ${d.configurationOpen ? "open" : ""}><summary>Connexion et authentification</summary><div>`}<label class="field"><span>Nom du serveur</span><input name="name" required maxlength="80" value="${esc(draft.name)}" ${d.busy || managed ? "disabled" : ""}></label>${create ? `<label class="field"><span>URL du serveur MCP</span><input name="url" type="url" required maxlength="2048" placeholder="https://service.example/mcp" value="${esc(draft.url)}" ${d.busy ? "disabled" : ""}></label><p class="hint">Serveur distant Streamable HTTP. Les commandes locales stdio se raccordent séparément.</p>` : `<p class="mcp-endpoint">${esc(d.item?.url)}</p>`}<label class="field"><span>Authentification</span><select name="auth" ${d.busy || managed ? "disabled" : ""}>${choices(draft.auth)}</select></label>${draft.auth === "bearer" && !managed ? `<label class="field"><span>${create ? "Clé d’accès" : "Nouvelle clé · facultative"}</span><input name="token" type="password" autocomplete="off" maxlength="8192" value="${esc(draft.token)}" ${create ? "required" : ""} ${d.busy ? "disabled" : ""}></label><p class="hint">La clé reste côté serveur. Son remplacement retire les outils autorisés pour vérification.</p>` : ""}${draft.auth === "oauth" && !managed ? `<label class="field"><span>Client ID OAuth · facultatif</span><input name="clientId" autocomplete="off" maxlength="500" value="${esc(draft.clientId)}" ${d.busy ? "disabled" : ""}></label><p class="hint">Laisse vide si le fournisseur accepte l’enregistrement automatique de Nora.</p>` : ""}${managed ? '<p class="hint">Clé liée à ton compte Nora. Son remplacement se gère depuis l’accès du compte.</p>' : ""}${create ? "" : "</div></details>"}${!create ? `<label class="checkrow"><input name="enabled" type="checkbox" ${draft.enabled ? "checked" : ""} ${d.busy || d.item?.required ? "disabled" : ""}>Connexion active${d.item?.required ? " · Obligatoire" : ""}</label>${managed ? `<p class="hint">${d.item?.required ? "La connexion de ce service essentiel reste active. Les autorisations ci-dessous concernent uniquement les outils du modèle." : "La suspension arrête les accès de ce service. Les autorisations ci-dessous concernent les outils du modèle."}</p>` : ""}<label class="field"><span>Portée des outils</span><select name="scope" ${d.busy ? "disabled" : ""}><option value="all" ${draft.projectIds === null ? "selected" : ""}>Tout ce profil</option><option value="projects" ${draft.projectIds !== null ? "selected" : ""}>Projets choisis</option></select></label>${draft.projectIds !== null ? `<button class="button soft" type="button" data-action="mcp-projects" ${d.busy ? "disabled" : ""}>${icon("folder", 16)}${draft.projectIds.length} projet(s) sélectionné(s)</button>` : ""}<div class="mcp-access-heading"><h3>Outils pour ${esc(assistantName())}</h3><button type="button" class="iconbutton paper" data-action="mcp-refresh" aria-label="Découvrir les outils" ${d.busy ? "disabled" : ""}>${icon("refresh", 18)}</button></div><p class="hint">Les actions suivent le mode d’exécution du fil. « Lecture déclarée » reste une indication du serveur.</p>${d.item?.truncated ? '<p class="hint">Catalogue partiel :300outils/10pages au maximum.</p>' : ""}<div id="mcp-tools-results">${toolRows(d)}</div>` : '<p class="hint">Aucun outil n’est autorisé avant ta sélection.</p>'}<button class="button primary" ${d.busy ? "disabled" : ""}>${d.busy ? '<span class="spinner"></span> ' + esc(d.busyLabel || "Chargement…") : create ? "Connecter et découvrir" : "Enregistrer les accès"}</button></form>${!create ? `<div class="mcp-management-actions"><button class="button soft" data-action="mcp-reconnect" ${d.busy ? "disabled" : ""}>${d.item?.auth === "oauth" ? "Reconnecter le compte OAuth" : "Vérifier la connexion"}</button>${managed ? `<button class="button soft" data-action="connection-manage" data-service="${esc(managed)}" data-connected="${!!d.item?.configured}">Gérer l’accès du compte</button>` : `<button class="button text danger" data-action="mcp-delete" ${d.busy ? "disabled" : ""}>Supprimer</button>`}</div>` : ""}`;
   }
   showOverlay(
     "remote-mcp",
@@ -397,7 +407,8 @@ export function remoteMcpInput(target: HTMLElement, change = false) {
   }
   if (["name", "url", "token", "clientId"].includes(el.name))
     d.draft[el.name as "name" | "url" | "token" | "clientId"] = el.value;
-  if (el.name === "enabled") d.draft.enabled = (el as HTMLInputElement).checked;
+  if (el.name === "enabled" && !d.item?.required)
+    d.draft.enabled = (el as HTMLInputElement).checked;
   if (el.name === "scope") d.draft.projectIds = el.value === "all" ? null : [];
   if (el.name === "auth") {
     if (d.draft.auth !== el.value) {

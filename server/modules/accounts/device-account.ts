@@ -1,3 +1,7 @@
+import {
+  isRequiredMcpService,
+  requiredMcpServices,
+} from "../../contracts/mcp-services.js";
 import { readdir } from "node:fs/promises";
 import { PortalSession } from "./portal-session.js";
 import type {
@@ -107,6 +111,7 @@ export class DeviceAccount implements AccountAccess {
   async disconnectService(
     name: "projects" | "memory" | "conversations" | "vault",
   ) {
+    if (isRequiredMcpService(name)) return { status: "required" };
     if (this.connecting || this.binding || !this.data.services)
       return { status: "unavailable" };
     this.connecting = true;
@@ -413,20 +418,21 @@ export class DeviceAccount implements AccountAccess {
       const result = await this.poll(flow.flowId, browser);
       if (result.status !== "connected") return { status: "unavailable" };
       if (result.account.id !== account.id) return { status: "unavailable" };
-      if (
-        !this.data.services?.conversations &&
-        !this.data.disconnected?.includes("conversations")
-      ) {
-        const key = await portal.conversationsKey(this.data.installationId);
+      const services = { ...this.data.services! };
+      let repaired = false;
+      for (const name of requiredMcpServices) {
+        if (services[name]) continue;
+        const key = await portal.serviceKey(name, this.data.installationId);
+        services[name] = { url: this.server + "/" + name, token: key.token };
+        repaired = true;
+      }
+      if (repaired) {
         const next = {
           ...this.data,
-          services: {
-            ...this.data.services!,
-            conversations: {
-              url: this.server + "/conversations",
-              token: key.token,
-            },
-          },
+          services,
+          disconnected: (this.data.disconnected ?? []).filter(
+            (name) => !isRequiredMcpService(name),
+          ),
         };
         this.validateServices(next.services);
         await this.persist(next);

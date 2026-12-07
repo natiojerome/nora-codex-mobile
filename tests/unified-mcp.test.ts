@@ -81,7 +81,7 @@ test("Unified MCP migrates only historical reads once, retains account-owned cre
     }
     await assert.rejects(
       () => m.remove(d.id, d.version),
-      (e) => e instanceof McpConnectionFailure && e.code === "DENIED",
+      (e) => e instanceof McpConnectionFailure && e.code === "REQUIRED",
     );
     await m.saveModelPolicy(false);
     assert.equal((await f.managed(s.get).catalog(readonly)).length, 0);
@@ -115,13 +115,23 @@ test("Unified MCP migrates only historical reads once, retains account-owned cre
       () => m.dataCall("projects_create", { conflict: true }),
       (e) => e instanceof DataFailure && e.code === "DATA_CONFLICT",
     );
-    d = await m.edit(d.id, { expectedVersion: d.version, enabled: false });
     await assert.rejects(
-      () => m.dataCall("projects_search", {}),
-      (e) => e instanceof DataFailure && e.code === "DATA_CONNECTION_REQUIRED",
+      () => m.edit(d.id, { expectedVersion: d.version, enabled: false }),
+      (e) => e instanceof McpConnectionFailure && e.code === "REQUIRED",
     );
-    assert.equal((await m.catalog(ctx)).length, 0);
-    d = await m.edit(d.id, { expectedVersion: d.version, enabled: true });
+    assert.equal((await m.dataCall("projects_search", {})).ok, true);
+    assert.equal((await m.read(d.id)).required, true);
+    const optional = await m.read(managedId("vault"));
+    const suspended = await m.edit(optional.id, {
+      expectedVersion: optional.version,
+      enabled: false,
+    });
+    assert.equal(suspended.enabled, false);
+    assert.equal(suspended.required, false);
+    await m.edit(suspended.id, {
+      expectedVersion: suspended.version,
+      enabled: true,
+    });
     s.tokens.set("projects", "private-rotated");
     d = await m.read(d.id);
     assert.equal(d.allowedTools, 0);
@@ -265,6 +275,23 @@ test("Unified application broker rejects browser, origin, wrong token and unknow
       true,
     );
     assert.equal((await m.catalog(readonly)).length, 0);
+    for (const service of ["projects", "memory", "conversations"] as const) {
+      const item = await m.read(managedId(service));
+      for (const method of ["PATCH", "DELETE"] as const) {
+        const rejected = await app.inject({
+          method,
+          url: "/ui/mcp/connections/" + item.id,
+          headers: { cookie, origin: "https://nora.test" },
+          payload: {
+            expectedVersion: item.version,
+            ...(method === "PATCH" ? { enabled: false } : {}),
+          },
+        });
+        assert.equal(rejected.statusCode, 409);
+        assert.equal(rejected.json().error.code, "MCP_REQUIRED");
+      }
+      assert.equal((await m.read(item.id)).enabled, true);
+    }
     await app.listen({ host: "127.0.0.1", port: 0 });
     const address = app.server.address();
     if (!address || typeof address === "string") throw Error("Missing address");
@@ -282,6 +309,53 @@ test("Unified application broker rejects browser, origin, wrong token and unknow
     assert.equal((await runtime.tools(owner, readonly, true)).length, 4);
   } finally {
     await app.close();
+    await f.close();
+  }
+});
+
+test("Core MCP policy rejects all three suspension/removal paths and preserves optional services", async () => {
+  const f = await mcpFixture(),
+    s = sources(),
+    m = f.managed(s.get);
+  try {
+    await m.list();
+    for (const service of ["projects", "memory", "conversations"] as const) {
+      const d = await m.read(managedId(service));
+      assert.equal(d.required, true);
+      await assert.rejects(
+        m.edit(d.id, { expectedVersion: d.version, enabled: false }),
+        (e) => e instanceof McpConnectionFailure && e.code === "REQUIRED",
+      );
+      await assert.rejects(
+        m.remove(d.id, d.version),
+        (e) => e instanceof McpConnectionFailure && e.code === "REQUIRED",
+      );
+      assert.equal((await m.read(d.id)).version, d.version);
+    }
+    const vault = await m.read(managedId("vault"));
+    assert.equal(
+      (
+        await m.edit(vault.id, {
+          expectedVersion: vault.version,
+          enabled: false,
+        })
+      ).enabled,
+      false,
+    );
+    const file = path.join(f.folder, "managed", "connections.json");
+    const saved = JSON.parse(await readFile(file, "utf8"));
+    const before = saved.items.find(
+      (row: { managedService?: string }) => row.managedService === "projects",
+    );
+    before.enabled = false;
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(file, JSON.stringify(saved), { mode: 0o600 });
+    const repaired = await f.managed(s.get).read(managedId("projects"));
+    assert.equal(repaired.enabled, true);
+    assert.equal(repaired.allowedTools, before.grants.length);
+    assert.equal((await m.read(vault.id)).enabled, false);
+    assert(!JSON.stringify(repaired).includes("private-"));
+  } finally {
     await f.close();
   }
 });

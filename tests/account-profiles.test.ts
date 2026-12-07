@@ -3,7 +3,7 @@ import { BrowserAuth } from "../server/interfaces/http/browser-auth.js";
 import { buildBrowser } from "../server/interfaces/http/browser.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm, readFile, readdir } from "node:fs/promises";
+import { mkdtemp, rm, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
@@ -90,10 +90,10 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
     );
     const projects = profiles.credential("projects");
     assert.equal(
-      (await profiles.disconnectService("memory")).status,
+      (await profiles.disconnectService("vault")).status,
       "disconnected",
     );
-    assert.equal(profiles.credential("memory"), null);
+    assert.equal(profiles.credential("vault"), null);
     assert.deepEqual(profiles.credential("projects"), projects);
     assert.equal(
       (await profiles.reconnectService("projects", "wrong")).status,
@@ -101,14 +101,22 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
     );
     assert.deepEqual(profiles.credential("projects"), projects);
     assert.equal(
-      (await profiles.reconnectService("memory", password)).status,
+      (await profiles.reconnectService("vault", password)).status,
       "connected",
     );
-    await profiles.disconnectService("conversations");
+    assert.equal(
+      (await profiles.disconnectService("conversations")).status,
+      "required",
+    );
+    assert.equal(
+      (await profiles.disconnectService("memory")).status,
+      "required",
+    );
+    assert.ok(profiles.credential("conversations"));
     const issued = keys;
     await profiles.connect({ intent: "login", email: a.email, password });
     assert.equal(keys, issued);
-    assert.equal(profiles.credential("conversations"), null);
+    assert.ok(profiles.credential("conversations"));
     const commit = async (activate: () => Promise<void>) => activate();
     assert.equal(
       (await profiles.change(b.email, password, commit)).status,
@@ -145,7 +153,7 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
       "connected",
     );
     assert.equal(restarted.state().account?.id, a.id);
-    assert.equal(restarted.credential("conversations"), null);
+    assert.ok(restarted.credential("conversations"));
     assert.equal(
       (await DeviceAccount.binding(folder, "memory"))?.accountId,
       a.id,
@@ -228,6 +236,15 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
         ).statusCode,
         400,
       );
+      const required = await app.inject({
+        method: "POST",
+        url: "/ui/data/memory/disconnect",
+        headers,
+        payload: { confirm: true },
+      });
+      assert.equal(required.statusCode, 409);
+      assert.equal(required.json().error.code, "MCP_REQUIRED");
+      assert.ok(restarted.credential("memory"));
       await app.inject({ url: "/ui/missions", headers });
       assert.equal(seen.at(-1), a.id);
       const secondCookie = auth.cookie(await auth.issue(a.id));
@@ -299,6 +316,34 @@ test("Profiles: private A/B/A persistence, credentials isolated, intentional dis
       await new Promise<void>((resolve) => upstream.close(() => resolve()));
       await rm(authFolder, { recursive: true, force: true });
     }
+    // Legacy profiles may lack core keys. Repair only on explicit account login,
+    // keeping existing keys and intentional optional disconnections unchanged.
+    const legacyFile = path.join(folder, "installation.json");
+    const legacy = JSON.parse(await readFile(legacyFile, "utf8"));
+    const previousProjects = legacy.services.projects;
+    delete legacy.services.memory;
+    delete legacy.services.vault;
+    legacy.disconnected = ["memory", "vault"];
+    await writeFile(legacyFile, JSON.stringify(legacy), { mode: 0o600 });
+    const repair = new DeviceAccount(
+      folder,
+      "https://mcps.natio.re",
+      transport,
+    );
+    await repair.init();
+    assert.equal(repair.credential("memory"), null);
+    const keysBeforeRepair = keys;
+    assert.equal(
+      (await repair.connect({ intent: "login", email: a.email, password }))
+        .status,
+      "connected",
+    );
+    assert.ok(repair.credential("memory"));
+    assert.equal(keys, keysBeforeRepair + 1);
+    assert.deepEqual(repair.credential("projects"), previousProjects);
+    assert.equal(repair.credential("vault"), null);
+    const repairedState = JSON.parse(await readFile(legacyFile, "utf8"));
+    assert.deepEqual(repairedState.disconnected, ["vault"]);
     const scan = async (dir: string): Promise<void> => {
       for (const f of await readdir(dir, { withFileTypes: true })) {
         const n = path.join(dir, f.name);

@@ -8,6 +8,7 @@ export interface McpToolInfo {
   alias: string;
 }
 export interface McpConnectionView {
+  required?: boolean;
   managedService?: import("./remote-data.js").DataService;
   configured?: boolean;
   id: string;
@@ -105,6 +106,7 @@ export class McpConnectionFailure extends Error {
       | "OUTCOME_UNKNOWN"
       | "LIMIT"
       | "DENIED"
+      | "REQUIRED"
       | "OAUTH_EXPIRED",
   ) {
     super(code);

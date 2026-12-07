@@ -30,6 +30,7 @@ export interface RemoteData {
   status(): Promise<{
     services: {
       id: DataService;
+      required?: boolean;
       configured: boolean;
       connected: boolean;
       tools: number;

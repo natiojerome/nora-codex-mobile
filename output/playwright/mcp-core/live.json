@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "deployed": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "errors": [],
+  "formats": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "qaSessionRevoked": true
+}

@@ -724,3 +724,13 @@ versionné à sa racine et se télécharge depuis GitHub, sans serveur Nora pré
 ni compte GitHub. Git/codeload évitent le quota REST anonyme partagé. Les forks
 privés restent une variante explicite ; les données et credentials locaux ne sont
 pas publiés. Voir docs/specs/DEPOT-PUBLIC-INSTALLATEUR.md pour le nouveau contrat.
+
+## 7 décembre — MCP communs et noyau requis
+
+Tous les serveurs MCP utilisent le même catalogue et le même panneau de gestion.
+Projets, Mémoire et Conversations constituent le noyau obligatoire ; le Coffre et
+les ajouts sont facultatifs. Obligation de connexion applicative distincte des
+outils autorisés au modèle ; aucune permission supplémentaire automatique.
+Les anciens profils restent utilisables et les accès essentiels manquants se
+réparent lors d'une connexion explicite. Contrat et tests :
+docs/specs/MCP-CORE-ET-INTERFACE.md ; auto-revue dans docs/reviews.

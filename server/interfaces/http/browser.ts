@@ -1,3 +1,4 @@
+import { isRequiredMcpService } from "../../contracts/mcp-services.js";
 import { dataMethods } from "../../contracts/remote-data.js";
 import { registerMcpConnections } from "./mcp-connections.js";
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -464,9 +465,11 @@ export function buildBrowser(options: {
       return result;
     });
     const service = z.enum(["projects", "memory", "conversations", "vault"]);
-    app.post("/ui/data/:service/disconnect", async (req) => {
+    app.post("/ui/data/:service/disconnect", async (req, res) => {
       const name = z.object({ service }).parse(req.params).service;
       z.strictObject({ confirm: z.literal(true) }).parse(req.body);
+      if (isRequiredMcpService(name))
+        return res.code(409).send({ error: { code: "MCP_REQUIRED" } });
       return profiles.disconnectService(name);
     });
     app.post(

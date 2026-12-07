@@ -1848,3 +1848,35 @@ credential GitHub fourni à l’installateur, archive publique directe et instal
 complète. Le script canonique et le wrapper sont également contrôlés dans chaque
 release installée. Les20contrats passent sur chaque VM ;0appel LLM. Rapports :
 output/qualification/public-repository/native-matrix.json et anonymous-readback.json.
+
+## 7 décembre — noyau MCP requis et interface commune
+
+Une même carte et un même overlay pour tous les serveurs MCP. Projets, Mémoire et
+Conversations portent le statut Obligatoire ; le Coffre et les ajouts restent
+facultatifs. Le backend refuse leur suspension, suppression et déconnexion,
+y compris par les routes de compatibilité. Les grants modèle restent indépendants.
+Les anciens profils suspendus sont réparés sans nouveau grant ; une connexion
+explicite répare les clés essentielles manquantes sans réactiver le Coffre retiré.
+
+Vérification des types et627frontières, format et build40routes réussis, également
+check/build sur nora-dev. Tests sur nora-tests :116backend réussis et1opt-in ignoré ;
+les5tests ciblés sont repassés après ajout des assertions HTTP409 et de réparation
+de profil. PostgreSQL temporaire dédié :33contrôles réussis, image18-alpine déjà
+présente. Aucune base existante utilisée.
+
+Sept suites navigateur réussies : connexions MCP ajoutées, unifiées, inventaire,
+onboarding, identité, isolation de profils et contrôles. Même composant pour les
+services/ajouts, grants réels via fixture SDK, profils A/B/A, annulation sans
+écriture, erreur de mot de passe, suspension facultative et reconnexion qualifiés.
+Formats320/390/768/1440 ; captures synthétiques inspectées sur petit écran.
+L'ancien test connexions-profils utilise désormais cette même suite de cycle de
+vie, au lieu de conserver un deuxième faux parcours de connexion.
+
+Publication native avec sauvegarde privée vérifiée ; credentials de compte
+inchangés, barrière temporaire retirée et services rétablis. Contrôle HTTPS depuis
+nora-tests : hash JS conforme au manifeste publié, trois services requis actifs,
+quatre overlays vérifiés sur les quatre formats,0erreur navigateur/écriture
+métier/appel LLM. Session QA révoquée. Preuves sans secret :
+output/playwright/mcp-core/{qualification,browser,deployment,live}.json et captures.
+Auto-revue : docs/reviews/MCP-CORE-ET-INTERFACE.md. Une panne externe reste possible
+et produit un état de réparation ; ce statut ne garantit pas la disponibilité.

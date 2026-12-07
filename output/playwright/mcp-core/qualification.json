@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "testHost": "nora-tests",
+  "modelCalls": 0,
+  "types": true,
+  "format": true,
+  "build": true,
+  "productRoutes": 40,
+  "boundaries": 627,
+  "backend": {
+    "tests": 117,
+    "passed": 116,
+    "skippedOptIn": 1,
+    "failed": 0
+  },
+  "finalTargetedBackend": {
+    "tests": 5,
+    "passed": 5,
+    "failed": 0
+  },
+  "postgres": {
+    "tests": 33,
+    "passed": 33,
+    "isolatedDisposableDatabase": true,
+    "image": "postgres:18-alpine"
+  },
+  "browserSuites": [
+    "mcp-connections",
+    "unified-mcp",
+    "capabilities",
+    "onboarding",
+    "onboarding-identity",
+    "full-profile-isolation",
+    "controls-integration"
+  ],
+  "formats": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "review": "self-review"
+}
