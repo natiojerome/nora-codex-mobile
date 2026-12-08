@@ -807,3 +807,9 @@ et Télécharger restent accessibles, même si le lecteur interne échoue. Quali
 sur PDF réel de huit pages et erreurs/cancellation, sans appel modèle. Remplace
 la limite antérieure « PDF seulement dans le lecteur natif » pour ce parcours.
 Contrat : docs/specs/LECTEUR-PDF-INTEGRE.md.
+
+8 décembre — compatibilité PDF corrigée dans le worker lui-même : le helper
+Promise.withResolvers est désormais partagé et exécuté avant le moteur dans chacun
+des contextes. Test négatif puis positif, contrôle du vrai worker et vérification
+sur le site avec l’API retirée dans les deux contextes. Le test antérieur ne couvrait
+que Window. Contrat : docs/specs/PDF-COMPATIBILITE-WORKER.md.

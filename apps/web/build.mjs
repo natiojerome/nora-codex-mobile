@@ -132,6 +132,15 @@ await cp(
 const pdfSource = new URL("../../node_modules/pdfjs-dist/", import.meta.url),
   pdfTarget = new URL("pdfjs/", vendor);
 await mkdir(pdfTarget, { recursive: true });
+// Workers do not share Window globals. Prepend the same self-contained helper
+// that the reader uses, before the distributed worker executes any PDF.js code.
+const workerCompat =
+  "// Nora: compatibility prelude added before the unmodified PDF.js worker.\n" +
+  (await readFile(new URL("pdf-compat.js", assets), "utf8")).replace(
+    /^export /gm,
+    "",
+  ) +
+  "\nensurePromiseResolvers();\n";
 for (const name of ["pdf", "pdf.worker"]) {
   const code = await readFile(
     new URL(`legacy/build/${name}.min.mjs`, pdfSource),
@@ -139,7 +148,8 @@ for (const name of ["pdf", "pdf.worker"]) {
   );
   await writeFile(
     new URL(name + ".mjs", pdfTarget),
-    code.replace(/^\/\/# sourceMappingURL=.*$/gm, ""),
+    (name === "pdf.worker" ? workerCompat : "") +
+      code.replace(/^\/\/# sourceMappingURL=.*$/gm, ""),
   );
 }
 for (const folder of ["cmaps", "standard_fonts", "iccs", "wasm"])

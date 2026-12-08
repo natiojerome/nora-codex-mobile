@@ -23,6 +23,8 @@ const dist = path.resolve("apps/web/dist"),
           : copyReview
             ? "output/playwright/chat-copy"
             : "output/playwright/rich-chat";
+let emulateOldWorker = false,
+  oldWorkerResponses = 0;
 const server = createServer(async (req, res) => {
   try {
     const requestUrl = new URL(req.url, "http://fixture");
@@ -64,7 +66,14 @@ const server = createServer(async (req, res) => {
       "Content-Security-Policy",
       "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data:;connect-src 'self';base-uri 'none';form-action 'self'",
     );
-    res.end(await readFile(file));
+    const bytes = await readFile(file);
+    if (emulateOldWorker && file.endsWith("/pdf.worker.mjs")) {
+      oldWorkerResponses++;
+      res.end(
+        `Object.defineProperty(Promise, "withResolvers", {value:undefined,configurable:true,writable:true});
+` + bytes.toString(),
+      );
+    } else res.end(bytes);
   } catch {
     res.writeHead(404).end();
   }
@@ -930,6 +939,7 @@ try {
         )
         .toBe(0);
     }
+    emulateOldWorker = true;
     const compatibility = await context.newPage();
     compatibility.on("pageerror", (e) => report.errors.push(e.message));
     await compatibility.goto(origin + "/conversations/" + session);
@@ -945,8 +955,18 @@ try {
     await expect(
       compatibility.locator("#chat-pdf-reader canvas"),
     ).toBeVisible();
+    expect(oldWorkerResponses).toBeGreaterThan(0);
+    const actualWorker = compatibility
+      .workers()
+      .find((w) => w.url().endsWith("/pdf.worker.mjs"));
+    expect(actualWorker).toBeTruthy();
+    expect(
+      await actualWorker.evaluate(() => typeof Promise.withResolvers),
+    ).toBe("function");
+    report.checks.windowAndRealWorkerWithoutPromiseWithResolvers = true;
     await compatibility.keyboard.press("Escape");
     await compatibility.close();
+    emulateOldWorker = false;
     for (const resource of ["pdf.mjs", "pdf.worker.mjs"]) {
       const failed = await context.newPage();
       failed.on("pageerror", (e) => report.errors.push(e.message));

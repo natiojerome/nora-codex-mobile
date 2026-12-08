@@ -2199,3 +2199,26 @@ retour au texte conservés. Messages seulement synthétiques, zéro mission cré
 fixture supprimée et cookie temporaire révoqué. Assets conformes au build,
 83modules publics .js/.mjs sans map morte ; graphe initial75modules sans moteur PDF.
 Cinq services requis actifs. Preuves : output/playwright/pdf-reader et pdf-reader-real.
+
+## 8 décembre 2026 — Promise.withResolvers dans le vrai worker PDF
+
+Erreur remontée après le lecteur intégré : pdf.worker.mjs ne disposait pas de
+Promise.withResolvers. Le précédent test retirait cette API uniquement dans Window ;
+il ne qualifiait pas le contexte du worker. Correction : helper partagé pdf-compat.ts,
+préambule compilé exécuté avant PDF.js dans le worker distribué. Native non remplacée,
+version/protocole/CSP inchangés. Contrat : docs/specs/PDF-COMPATIBILITE-WORKER.md ;
+auto-revue : docs/reviews/2026-12-08-pdf-compatibilite-worker.md.
+
+Reproduction avant correctif : Window et script worker privés de l’API, canvas absent.
+Après correctif : rendu, vrai worker actif, restauration de l’API vérifiée dans ce
+worker ; aucun succès fondé seulement sur le fake-worker. Suite PDF complète réussie.
+Types647frontières, format/build, 122tests backend réussis/1suite optionnelle ignorée,
+4gardes produit. Aucun changement backend/API/stockage ou nouvel essai modèle.
+
+Frontend publié et contrôlé sur PDF réel de8pages sur dev.natio.re, avec l’API retirée
+avant exécution dans la page et le worker publié (interception locale au navigateur
+de qualification uniquement). Vrai worker actif, pages/zoom/fit, ouvrir et télécharger
+le fichier original réussis. Fil/brouillon conservés, fixture supprimée et cookie
+révoqué ; cinq services actifs. 84modules publics .js/.mjs sans map morte et assets
+conformes au build, 75modules dans le graphe initial. Preuves :
+output/playwright/pdf-worker-compat et pdf-worker-compat-real.

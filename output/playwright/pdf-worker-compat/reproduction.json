@@ -1,0 +1,9 @@
+{
+  "baseline": "82938cc",
+  "removedApiInWindow": true,
+  "removedApiAtWorkerScriptStart": true,
+  "beforeFix": "PDF canvas did not render",
+  "afterFix": "PDF renders using an actual dedicated worker",
+  "helperRestoredInsideWorker": true,
+  "fakeWorkerOnlyIsNotAccepted": true
+}

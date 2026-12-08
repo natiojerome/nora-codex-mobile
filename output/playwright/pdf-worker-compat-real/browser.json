@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "deployedAssets": true,
+  "realFilesGatewayAndBroker": true,
+  "syntheticMessages": true,
+  "businessWrites": 0,
+  "modelCalls": 0,
+  "errors": [],
+  "realWorkerRestoredPromiseWhenBothRealmsLackIt": true,
+  "integratedPdfCanvasPagesZoomNativeOpeningAndExactDownload": true,
+  "inlineBeforeClickAndExactDownload": true,
+  "menuExplorerRealListingFilterBreadcrumbAndCopy": true,
+  "invalidProfileAnonymousAndActiveInlineRefused": true,
+  "threadAndDraftPreserved": true,
+  "temporaryFixtureRemoved": true,
+  "temporarySessionRevoked": true
+}
