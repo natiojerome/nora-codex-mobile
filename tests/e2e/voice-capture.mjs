@@ -1,6 +1,6 @@
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { nativeVoiceFixture } from "./native-voice-fixture.mjs";
 const stops = [],
   stoppedProfiles = [];
@@ -165,6 +165,7 @@ try {
     simulatedNativePeer: true,
     checks,
   };
+  await mkdir("qualification/voice", { recursive: true });
   await writeFile(
     "qualification/voice/native-capture-regression.json",
     JSON.stringify(report, null, 2) + "\n",

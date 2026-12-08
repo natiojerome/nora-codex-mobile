@@ -19,3 +19,6 @@ coverage/
 .tools/
 
 *.tsbuildinfo
+
+# Local Nora attachments and conversation state are private runtime data.
+.nora/

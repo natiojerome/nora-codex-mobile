@@ -1,5 +1,7 @@
 # Intégration fonctionnelle Nora — plan de référence
 
+> État courant au 8 décembre : voir [bilan et audit](BILAN-2026-12-08.md). Les tranches datées ci-dessous conservent leur contexte historique.
+
 Révision du 3 décembre 2026 après clarification des capacités et qualification.
 Le [bilan détaillé](BILAN-2026-12-01.md) décrit le livré, ses limites et les
 correctifs. Ce plan remplace les anciennes listes « avant le lot 1 » ; l'historique

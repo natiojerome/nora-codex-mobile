@@ -1,5 +1,7 @@
 # Plan de développement après onboarding
 
+> État courant au 8 décembre : voir [bilan et audit](BILAN-2026-12-08.md). Les tranches datées ci-dessous conservent leur contexte historique.
+
 Proposition du 27 novembre 2026, fondée sur l’état du dépôt 5370073.
 Jérôme confirme que la connexion fonctionne. Ce plan ne vaut pas réalisation
 des lots ni autorisation de dépenses supplémentaires.

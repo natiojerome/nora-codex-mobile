@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-08",
+  "reviewedCommit": "6b66b76",
+  "testHost": "nora-tests",
+  "selfReview": true,
+  "modelCalls": 0,
+  "types": {
+    "passed": true,
+    "boundaries": 627
+  },
+  "format": true,
+  "build": {
+    "passed": true,
+    "routes": 40
+  },
+  "backend": {
+    "passed": 116,
+    "failed": 0,
+    "skippedOptIn": 1
+  },
+  "postgres": {
+    "passed": 33,
+    "failed": 0,
+    "isolated": true,
+    "image": "postgres:18-alpine",
+    "timezone": "Asia/Tokyo"
+  },
+  "installer": {
+    "tests": 20,
+    "passed": 19,
+    "skippedNoGitMetadataOnTestMirror": 1,
+    "gitArchiveContractSeparatelyPassedOnDev": true,
+    "fullNativeMatrixRerun": false
+  },
+  "privateState": {
+    "passed": 5
+  },
+  "deploymentCompatibility": {
+    "passed": 16
+  },
+  "productBuild": {
+    "passed": 4
+  },
+  "systemdTemplates": true,
+  "portableTeamCatalog": {
+    "agents": 7,
+    "skills": 7,
+    "matchesSources": true
+  },
+  "browser": {
+    "passed": 33,
+    "failed": 0,
+    "execution": "sequential batches plus repaired-suite rechecks",
+    "sharedProfileEntryReusesUnifiedSuite": true,
+    "suites": [
+      {
+        "name": "mcp-connections",
+        "passed": true
+      },
+      {
+        "name": "unified-mcp",
+        "passed": true
+      },
+      {
+        "name": "capabilities",
+        "passed": true
+      },
+      {
+        "name": "conversation-recovery",
+        "passed": true
+      },
+      {
+        "name": "controls-integration",
+        "passed": true
+      },
+      {
+        "name": "profile-startup",
+        "passed": true
+      },
+      {
+        "name": "navigation-races",
+        "passed": true
+      },
+      {
+        "name": "notifications",
+        "passed": true
+      },
+      {
+        "name": "webhooks",
+        "passed": true
+      },
+      {
+        "name": "event-rules",
+        "passed": true
+      },
+      {
+        "name": "automations",
+        "passed": true
+      },
+      {
+        "name": "onboarding",
+        "passed": true
+      },
+      {
+        "name": "onboarding-identity",
+        "passed": true
+      },
+      {
+        "name": "engine-setup",
+        "passed": true
+      },
+      {
+        "name": "remote-data",
+        "passed": true
+      },
+      {
+        "name": "memory",
+        "passed": true
+      },
+      {
+        "name": "shared-publication",
+        "passed": true
+      },
+      {
+        "name": "continuity",
+        "passed": true
+      },
+      {
+        "name": "conversations",
+        "passed": true
+      },
+      {
+        "name": "voice-capture",
+        "passed": true
+      },
+      {
+        "name": "onde",
+        "passed": true
+      },
+      {
+        "name": "desktop-routing",
+        "passed": true
+      },
+      {
+        "name": "skills",
+        "passed": true
+      },
+      {
+        "name": "personas",
+        "passed": true
+      },
+      {
+        "name": "skill-packages",
+        "passed": true
+      },
+      {
+        "name": "project-workspaces",
+        "passed": true
+      },
+      {
+        "name": "conversation-trash",
+        "passed": true
+      },
+      {
+        "name": "connections-profiles",
+        "passed": true
+      },
+      {
+        "name": "full-profile-isolation",
+        "passed": true
+      },
+      {
+        "name": "conversation-import",
+        "passed": true
+      },
+      {
+        "name": "dev-team",
+        "passed": true
+      },
+      {
+        "name": "team-catalog",
+        "passed": true
+      },
+      {
+        "name": "delegation",
+        "passed": true
+      }
+    ]
+  },
+  "initialCiFailure": "https://github.com/natiojerome/nora-codex-mobile/actions/runs/47754101508",
+  "initialBrowserFailures": [
+    "outdated MCP activation controls in remote-data/memory/conversations",
+    "voice report directory assumed to exist"
+  ],
+  "mcpCheckboxDiagnostic": {
+    "checkedAfterRotation": 0,
+    "authorizedAfterRotation": 0,
+    "bugConfirmed": false
+  },
+  "productionRuntimeModified": false,
+  "knownOperationalIssues": [
+    "test host root filesystem full",
+    "doctor status remains hardcoded incomplete",
+    "cloud-init-hotplugd failed on dev host"
+  ]
+}

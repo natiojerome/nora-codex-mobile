@@ -484,17 +484,13 @@ try {
   expect(posts[2].sessionId).toBe(second);
   report.checks.inFlightNavigationKeepsConversation = true;
 
-  await page.goto(origin + "/#/S061");
-  await expect(
-    page.locator('[data-action="data-toggle-project-tools"]'),
-  ).toHaveAttribute("aria-checked", "false");
-  await page.locator('[data-action="data-toggle-project-tools"]').click();
-  await expect(
-    page.locator('[data-action="data-toggle-project-tools"]'),
-  ).toHaveAttribute("aria-checked", "true");
-  await page.locator(".mcp-tools summary").click();
-  await expect(page.locator(".mcp-tools")).toContainText("projects_search");
-  report.checks.mcpToolsAndActivation = true;
+  // Legacy conversation fixtures do not expose the shared broker. Surface this
+  // explicitly; real grant selection/discovery is exercised in unified-mcp.mjs.
+  await page.goto(origin + "/connexions");
+  await expect(page.getByRole("alert")).toContainText(
+    "La gestion des connexions MCP est indisponible",
+  );
+  report.checks.missingBrokerNeverShowsFakeControls = true;
   largeCatalog = true;
   await page.goto(origin + "/#/S021?session=" + second);
   await page.reload();

@@ -1,5 +1,7 @@
 # État vérifiable de l'implémentation
 
+> État courant au 8 décembre : voir [bilan et audit](../BILAN-2026-12-08.md). Les tranches datées ci-dessous conservent leur contexte historique.
+
 Référence au 1 décembre 2026 : [bilan fonctionnel et audit](../BILAN-2026-12-01.md)
 et [ordre des lots](../PLAN-INTEGRATION.md). Les anciennes qualifications restent
 datées ; un ancien écran ou test ne qualifie pas une fonctionnalité future.

@@ -1880,3 +1880,39 @@ métier/appel LLM. Session QA révoquée. Preuves sans secret :
 output/playwright/mcp-core/{qualification,browser,deployment,live}.json et captures.
 Auto-revue : docs/reviews/MCP-CORE-ET-INTERFACE.md. Une panne externe reste possible
 et produit un état de réparation ; ce statut ne garantit pas la disponibilité.
+
+## 8 décembre — audit global et remise en état des tests
+
+Référence de départ6b66b76, identique au checkout déployé. Revue du code, structure,
+installateur, scripts, plans et état des services ; bilan courant dans
+BILAN-2026-12-08.md. Les anciens plans sont historiques, pas une liste des manques
+actuels. Auto-revue sans revue indépendante ; aucune modification du runtime.
+
+Le dernier pipeline47754101508 était rouge sur test:ui malgré les contrôles
+précédents verts. Cause identifiée dans le scénario de reprise MCP : check() pouvait
+accepter une valeur temporaire pendant le chargement du détail. Attente du contrôle
+actif/de l'état suspendu, délai de fixture250ms et confirmation persistée ajoutés.
+Le passage complet a ensuite retrouvé les fixtures remote-data/memory/conversations
+encore basées sur des switches/liens retirés ; adaptation au contrat commun ou à
+l'état dégradé explicite, sélection des grants déjà couverte par le vrai courtier
+SDK. Le test voix crée désormais son dossier au lieu de dépendre d'un rapport
+historique déjà présent. .nora est maintenant ignoré par Git, contenu conservé.
+
+Résultats nora-tests : types627frontières, format, build40routes ;116backend réussis
++1opt-in ignoré ;33PostgreSQL dédiés/jetables sousTZAsia/Tokyo, image18-alpine ;
+20contrats installateur (1ignoré faute de.git temporaire, contrat d'archive repassé
+séparément sur nora-dev),5étatprivé,16compatibilité,4bundle et unités systemd.
+Catalogue portable7agents/7skills conforme.33exécutions UI vertes par tranches et
+recontrôle des suites corrigées ; l'entrée connections-profiles réutilise unified-mcp.
+Les échecs initiaux restent documentés. npm audit --omit=dev :0vulnérabilité déclarée.
+
+HTTPS réel, lecture seule :4formats, noyau requis actif, overlays et hash JS
+conformes,0écriture métier/0LLM, session QA révoquée. install.sh --check sur dev
+réussit et le helper téléchargé a l'empreinte attendue ; aucune nouvelle installation
+native complète n'est revendiquée. Dernière matrice native :4décembre/f026168.
+
+Le serveur de test a son disque racine plein ; tests exécutés dans un tmpfs dédié,
+sans supprimer les données des autres projets. Ce défaut d'exploitation reste
+à traiter. Les5services Nora sur dev sont actifs ; échec cloud-init-hotplugd distinct.
+Pas de benchmark de latence LLM/mobile ni de validation physique push/microphone.
+Preuves : output/qualification/audit-2026-12-08 ; contrôle GitHub du correctif séparé.

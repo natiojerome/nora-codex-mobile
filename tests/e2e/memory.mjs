@@ -403,18 +403,10 @@ try {
   await expect(page.locator("#settings")).not.toBeVisible();
   report.checks.closeDuringWriteCannotStartAnotherMutation = true;
 
-  await page.goto(origin + "/connexions", { waitUntil: "networkidle" });
-  await page
-    .getByRole("switch", { name: "Lecture mémoire pour Nora", exact: true })
-    .click();
-  await expect(
-    page.getByRole("switch", {
-      name: "Lecture mémoire pour Nora",
-      exact: true,
-    }),
-  ).toHaveAttribute("aria-checked", "true");
-  expect(policy).toEqual({ projectTools: true, memoryTools: true });
-  report.checks.independentPermission = true;
+  // The shared MCP/SDK suite covers editing model grants. Memory CRUD must
+  // never enable model access as a side effect of editing application data.
+  expect(policy).toEqual({ projectTools: true, memoryTools: false });
+  report.checks.crudDoesNotEnableModelAccess = true;
   expect(report.errors).toEqual([]);
   report.passed = true;
 } finally {

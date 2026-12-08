@@ -102,6 +102,7 @@ try {
         accountRequired: true,
         configured: true,
         profileManagement: true,
+        mcpConnections: true,
         account: { id: ownerId, email: "fixture@example.test" },
         services: ["memory", "projects", "vault"],
       });
@@ -151,6 +152,25 @@ try {
     if (p === "/ui/mcp/policy") return ok({ projectTools: false });
     if (p === "/ui/sessions") return ok({ items: [], nextAfter: null });
     if (p.endsWith("/events")) return ok({ items: [], nextAfter: null });
+    if (p === "/ui/mcp/connections")
+      return ok({
+        items: ["projects", "conversations"].map((service) => ({
+          id: service === "projects" ? projectId : threadId,
+          managedService: service,
+          name: service === "projects" ? "Projets" : "Conversations",
+          url: "https://mcp.example.test/" + service,
+          auth: "bearer",
+          enabled: true,
+          required: true,
+          configured: service === "projects" || connected,
+          status:
+            service === "projects" || connected ? "connected" : "auth_required",
+          version: 1,
+          tools: 14,
+          allowedTools: 0,
+          projectIds: null,
+        })),
+      });
     if (p === "/ui/data/status")
       return ok({
         services: [
@@ -398,16 +418,16 @@ try {
     .fill("synthetic-password-fixture");
   await page.locator('button[form="connection-form"]').click();
   await expect(
-    page.getByRole("link", { name: "Voir les conversations", exact: false }),
-  ).toBeVisible();
+    page.locator(
+      '[data-service="conversations"] .connection-service-heading .badge',
+    ),
+  ).toHaveText("Connecté");
   const storage = await page.evaluate(() =>
     JSON.stringify({ ...sessionStorage, ...localStorage }),
   );
   expect(storage).not.toContain("synthetic-password-fixture");
   report.checks.passwordClearedAndNotStored = true;
-  await page
-    .getByRole("link", { name: "Voir les conversations", exact: false })
-    .click();
+  await page.goto(origin + "/conversations");
   await page
     .getByRole("link", {
       name: "Historique partagé de qualification",

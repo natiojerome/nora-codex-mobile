@@ -247,7 +247,8 @@ const gateway = buildBrowser({
 });
 let offline = false,
   lostCreate = false,
-  creates = 0;
+  creates = 0,
+  detailDelay = 0;
 await page.route("**/ui/tools", (r) =>
   r.fulfill({
     json: {
@@ -268,6 +269,12 @@ await page.route("**/ui/mcp/connections**", async (route) => {
       status: 503,
       json: { error: { code: "MCP_UNAVAILABLE" } },
     });
+  if (
+    detailDelay &&
+    req.method() === "GET" &&
+    /^\/ui\/mcp\/connections\/[^/]+$/.test(url.pathname)
+  )
+    await new Promise((resolve) => setTimeout(resolve, detailDelay));
   const result = await gateway.inject({
     method: req.method(),
     url: url.pathname + url.search,
@@ -622,10 +629,21 @@ try {
     await page.keyboard.press("Escape");
     await page.reload();
     await expect(page.locator(".remote-mcp-section")).toContainText("Suspendu");
+    detailDelay = 250;
     await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
     await expect(page.locator("#mcp-tool-search")).toBeVisible();
-    await page.locator("#remote-mcp-form input[name=enabled]").check();
+    const activeConnection = page.locator(
+      "#remote-mcp-form input[name=enabled]",
+    );
+    // The toolbar exists while detail is still loading. Wait for the persisted
+    // suspended state, otherwise check() can accept the temporary checked value.
+    await expect(activeConnection).toBeEnabled();
+    await expect(activeConnection).not.toBeChecked();
+    detailDelay = 0;
+    await activeConnection.check();
     await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator(".remote-mcp-section")).toContainText("Connecté");
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await page.locator(".mcp-configuration summary").click();
     await page
       .locator("#remote-mcp-form input[name=token]")

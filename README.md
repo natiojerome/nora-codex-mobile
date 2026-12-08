@@ -1,12 +1,12 @@
 # Nora — socle du harness portable
 
 Assistante mobile autour de Codex CLI : données partagées par MCP, workspaces et
-skills locaux, moteur derrière un adaptateur. **L’interface expose 37 écrans
+skills locaux, moteur derrière un adaptateur. **L’interface expose 40 routes produit
 utilisables, sans maquette ni contrôle non raccordé.** Les fonctions locales
 annoncent leur portée ; les services futurs sont absents de la navigation.
 
 [Interface](https://dev.natio.re/) · [Spécification UI](docs/specs/UI-OPERATIONNELLE.md) ·
-[Plan d’intégration](docs/PLAN-INTEGRATION.md) · [Revue](docs/reviews/REVUE-NETTOYAGE-UI.md) ·
+[État actuel et audit](docs/BILAN-2026-12-08.md) · [Plan d’intégration](docs/PLAN-INTEGRATION.md) · [Revue](docs/reviews/REVUE-NETTOYAGE-UI.md) ·
 [Design Onde et implémentation](docs/specs/IMPLEMENTATION-ONDE.md).
 Onde est la référence validée et le thème produit actif. Les propositions de design
 antérieures et le lab de comparaison restent dans design/, hors bundle produit.
@@ -30,19 +30,21 @@ y compris le rattrapage des fils locaux ; chaque profil garde ses accès et donn
 Depuis une conversation du compte, **Poursuivre dans Nora** ouvre un aperçu puis
 un fil exécutable avec historique borné, sans republier les anciens messages.
 [Reprise et limites](docs/specs/REPRISE-CONVERSATIONS-MCP.md) : pièces jointes non
-importées, pas de fusion automatique. Les outils Projets/Mémoire de lecture pour
-le modèle s'activent séparément dans les connexions.
+importées, pas de fusion automatique. Les outils MCP autorisés au modèle se sélectionnent séparément dans les connexions.
+Projets, Mémoire et Conversations sont obligatoires pour les usages applicatifs ;
+le Coffre et les serveurs ajoutés restent facultatifs.
 
 ## Projets et workspaces
 
 Depuis une fiche projet, une nouvelle conversation reçoit un workspace dédié et un
 AGENTS.md initial portable. Le lien et le modèle du fil persistent côté serveur ;
-les anciens fils restent en place et les exécutions restent en lecture seule.
+les anciens fils restent en place. Le mode d’exécution se configure dans la fiche
+principale et peut être modifié pour chaque conversation.
 [Contrat et limites](docs/specs/PROJETS-WORKSPACES-CONVERSATIONS.md).
 
 ## Personnalité et réponses
 
-[Personnalité Nora](https://dev.natio.re/reglages/personnalite) : héritage installation,
+[Profil principal](https://dev.natio.re/agents?agent=principal) : héritage installation,
 projet et conversation ; profil Markdown et langue/ton/niveau de détail. Chaque nouvelle
 mission fige sa version côté serveur ; les reprises conservent ce snapshot. Export portable,
 conflits relus avant remplacement, aucun droit d’exécution supplémentaire.
@@ -54,7 +56,8 @@ Depuis `/agents`, configure les personnalités, la disponibilité et les skills 
 sept spécialistes, dont Iris pour le design. Tu échanges avec Nora : elle confie
 un lot de demandes indépendantes, attend sans bloquer la file, puis reprend avec
 les rapports. Le suivi reste dans la conversation ; aucun chat enfant ni sauvegarde
-MCP supplémentaire. Modèle et permissions conservés, pas de repli payant.
+MCP supplémentaire. Modèle hérité, fixe ou gratuit strict ; permissions bornées par le parent, pas de
+repli payant automatique.
 [Spec et limites](docs/specs/DELEGATION-EQUIPE-DEV.md) ·
 [Profils et skills portables](teams/development/manifest.json).
 
@@ -84,12 +87,12 @@ conservées et les scripts ne sont pas exécutés. L’utilisation effective par
 - Reprises bornées en lecture seule ; écriture d'issue incertaine soumise à réconciliation explicite.
 - Adaptateur Codex app-server 0.167.0 : exécution, reprise native d'un fil, interruption et refus des validations non prises en charge.
 - Installation native Ubuntu : API/worker/passerelle sous systemd, PostgreSQL Docker, Caddy et UFW.
-- Interface Onde : 39 routes produit, conversations, projets, équipe et réglages en overlays.
+- Interface Onde : 40 routes produit, conversations, projets, équipe et réglages en overlays.
 - Code TypeScript strict, frontières de dépendances contrôlées et tests reproductibles.
 
 Les services de données restent séparés dans nora-mcps. Conversations sauvegardées
-automatiquement, Projets/Mémoire accessibles en lecture aux agents sur activation
-explicite ; le Coffre reste hors contexte modèle. Dictée native ChatGPT, équipe
+automatiquement. Les outils MCP se sélectionnent explicitement ; le Coffre n’a
+aucun outil autorisé au modèle par défaut. Dictée native ChatGPT, équipe
 de sept spécialistes et délégation durable sont raccordées au harness. Modèle
 hérité, fixe ou gratuit strict par spécialiste, quotas source et limites de
 départs de runs API par profil : [contrat](docs/specs/ROUTAGE-QUOTAS-BUDGETS.md).
