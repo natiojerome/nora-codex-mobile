@@ -1965,3 +1965,22 @@ ancienne release conservée. Smoke HTTPS en lecture seule et comparaison des
 assets suivis dans live.json ; session QA temporaire révoquée. Aucun test SQL
 requis pour ce changement exclusivement frontend. Auto-revue documentée dans
 docs/reviews/2026-12-08-mcp-lisibilite-et-compte.md.
+
+## 8 décembre — MCP compacts et filtres
+
+La liste MCP remplace les sections par Tous/Essentiels/Facultatifs et une recherche
+nom/adresse insensible aux accents. Barre fixe commune avec Outils/Skills.
+Cartes compactes avec icône, nom, état et fraction d’outils autorisés ; toucher ou
+Entrée ouvre le dialog existant. Plus de descriptions ni de faits détaillés dans
+la liste. Les accès essentiels et les contrôles de gestion restent conservés.
+
+Sur nora-dev : check627frontières, format:check, build40routes ;116backend réussis
+et1opt-in ignoré ;4suites UI réussies (MCP communs, ajouts MCP, capabilities,
+conversations). Recherche et filtre combinés, zéro résultat, focus de frappe,
+rafraîchissement, aller-retour Outils/MCP et ouverture clavier qualifiés.
+Captures320/390/768/1440, noms longs et dialogs remplis vérifiés.
+
+Preuves : output/playwright/mcp-compact ; auto-revue dans
+docs/reviews/2026-12-08-mcp-compacts-et-filtres.md. Publication statique avec
+ancienne release conservée ; smoke HTTPS en lecture seule et session QA révoquée
+suivis dans live.json. Aucun appel LLM ni changement API/stockage/installateur.

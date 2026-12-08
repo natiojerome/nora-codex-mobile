@@ -789,7 +789,9 @@ document.addEventListener("input", (event) => {
   if (
     event.target instanceof HTMLElement &&
     (event.target.closest("#remote-mcp-form") ||
-      ["mcp-project-search", "mcp-tool-search"].includes(event.target.id))
+      ["mcp-project-search", "mcp-tool-search", "mcp-server-search"].includes(
+        event.target.id,
+      ))
   ) {
     remoteMcpInput(event.target);
     return;

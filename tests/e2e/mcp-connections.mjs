@@ -8,8 +8,8 @@ import { randomUUID } from "node:crypto";
 const unified = process.argv.includes("--unified");
 const dist = path.resolve("apps/web/dist"),
   folder = unified
-    ? "output/playwright/unified-mcp"
-    : "output/playwright/mcp-connections";
+    ? "output/playwright/mcp-compact-unified"
+    : "output/playwright/mcp-compact-remote";
 const server = createServer(async (req, res) => {
   try {
     const f = path.resolve(
@@ -317,9 +317,72 @@ try {
       page.locator(".remote-mcp-section [data-action=mcp-open]"),
     ).toHaveCount(4);
     await expect(page.locator(".mcp-required")).toHaveCount(3);
+    const filterButton = (name) =>
+      page.getByRole("button", { name, exact: true });
+    const search = page.getByRole("searchbox", {
+      name: "Rechercher un serveur MCP",
+      exact: true,
+    });
+    await expect(page.locator(".connection-services")).toHaveCount(1);
+    await expect(
+      page.locator(
+        ".mcp-group-title,.mcp-group-description,.mcp-service-description",
+      ),
+    ).toHaveCount(0);
+    await filterButton("Essentiels").click();
+    await expect(filterButton("Essentiels")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator(".connection-service")).toHaveCount(3);
+    await search.fill("memoire");
+    await expect(search).toBeFocused();
+    await expect(page.locator(".connection-service")).toHaveCount(1);
+    await expect(page.locator("[data-service=memory]")).toBeVisible();
+    await filterButton("Facultatifs").click();
+    await expect(search).toHaveValue("memoire");
+    await expect(page.locator(".connection-service")).toHaveCount(0);
+    await expect(page.locator("#mcp-results")).toContainText(
+      "Aucun serveur dans cette sélection",
+    );
+    await search.fill("");
+    await expect(page.locator("[data-service=vault]")).toBeVisible();
+    await page
+      .getByRole("button", { name: "Actualiser les serveurs MCP", exact: true })
+      .click();
+    await expect(filterButton("Facultatifs")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator(".connection-service")).toHaveCount(1);
+    await filterButton("Tous").click();
+    await search.fill("mcp.example.test/memory");
+    await expect(page.locator(".connection-service")).toHaveCount(1);
+    await search.fill("");
+    await search.pressSequentially("pro");
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("pro");
+    await expect(page.locator(".connection-service")).toHaveCount(1);
+    await page
+      .locator(".capability-navigation")
+      .getByRole("link", { name: "Outils", exact: true })
+      .click();
+    await page
+      .locator(".capability-navigation")
+      .getByRole("link", { name: "MCP", exact: true })
+      .click();
+    await expect(search).toHaveValue("pro");
+    await expect(page.locator(".connection-service")).toHaveCount(1);
+    await search.fill("");
+    await expect(page.locator(".connection-service")).toHaveCount(4);
+    report.checks.localCombinedFiltersSearchFocusAndNavigation = true;
+
     await page
       .locator("[data-service=projects] [data-action=mcp-open]")
-      .click();
+      .focus();
+    await page
+      .locator("[data-service=projects] [data-action=mcp-open]")
+      .press("Enter");
     await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await expect(page.locator(".mcp-tool-choice")).toHaveCount(3);
     await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(2);
@@ -416,10 +479,10 @@ try {
     await page.locator("button[form=connection-form]").click();
     await expect(
       page.locator("[data-service=projects] [data-action=mcp-open]"),
-    ).toHaveText("Gérer");
+    ).toHaveAttribute("aria-label", "Gérer Projets");
     await expect(
       page.locator("[data-service=projects] .mcp-service-facts"),
-    ).toContainText("0 sur 3");
+    ).toContainText("0/3 outils");
     await expect(page.locator(".connection-profile")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Changer de profil", exact: true }),
@@ -553,7 +616,7 @@ try {
     await expect(page.locator(".connection-profile")).toHaveCount(0);
     await expect(
       page.locator("[data-service=projects] [data-action=mcp-open]"),
-    ).toHaveText("Gérer");
+    ).toHaveAttribute("aria-label", "Gérer Projets");
     await page.goto(origin + "/reglages");
     await page
       .getByRole("button", { name: "Changer de profil", exact: true })
@@ -571,7 +634,7 @@ try {
     await page.goto(origin + "/connexions");
     await expect(
       page.locator("[data-service=projects] .mcp-service-facts"),
-    ).toContainText("0 sur 3");
+    ).toContainText("0/3 outils");
     await expect(page.locator(".connection-profile")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Changer de profil", exact: true }),
@@ -670,7 +733,7 @@ try {
     await page.locator(".mcp-tool-choice input").check();
     await page.locator("button[form=remote-mcp-form]").click();
     await expect(page.locator(".remote-mcp-section")).toContainText(
-      "Outils autorisés1 sur 123",
+      "1/123 outils",
     );
     expect(
       await current().catalog({ projectId: null, policy: "read-only" }),
@@ -723,7 +786,7 @@ try {
       await expect(
         page.locator(".connection-service .mcp-endpoint"),
       ).toHaveCount(0);
-      const heading = page.locator(".connection-service-heading h3");
+      const heading = page.locator(".mcp-card-name");
       await expect(heading).toContainText("professionnels et personnels");
       expect(
         await heading.evaluate((el) => el.scrollWidth <= el.clientWidth),
@@ -766,7 +829,7 @@ try {
       .fill("fixture-bearer-secret");
     await page.locator("button[form=remote-mcp-form]").click();
     await expect(page.locator(".remote-mcp-section")).toContainText(
-      "Outils autorisés0 sur 123",
+      "0/123 outils",
     );
     expect(
       await current().catalog({ projectId: project.id, policy: "yolo" }),

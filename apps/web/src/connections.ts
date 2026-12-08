@@ -1,5 +1,8 @@
-import { remoteMcpSection, managedConnection } from "./remote-mcp.js";
-import { capabilityNavigation } from "./capability-navigation.js";
+import {
+  remoteMcpSection,
+  remoteMcpToolbar,
+  managedConnection,
+} from "./remote-mcp.js";
 import { href } from "./router.js";
 import { state } from "./state.js";
 import { esc, notify } from "./ui.js";
@@ -13,7 +16,7 @@ const names: Record<string, string> = {
   vault: "Coffre",
 };
 export function connectionPage() {
-  return `<div id="capability-toolbar">${capabilityNavigation("S061")}</div>${remoteMcpSection()}<div class="data-links"><a class="button soft" href="${href("S156")}">Outils et autorisations</a></div>`;
+  return `${remoteMcpToolbar()}${remoteMcpSection()}<div class="data-links"><a class="button soft" href="${href("S156")}">Outils et autorisations</a></div>`;
 }
 export function accountProfileSection() {
   return `<section class="card connection-profile"><div><h2>Mon compte</h2><p>${esc(state.account?.account?.email ?? "Compte Nora")}</p></div>${state.account?.profileManagement ? '<button class="button soft" data-action="connection-profiles">Changer de profil</button>' : ""}</section>`;

@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "backendPassed": 116,
+  "backendFailed": 0,
+  "optInSkipped": 1,
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "uiSuitesPassed": 4,
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "modelCalls": 0,
+  "postgresRun": false,
+  "review": "auto-revue"
+}

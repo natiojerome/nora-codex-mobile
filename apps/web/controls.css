@@ -1558,69 +1558,73 @@
   }
 }
 
-/* MCP overview: status, permissions and scope have distinct reading levels. */
-.remote-mcp-section .mcp-group-title {
-  font-size: 17px;
-  margin: 24px 0 6px;
+/* MCP overview shares the Outils/Skills toolbar and compact visual rhythm. */
+#capability-toolbar .field {
+  margin: 0;
 }
-.mcp-group-description {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-  margin-bottom: 14px;
+.remote-mcp-section {
+  margin-top: 0;
 }
 .connection-service {
-  display: flex;
-  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
 }
 .connection-service.mcp-required {
   background: #fff;
 }
-.connection-service-heading {
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 12px;
-}
-.connection-service-heading h3 {
-  flex: 1 1 140px;
+.mcp-card-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   min-width: 0;
-  font-size: 18px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  margin: 0;
 }
-.connection-service-heading .badge {
-  flex: 0 0 auto;
+.mcp-card-open:hover {
+  background: var(--paper);
 }
-.connection-service > .mcp-service-description {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-  margin: 8px 0 0;
+.mcp-card-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
 }
-.mcp-service-facts {
+.mcp-card-open > svg {
+  flex: none;
+}
+.mcp-card-copy {
   display: grid;
-  gap: 10px;
-  border-top: 1px solid var(--line);
-  margin: 16px 0;
-  padding-top: 14px;
-  font-size: 14px;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
 }
-.mcp-service-facts > div {
+.mcp-card-name {
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.mcp-card-copy .connection-service-heading {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 12px;
+  justify-content: flex-start;
+  gap: 6px 10px;
 }
-.mcp-service-facts dt {
+.mcp-service-facts {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.mcp-essential-mark {
+  display: inline-flex;
   color: var(--muted);
 }
-.mcp-service-facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.connection-service-actions {
-  margin-top: auto;
+.mcp-card-repair {
+  align-self: flex-start;
+  margin: 0 16px 12px;
 }
 .connection-profile {
   flex-wrap: wrap;

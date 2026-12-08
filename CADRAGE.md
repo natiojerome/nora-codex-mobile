@@ -751,3 +751,9 @@ Menu, onglet et titre MCP alignés ; compte actif et changement de profil dans
 Réglages. Cartes séparant nom, état, outils autorisés et portée ; URL dans les
 détails, services essentiels et autres serveurs regroupés. Contrats et droits
 conservés. Voir docs/specs/MCP-LISIBILITE-ET-COMPTE.md et docs/QUALIFICATION.md.
+
+Suite demandée le8décembre : liste MCP unique avec recherche et segments
+Tous/Essentiels/Facultatifs ; cartes compactes à icône, nom, état et nombre
+d’outils. La configuration, les outils et leur portée restent accessibles dans
+le dialog de gestion.
+Contrat : docs/specs/MCP-COMPACTS-ET-FILTRES.md.
