@@ -1,24 +1,28 @@
+import { protectedPdf, textPdf } from "./pdf-fixture.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
+const pdfReview = process.argv.includes("--pdf-review");
 const faithfulReview = process.argv.includes("--faithful-review");
 const previewReview =
-  faithfulReview || process.argv.includes("--preview-review");
+  pdfReview || faithfulReview || process.argv.includes("--preview-review");
 const mediaReview = previewReview || process.argv.includes("--media-review");
 const copyReview = process.argv.includes("--copy-review");
 const dist = path.resolve("apps/web/dist"),
-  folder = faithfulReview
-    ? "output/playwright/chat-faithful"
-    : previewReview
-      ? "output/playwright/chat-previews"
-      : mediaReview
-        ? "output/playwright/chat-media"
-        : copyReview
-          ? "output/playwright/chat-copy"
-          : "output/playwright/rich-chat";
+  folder = pdfReview
+    ? "output/playwright/pdf-reader"
+    : faithfulReview
+      ? "output/playwright/chat-faithful"
+      : previewReview
+        ? "output/playwright/chat-previews"
+        : mediaReview
+          ? "output/playwright/chat-media"
+          : copyReview
+            ? "output/playwright/chat-copy"
+            : "output/playwright/rich-chat";
 const server = createServer(async (req, res) => {
   try {
     const requestUrl = new URL(req.url, "http://fixture");
@@ -44,6 +48,10 @@ const server = createServer(async (req, res) => {
       "Content-Type",
       {
         ".js": "text/javascript",
+        ".mjs": "text/javascript",
+        ".wasm": "application/wasm",
+        ".bcmap": "application/octet-stream",
+        ".pfb": "application/octet-stream",
         ".css": "text/css",
         ".html": "text/html",
         ".json": "application/json",
@@ -267,11 +275,18 @@ try {
         });
       const pdf = filePath.endsWith(".pdf"),
         image = filePath.endsWith(".png");
-      const bytes = image
-        ? await readFile(dist + "/assets/logo.png")
-        : pdf
-          ? await readFile("design/station-claire/chapitres/01.pdf")
-          : Buffer.from("Bonjour é\n<script>alert(1)</script>");
+      const bytes =
+        filePath === "texte.pdf"
+          ? textPdf()
+          : filePath === "broken.pdf"
+            ? Buffer.from("%PDF-1.7 invalid qualification")
+            : filePath === "password.pdf"
+              ? protectedPdf()
+              : image
+                ? await readFile(dist + "/assets/logo.png")
+                : pdf
+                  ? await readFile("design/station-claire/chapitres/01.pdf")
+                  : Buffer.from("Bonjour é\n<script>alert(1)</script>");
       return send({
         kind: "file",
         path: filePath,
@@ -364,6 +379,22 @@ try {
   });
 
   page.on("pageerror", (e) => report.errors.push(e.message));
+  const pdfRequests = [],
+    pdfCspErrors = [];
+  page.on("request", (r) => {
+    if (
+      r.url().includes("/vendor/pdfjs/") ||
+      r.url().endsWith("/pdf-reader.js")
+    )
+      pdfRequests.push(r.url());
+  });
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      /Content Security Policy|EvalError|Refused/.test(message.text())
+    )
+      pdfCspErrors.push(message.text());
+  });
   await page.goto(origin + "/conversations/" + session);
   await expect(page.locator(".chat-rich h1")).toContainText(
     "Un résultat lisible",
@@ -437,6 +468,7 @@ try {
   expect(checklist).toContain("☐");
   expect(checklist).not.toContain("<input");
   report.checks.markdownSanitizedTablesModesAndCodeCopy = true;
+  if (pdfReview) expect(pdfRequests).toHaveLength(0);
   if (previewReview) {
     await page.setViewportSize({ width: 390, height: 780 });
     const preview = page.locator('.chat-image-preview img[src*="/files/raw?"]');
@@ -619,6 +651,71 @@ try {
     await expect(
       page.getByRole("link", { name: "Ouvrir le PDF", exact: true }),
     ).toHaveAttribute("href", /^blob:/);
+    if (pdfReview) {
+      const reader = page.locator("#chat-pdf-reader"),
+        canvas = reader.locator("canvas");
+      await expect(canvas).toBeVisible();
+      expect(
+        await canvas.evaluate((c) => {
+          const x = c.getContext("2d"),
+            d = x.getImageData(0, 0, c.width, c.height).data;
+          let colored = 0;
+          for (let i = 0; i < d.length; i += 40)
+            if (d[i + 3] && (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245))
+              colored++;
+          return colored > 10;
+        }),
+      ).toBe(true);
+      await expect(reader.locator("#pdf-page-count")).toHaveText(
+        /^1 \/ [2-9][0-9]*$/,
+      );
+      await expect(
+        reader.getByRole("button", { name: "Page précédente", exact: true }),
+      ).toBeDisabled();
+      await page
+        .getByRole("button", { name: "Page suivante", exact: true })
+        .click();
+      await expect(canvas).toHaveAttribute("aria-label", /^Page 2 /);
+      await expect(reader.locator("#pdf-page-count")).toHaveText(/^2 \/ /);
+      await page
+        .getByRole("button", { name: "Page précédente", exact: true })
+        .click();
+      await expect(canvas).toHaveAttribute("aria-label", /^Page 1 /);
+      const before = await canvas.evaluate((c) => c.width);
+      await reader
+        .getByRole("button", { name: "Agrandir", exact: true })
+        .click();
+      await expect
+        .poll(() => canvas.evaluate((c) => c.width))
+        .toBeGreaterThan(before);
+      await reader
+        .getByRole("button", { name: "Réduire", exact: true })
+        .click();
+      await expect(reader).toHaveAttribute("data-zoom", "1");
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: width < 700 ? 780 : 960 });
+        await page
+          .getByRole("button", { name: "Ajuster à la largeur", exact: true })
+          .click();
+        await expect
+          .poll(() =>
+            reader.evaluate((root) => {
+              const c = root.querySelector("canvas");
+              return !!c && c.getBoundingClientRect().width <= root.clientWidth;
+            }),
+          )
+          .toBe(true);
+        await page.screenshot({
+          path: folder + `/reader-${width}.png`,
+          fullPage: true,
+        });
+      }
+      expect(
+        page.workers().some((w) => w.url().endsWith("/pdf.worker.mjs")),
+      ).toBe(true);
+      expect(pdfCspErrors).toEqual([]);
+      report.checks.realPdfPagesCanvasZoomResizeAndDeferredWorker = true;
+    }
     const [pdfDownload] = await Promise.all([
       page.waitForEvent("download"),
       page.locator("#settings a[download]").click(),
@@ -789,6 +886,99 @@ try {
     await page.setViewportSize({ width: 320, height: 780 });
   }
 
+  if (pdfReview) {
+    const open = async (targetPage, path) => {
+      await targetPage.evaluate(
+        async ({ session, path }) => {
+          const button = document.createElement("button");
+          button.dataset.session = session;
+          button.dataset.path = path;
+          await (
+            await import("/assets/chat-media.js")
+          ).chatMediaAction("chat-file-open", button);
+        },
+        { session, path },
+      );
+    };
+    await open(page, "texte.pdf");
+    await expect(page.locator("#chat-pdf-reader canvas")).toBeVisible();
+    await expect(page.locator("#chat-pdf-reader .textLayer")).toContainText(
+      "Nora PDF selection",
+    );
+    await page.keyboard.press("Escape");
+    for (const [path, message] of [
+      ["broken.pdf", "Lecture du PDF impossible"],
+      ["password.pdf", "mot de passe"],
+    ]) {
+      await open(page, path);
+      await expect(page.locator("#chat-pdf-reader [role=alert]")).toContainText(
+        message,
+      );
+      await expect(
+        page.getByRole("link", { name: "Ouvrir le PDF", exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.locator(".file-preview-actions a[download]"),
+      ).toBeVisible();
+      await page.screenshot({ path: folder + `/${path}.png` });
+      await page.keyboard.press("Escape");
+      await expect
+        .poll(
+          () =>
+            page.workers().filter((w) => w.url().endsWith("/pdf.worker.mjs"))
+              .length,
+        )
+        .toBe(0);
+    }
+    const compatibility = await context.newPage();
+    compatibility.on("pageerror", (e) => report.errors.push(e.message));
+    await compatibility.goto(origin + "/conversations/" + session);
+    await expect(compatibility.locator(".chat-rich h1")).toBeVisible();
+    await compatibility.evaluate(() =>
+      Object.defineProperty(Promise, "withResolvers", {
+        value: undefined,
+        configurable: true,
+        writable: true,
+      }),
+    );
+    await open(compatibility, "rapport.pdf");
+    await expect(
+      compatibility.locator("#chat-pdf-reader canvas"),
+    ).toBeVisible();
+    await compatibility.keyboard.press("Escape");
+    await compatibility.close();
+    for (const resource of ["pdf.mjs", "pdf.worker.mjs"]) {
+      const failed = await context.newPage();
+      failed.on("pageerror", (e) => report.errors.push(e.message));
+      await failed.route("**/vendor/pdfjs/" + resource, (r) => r.abort());
+      await failed.goto(origin + "/conversations/" + session);
+      await expect(failed.locator(".chat-rich h1")).toBeVisible();
+      await open(failed, "rapport.pdf");
+      await expect(
+        failed.locator("#chat-pdf-reader [role=alert]"),
+      ).toBeVisible();
+      await expect(
+        failed.getByRole("link", { name: "Ouvrir le PDF", exact: true }),
+      ).toBeVisible();
+      await expect(
+        failed.locator(".file-preview-actions a[download]"),
+      ).toBeVisible();
+      await failed.keyboard.press("Escape");
+      await expect(failed.locator("#prompt")).toBeVisible();
+      await failed.close();
+    }
+    await open(page, "rapport.pdf");
+    await page.keyboard.press("Escape");
+    await expect
+      .poll(
+        () =>
+          page.workers().filter((w) => w.url().endsWith("/pdf.worker.mjs"))
+            .length,
+      )
+      .toBe(0);
+    await expect(page.locator("#prompt")).toBeVisible();
+    report.checks.corruptProtectedDependencyFailureCompatibilityAndCloseRelease = true;
+  }
   if (copyReview) {
     await page
       .locator(".chat-table [data-action=chat-copy-table]")

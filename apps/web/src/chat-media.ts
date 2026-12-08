@@ -37,11 +37,14 @@ const previewRetries = new WeakMap<HTMLImageElement, number>();
 const collapsedImages = new Set<string>();
 const failedImages = new Set<string>();
 let currentText = "";
+let disposePdf: (() => void) | undefined;
 let generation = 0,
   downloadUrl = "",
   currentPath = "",
   currentSession = "";
 function release() {
+  disposePdf?.();
+  disposePdf = undefined;
   generation++;
   if (downloadUrl) URL.revokeObjectURL(downloadUrl);
   downloadUrl = "";
@@ -367,7 +370,9 @@ async function openFile(
       ? `<div class="file-media-preview"><img src="data:${data.mime};base64,${data.base64}" alt="${esc(data.name)}"></div>`
       : data.mime === "text/plain"
         ? `<div class="file-text-preview-wrap"><pre class="chat-file-text file-text-preview"><code>${esc(new TextDecoder().decode(bytes.subarray(0, 200000)))}</code></pre>${bytes.length > 200000 ? '<p class="file-explorer-notice">Aperçu limité à 200 ko ; le téléchargement contient le fichier complet.</p>' : ""}</div>`
-        : `${explorerState(data.mime === "application/pdf" ? "Document PDF" : "Aperçu indisponible")}${data.mime === "application/pdf" ? `<a class="file-native-open" href="${esc(downloadUrl)}" target="_blank" rel="noopener">${icon("file", 16)}Ouvrir le PDF</a>` : ""}`;
+        : data.mime === "application/pdf"
+          ? '<div id="chat-pdf-reader" class="pdf-reader"><span class="pdf-reader-state" role="status">Chargement du lecteur PDF…</span></div>'
+          : explorerState("Aperçu indisponible");
     const entry: FileEntry = {
       name: data.name,
       path: data.path,
@@ -375,11 +380,30 @@ async function openFile(
       bytes: data.bytes,
       ...(data.modifiedAt ? { modifiedAt: data.modifiedAt } : {}),
     };
-    const preview = `<section class="file-preview"><header><span class="file-entry-icon">${icon(fileIcon(data.name), 18)}</span><span><strong title="${esc(data.name)}">${esc(data.name)}</strong><small>${esc(metadata(entry))}</small></span><span class="file-preview-actions">${data.mime === "text/plain" ? `<button type="button" class="file-icon-command" data-action="chat-file-copy-text" aria-label="Copier le texte" title="Copier le texte">${icon("copy", 19)}</button>` : ""}<a class="file-icon-command" href="${esc(downloadUrl)}" download="${esc(data.name)}" aria-label="Télécharger ${esc(data.name)}" title="Télécharger">${icon("download", 19)}</a></span></header><div class="file-preview-body">${body}</div></section>`;
+    const preview = `<section class="file-preview"><header><span class="file-entry-icon">${icon(fileIcon(data.name), 18)}</span><span><strong title="${esc(data.name)}">${esc(data.name)}</strong><small>${esc(metadata(entry))}</small></span><span class="file-preview-actions">${data.mime === "application/pdf" ? `<a class="file-icon-command" href="${esc(downloadUrl)}" target="_blank" rel="noopener" aria-label="Ouvrir le PDF" title="Ouvrir dans le navigateur">${icon("external", 19)}</a>` : ""}${data.mime === "text/plain" ? `<button type="button" class="file-icon-command" data-action="chat-file-copy-text" aria-label="Copier le texte" title="Copier le texte">${icon("copy", 19)}</button>` : ""}<a class="file-icon-command" href="${esc(downloadUrl)}" download="${esc(data.name)}" aria-label="Télécharger ${esc(data.name)}" title="Télécharger">${icon("download", 19)}</a></span></header><div class="file-preview-body">${body}</div></section>`;
     showFile(data.name, preview, {
       back: data.parent,
       status: sizeLabel(data.bytes),
     });
+    if (data.mime === "application/pdf") {
+      const reader = document.querySelector<HTMLElement>("#chat-pdf-reader"),
+        url = downloadUrl;
+      if (reader)
+        void import("./pdf-reader.js")
+          .then(({ mountPdfReader }) => {
+            if (
+              generation === ticket &&
+              reader.isConnected &&
+              state.account?.account?.id === account
+            )
+              disposePdf = mountPdfReader(reader, bytes, url, data.name);
+          })
+          .catch(() => {
+            if (generation === ticket && reader.isConnected)
+              reader.innerHTML =
+                '<p class="pdf-reader-state" role="alert">Le lecteur intégré est indisponible. Utilise Ouvrir dans le navigateur ou Télécharger.</p>';
+          });
+    }
   } catch (e) {
     if (
       ticket !== generation ||

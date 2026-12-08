@@ -1502,6 +1502,7 @@ document
       closeRemoteMcp();
     const dialog = document.querySelector<HTMLDialogElement>("#settings")!;
     if (!dialog.open) {
+      document.dispatchEvent(new Event("nora-overlay-change"));
       dialog.replaceChildren();
       delete dialog.dataset.overlay;
       dialog.className = "";

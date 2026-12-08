@@ -24,6 +24,7 @@ const suites = [
   "chat-media",
   "chat-previews",
   "chat-faithful",
+  "pdf-reader",
   "voice-capture",
   "onde",
   "desktop-routing",

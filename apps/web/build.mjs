@@ -127,3 +127,23 @@ await cp(
   new URL("../../node_modules/dompurify/LICENSE-MPL", import.meta.url),
   new URL("DOMPurify-LICENSE-MPL.txt", vendor),
 );
+
+// PDF parser/worker/resources stay outside the initial chat module graph.
+const pdfSource = new URL("../../node_modules/pdfjs-dist/", import.meta.url),
+  pdfTarget = new URL("pdfjs/", vendor);
+await mkdir(pdfTarget, { recursive: true });
+for (const name of ["pdf", "pdf.worker"]) {
+  const code = await readFile(
+    new URL(`legacy/build/${name}.min.mjs`, pdfSource),
+    "utf8",
+  );
+  await writeFile(
+    new URL(name + ".mjs", pdfTarget),
+    code.replace(/^\/\/# sourceMappingURL=.*$/gm, ""),
+  );
+}
+for (const folder of ["cmaps", "standard_fonts", "iccs", "wasm"])
+  await cp(new URL(folder + "/", pdfSource), new URL(folder + "/", pdfTarget), {
+    recursive: true,
+  });
+await cp(new URL("LICENSE", pdfSource), new URL("LICENSE", pdfTarget));

@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "errors": [],
+  "checks": {
+    "markdownSanitizedTablesModesAndCodeCopy": true,
+    "inlineWorkspaceImageBeforeClickAndExplorerFromMenuDesktopAndHeader": true,
+    "breadcrumbsDirectoryFilterRefreshAndWorkspaceChoice": true,
+    "realPdfPagesCanvasZoomResizeAndDeferredWorker": true,
+    "imagesCollapseZoomDownloadAndFilesTextPdfDirectoryErrors": true,
+    "voiceReadsReadableProjectionWithoutCommandsOrFormJson": true,
+    "corruptProtectedDependencyFailureCompatibilityAndCloseRelease": true,
+    "quickChoiceSameThreadPreservedDraftAndReload": true,
+    "validationPollingAndUnknownSendUsesSameReceipt": true,
+    "conflictingAnswerReconciledByReadingHistoryWithoutReplay": true
+  }
+}

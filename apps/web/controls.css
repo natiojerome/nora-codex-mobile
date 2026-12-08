@@ -2727,3 +2727,188 @@
     max-height: min(62dvh, 560px, calc(100cqh - 48px));
   }
 }
+.pdf-reader {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: #737b78;
+}
+
+.pdf-reader-toolbar {
+  min-width: 0;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  z-index: 3;
+}
+
+.pdf-page-controls,
+.pdf-zoom-controls {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pdf-page-controls strong {
+  min-width: 42px;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pdf-reader-toolbar button,
+.pdf-reader-toolbar a {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.pdf-reader-toolbar button:hover,
+.pdf-reader-toolbar a:hover {
+  background: var(--surface-muted);
+  color: var(--blue);
+}
+
+.pdf-reader-toolbar button:disabled {
+  opacity: 0.32;
+}
+
+.pdf-reader-toolbar svg {
+  width: 17px;
+  height: 17px;
+}
+
+.pdf-reader-document {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+  overscroll-behavior: contain;
+}
+
+.pdf-reader-document .pdf-page-surface {
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.pdf-reader-document canvas {
+  align-self: flex-start;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(19, 28, 25, 0.28);
+}
+
+.pdf-reader-document canvas {
+  display: block;
+}
+
+.pdf-reader-state {
+  min-width: 220px;
+  min-height: 180px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 9px;
+  color: #ffffff;
+  font-size: 0.72rem;
+}
+
+.pdf-reader-state svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pdf-reader-name {
+  min-width: 0;
+  min-height: calc(28px + env(safe-area-inset-bottom));
+  display: block;
+  overflow: hidden;
+  padding: 6px 10px env(safe-area-inset-bottom);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: #eef2ef;
+  font-size: 0.58rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-reader-state[hidden] {
+  display: none;
+}
+.pdf-reader-document canvas {
+  flex: none;
+  background: white;
+}
+.pdf-reader-document {
+  position: relative;
+}
+.pdf-reader-toolbar button:focus-visible,
+.pdf-reader-toolbar a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.pdf-reader-page {
+  position: relative;
+  flex: none;
+  background: #fff;
+}
+.pdf-reader .textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  transform-origin: 0 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1/var(--min-font-size));
+}
+.pdf-reader .textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  user-select: text;
+}
+.pdf-reader .textLayer > :not(.markedContent),
+.pdf-reader .textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x))
+    scale(var(--min-font-size-inv));
+}
+.pdf-reader .textLayer .markedContent {
+  display: contents;
+}
+.pdf-reader .textLayer ::selection {
+  background: #6fafea66;
+}

@@ -2170,3 +2170,32 @@ non authentifié et texte inline. Fixture supprimée, cookie temporaire révoqu�
 changement SQL, de droits worker ou de sandbox. Preuves : output/playwright/chat-faithful
 et chat-faithful-real. PDF natif et formats déjà raccordés restent inchangés ; aucune
 parité complète des services historiques n’est annoncée par cette reprise visuelle.
+
+## 8 décembre 2026 — PDF intégré et ouvertures conservées
+
+PDF.js6.5.438 legacy épinglé, local et chargé dynamiquement à l’ouverture du PDF,
+avec worker, licences et ressources. Lecteur dans le panneau fichiers : page par
+page, compteur, précédent/suivant, zoom et ajustement à la largeur, couche texte
+sélectionnable. Le PDF natif et le téléchargement original restent disponibles dans
+l’en-tête du fichier, indépendamment du rendu interne et en cas d’erreur.
+
+Contrat : docs/specs/LECTEUR-PDF-INTEGRE.md ; auto-revue :
+docs/reviews/2026-12-08-lecteur-pdf.md. npm ci/lockfile, check (647frontières), format,
+build (40routes), 122tests backend réussis/1suite optionnelle ignorée, 4gardes produit.
+Suites pdf-reader, chat-faithful et chat-copy réussies. Pas de modification backend,
+API ou stockage et pas d’appel modèle ; PostgreSQL non réexécuté pour ce lot frontend.
+
+Vrai PDF multipage : canvas non vide, pages/zoom/fit/resize, captures320/390/768/1440 ;
+PDF texte sélectionnable, malformé et protégé ; moteur et worker indisponibles ;
+compatibilité sans Promise.withResolvers ; fermeture et absence de worker résiduel.
+Les scripts/liens actifs du document ne sont pas exécutés. CSP conservée, WASM
+désactivé pour ce contexte strict ; les décodages exotiques peuvent nécessiter le
+lecteur externe conservé. Source maps retirées des modules PDF vendus.
+
+Publication frontend réversible, puis qualification réelle sur dev.natio.re avec un
+PDF de8pages et la vraie passerelle/broker de fichiers : rendu, navigation, zoom,
+ouvrir dans un autre onglet et télécharger les octets originaux. Fil/brouillon et
+retour au texte conservés. Messages seulement synthétiques, zéro mission créée ;
+fixture supprimée et cookie temporaire révoqué. Assets conformes au build,
+83modules publics .js/.mjs sans map morte ; graphe initial75modules sans moteur PDF.
+Cinq services requis actifs. Preuves : output/playwright/pdf-reader et pdf-reader-real.

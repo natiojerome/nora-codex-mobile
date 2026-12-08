@@ -800,3 +800,10 @@ métadonnées réelles, compteur et retour conservant le filtre. Vérifications 
 mesures, captures320/390/768/1440 et parcours sur fichiers réels du site. Cette
 transposition visuelle remplace les premières présentations à boutons texte.
 Contrat : docs/specs/CHAT-FIDELITE-NORA.md.
+
+8 décembre — PDF intégré dans l’explorateur : lecteur PDF.js local chargé à la
+demande, pages/zoom/ajustement et texte sélectionnable. Ouvrir dans le navigateur
+et Télécharger restent accessibles, même si le lecteur interne échoue. Qualifié
+sur PDF réel de huit pages et erreurs/cancellation, sans appel modèle. Remplace
+la limite antérieure « PDF seulement dans le lecteur natif » pour ce parcours.
+Contrat : docs/specs/LECTEUR-PDF-INTEGRE.md.

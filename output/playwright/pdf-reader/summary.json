@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "backendPassed": 122,
+  "optionalSkipped": 1,
+  "productGuardTestsPassed": 4,
+  "uiSuites": [
+    "pdf-reader",
+    "chat-faithful",
+    "chat-copy"
+  ],
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "boundaries": 647,
+  "compiledJsAndMjs": 83,
+  "initialBrowserModules": 75,
+  "pdfDeferred": true,
+  "sourceMapReferences": 0,
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "realPdfQualification": true,
+  "nativeOpeningAndDownloadPreserved": true,
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "review": "auto-revue"
+}

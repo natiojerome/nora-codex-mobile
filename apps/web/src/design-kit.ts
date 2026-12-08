@@ -1,6 +1,13 @@
 import { icon as baseIcon, iconNames as baseNames } from "./icons.js";
 export { brand } from "./identity.js";
 const paths: Record<string, string> = {
+  "chevron-left": "m15 6-6 6 6 6",
+  "zoom-in":
+    "M21 21l-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M8 11h6m-3-3v6",
+  "zoom-out": "M21 21l-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M8 11h6",
+  external: "M14 3h7v7m0-7L10 14M10 3H3v18h18v-7",
+  expand: "M8 3H3v5M16 3h5v5M3 16v5h5m8 0h5v-5",
+
   terminal: "M3 4h18v16H3ZM7 8l4 4-4 4M13 16h4",
   bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6M10 2h4",
   trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7",
