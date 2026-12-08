@@ -5,5 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node clean.mjs && tsc -p tsconfig.json && node build.mjs"
+  },
+  "dependencies": {
+    "dompurify": "3.5.1",
+    "marked": "18.4.1"
   }
 }

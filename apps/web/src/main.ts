@@ -1,3 +1,5 @@
+import { chatContentAction } from "./chat-content.js";
+import { chatFormInput, submitChatForm, resetChatForms } from "./chat-forms.js";
 import {
   openPrimaryAgent,
   closePrimaryAgent,
@@ -297,6 +299,7 @@ function applyHtml(markup: string) {
 function renderPage() {
   if (!catalog.length) return;
   if (!state.authenticated) {
+    resetChatForms();
     resetRemoteMcp();
     resetTools();
     resetSkills();
@@ -647,6 +650,10 @@ document.addEventListener("click", (event) => {
     location.reload();
     return;
   }
+  if (name.startsWith("chat-")) {
+    void chatContentAction(name, target).catch(error);
+    return;
+  }
   if (name.startsWith("mcp-")) {
     void remoteMcpAction(name, target, render).catch(error);
     return;
@@ -696,6 +703,16 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault();
+  if (form.matches("[data-chat-form]")) {
+    void submitChatForm(
+      form,
+      event.submitter,
+      render,
+      (text, displayText, key) =>
+        send(render, false, { text, displayText, key }),
+    );
+    return;
+  }
   if (form.id === "notification-settings-form") {
     void notificationAction("notification-save", form, render).catch(error);
     return;
@@ -780,6 +797,13 @@ document.addEventListener("submit", (event) => {
   }
 });
 document.addEventListener("input", (event) => {
+  if (
+    event.target instanceof HTMLElement &&
+    event.target.closest("form[data-chat-form]")
+  ) {
+    chatFormInput(event.target);
+    return;
+  }
   if (event.target instanceof HTMLElement) setupInput(event.target);
   if (
     event.target instanceof HTMLInputElement &&

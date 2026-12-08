@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "compiledJs": 73,
+  "sourceMapReferences": 0,
+  "vendorModules": [
+    "marked@18.4.1",
+    "dompurify@3.5.1"
+  ],
+  "runtimeCdn": false
+}

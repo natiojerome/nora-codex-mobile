@@ -1,3 +1,4 @@
+import { renderChatContent } from "./chat-content.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
 import { route, go, href } from "./router.js";
@@ -249,7 +250,9 @@ export function importedMessages(history: ImportedHistory | null | undefined) {
           '" aria-label="Copier le message">' +
           icon("copy", 15) +
           '</button></div></header><div class="message-body preserve-lines">' +
-          esc(m.content) +
+          (m.role === "assistant"
+            ? renderChatContent(m.content)
+            : esc(m.content)) +
           '</div><footer class="message-meta"><span>Importé</span><span>' +
           m.sequence +
           "</span>" +

@@ -1,0 +1,222 @@
+import { marked } from "./vendor/marked.js";
+import purify from "./vendor/purify.js";
+import { esc, notify } from "./ui.js";
+import { showOverlay } from "./overlays.js";
+import { parseChatForm, type ChatForm } from "./chat-form-schema.js";
+marked.use({
+  renderer: { checkbox: ({ checked }) => (checked ? "☑ " : "☐ ") },
+});
+const cache = new Map<string, string>();
+function cleanMarkdown(source: string) {
+  const cached = cache.get(source);
+  if (cached !== undefined) return cached;
+  const html = purify.sanitize(
+    marked.parse(source, { async: false, gfm: true, breaks: true }),
+    {
+      ALLOWED_TAGS: [
+        "p",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "strong",
+        "em",
+        "del",
+        "ul",
+        "ol",
+        "li",
+        "blockquote",
+        "pre",
+        "code",
+        "a",
+        "img",
+        "table",
+        "thead",
+        "tbody",
+        "tr",
+        "th",
+        "td",
+        "br",
+        "hr",
+      ],
+      ALLOWED_ATTR: ["href", "src", "alt", "title", "class", "start"],
+      ALLOW_DATA_ATTR: false,
+      ALLOW_ARIA_ATTR: false,
+    },
+  );
+  cache.set(source, html);
+  if (cache.size > 32) cache.delete(cache.keys().next().value!);
+  return html;
+}
+function safeUrl(value: string, image = false): string | null {
+  try {
+    if (!value.trim()) return null;
+    if (
+      image &&
+      /^data:image\/(png|jpeg|webp|gif|avif);base64,[A-Za-z0-9+/=\s]+$/i.test(
+        value,
+      )
+    )
+      return value;
+    const u = new URL(value, location.origin);
+    if (!/^https?:$/.test(u.protocol) && !(u.protocol === "mailto:" && !image))
+      return null;
+    if (image && u.origin !== location.origin) return null;
+    // Local filesystem paths have no file-serving port in this product yet.
+    if (
+      u.origin === location.origin &&
+      /^\/(projects|srv|root|tmp|home)\//.test(u.pathname)
+    )
+      return null;
+    return u.href;
+  } catch {
+    return null;
+  }
+}
+export function renderChatContent(
+  source: string,
+  formRenderer?: (form: ChatForm, index: number) => string,
+) {
+  const template = document.createElement("template");
+  template.innerHTML = cleanMarkdown(source);
+  for (const el of template.content.querySelectorAll("[class]")) {
+    if (el.tagName !== "CODE") el.removeAttribute("class");
+    else
+      el.className = [...el.classList]
+        .filter((c) => /^language-[a-zA-Z0-9_-]+$/.test(c))
+        .join(" ");
+  }
+  for (const a of template.content.querySelectorAll("a")) {
+    const url = safeUrl(a.getAttribute("href") ?? "");
+    if (!url) {
+      a.replaceWith(
+        document.createTextNode(
+          a.textContent + " (" + (a.getAttribute("href") ?? "") + ")",
+        ),
+      );
+      continue;
+    }
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+  for (const img of template.content.querySelectorAll("img")) {
+    const raw = img.getAttribute("src") ?? "",
+      src = safeUrl(raw, true);
+    if (src) {
+      img.src = src;
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+    } else {
+      const a = document.createElement("a"),
+        url = safeUrl(raw);
+      if (url) {
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = img.alt || "Ouvrir l’image";
+        img.replaceWith(a);
+      } else
+        img.replaceWith(
+          document.createTextNode(img.alt || "Image non disponible"),
+        );
+    }
+  }
+  let formIndex = 0;
+  for (const pre of template.content.querySelectorAll("pre")) {
+    const code = pre.querySelector("code"),
+      text = code?.textContent ?? pre.textContent ?? "";
+    const form = code?.classList.contains("language-nora-ui")
+      ? parseChatForm(text)
+      : null;
+    const wrap = document.createElement("div");
+    if (form) {
+      wrap.innerHTML = formRenderer
+        ? formRenderer(form, formIndex++)
+        : `<section class="chat-form resolved"><h3>${esc(form.title)}</h3><p>Formulaire d’historique · lecture seule</p>${form.questions.map((q) => `<div><strong>${esc(q.label)}</strong>${q.options.length ? `<ul>${q.options.map((o) => `<li>${esc(o.label)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</section>`;
+      pre.replaceWith(wrap);
+      continue;
+    }
+    wrap.className = "chat-code";
+    const head = document.createElement("div");
+    head.className = "chat-code-toolbar";
+    const lang = code?.className.replace("language-", "") || "Code";
+    head.innerHTML = `<span>${esc(lang)}</span><button type="button" class="button text" data-action="chat-copy-code">Copier</button>`;
+    pre.replaceWith(wrap);
+    wrap.append(head, pre);
+  }
+  for (const table of template.content.querySelectorAll("table")) {
+    const wrap = document.createElement("section");
+    wrap.className = "chat-table";
+    const rows = table.querySelectorAll("tbody tr").length,
+      cols = table.querySelectorAll("thead th").length;
+    const scroll = document.createElement("div");
+    scroll.className = "chat-table-scroll";
+    scroll.tabIndex = 0;
+    scroll.setAttribute("role", "region");
+    scroll.setAttribute("aria-label", "Tableau défilant");
+    wrap.innerHTML = `<div class="chat-table-toolbar"><span>${rows} ligne(s) · ${cols} colonne(s)</span><button type="button" class="button text" data-action="chat-table-open">Agrandir</button></div>`;
+    table.replaceWith(wrap);
+    scroll.append(table);
+    wrap.append(scroll);
+  }
+  return `<div class="chat-rich">${template.innerHTML}</div>`;
+}
+let enlarged = "",
+  tableMode = "table";
+function tableViewer() {
+  const t = document.createElement("template");
+  t.innerHTML = enlarged;
+  const headers = [...t.content.querySelectorAll("thead th")].map(
+    (n) => n.textContent ?? "",
+  );
+  const rows = [...t.content.querySelectorAll("tbody tr")];
+  const cards = rows
+    .map(
+      (r, i) =>
+        `<article class="chat-table-card"><h3>Ligne ${i + 1}</h3><dl>${[...r.querySelectorAll("td")].map((c, j) => `<div><dt>${esc(headers[j] || "Colonne " + (j + 1))}</dt><dd>${c.innerHTML}</dd></div>`).join("")}</dl></article>`,
+    )
+    .join("");
+  showOverlay(
+    "chat-table",
+    "Tableau",
+    tableMode === "cards"
+      ? `<div class="chat-rich chat-table-cards">${cards}</div>`
+      : `<div class="chat-rich chat-table-scroll" tabindex="0">${enlarged}</div>`,
+    {
+      toolbar: `<div class="segment" role="group" aria-label="Affichage du tableau"><button type="button" data-action="chat-table-mode" data-mode="table" class="${tableMode === "table" ? "selected" : ""}" aria-pressed="${tableMode === "table"}">Tableau</button><button type="button" data-action="chat-table-mode" data-mode="cards" class="${tableMode === "cards" ? "selected" : ""}" aria-pressed="${tableMode === "cards"}">Cartes</button></div>`,
+    },
+  );
+}
+export async function chatContentAction(action: string, target: HTMLElement) {
+  if (action === "chat-copy-code") {
+    await navigator.clipboard.writeText(
+      target.closest(".chat-code")?.querySelector("code")?.textContent ?? "",
+    );
+    notify("Bloc copié.");
+  }
+  if (action === "chat-table-open") {
+    enlarged =
+      target.closest(".chat-table")?.querySelector("table")?.outerHTML ?? "";
+    tableMode = matchMedia("(max-width:679px)").matches ? "cards" : "table";
+    if (enlarged) tableViewer();
+  }
+  if (
+    action === "chat-table-mode" &&
+    ["cards", "table"].includes(target.dataset.mode ?? "")
+  ) {
+    tableMode = target.dataset.mode!;
+    tableViewer();
+  }
+}
+
+export function chatFormRequests(source: string): ChatForm[] {
+  // Use exactly the same sanitized code nodes as the renderer, including nested fences.
+  const template = document.createElement("template");
+  template.innerHTML = cleanMarkdown(source);
+  return [...template.content.querySelectorAll("pre code.language-nora-ui")]
+    .map((code) => parseChatForm(code.textContent ?? ""))
+    .filter((form): form is ChatForm => form !== null);
+}

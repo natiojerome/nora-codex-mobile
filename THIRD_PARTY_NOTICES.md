@@ -34,3 +34,9 @@ and the notices distributed with each component.
 ```
 
 Les dépendances npm conservent leurs propres licences dans leurs distributions.
+
+Le rendu de chat utilise Marked (MIT) et DOMPurify (Apache-2.0 ou MPL-2.0),
+distribués localement avec leurs notices dans assets/vendor. Les versions exactes
+sont épinglées dans le workspace web et le lockfile. Les comportements nora-ui et
+tableaux de l’ancienne Nora servent de référence ; aucun composant React runtime
+n’est importé depuis cette installation.

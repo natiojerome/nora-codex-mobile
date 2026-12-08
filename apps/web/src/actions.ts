@@ -176,7 +176,12 @@ export function pendingSession() {
   const pending = outstanding();
   return pending?.localSession ?? pending?.payload.sessionId;
 }
-export async function send(render: () => void, verifiedRetry = false) {
+export async function send(
+  render: () => void,
+  verifiedRetry = false,
+  response?: { text: string; displayText: string; key: string },
+) {
+  const outgoingDraft = response?.text ?? state.draft;
   if (
     state.pending ||
     route().design ||
@@ -199,7 +204,7 @@ export async function send(render: () => void, verifiedRetry = false) {
   let previous = outstanding();
   if (
     previous &&
-    (previous.draft !== state.draft ||
+    (previous.draft !== outgoingDraft ||
       ((previous.localSession ?? previous.payload.sessionId) &&
         (previous.localSession ?? previous.payload.sessionId) !==
           state.session)) &&
@@ -212,7 +217,7 @@ export async function send(render: () => void, verifiedRetry = false) {
     return;
   }
   if (!previous) {
-    if (!state.draft.trim()) return;
+    if (!outgoingDraft.trim()) return;
     const active = prompts().filter(
       (p) =>
         p.usage === "active" &&
@@ -224,12 +229,13 @@ export async function send(render: () => void, verifiedRetry = false) {
         active.map((p) => p.body).join("\n\n") +
         "\n\nDemande :\n"
       : "";
-    const attached = state.attachments.length
-      ? "\n\nFichiers joints par l’utilisateur :\n" +
-        state.attachments
-          .map((f) => `--- ${f.name} ---\n${f.text}`)
-          .join("\n\n")
-      : "";
+    const attached =
+      !response && state.attachments.length
+        ? "\n\nFichiers joints par l’utilisateur :\n" +
+          state.attachments
+            .map((f) => `--- ${f.name} ---\n${f.text}`)
+            .join("\n\n")
+        : "";
     const startingSession = state.session,
       startingDraft = state.draft;
     if (startingSession && !details.has(startingSession))
@@ -241,8 +247,8 @@ export async function send(render: () => void, verifiedRetry = false) {
       throw Error("Le contexte de cette conversation est indisponible.");
     const payload: PendingSend["payload"] = {
       workspace: context?.workspace ?? "demo",
-      prompt: prefix + state.draft.trim() + attached,
-      displayPrompt: state.draft.trim(),
+      prompt: prefix + outgoingDraft.trim() + attached,
+      displayPrompt: response?.displayText ?? outgoingDraft.trim(),
       ...(selection() ? { engine: selection()! } : {}),
       maxAttempts: 1,
       ...(state.session && !isNewSession(state.session)
@@ -256,8 +262,8 @@ export async function send(render: () => void, verifiedRetry = false) {
       return;
     }
     previous = {
-      key: crypto.randomUUID(),
-      draft: state.draft,
+      key: response?.key ?? crypto.randomUUID(),
+      draft: outgoingDraft,
       payload,
       ...(state.session ? { localSession: state.session } : {}),
     };
@@ -266,6 +272,7 @@ export async function send(render: () => void, verifiedRetry = false) {
   const pending = previous;
   const origin =
     pending.localSession ?? pending.payload.sessionId ?? state.session;
+  const profileAtSend = state.account?.account?.id;
   const viewAtSend = location.pathname + location.search;
   const dialogAtSend =
     document.querySelector<HTMLDialogElement>("dialog[open]");
@@ -316,6 +323,35 @@ export async function send(render: () => void, verifiedRetry = false) {
       go("S021", { session: mission.sessionId, mission: mission.id });
     } else notify("Envoi confirmé dans sa conversation d’origine.");
   } catch (e) {
+    let answeredElsewhere = false;
+    if (
+      e instanceof ApiError &&
+      e.status === 409 &&
+      origin &&
+      state.session === origin &&
+      state.account?.account?.id === profileAtSend
+    ) {
+      const marker = pending.payload.prompt.match(
+        /<!-- nora-interaction-response:[a-f0-9-]{36}:[A-Za-z0-9_-]{1,80} -->/i,
+      )?.[0];
+      if (marker) {
+        try {
+          await loadHistory(origin);
+          if (
+            state.account?.account?.id === profileAtSend &&
+            state.missions.some(
+              (m) => m.sessionId === origin && m.prompt.includes(marker),
+            )
+          ) {
+            if (outstanding()?.key === pending.key)
+              sessionStorage.removeItem("nora-pending-send");
+            answeredElsewhere = true;
+          }
+        } catch {
+          /* An uncertain conflict still keeps its original receipt. */
+        }
+      }
+    }
     if (e instanceof ApiError && [400, 413, 415, 422].includes(e.status))
       sessionStorage.removeItem("nora-pending-send");
     if (
@@ -327,7 +363,11 @@ export async function send(render: () => void, verifiedRetry = false) {
       state.missions = [];
       state.events = [];
     }
-    notify((e as Error).message);
+    notify(
+      answeredElsewhere
+        ? "Une réponse à ce formulaire est déjà enregistrée dans ce fil."
+        : (e as Error).message,
+    );
   } finally {
     state.pending = false;
     render();

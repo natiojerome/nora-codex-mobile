@@ -2023,3 +2023,39 @@ doivent recharger leur JS ; le débogage TypeScript frontend n’est pas revendi
 Preuves : output/playwright/source-maps. Contrat FRONTEND-SOURCE-MAPS.md ;
 auto-revue docs/reviews/2026-12-08-source-maps.md. Aucun parcours ou service runtime
 modifié, ancienne release disponible pour retour arrière.
+
+## 8 décembre — chat enrichi et formulaires
+
+Markdown GFM assaini : titres, emphases, listes/checklists statiques, citations,
+liens, code copiable et tableaux défilables/agrandissables en Tableau ou Cartes.
+Images servies par Nora/raster data affichées ; images externes en liens pour
+respecter la CSP. Chemins locaux non servis affichés sans faux explorateur.
+Référence : anciens ChatView/ResponsiveTable/InteractionPrompt, sans React runtime.
+
+Blocs nora-ui version1 : choix simple, multiple et texte, validation et erreurs
+locales, aucun choix prévalidé. Réponse via nouveau message du même fil et reçu
+stable par compte/fil/mission/requestId ; brouillon/pièces jointes conservés sans
+transmission. Envoi inconnu vérifié avec la même clé ; conflit409 lu dans
+l’historique avant abandon du reçu. Formulaires anciens inactifs et imports en
+lecture seule. Consignes publiées dans le worker interactif principal, distinctes
+des demandes Codex bloquantes toujours non prises en charge.
+
+Sur nora-dev : npm ci, types628frontières, format:check, build40routes ;116backend
+réussis et1suite optionnelle ignorée ;4gardes produit ;4suites navigateur ciblées
+réussies. Marked18.4.1/DOMPurify3.5.1 épinglés, licences locales ; audit npm0vulnérabilité
+déclarée.73JS sans sourceMappingURL ; pas de nouveau schéma SQL ni contrat API.
+
+Captures320/390/768/1440, noms longs/réponse remplie, code et table/cards, HTML
+hostile, champs/erreurs/min-max, double clic, rechargement, issue inconnue et conflit
+qualifiés. Conservation des pièces jointes à partir d’un état synthétique déjà
+joint ; ouverture native du filechooser non qualifiée par ce lot. Aucun appel
+LLM réel, aucun credential ou historique de l’ancienne Nora migré.
+
+Frontend publié atomiquement ; worker remplacé seulement idle, dépendances de
+production issues du lockfile via npm ci, anciennes releases conservées, horloge
+restaurée. Cinq services requis actifs. HTTPS : même suite riche avec seules
+données interceptées côté navigateur,0écriture métier/0LLM ; contrôle séparé des
+assets et71modules Chrome/CDP,0sourceMapURL. Les consignes sont bien présentes
+dans la release worker ; la génération d’un formulaire par un modèle réel n’est
+pas revendiquée comme testée. Preuves output/playwright/rich-chat et rich-chat-live,
+spec CHAT-RICHE-ET-FORMULAIRES.md, auto-revue2026-12-08-chat-riche.md.

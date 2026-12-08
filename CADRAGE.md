@@ -766,3 +766,10 @@ existant de32outils inchangé. Contrat : docs/specs/MCP-SELECTION-GROUPEE.md.
 8décembre — frontend publié sans références aux source maps exclues du déploiement.
 Warnings404 DevTools corrigés sur les nouveaux chargements ; maps backend conservées.
 Contrat et qualification : docs/specs/FRONTEND-SOURCE-MAPS.md et docs/QUALIFICATION.md.
+
+8décembre — chat riche : Markdown GFM sécurisé, tableaux agrandissables/cartes,
+code copiable, formulaires nora-ui(single/multiple/text) répondus dans le même fil
+par reçus existants. Brouillons/pièces jointes conservés ; imports en lecture seule.
+Consignes de présentation publiées dans le worker ; générations LLM non essayées
+dans ce lot. Pas de nouveau port de fichiers locaux ni de support des demandes
+Codex bloquantes. Contrat : docs/specs/CHAT-RICHE-ET-FORMULAIRES.md.

@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "previewAndCancel": true,
+    "lossAfterCommitReusesSameThread": true,
+    "importedMessagesNotFakeMissions": true,
+    "originalDatesAndEscaping": true,
+    "copyAndReuse": true,
+    "overlayFitsSmallScreen": true,
+    "newMessageUsesImportedThread": true,
+    "reloadAndSecondDevice": true,
+    "fourFormats": true
+  },
+  "errors": []
+}

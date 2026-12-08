@@ -1,3 +1,4 @@
+import { chatPresentationInstructions } from "../core/chat-presentation.js";
 import { McpRuntimeClient } from "../modules/mcp-connections/runtime-client.js";
 import { PostgresNotifications } from "../modules/storage/postgres/notifications.js";
 import { webhookReadTools } from "../application/webhook-tools.js";
@@ -322,7 +323,10 @@ export async function composeWorker(config: Config) {
         ...options,
         instructions:
           options.instructions +
-          (delegated.parentId ? "" : coordinatorInstructions),
+          (delegated.parentId ? "" : coordinatorInstructions) +
+          (!delegated.parentId && !mission.automationRunId
+            ? chatPresentationInstructions
+            : ""),
         ...(delegated.phase === "ready"
           ? {
               transformPrompt: (prompt: string) =>

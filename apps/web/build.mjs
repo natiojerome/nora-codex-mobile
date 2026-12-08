@@ -97,3 +97,33 @@ if (!bootstrapEntry.includes(bootstrapHash)) {
   );
 }
 await writeFile(new URL("./dist/install.sh", import.meta.url), bootstrapEntry);
+
+// Browser dependencies are served locally with their notices, never through a CDN.
+const vendor = new URL("vendor/", assets);
+await mkdir(vendor, { recursive: true });
+for (const [source, target] of [
+  ["marked/lib/marked.esm.js", "marked.js"],
+  ["dompurify/dist/purify.es.mjs", "purify.js"],
+]) {
+  const code = await readFile(
+    new URL("../../node_modules/" + source, import.meta.url),
+    "utf8",
+  );
+  await writeFile(
+    new URL(target, vendor),
+    code.replace(/^\/\/# sourceMappingURL=.*$/gm, ""),
+  );
+}
+await cp(
+  new URL("../../node_modules/marked/LICENSE", import.meta.url),
+  new URL("marked-LICENSE.txt", vendor),
+);
+await cp(
+  new URL("../../node_modules/dompurify/LICENSE", import.meta.url),
+  new URL("DOMPurify-LICENSE.txt", vendor),
+);
+
+await cp(
+  new URL("../../node_modules/dompurify/LICENSE-MPL", import.meta.url),
+  new URL("DOMPurify-LICENSE-MPL.txt", vendor),
+);

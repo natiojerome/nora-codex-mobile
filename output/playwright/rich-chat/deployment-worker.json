@@ -1,0 +1,9 @@
+{
+  "release": "/opt/nora/worker-releases/20261208T071042768668",
+  "previous": "/opt/nora/worker-releases/20261207T050730226538",
+  "workerActive": true,
+  "brokersChanged": false,
+  "automationClockInitiallyActive": true,
+  "presentationInstructionsPublished": true,
+  "automationClockRestored": true
+}

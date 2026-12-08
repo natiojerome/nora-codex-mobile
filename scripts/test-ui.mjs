@@ -19,6 +19,7 @@ const suites = [
   "shared-publication",
   "continuity",
   "conversations",
+  "rich-chat",
   "voice-capture",
   "onde",
   "desktop-routing",

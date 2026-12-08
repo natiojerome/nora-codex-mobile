@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "backendPassed": 116,
+  "backendFailed": 0,
+  "optionalSkipped": 1,
+  "productGuardTestsPassed": 4,
+  "uiSuites": [
+    "rich-chat",
+    "conversations",
+    "conversation-recovery",
+    "conversation-import"
+  ],
+  "npmCi": true,
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "boundaries": 628,
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "compiledJs": 73,
+  "browserModules": 71,
+  "sourceMapReferences": 0,
+  "productionAuditVulnerabilities": 0,
+  "realModelCalls": 0,
+  "newSqlOrApiContract": false,
+  "userDataMigration": false,
+  "review": "auto-revue, pas de revue indépendante"
+}
