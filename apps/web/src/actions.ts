@@ -1,3 +1,4 @@
+import { copyChatText } from "./chat-clipboard.js";
 import {
   pendingProfileChanges,
   forgetPendingChange,
@@ -460,8 +461,7 @@ export async function perform(
           el.dataset.who === "user"
             ? (m.displayPrompt ?? m.prompt)
             : (m.result ?? "");
-        await navigator.clipboard.writeText(text);
-        notify("Copié.");
+        await copyChatText(text, el);
       }
       return;
     case "retry":

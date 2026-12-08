@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "backendPassed": 116,
+  "backendFailed": 0,
+  "optionalSkipped": 1,
+  "productGuardTestsPassed": 4,
+  "uiSuites": [
+    "chat-copy",
+    "conversations",
+    "conversation-import"
+  ],
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "compiledJs": 74,
+  "browserModules": 72,
+  "sourceMapReferences": 0,
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "review": "auto-revue"
+}

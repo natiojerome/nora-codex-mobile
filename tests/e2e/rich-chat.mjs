@@ -4,8 +4,11 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
+const copyReview = process.argv.includes("--copy-review");
 const dist = path.resolve("apps/web/dist"),
-  folder = "output/playwright/rich-chat";
+  folder = copyReview
+    ? "output/playwright/chat-copy"
+    : "output/playwright/rich-chat";
 const server = createServer(async (req, res) => {
   try {
     const file = path.resolve(
@@ -107,8 +110,22 @@ const block = (f) => "```nora-ui\n" + JSON.stringify(f) + "\n```";
 const rich =
   '# Un résultat lisible\n\nDu **gras**, de l’*italique*, ~~barré~~ et `du code`.\n\n- Première étape\n- Seconde étape\n\n> Une information importante.\n\n| Projet | Avancement | Prochaine action |\n| --- | --- | --- |\n| Un nom de projet particulièrement long pour vérifier le petit écran | En cours | Préparer une réponse complète |\n| Nora | Terminé | Vérifier les captures |\n\n```ts\nconst message = "une ligne de code très longue qui doit défiler dans son propre bloc sans élargir toute la page";\n```\n\n[Documentation](https://example.test/docs)\n\n<script>window.__xss=1</script><img src="javascript:alert(1)" onerror="window.__xss=2"><button data-action="logout">Déconnexion hostile</button><iframe src="https://evil.test"></iframe>\n\n' +
   block(form);
+const command = "printf '%s\\n' 'Nora & Jérôme'\n  echo \"Étape 2\"";
+const readyText =
+  "Bonjour Jérôme,\n\n  Merci pour ton retour.\n\nÀ bientôt,\nNora";
+const inlineText = 'APP_NAME="Nora & Jérôme"';
+const copyExtras = copyReview
+  ? "\n\n```bash\n" +
+    command +
+    "\n```\n\n```text\n" +
+    readyText +
+    "\n```\n\n`" +
+    inlineText +
+    "`\n\n> Bonjour en citation.\n>\n> Adresse : `nora@example.test`\n>\n> À bientôt."
+  : "";
 const source = add(
   rich +
+    copyExtras +
     "\n\n![Logo](/assets/logo.png)\n\n![Image externe](https://external.test/image.png)\n\n[Document local](/projects/exemple/rapport.md)",
 );
 const browser = await chromium.launch(),
@@ -257,7 +274,7 @@ try {
     fullPage: true,
   });
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Copier", exact: true }).click();
+  await page.locator(".chat-code [data-action=chat-copy-code]").first().click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     "const message",
   );
@@ -287,6 +304,98 @@ try {
   expect(checklist).toContain("☐");
   expect(checklist).not.toContain("<input");
   report.checks.markdownSanitizedTablesModesAndCodeCopy = true;
+  if (copyReview) {
+    await page
+      .locator(".chat-table [data-action=chat-copy-table]")
+      .first()
+      .click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Projet\tAvancement\tProchaine action\nUn nom de projet particulièrement long pour vérifier le petit écran\tEn cours\tPréparer une réponse complète\nNora\tTerminé\tVérifier les captures",
+    );
+    const commandBlock = page
+      .locator(".chat-code")
+      .filter({ has: page.locator("code", { hasText: "printf" }) });
+    const commandCopy = commandBlock.locator("[data-action=chat-copy-code]");
+    await commandCopy.click();
+    await commandCopy.click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      command,
+    );
+    await expect(commandCopy).toHaveText("Copié");
+    await expect(commandCopy).toHaveText("Copier", { timeout: 3000 });
+    await expect(commandCopy).not.toHaveAttribute("aria-label", "Copié");
+    const textBlock = page
+      .locator(".chat-code")
+      .filter({ has: page.locator("code", { hasText: "Bonjour Jérôme" }) });
+    await textBlock.locator("[data-action=chat-copy-code]").click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      readyText,
+    );
+    const inline = page
+      .locator(".chat-inline-code")
+      .filter({ has: page.locator("code", { hasText: "APP_NAME=" }) });
+    await inline.locator("button").click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      inlineText,
+    );
+    const quote = page
+      .locator("blockquote")
+      .filter({ hasText: "Bonjour en citation." });
+    await quote.locator(":scope > .chat-quote-copy").click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Bonjour en citation.\n\nAdresse : nora@example.test\n\nÀ bientôt.",
+    );
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 780 : 960 });
+      await textBlock.scrollIntoViewIfNeeded();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: folder + "/copy-" + width + ".png",
+        fullPage: true,
+      });
+    }
+    await page.evaluate(() => {
+      window.__clipboardNative = navigator.clipboard;
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async () => {
+            throw new DOMException("Refus de test", "NotAllowedError");
+          },
+        },
+        configurable: true,
+      });
+    });
+    await commandCopy.click();
+    await expect(page.locator("#chat-copy-manual")).toHaveValue(command);
+    await expect(page.locator("#chat-copy-manual")).toHaveAttribute(
+      "readonly",
+      "",
+    );
+    expect(
+      await page
+        .locator("#chat-copy-manual")
+        .evaluate(
+          (n) => n.selectionStart === 0 && n.selectionEnd === n.value.length,
+        ),
+    ).toBe(true);
+    await page.setViewportSize({ width: 320, height: 780 });
+    await page.screenshot({ path: folder + "/manual-320.png", fullPage: true });
+    await page.keyboard.press("Escape");
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: window.__clipboardNative,
+        configurable: true,
+      }),
+    );
+    await expect(commandCopy).toHaveText("Copier");
+    expect(posts).toHaveLength(0);
+    report.checks.preciseCodeInlineQuoteCopyFeedbackAndManualFallback = true;
+  }
+
   await page.locator("#prompt").fill("Mon brouillon à conserver");
   // Seed the already-attached fixture state; native file picker qualification is separate.
   await page.evaluate(async () => {

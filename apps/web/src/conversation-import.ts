@@ -1,3 +1,4 @@
+import { copyChatText } from "./chat-clipboard.js";
 import { renderChatContent } from "./chat-content.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
@@ -119,8 +120,7 @@ export async function resumeAction(
       : undefined;
     if (!item) return;
     if (action === "import-copy") {
-      await navigator.clipboard.writeText(item.content);
-      notify("Message copié.");
+      await copyChatText(item.content);
     } else {
       state.draft = item.content.slice(0, 40000);
       sessionStorage.setItem("nora-draft", state.draft);

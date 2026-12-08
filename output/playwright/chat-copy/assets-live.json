@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "authenticated": false,
+  "userWrites": 0,
+  "modelCalls": 0,
+  "loadedModules": 72,
+  "sourceMapReferences": 0,
+  "targetModulesPresent": true,
+  "assetsMatchBuild": true
+}

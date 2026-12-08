@@ -1865,3 +1865,114 @@
   font-size: 14px;
   color: var(--muted);
 }
+
+.chat-inline-code {
+  display: inline;
+  white-space: normal;
+}
+.chat-inline-copy,
+.chat-quote-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--accent);
+  background: transparent;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.chat-inline-copy:hover,
+.chat-quote-copy:hover {
+  background: var(--sage);
+}
+.chat-inline-copy:focus-visible,
+.chat-quote-copy:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.chat-rich blockquote {
+  position: relative;
+  padding-right: 36px;
+}
+.chat-quote-copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+#chat-copy-manual {
+  min-height: 180px;
+  white-space: pre-wrap;
+}
+@media (pointer: coarse) {
+  .chat-inline-copy,
+  .chat-quote-copy {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .chat-rich blockquote {
+    padding-right: 46px;
+  }
+}
+
+.chat-table-toolbar {
+  flex-wrap: wrap;
+}
+.chat-table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.chat-table-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+.chat-table-copy:hover {
+  background: var(--sage);
+}
+.chat-table-copy:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.chat-table-viewer-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chat-table-viewer-tools .segment {
+  flex: 1;
+  min-width: 0;
+}
+.chat-table-viewer-tools .chat-table-copy {
+  flex: none;
+}
+
+.chat-code pre {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.chat-code pre code {
+  font-size: inherit;
+}
+.chat-copy-text pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-copy-text pre,
+.chat-copy-text pre code {
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+}

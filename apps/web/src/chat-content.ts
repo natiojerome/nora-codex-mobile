@@ -1,6 +1,7 @@
 import { marked } from "./vendor/marked.js";
 import purify from "./vendor/purify.js";
-import { esc, notify } from "./ui.js";
+import { esc, icon } from "./ui.js";
+import { copyChatText, quotedText } from "./chat-clipboard.js";
 import { showOverlay } from "./overlays.js";
 import { parseChatForm, type ChatForm } from "./chat-form-schema.js";
 marked.use({
@@ -142,10 +143,61 @@ export function renderChatContent(
     wrap.className = "chat-code";
     const head = document.createElement("div");
     head.className = "chat-code-toolbar";
-    const lang = code?.className.replace("language-", "") || "Code";
-    head.innerHTML = `<span>${esc(lang)}</span><button type="button" class="button text" data-action="chat-copy-code">Copier</button>`;
+    const lang =
+      [...(code?.classList ?? [])]
+        .find((c) => c.startsWith("language-"))
+        ?.slice(9) ?? "";
+    const label = ["", "text", "txt", "plain", "plaintext"].includes(lang)
+      ? "Texte à copier"
+      : [
+            "bash",
+            "sh",
+            "shell",
+            "zsh",
+            "fish",
+            "powershell",
+            "ps1",
+            "cmd",
+            "bat",
+          ].includes(lang)
+        ? `Commande · ${lang}`
+        : lang;
+    if (["text", "txt", "plain", "plaintext"].includes(lang))
+      wrap.classList.add("chat-copy-text");
+    head.innerHTML = `<span>${esc(label)}</span><button type="button" class="button text" data-action="chat-copy-code">Copier</button>`;
     pre.replaceWith(wrap);
     wrap.append(head, pre);
+  }
+  for (const code of template.content.querySelectorAll("code")) {
+    if (code.closest("pre,a,button") || !code.textContent) continue;
+    const wrap = document.createElement("span");
+    wrap.className = "chat-inline-code";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chat-inline-copy";
+    button.dataset.action = "chat-copy-inline";
+    button.setAttribute("aria-label", "Copier ce texte");
+    button.title = "Copier ce texte";
+    button.innerHTML = icon("copy", 14);
+    code.replaceWith(wrap);
+    wrap.append(code, button);
+  }
+  // Inner quotes are wrapped first so the outer content keeps its original order.
+  for (const quote of [
+    ...template.content.querySelectorAll("blockquote"),
+  ].reverse()) {
+    const content = document.createElement("div");
+    content.className = "chat-quote-content";
+    content.append(...quote.childNodes);
+    quote.append(content);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chat-quote-copy";
+    button.dataset.action = "chat-copy-quote";
+    button.setAttribute("aria-label", "Copier ce passage");
+    button.title = "Copier ce passage";
+    button.innerHTML = icon("copy", 14);
+    quote.prepend(button);
   }
   for (const table of template.content.querySelectorAll("table")) {
     const wrap = document.createElement("section");
@@ -157,7 +209,7 @@ export function renderChatContent(
     scroll.tabIndex = 0;
     scroll.setAttribute("role", "region");
     scroll.setAttribute("aria-label", "Tableau défilant");
-    wrap.innerHTML = `<div class="chat-table-toolbar"><span>${rows} ligne(s) · ${cols} colonne(s)</span><button type="button" class="button text" data-action="chat-table-open">Agrandir</button></div>`;
+    wrap.innerHTML = `<div class="chat-table-toolbar"><span>${rows} ligne(s) · ${cols} colonne(s)</span><span class="chat-table-actions"><button type="button" class="chat-table-copy" data-action="chat-copy-table" aria-label="Copier le tableau" title="Copier le tableau">${icon("copy", 14)}</button><button type="button" class="button text" data-action="chat-table-open">Agrandir</button></span></div>`;
     table.replaceWith(wrap);
     scroll.append(table);
     wrap.append(scroll);
@@ -186,16 +238,52 @@ function tableViewer() {
       ? `<div class="chat-rich chat-table-cards">${cards}</div>`
       : `<div class="chat-rich chat-table-scroll" tabindex="0">${enlarged}</div>`,
     {
-      toolbar: `<div class="segment" role="group" aria-label="Affichage du tableau"><button type="button" data-action="chat-table-mode" data-mode="table" class="${tableMode === "table" ? "selected" : ""}" aria-pressed="${tableMode === "table"}">Tableau</button><button type="button" data-action="chat-table-mode" data-mode="cards" class="${tableMode === "cards" ? "selected" : ""}" aria-pressed="${tableMode === "cards"}">Cartes</button></div>`,
+      toolbar: `<div class="chat-table-viewer-tools"><div class="segment" role="group" aria-label="Affichage du tableau"><button type="button" data-action="chat-table-mode" data-mode="table" class="${tableMode === "table" ? "selected" : ""}" aria-pressed="${tableMode === "table"}">Tableau</button><button type="button" data-action="chat-table-mode" data-mode="cards" class="${tableMode === "cards" ? "selected" : ""}" aria-pressed="${tableMode === "cards"}">Cartes</button></div><button type="button" class="chat-table-copy" data-action="chat-copy-table" aria-label="Copier le tableau" title="Copier le tableau">${icon("copy", 14)}</button></div>`,
     },
   );
 }
 export async function chatContentAction(action: string, target: HTMLElement) {
   if (action === "chat-copy-code") {
-    await navigator.clipboard.writeText(
-      target.closest(".chat-code")?.querySelector("code")?.textContent ?? "",
-    );
-    notify("Bloc copié.");
+    const value = target
+      .closest(".chat-code")
+      ?.querySelector("code")?.textContent;
+    if (value !== undefined && value !== null)
+      await copyChatText(value.replace(/\n$/, ""), target);
+    return;
+  }
+  if (action === "chat-copy-inline") {
+    const value = target
+      .closest(".chat-inline-code")
+      ?.querySelector("code")?.textContent;
+    if (value !== undefined && value !== null)
+      await copyChatText(value, target);
+    return;
+  }
+  if (action === "chat-copy-quote") {
+    const content = target
+      .closest("blockquote")
+      ?.querySelector(":scope > .chat-quote-content");
+    if (content) await copyChatText(quotedText(content), target);
+    return;
+  }
+  if (action === "chat-copy-table") {
+    const source = target.closest(".chat-table")?.querySelector("table");
+    const template = document.createElement("template");
+    template.innerHTML = enlarged;
+    const table = source ?? template.content.querySelector("table");
+    if (table) {
+      const text = [...table.querySelectorAll("tr")]
+        .map((row) =>
+          [...row.querySelectorAll("th,td")]
+            .map((cell) =>
+              quotedText(cell).replace(/\t/g, " ").replace(/\r?\n/g, " "),
+            )
+            .join("\t"),
+        )
+        .join("\n");
+      await copyChatText(text, target);
+    }
+    return;
   }
   if (action === "chat-table-open") {
     enlarged =

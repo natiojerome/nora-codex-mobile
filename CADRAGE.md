@@ -773,3 +773,8 @@ par reçus existants. Brouillons/pièces jointes conservés ; imports en lecture
 Consignes de présentation publiées dans le worker ; générations LLM non essayées
 dans ce lot. Pas de nouveau port de fichiers locaux ni de support des demandes
 Codex bloquantes. Contrat : docs/specs/CHAT-RICHE-ET-FORMULAIRES.md.
+
+8décembre — copies ciblées du chat étendues aux inline/citations/tableaux ;
+feedback et repli manuel si Clipboard refusé. Commandes/modèles en blocs copiables
+dans les consignes worker. Zoom/images, fichiers locaux et projection de lecture
+vocale restent des fonctions distinctes à réaliser. Voir docs/specs/CHAT-COPIE-ET-REVUE.md.

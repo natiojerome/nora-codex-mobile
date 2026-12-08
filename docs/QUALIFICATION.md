@@ -2059,3 +2059,29 @@ assets et71modules Chrome/CDP,0sourceMapURL. Les consignes sont bien présentes
 dans la release worker ; la génération d’un formulaire par un modèle réel n’est
 pas revendiquée comme testée. Preuves output/playwright/rich-chat et rich-chat-live,
 spec CHAT-RICHE-ET-FORMULAIRES.md, auto-revue2026-12-08-chat-riche.md.
+
+## 8 décembre — revue affichage et copies ciblées
+
+Blocs commande/texte/code avec Copier, code inline et passages cités avec icône de
+copie ; tableaux copiables en colonnes tabulées depuis message ou dialog. Corps
+copiés sans contrôles ni délimiteurs de présentation, et sans la newline ajoutée
+au code par le renderer ; la copie du message complet garde sa source. Texte
+prêt à copier lisible et replié sur téléphone ; code14px. Helper commun aux copies
+de messages et historiques importés, retour Copié puis libellé/icone d’origine.
+Refus ou absence de Clipboard : dialog readonly avec sélection manuelle, sans faux
+succès. Consignes worker complétées pour commandes et modèles prêts à copier.
+
+Types628frontières, format:check, build40routes ;116backend réussis et1suite
+optionnelle ignorée ;4gardes produit ;3suites UI ciblées (chat-copy incluant les
+formulaires, conversations, conversation-import). Contenus multiligne/indentation/
+accents/entités et TSV exacts, copies répétées et restauration aria, Clipboard refusé,
+sélection manuelle et0POST pendant les copies.320/390/768/1440 et captures relues.
+
+Frontend et worker idle publiés, anciennes releases conservées, horloge restaurée
+et5services requis actifs. Même suite en HTTPS avec seules données interceptées
+côté navigateur,0écriture métier/0LLM ; assets/CDP séparés :72modules/0sourceMapURL.
+74JS sans référence de map dans le build. Aucun contrat API/SQL ou sandbox modifié.
+Revue des manques : zoom/téléchargement image, port de fichiers locaux/PDF, lecture
+vocale dédiée au rendu riche et coloration/maths/diagrammes restent distincts et
+ne sont pas annoncés comme disponibles. Preuves output/playwright/chat-copy et
+chat-copy-live ; spec CHAT-COPIE-ET-REVUE.md, auto-revue2026-12-08-chat-copie.md.

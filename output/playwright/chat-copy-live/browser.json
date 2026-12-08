@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "deployedAssets": true,
+  "syntheticUiOnly": true,
+  "userWrites": 0,
+  "modelCalls": 0,
+  "errors": [],
+  "checks": {
+    "markdownSanitizedTablesModesAndCodeCopy": true,
+    "preciseCodeInlineQuoteCopyFeedbackAndManualFallback": true,
+    "quickChoiceSameThreadPreservedDraftAndReload": true,
+    "validationPollingAndUnknownSendUsesSameReceipt": true,
+    "conflictingAnswerReconciledByReadingHistoryWithoutReplay": true
+  }
+}
