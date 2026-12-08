@@ -44,6 +44,13 @@ restent disponibles en original. Le modèle reçoit des références vers les fi
 pas leur binaire. [Contrat et limites](docs/specs/PIECES-JOINTES-PERSISTANTES.md).
 Pas de migration implicite des anciens fichiers intégrés comme texte dans le prompt.
 
+## Présentation du gestionnaire PJ — 8 décembre 2026
+
+Le gestionnaire reprend la composition de Nora existante : miniatures, lignes
+compactes, corbeilles et pied Ajouter/Terminer fixe ; plein écran sur téléphone et
+panneau à droite sur grand écran. Dépôt persistant et aperçus conservés.
+[Contrat visuel et réception](docs/specs/GESTIONNAIRE-PJ-REFERENCE-NORA.md).
+
 ## Conventions communes
 
 Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de messages sont consignées dans [les conventions UI](docs/CONVENTIONS-UI.md). Elles sont indépendantes de la validation du thème graphique.

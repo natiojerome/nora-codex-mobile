@@ -37,9 +37,97 @@ export async function loadAttachments(session: string) {
       state.attachmentError = (e as Error).message;
   }
 }
-export function attachmentPanel() {
-  return `<p class="overlay-caption">Tous types de fichiers · 50 Mo par fichier · 20 fichiers / 200 Mo par demande. Les originaux sont conservés dans le workspace.</p><button class="button primary" data-action="choose-file" ${state.attachmentUploading || state.pending ? "disabled" : ""}>${icon("attach", 18)}Ajouter des fichiers</button>${state.attachmentProgress ? `<p role="status" class="attachment-progress">${esc(state.attachmentProgress)}</p>` : ""}${state.attachmentError ? `<p role="alert" class="field-error">${esc(state.attachmentError)}</p>` : ""}${state.attachments.length ? `<div class="attachment-list">${state.attachments.map((r) => `<div class="attachment-row"><span><strong>${esc(r.name)}</strong><small>${attachmentSize(r.size ?? r.bytes ?? 0)} · ${r.reserved ? "Envoi à vérifier" : r.ready ? "Prêt" : "Transfert incomplet"}</small>${r.extraction ? `<small>${esc(r.extraction)}</small>` : ""}</span>${r.ready ? `<button class="iconbutton" data-action="attachment-open" data-file="${esc(r.id)}" data-session="${esc(state.session)}" aria-label="Ouvrir ${esc(r.name)}">${icon("eye", 18)}</button>` : ""}<button class="iconbutton" data-action="remove-file" data-file="${esc(r.id)}" aria-label="Retirer ${esc(r.name)}" ${r.reserved || state.attachmentUploading || state.pending ? "disabled" : ""}>${icon("close", 18)}</button></div>`).join("")}</div>` : '<p class="empty-prompts">Aucun fichier joint à cette demande.</p>'}<p class="hint">Un transfert incomplet se reprend en choisissant à nouveau le même fichier. Les fichiers restent disponibles après rechargement.</p>`;
+function currentTransfer() {
+  const transfer = state.attachmentTransfer;
+  return transfer &&
+    transfer.session === state.session &&
+    transfer.account === owner()
+    ? transfer
+    : null;
 }
+function attachmentType(r: Attachment) {
+  return r.mime?.startsWith("image/")
+    ? "image"
+    : /\.(mp4|mov|webm|mkv|avi)$/i.test(r.name)
+      ? "film"
+      : /\.(pdf|docx?|xlsx?|pptx?|od[tps]|txt|md|csv|json)$/i.test(r.name)
+        ? "file-text"
+        : "file";
+}
+export function renderAttachmentManager() {
+  const transfer = currentTransfer(),
+    count = state.attachments.length;
+  const subtitle = transfer
+    ? transfer.preparing
+      ? "Préparation…"
+      : `Upload ${transfer.progress}%`
+    : `${count} fichier${count > 1 ? "s" : ""}`;
+  const rows = state.attachments
+    .filter((r) => !transfer || r.name !== transfer.name || r.ready)
+    .map((r) => {
+      const preview =
+        r.ready && /^image\/(png|jpeg|webp|gif)$/.test(r.mime)
+          ? `<img src="${esc(attachmentUrl(state.session!, r.id, true))}" alt="" loading="lazy">`
+          : icon(attachmentType(r), 19);
+      const open = `data-action="attachment-open" data-file="${esc(r.id)}" data-session="${esc(state.session)}"`;
+      const metadata = [
+        attachmentType(r) === "film" ? "Vidéo" : "",
+        attachmentSize(r.size ?? r.bytes ?? 0),
+        r.reserved ? "Envoi à vérifier" : !r.ready ? "Transfert incomplet" : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      return `<div class="attachment-manager-row attachment-row"><span class="attachment-manager-preview">${r.ready ? `<button class="attachment-manager-preview-button" ${open} aria-label="Aperçu de ${esc(r.name)}" title="Ouvrir">${preview}</button>` : preview}</span><span class="attachment-manager-copy">${r.ready ? `<button class="attachment-manager-name" ${open} aria-label="Ouvrir ${esc(r.name)}"><strong title="${esc(r.name)}">${esc(r.name)}</strong></button>` : `<strong title="${esc(r.name)}">${esc(r.name)}</strong>`}<small>${esc(metadata)}</small></span><button type="button" data-action="remove-file" data-file="${esc(r.id)}" aria-label="Retirer ${esc(r.name)}" title="Retirer" ${r.reserved || state.attachmentUploading || state.pending ? "disabled" : ""}>${icon("trash", 17)}</button></div>`;
+    })
+    .join("");
+  const uploading = transfer
+    ? `<div class="attachment-manager-row uploading" role="status"><span class="attachment-manager-preview">${icon("refresh", 19)}</span><span class="attachment-manager-copy"><strong title="${esc(transfer.name)}">${esc(transfer.name)}</strong><small>${transfer.preparing ? "Préparation…" : `Upload ${transfer.progress}%`}</small></span></div>`
+    : "";
+  const body =
+    rows +
+    uploading +
+    (!count && !transfer
+      ? `<div class="attachment-manager-empty">${icon("attach", 28)}<strong>Aucune pièce jointe</strong></div>`
+      : "") +
+    `<p class="attachment-manager-limits">20 fichiers · 200 Mo au total<br>50 Mo par fichier</p>` +
+    (state.attachmentError
+      ? `<p class="attachment-manager-error field-error" role="alert">${esc(state.attachmentError)}</p>`
+      : "");
+  showOverlay("attachments", "Pièces jointes", body, {
+    header: `<header class="attachment-manager-head"><span>${icon("attach", 17)}</span><div><h2>Pièces jointes</h2><small role="status">${esc(subtitle)}</small></div><button class="attachment-manager-close" data-action="close-panel" aria-label="Fermer" title="Fermer">${icon("close", 19)}</button></header>`,
+    footer: `<button type="button" class="attachment-manager-command" data-action="choose-file" aria-label="Ajouter des fichiers" ${state.attachmentUploading || state.pending || count >= maxCount ? "disabled" : ""}>${icon("plus", 18)}Ajouter</button><button type="button" class="attachment-manager-command primary" data-action="close-panel">Terminer</button>`,
+  });
+  document.querySelector("#settings")?.classList.add("attachment-manager");
+}
+// Native dialog backdrop clicks retain the same close/return action as its cross.
+const managerDialog = document.querySelector<HTMLDialogElement>("#settings");
+let outsideManager = false;
+const outside = (e: MouseEvent) => {
+  const r = managerDialog!.getBoundingClientRect();
+  return (
+    e.clientX < r.left ||
+    e.clientX > r.right ||
+    e.clientY < r.top ||
+    e.clientY > r.bottom
+  );
+};
+managerDialog?.addEventListener("pointerdown", (e) => {
+  outsideManager =
+    overlayKind() === "attachments" && e.target === managerDialog && outside(e);
+});
+managerDialog?.addEventListener("click", (e) => {
+  if (
+    outsideManager &&
+    overlayKind() === "attachments" &&
+    e.target === managerDialog &&
+    outside(e)
+  )
+    managerDialog
+      .querySelector<HTMLButtonElement>('[data-action="close-panel"]')
+      ?.click();
+  outsideManager = false;
+});
+
 async function post(session: string, body: unknown) {
   for (let attempt = 0; ; attempt++)
     try {
@@ -103,6 +191,17 @@ export async function uploadAttachments(files: File[], render: () => void) {
       const id =
         partial.find((r) => r.name === file.name && r.size === file.size)?.id ??
         crypto.randomUUID();
+      if (current()) {
+        state.attachmentTransfer = {
+          session,
+          account,
+          name: file.name,
+          progress: 0,
+          preparing: false,
+        };
+        state.attachmentProgress = file.name + " · 0 %";
+        render();
+      }
       await post(session, {
         action: "begin",
         id,
@@ -112,6 +211,13 @@ export async function uploadAttachments(files: File[], render: () => void) {
       for (let offset = 0; offset < file.size; offset += chunk) {
         stillOwner();
         if (current()) {
+          state.attachmentTransfer = {
+            session,
+            account,
+            name: file.name,
+            progress: Math.floor((100 * offset) / file.size),
+            preparing: false,
+          };
           state.attachmentProgress =
             file.name + " · " + Math.floor((100 * offset) / file.size) + " %";
           render();
@@ -132,6 +238,13 @@ export async function uploadAttachments(files: File[], render: () => void) {
       }
       stillOwner();
       if (current()) {
+        state.attachmentTransfer = {
+          session,
+          account,
+          name: file.name,
+          progress: 100,
+          preparing: true,
+        };
         state.attachmentProgress = file.name + " · Préparation…";
         render();
       }
@@ -146,6 +259,7 @@ export async function uploadAttachments(files: File[], render: () => void) {
   } finally {
     if (owner() === account) {
       state.attachmentUploading = false;
+      state.attachmentTransfer = null;
       state.attachmentProgress = "";
       render();
     }

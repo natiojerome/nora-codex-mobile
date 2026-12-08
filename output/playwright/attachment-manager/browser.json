@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "largeTextPdfImageAndLostChunkNoDuplicate": true,
+    "referenceDrawerEmptyProgressDenseListFixedFooterAndCloseMethods": true,
+    "reloadAndConversationDraftIsolation": true,
+    "overLimitRejectedBeforeTransfer": true,
+    "sentOriginalsRetainedAndNoBinaryInPrompt": true,
+    "exactOriginalDownload": true,
+    "pdfReaderAndImagePreview": true,
+    "withdrawDraftButRetainSentOriginals": true
+  },
+  "errors": []
+}

@@ -1,0 +1,31 @@
+{
+  "commands": {
+    "npm run check": "passed",
+    "npm run build": "passed",
+    "npm run format:check": "passed",
+    "npm test": "passed"
+  },
+  "productGuards": 4,
+  "boundaries": 677,
+  "backend": {
+    "passed": 128,
+    "failed": 0,
+    "skippedOptionalPostgres": 1
+  },
+  "apiOrStorageChanged": false,
+  "modelCalls": 0,
+  "reference": "/projects/nora/apps/web/src/components/AttachmentManager.tsx",
+  "geometry": {
+    "mobileWidths": [
+      320,
+      390
+    ],
+    "drawerWidths": [
+      768,
+      1440
+    ],
+    "drawer": 520,
+    "row": 62,
+    "thumbnail": 42
+  }
+}

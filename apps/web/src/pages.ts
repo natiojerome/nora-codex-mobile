@@ -1,4 +1,4 @@
-import { attachmentPanel } from "./attachments.js";
+import { renderAttachmentManager } from "./attachments.js";
 import { accountProfileSection } from "./connections.js";
 import { assistantName } from "./assistant.js";
 import { toolsPage } from "./tools.js";
@@ -363,7 +363,7 @@ export function renderPageOverlay() {
   const r = route();
   if (r.id === "S115") {
     if (overlayKind() === "chat-file") return;
-    showOverlay("attachments", "Pièces jointes", attachmentPanel());
+    renderAttachmentManager();
   } else if (["S116", "S128"].includes(r.id)) {
     if (overlayKind() === "rename") return;
     showOverlay(

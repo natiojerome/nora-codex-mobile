@@ -47,6 +47,13 @@ export const state = {
   submitKey: undefined as string | undefined,
   attachments: [] as Attachment[],
   attachmentUploading: false,
+  attachmentTransfer: null as {
+    session: string;
+    account: string | undefined;
+    name: string;
+    progress: number;
+    preparing: boolean;
+  } | null,
   attachmentProgress: "",
   attachmentError: "",
   error: "",

@@ -2274,3 +2274,27 @@ Fichiers temporaires retirés, conversation de qualification supprimée via l’
 cookie temporaire révoqué, cinq services actifs. Aucun envoi de mission LLM.
 76 modules initiaux publics sans map morte ; assets ciblés conformes au build.
 Preuves réelles : output/playwright/attachments-real.
+
+## 8 décembre 2026 — gestionnaire PJ selon la référence Nora
+
+Présentation issue de /projects/nora, sans importer son runtime React : mobile
+plein écran, panneau droit 520 px à partir de 680 px, en-tête/lignes 62 px, vignettes 42 px,
+nom tronqué, taille, corbeille, état vide et progression ; actions Ajouter/Terminer
+fixes et notes compactes. Dépôt/persistance et API inchangés. Aperçus conservés.
+
+Tests de géométrie et parcours 320/390/768/1440, liste 20 fichiers, pied/en-tête fixes,
+fermetures (Terminer, croix, Échap, extérieur), brouillon/fil et transfert conservés,
+réservation, erreurs, retrait, rechargement, historique, téléchargement et PDF/image
+réussis. Types/677 frontières, format/build,128 tests backend réussis/une suite
+optionnelle ignorée, quatre gardes produit. Aucun appel modèle.
+Contrat : docs/specs/GESTIONNAIRE-PJ-REFERENCE-NORA.md ; auto-revue :
+docs/reviews/2026-12-08-gestionnaire-pj-reference.md.
+Captures et rapports : output/playwright/attachment-manager.
+
+Frontend publié et assets HTTPS conformes au build, 76 modules sans map morte.
+Vérification fonctionnelle réelle, sans interception : dépôt et rechargement de
+cinq PJ, aperçus PDF/Word et téléchargements navigateur PDF/CSV réussis. Le test
+avec API simulée annule son téléchargement intercepté ; la preuve de cette action
+vient donc du service réel. Fixtures retirées et cookie temporaire révoqué, cinq
+services actifs. Preuves : output/playwright/attachment-manager-live et
+output/playwright/attachment-manager-real.

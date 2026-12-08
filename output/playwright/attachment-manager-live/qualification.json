@@ -1,0 +1,8 @@
+{
+  "assetsMatchBuild": true,
+  "visualChecksWithFixtureApi": true,
+  "mockedDownloadResult": "canceled by browser during interception; not used as functional evidence",
+  "nativeFunctionalEvidence": "../attachment-manager-real/browser.json",
+  "nativePdfAndCsvBrowserDownloads": true,
+  "modelCalls": 0
+}

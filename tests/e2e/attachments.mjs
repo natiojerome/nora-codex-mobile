@@ -11,7 +11,8 @@ import { registerAttachments } from "../../dist/server/interfaces/http/attachmen
 import { fixturePath } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
 const root = await mkdtemp(path.join(os.tmpdir(), "nora-attachment-ui-")),
-  folder = "output/playwright/attachments";
+  folder =
+    process.env.NORA_ATTACHMENTS_OUTPUT ?? "output/playwright/attachments";
 await mkdir(root + "/one");
 await mkdir(folder, { recursive: true });
 const session = "10000000-0000-4000-8000-000000000001",
@@ -71,7 +72,9 @@ const report = {
   errors: [],
 };
 let posts = 0,
-  lostChunk = true;
+  lostChunk = true,
+  holdFirstChunk = true,
+  releaseUpload;
 const missions = [
   {
     id: randomUUID(),
@@ -108,6 +111,17 @@ try {
       p = u.pathname,
       send = (json) => route.fulfill({ json });
     if (/\/attachments(?:\/|$)/.test(p) || p.endsWith("/files")) {
+      if (
+        req.method() === "POST" &&
+        req.postDataJSON().action === "chunk" &&
+        holdFirstChunk
+      ) {
+        holdFirstChunk = false;
+        await new Promise((r) => {
+          releaseUpload = r;
+          setTimeout(r, 10000);
+        });
+      }
       if (
         req.method() === "POST" &&
         req.postDataJSON().action === "chunk" &&
@@ -208,6 +222,29 @@ try {
   await page
     .getByRole("button", { name: "Joindre des fichiers", exact: true })
     .click();
+  await expect(page.locator("#settings.attachment-manager")).toBeVisible();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 900],
+    [1440, 1000],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const manager = page.locator("#settings.attachment-manager");
+    await expect(manager).toBeVisible();
+    await expect
+      .poll(async () => Math.round((await manager.boundingBox()).height))
+      .toBe(height);
+    const box = await manager.boundingBox();
+    expect(Math.round(box.width)).toBe(width < 680 ? width : 520);
+    expect(Math.round(box.x + box.width)).toBe(width);
+    await expect(manager.locator(".attachment-manager-empty")).toBeVisible();
+    await expect(
+      manager.getByRole("button", { name: "Terminer", exact: true }),
+    ).toBeVisible();
+    await page.screenshot({ path: folder + "/empty-" + width + ".png" });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   const text = Buffer.from("grand,contenu\n".repeat(100000)),
     pdf = await readFile("design/station-claire/chapitres/01.pdf"),
     png = await readFile("apps/web/dist/assets/logo.png");
@@ -226,6 +263,26 @@ try {
     { name: "Rapport.pdf", mimeType: "application/pdf", buffer: pdf },
     { name: "Image.png", mimeType: "image/png", buffer: png },
   ]);
+  await expect(page.locator(".attachment-manager-row.uploading")).toBeVisible();
+  await expect(page.locator(".attachment-manager-head small")).toContainText(
+    "Upload",
+  );
+  await expect(
+    page.getByRole("button", { name: "Ajouter des fichiers", exact: true }),
+  ).toBeDisabled();
+  await page.screenshot({ path: folder + "/upload-390.png" });
+  await page.getByRole("button", { name: "Terminer", exact: true }).click();
+  await expect(page.locator("#settings")).not.toBeVisible();
+  await expect(page).toHaveURL(origin + "/conversations/" + session);
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Analyse ces fichiers et conserve mon brouillon.",
+  );
+  await page
+    .getByRole("button", { name: "Joindre des fichiers", exact: true })
+    .click();
+  await expect(page.locator("#settings.attachment-manager")).toBeVisible();
+  await expect(page.locator(".attachment-manager-row.uploading")).toBeVisible();
+  releaseUpload();
   await expect(page.locator(".attachment-row")).toHaveCount(3, {
     timeout: 45000,
   });
@@ -238,6 +295,121 @@ try {
   expect(lostChunk).toBe(false);
   expect(posts).toBe(0);
   report.checks.largeTextPdfImageAndLostChunkNoDuplicate = true;
+  await expect(page.locator(".attachment-manager-row img")).toHaveCount(1);
+  await expect(
+    page
+      .locator(".attachment-manager-copy strong")
+      .filter({ hasText: "Données volumineuses" }),
+  ).toHaveCSS("text-overflow", "ellipsis");
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 900],
+    [1440, 1000],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page
+      .locator("#settings .overlay-body")
+      .evaluate((el) => (el.scrollTop = 0));
+    await expect
+      .poll(() =>
+        page
+          .locator(".attachment-manager-row img")
+          .evaluate((el) => el.complete && el.naturalWidth > 0),
+      )
+      .toBe(true);
+    await page.screenshot({ path: folder + "/files-" + width + ".png" });
+  }
+  const extras = [];
+  for (let i = 0; i < 17; i++) {
+    const id = randomUUID();
+    extras.push(id);
+    await store.run("one", session, {
+      action: "begin",
+      id,
+      name: "Fichier de qualification " + i + ".txt",
+      size: 0,
+    });
+    await store.run("one", session, { action: "finish", id });
+  }
+  await page.reload();
+  await expect(page.locator(".attachment-manager-row")).toHaveCount(20);
+  await expect(
+    page.getByRole("button", { name: "Ajouter des fichiers", exact: true }),
+  ).toBeDisabled();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 900],
+    [1440, 1000],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const manager = page.locator("#settings.attachment-manager");
+    await expect
+      .poll(async () => Math.round((await manager.boundingBox()).height))
+      .toBe(height);
+    const head = await manager.locator("header").boundingBox(),
+      foot = await manager.locator("footer").boundingBox();
+    await manager
+      .locator(".overlay-body")
+      .evaluate((el) => (el.scrollTop = el.scrollHeight));
+    expect(await manager.locator("header").boundingBox()).toEqual(head);
+    expect(await manager.locator("footer").boundingBox()).toEqual(foot);
+    const first = await manager
+      .locator(".attachment-manager-row")
+      .first()
+      .boundingBox();
+    expect(Math.round(first.height)).toBe(62);
+    expect(
+      await manager.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+    await page.screenshot({ path: folder + "/filled-" + width + ".png" });
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.mouse.click(30, 300);
+  await expect(page.locator("#settings")).not.toBeVisible();
+  await expect(page).toHaveURL(origin + "/conversations/" + session);
+  await expect(page.locator("#prompt")).toHaveValue(
+    "Analyse ces fichiers et conserve mon brouillon.",
+  );
+  await page
+    .getByRole("button", { name: "Joindre des fichiers", exact: true })
+    .click();
+  await expect(page.locator("#settings.attachment-manager")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#settings")).not.toBeVisible();
+  await expect(page).toHaveURL(origin + "/conversations/" + session);
+  for (const id of extras)
+    await store.run("one", session, { action: "remove", id });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .getByRole("button", { name: "Joindre des fichiers", exact: true })
+    .click();
+  await expect(page.locator("#settings.attachment-manager")).toBeVisible();
+  await expect(page.locator(".attachment-manager-row")).toHaveCount(3);
+  const reserved = staged.find((r) => r.name === "Rapport.pdf"),
+    reservation = randomUUID();
+  await store.run("one", session, {
+    action: "reserve",
+    ids: [reserved.id],
+    key: reservation,
+  });
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Retirer Rapport.pdf", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.locator(".attachment-manager-row").filter({ hasText: "Rapport.pdf" }),
+  ).toContainText("Envoi à vérifier");
+  await page.screenshot({ path: folder + "/reserved-390.png" });
+  await store.run("one", session, {
+    action: "release",
+    ids: [reserved.id],
+    key: reservation,
+  });
+  await page.reload();
+  report.checks.referenceDrawerEmptyProgressDenseListFixedFooterAndCloseMethods = true;
+
   await page.reload();
   await expect(page.locator(".attachment-row")).toHaveCount(3);
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
@@ -252,6 +424,7 @@ try {
   await page
     .getByRole("button", { name: "Joindre des fichiers", exact: true })
     .click();
+  await expect(page.locator("#settings.attachment-manager")).toBeVisible();
   const overPicker = page.waitForEvent("filechooser");
   await page
     .getByRole("button", { name: "Ajouter des fichiers", exact: true })
@@ -312,6 +485,7 @@ try {
   await page
     .getByRole("button", { name: "Joindre des fichiers", exact: true })
     .click();
+  await expect(page.locator("#settings.attachment-manager")).toBeVisible();
   const removePicker = page.waitForEvent("filechooser");
   await page
     .getByRole("button", { name: "Ajouter des fichiers", exact: true })
@@ -323,7 +497,10 @@ try {
     mimeType: "text/plain",
     buffer: Buffer.from("retirer"),
   });
-  await expect(page.locator(".attachment-row")).toContainText("Prêt");
+  await expect(page.locator(".attachment-row")).toContainText("À retirer.txt");
+  await expect(page.locator(".attachment-manager-row.uploading")).toHaveCount(
+    0,
+  );
   await page
     .getByRole("button", { name: "Retirer À retirer.txt", exact: true })
     .click();
