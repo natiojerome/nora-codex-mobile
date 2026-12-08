@@ -1107,7 +1107,7 @@ try {
       await import(document.querySelector('script[type="module"]').src)
     ).render();
   });
-  await expect(page.locator(".attached-files")).toContainText("brouillon.txt");
+  await expect(page.locator(".attachment-count")).toHaveText("1");
 
   await page
     .getByRole("button", { name: "Résumé court", exact: true })
@@ -1122,7 +1122,7 @@ try {
   );
   expect(posts[0].body.prompt).not.toContain("Mon brouillon");
   expect(posts[0].body.prompt).not.toContain("texte de pièce jointe");
-  await expect(page.locator(".attached-files")).toContainText("brouillon.txt");
+  await expect(page.locator(".attachment-count")).toHaveText("1");
 
   await expect(page.locator("#prompt")).toHaveValue(
     "Mon brouillon à conserver",

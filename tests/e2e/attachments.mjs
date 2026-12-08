@@ -223,6 +223,14 @@ try {
     .getByRole("button", { name: "Joindre des fichiers", exact: true })
     .click();
   await expect(page.locator("#settings.attachment-manager")).toBeVisible();
+  await expect(page.locator(".attachment-manager-limits")).toHaveCSS(
+    "text-align",
+    "center",
+  );
+  await expect(page.locator(".attachment-manager-limits")).toHaveCSS(
+    "margin-left",
+    "16px",
+  );
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -282,6 +290,7 @@ try {
     .click();
   await expect(page.locator("#settings.attachment-manager")).toBeVisible();
   await expect(page.locator(".attachment-manager-row.uploading")).toBeVisible();
+  await expect(page.locator("#composer .send")).toBeDisabled();
   releaseUpload();
   await expect(page.locator(".attachment-row")).toHaveCount(3, {
     timeout: 45000,
@@ -401,6 +410,7 @@ try {
   await expect(
     page.locator(".attachment-manager-row").filter({ hasText: "Rapport.pdf" }),
   ).toContainText("Envoi à vérifier");
+  await expect(page.locator("#composer .send")).toBeDisabled();
   await page.screenshot({ path: folder + "/reserved-390.png" });
   await store.run("one", session, {
     action: "release",
@@ -419,7 +429,16 @@ try {
   await page.goto(origin + "/conversations/" + other);
   await expect(page.locator(".attached-files")).toHaveCount(0);
   await page.goto(origin + "/conversations/" + session);
-  await expect(page.locator(".attached-files button")).toHaveCount(3);
+  await expect(page.locator(".attachment-count")).toHaveText("3");
+  await expect(page.locator(".attached-files")).toHaveCount(0);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 });
+    const badge = await page.locator(".attachment-count").boundingBox();
+    expect(badge.x).toBeGreaterThanOrEqual(0);
+    expect(badge.x + badge.width).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: folder + "/counter-" + width + ".png" });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   report.checks.reloadAndConversationDraftIsolation = true;
   await page
     .getByRole("button", { name: "Joindre des fichiers", exact: true })
@@ -442,8 +461,17 @@ try {
   ).toHaveLength(3);
   report.checks.overLimitRejectedBeforeTransfer = true;
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.locator("#prompt").fill("");
+  await expect(page.locator("#composer .send")).toBeEnabled();
+  await page.locator("#prompt").fill("   ");
+  await expect(page.locator("#composer .send")).toBeEnabled();
   await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(page.locator(".message-attachment")).toHaveCount(3);
+  expect(missions.at(-1).displayPrompt).toBe("Pièces jointes");
+  expect(missions.at(-1).attachmentIds).toHaveLength(3);
+  await expect(page.locator(".attachment-count")).toHaveCount(0);
+  await expect(page.locator("#composer .send")).toBeDisabled();
+  report.checks.attachmentOnlySendAndCounterReset = true;
   expect(posts).toBe(1);
   expect(missions.at(-1).prompt).not.toContain("grand,contenu");
   expect(missions.at(-1).prompt).toContain("NORA_ATTACHMENTS_V1");
@@ -506,6 +534,36 @@ try {
     .click();
   await expect(page.locator(".attachment-row")).toHaveCount(0);
   report.checks.withdrawDraftButRetainSentOriginals = true;
+  await page.getByRole("button", { name: "Terminer", exact: true }).click();
+  await expect(page.locator(".attachment-count")).toHaveCount(0);
+  await expect(page.locator("#composer .send")).toBeDisabled();
+  await page
+    .getByRole("button", { name: "Joindre des fichiers", exact: true })
+    .click();
+  const textPicker = page.waitForEvent("filechooser");
+  await page
+    .getByRole("button", { name: "Ajouter des fichiers", exact: true })
+    .click();
+  await (
+    await textPicker
+  ).setFiles({
+    name: "Avec texte.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("test"),
+  });
+  await expect(page.locator(".attachment-manager-row.uploading")).toHaveCount(
+    0,
+  );
+  await expect(page.locator(".attachment-row")).toHaveCount(1);
+  await page.getByRole("button", { name: "Terminer", exact: true }).click();
+  await expect(page.locator(".attachment-count")).toHaveText("1");
+  await page.locator("#prompt").fill("Lis ce document.");
+  await page.locator("#composer .send").click();
+  await expect(page.locator(".message-attachment")).toHaveCount(4);
+  expect(posts).toBe(2);
+  expect(missions.at(-1).displayPrompt).toBe("Lis ce document.");
+  await expect(page.locator(".attachment-count")).toHaveCount(0);
+  report.checks.textAndAttachmentSend = true;
   expect(report.errors).toEqual([]);
   report.passed = true;
 } catch (e) {

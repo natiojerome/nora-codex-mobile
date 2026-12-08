@@ -13,6 +13,18 @@ function available() {
         (!globalTarget && p.sessionId === state.session)),
   );
 }
+export function composerSendDisabled(text: string, global = false) {
+  return (
+    state.pending ||
+    (!global &&
+      (state.attachmentUploading ||
+        state.attachments.some((f) => !f.ready || f.reserved) ||
+        voice.listening ||
+        voice.processing ||
+        voice.opening)) ||
+    (!text.trim() && (global || !state.attachments.length))
+  );
+}
 export function syncComposer() {
   document
     .querySelectorAll<HTMLTextAreaElement>("#prompt,#global-prompt")
@@ -21,12 +33,10 @@ export function syncComposer() {
       node.style.height = `${Math.min(160, Math.max(48, node.scrollHeight))}px`;
       const send = node.form?.querySelector<HTMLButtonElement>(".send");
       if (send)
-        send.disabled =
-          state.pending ||
-          !node.value.trim() ||
-          voice.listening ||
-          voice.processing ||
-          voice.opening;
+        send.disabled = composerSendDisabled(
+          node.value,
+          node.id === "global-prompt",
+        );
     });
 }
 export function quickPrompts(global: boolean) {

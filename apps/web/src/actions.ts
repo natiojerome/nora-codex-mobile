@@ -224,7 +224,8 @@ export async function send(
     return;
   }
   if (!previous) {
-    if (!outgoingDraft.trim()) return;
+    if (!outgoingDraft.trim() && (response || !state.attachments.length))
+      return;
     const active = prompts().filter(
       (p) =>
         p.usage === "active" &&
@@ -258,13 +259,16 @@ export async function send(
     const context = state.session ? details.get(state.session) : undefined;
     if (state.session && !context)
       throw Error("Le contexte de cette conversation est indisponible.");
+    const requestText =
+      outgoingDraft.trim() ||
+      (state.attachments.length === 1 ? "Pièce jointe" : "Pièces jointes");
     const payload: PendingSend["payload"] = {
       workspace: context?.workspace ?? "demo",
-      prompt: prefix + outgoingDraft.trim(),
+      prompt: prefix + requestText,
       ...(!response && state.attachments.length
         ? { attachmentIds: state.attachments.map((f) => f.id) }
         : {}),
-      displayPrompt: response?.displayText ?? outgoingDraft.trim(),
+      displayPrompt: response?.displayText ?? requestText,
       ...(selection() ? { engine: selection()! } : {}),
       maxAttempts: 1,
       ...(state.session && !isNewSession(state.session)

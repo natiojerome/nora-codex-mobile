@@ -50,6 +50,9 @@ Le gestionnaire reprend la composition de Nora existante : miniatures, lignes
 compactes, corbeilles et pied Ajouter/Terminer fixe ; plein écran sur téléphone et
 panneau à droite sur grand écran. Dépôt persistant et aperçus conservés.
 [Contrat visuel et réception](docs/specs/GESTIONNAIRE-PJ-REFERENCE-NORA.md).
+Le composeur montre uniquement le compte des PJ sur le trombone ; les fichiers
+prêts peuvent être envoyés sans texte. Les limites du panneau sont centrées.
+[Compteur et envoi PJ seules](docs/specs/COMPTEUR-PJ-ENVOI-SANS-TEXTE.md).
 
 ## Conventions communes
 

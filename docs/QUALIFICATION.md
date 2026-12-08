@@ -2298,3 +2298,22 @@ avec API simulée annule son téléchargement intercepté ; la preuve de cette a
 vient donc du service réel. Fixtures retirées et cookie temporaire révoqué, cinq
 services actifs. Preuves : output/playwright/attachment-manager-live et
 output/playwright/attachment-manager-real.
+
+
+## Compteur PJ et envoi sans texte — 8 décembre 2026
+
+Livré : pastille numérique sur le trombone, suppression de la rangée de fichiers
+jointe au composeur, limites centrées et espacées. Envoi PJ seules accepté avec
+libellé neutre singulier/pluriel compatible avec le contrat API existant. Condition
+d’activation partagée entre rendu et synchronisation : vide, transfert, incomplet
+et réservation bloquants. Pas de changement API, stockage ou worker.
+
+Qualification : check (677 frontières), build (40 routes), format:check et tests
+(128 succès, 1 PostgreSQL opt-in ignoré). Playwright attachments, rich-chat, Onde
+et desktop-routing réussis. Vérifications visuelles 320/390/768/1440, nom long,
+miniature chargée et réponse visible ; limites centrées et marge 16 px. Envoi PJ
+seules avec espaces, compteur effacé après succès, texte + PJ, transfert/réservation,
+isolation/rechargement, aperçus et téléchargement exact. Sources et services
+simulés de qualification, aucun appel modèle réel. Preuves spécifiques dans
+output/playwright/attachment-counter. Les preuves natives de téléchargement et
+extraction du lot précédent restent valides ; aucun nouvel essai modèle revendiqué.
