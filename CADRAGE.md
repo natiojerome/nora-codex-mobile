@@ -16,6 +16,16 @@ Décision du 27 novembre : Nora/Node.js/Codex et Caddy natifs sur Ubuntu, géré
 
 Le nom du produit est **Nora**. « Neo » désignait la nouvelle version, sans faire partie de son nom. La refonte Station claire conserve le logo Nora à orbite et un en-tête commun ; le titre de conversation est prioritaire et le projet n’apparaît qu’une fois en sous-titre.
 
+## Qualification et synchronisation — décision du 8 décembre 2026
+
+GitHub sert à synchroniser le dépôt, sans CI GitHub Actions. Les contrôles de
+qualité restent requis avant livraison. Les tests réels des scripts d’installation
+se font sur un petit serveur Hetzner temporaire et peu coûteux : création,
+installation et vérifications, récupération des preuves sans secrets, suppression
+et vérification de suppression même si les essais échouent. Aucun nouveau test
+Hetzner n’est revendiqué par cette décision ; les preuves antérieures restent
+historiques.
+
 ## Conventions communes
 
 Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de messages sont consignées dans [les conventions UI](docs/CONVENTIONS-UI.md). Elles sont indépendantes de la validation du thème graphique.

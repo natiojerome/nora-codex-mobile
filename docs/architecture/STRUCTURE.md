@@ -11,7 +11,6 @@ nora/
 ├── package-lock.json
 ├── tsconfig.base.json              # règles TypeScript communes
 ├── .env.example                    # paramètres sans secrets
-├── .github/workflows/ci.yml
 │
 ├── apps/
 │   ├── web/

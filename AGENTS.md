@@ -35,7 +35,7 @@ Ce projet construit une assistante mobile autour du moteur Codex CLI. Lire `CADR
 - Contrats et core sans framework, SQL ou SDK moteur. Application dépend des ports ; modules concrets assemblés uniquement dans server/app.
 - npm run check, npm run format:check, npm run build et npm test avant commit de code.
 - npm run test:postgres pour les changements de file/stockage/API : conteneur temporaire dédié, jamais une base existante.
-- Les essais modèle réels sont opt-in ; vérifier leur budget/fournisseur avant appel. Ils ne tournent pas en CI.
+- Les essais modèle réels sont opt-in ; vérifier leur budget/fournisseur avant appel. Ils ne sont pas déclenchés par les contrôles ordinaires.
 - Conserver les profils AppArmor/seccomp du worker et qualifier les commandes natives après leur modification ; ne pas contourner silencieusement le sandbox.
 - L'état local et les credentials restent hors Git. Les données MCP et les anciennes installations ne sont pas migrées implicitement.
 - Mettre à jour docs/QUALIFICATION.md et l'état du cadrage en distinguant code livré, intégrations qualifiées et fonctions encore à réaliser.
@@ -47,6 +47,13 @@ Ce projet construit une assistante mobile autour du moteur Codex CLI. Lire `CADR
 - npm run check et npm run build construisent les workspaces avant de contrôler le backend existant. Ne pas déplacer server/ sans un lot de migration dédié.
 - Les MCP locaux actuels ne font que lire et préparer des aperçus non exécutables. Ne pas exposer une mutation tant que son audit, verrouillage, idempotence et retour arrière ne sont pas qualifiés.
 - Les unités natives d’observation sont des modèles non déployés. Le diagnostic Ubuntu est en lecture seule ; le bootstrap natif Ubuntu22.04+ est qualifié selon docs/QUALIFICATION.md et output/qualification/bootstrap. Les observations optionnelles restent distinctes des services requis.
+
+## Synchronisation et qualification
+
+- GitHub sert à synchroniser le dépôt ; ne pas ajouter de CI GitHub Actions sans demande explicite.
+- Conserver les contrôles avant livraison et leurs preuves, exécutés hors GitHub Actions.
+- Pour qualifier les scripts d’installation, créer un petit serveur Hetzner peu coûteux et temporaire. Tester sur cet hôte vierge, récupérer les preuves sans secrets, puis supprimer le serveur et vérifier sa suppression, y compris après un échec.
+- Ne pas utiliser une installation existante ni le serveur permanent nora-tests pour ces essais d’installation. Ne jamais lancer un installateur destructif sur nora-dev ou l’hôte Nora.
 
 ## Première tranche native et web
 

@@ -147,7 +147,7 @@ npm run test:postgres
 test n'est fournie. `test:postgres` lance cette suite dans son propre conteneur
 temporaire, sur un port loopback aléatoire et avec mémoire/CPU bornés, puis le retire.
 Ne jamais pointer ces scénarios vers une base existante. Les essais modèle réels
-sont séparés et ne sont pas déclenchés par les tests ordinaires ou la CI.
+sont séparés et ne sont pas déclenchés par les tests ordinaires ou une automatisation GitHub.
 
 ## Organisation
 
@@ -212,3 +212,10 @@ cache privé, liens vers le bon fil, préférences et reprise bornée. Aucun mes
 de chat dans les alertes OS ; activation et test humain par appareil requis.
 La validation sur téléphone réel reste distincte des tests synthétiques et
 de l’acceptation par le fournisseur push. Voir docs/specs/NOTIFICATIONS-PUSH.md.
+
+### Synchronisation et tests d’installation
+
+GitHub synchronise le dépôt ; aucun workflow GitHub Actions n’est utilisé.
+Les contrôles avant livraison restent décrits dans [la qualification](docs/QUALIFICATION.md).
+Les installateurs se qualifient sur un petit serveur Hetzner temporaire, supprimé
+après récupération des preuves, y compris après un échec.

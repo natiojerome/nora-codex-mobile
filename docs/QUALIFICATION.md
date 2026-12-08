@@ -1,5 +1,22 @@
 # Vérification du socle
 
+## Politique active — 8 décembre 2026
+
+Sur instruction de Jérôme, les deux workflows GitHub Actions sont retirés.
+GitHub sert à synchroniser le dépôt ; les contrôles ci-dessous restent requis,
+exécutés hors Actions. Les mentions de CI dans les entrées datées ci-dessous
+sont historiques et ne décrivent plus le dispositif attendu.
+
+Pour les tests réels des installateurs : créer un petit serveur Hetzner temporaire
+peu coûteux, exécuter les contrats sur l’hôte vierge, rapatrier les preuves sans
+credentials, puis supprimer le serveur et vérifier sa suppression même après
+échec. Le serveur permanent nora-tests n’est pas requis pour cette qualification.
+Aucun serveur créé ni nouvel essai d’installation réalisé dans ce changement.
+
+L’échec conversation/projet observé pendant l’audit du 8 décembre reste un constat
+à reproduire et diagnostiquer hors Actions ; supprimer la CI ne valide pas ce
+parcours. Les résultats d’audit antérieurs ne sont pas réécrits.
+
 ## Contrôles reproductibles
 
 - `npm run check` : TypeScript strict et frontières de dépendances.
