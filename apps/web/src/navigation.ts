@@ -1,3 +1,4 @@
+import { fileExplorerControl } from "./workspace-file-controls.js";
 import { navigationGroups, navigationHref } from "./navigation-groups.js";
 import { assistantLabel } from "./assistant.js";
 import { navigation } from "./catalog.js";
@@ -45,7 +46,7 @@ export function openNavigation() {
     )
     .join(
       "",
-    )}</nav></div><footer class="navigation-account"><span class="account-name"><b class="user-avatar">${esc(preferences().name.slice(0, 1).toUpperCase())}</b>${esc(preferences().name)}</span><a href="${href("S079")}">${icon("settings", 19)}Réglages</a><button class="iconbutton" data-action="${state.authenticated ? "logout" : "connection"}" aria-label="${state.authenticated ? "Déconnexion" : "Se connecter"}">${icon("lock", 17)}</button></footer>`;
+    )}${state.authenticated ? fileExplorerControl() : ""}</nav></div><footer class="navigation-account"><span class="account-name"><b class="user-avatar">${esc(preferences().name.slice(0, 1).toUpperCase())}</b>${esc(preferences().name)}</span><a href="${href("S079")}">${icon("settings", 19)}Réglages</a><button class="iconbutton" data-action="${state.authenticated ? "logout" : "connection"}" aria-label="${state.authenticated ? "Déconnexion" : "Se connecter"}">${icon("lock", 17)}</button></footer>`;
   if (!dialog().open) dialog().showModal();
   syncNavigation();
 }

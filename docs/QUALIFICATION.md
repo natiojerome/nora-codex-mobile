@@ -2112,3 +2112,31 @@ existants ou de permissions du worker. Preuves : output/playwright/chat-media et
 chat-media-live. Auto-revue : docs/reviews/2026-12-08-chat-medias-fichiers-voix.md.
 Les limites antérieures d’images/fichiers/voix sont remplacées par cet état ;
 coloration, mathématiques et Mermaid restent hors de ce lot.
+
+## 8 décembre 2026 — correction des aperçus et de l’accès Fichiers
+
+Le lot précédent ne qualifiait pas un aperçu local directement dans la bulle ni
+un accès indépendant à l’explorateur. Correction publiée : images Markdown locales
+chargées dans le fil par route binaire authentifiée, toucher ouvrant les fichiers,
+téléchargement au nom d’origine ; Fichiers dans menu mobile, navigation desktop et
+en-tête du fil. Panneau mobile plein écran/desktop latéral, chemin navigable,
+actualisation, filtre et choix des workspaces par conversations accessibles.
+
+Types : 647 frontières ; format/build (40 routes) et 4 gardes produit réussis.
+Backend : 122 réussis, une suite optionnelle ignorée ; PostgreSQL en conteneur
+temporaire dédié : 33 vérifications. Suites chat-previews (inclut les parcours médias
+et formulaires), chat-copy et conversation-import réussies. Captures relues sur
+320/390/768/1440. Contrat : docs/specs/CHAT-APERCUS-ET-EXPLORATEUR.md ; auto-revue :
+docs/reviews/2026-12-08-chat-apercus-explorateur.md.
+
+Qualification du site déployé avec vrai fichier temporaire, vraies routes de
+fichiers/binaire et cookie temporaire : aperçu visible avant clic, téléchargement
+exact, ouverture, menu, vrai dossier, filtre, copie, fil/brouillon conservés ; refus
+de profil périmé, cookie absent et format actif inline. Seuls les messages sont
+synthétiques/interceptés, sans créer de mission. Fixture supprimée et cookie révoqué.
+Assets vérifiés contre le build : 74 modules Chrome, aucune map morte. Passerelle et
+frontend publiés, horloge rétablie ; aucun changement SQL, de droits worker ou appel
+modèle réel. Preuves : output/playwright/chat-previews et chat-previews-real.
+
+Les workspaces accessibles sont ceux des conversations du compte. Ce lot ne livre
+pas le registre de livrables, l’audio/vidéo ou le lecteur PDF.js de l’ancienne Nora.

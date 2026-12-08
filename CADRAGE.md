@@ -785,3 +785,11 @@ aperçu texte copiable et PDF confié au navigateur. Lecture vocale projetée su
 le rendu assaini et les libellés, sans commandes en bloc ni JSON de formulaire.
 Qualification navigateur et service réel sans appel modèle ; limites documentées
 dans docs/specs/CHAT-MEDIAS-FICHIERS-VOIX.md.
+
+8 décembre — correction du parcours images/fichiers : véritables aperçus locaux
+dans les bulles, toucher vers l’explorateur ; accès Fichiers au menu, sur desktop
+et dans l’en-tête du fil. Panneau avec chemin navigable, filtre et choix des dossiers
+autorisés par les conversations. Qualifié sur vrais fichiers/route binaire du site,
+avec messages synthétiques et sans appel modèle. Le lot précédent se limitait à
+une ouverture au clic et ne constituait pas cet aperçu intégré.
+Contrat : docs/specs/CHAT-APERCUS-ET-EXPLORATEUR.md.

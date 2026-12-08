@@ -1,0 +1,11 @@
+{
+  "clockInitiallyActive": true,
+  "gateway": {
+    "at": "20261208T083905883855",
+    "release": "/opt/nora/web-releases/20261208T083905883855",
+    "previous": "/opt/nora/web-releases/20261208T081455941672",
+    "accountRequired": true,
+    "webSha256": "452c81e6ce1c0ac9100a26c7d5dd6b068f16ff7c25b8f8015bacf42cae196db8"
+  },
+  "clockRestored": true
+}

@@ -262,3 +262,10 @@ export const navigation = [
   ["S156", "Outils", "tool"],
   ["S079", "Réglages", "sliders"],
 ] as const;
+
+// Contextual product actions open real overlays; they are not standalone routes.
+export const fileExplorerAction = {
+  label: "Fichiers",
+  action: "chat-file-explorer",
+  icon: "folder",
+} as const;

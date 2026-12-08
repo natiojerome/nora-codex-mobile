@@ -3,6 +3,7 @@ import {
   fileControl,
   localFilePath,
   imageMarkup,
+  rawFileUrl,
 } from "./chat-media.js";
 import { marked } from "./vendor/marked.js";
 import purify from "./vendor/purify.js";
@@ -97,6 +98,10 @@ export function renderChatContent(
         .join(" ");
   }
   for (const a of template.content.querySelectorAll("a")) {
+    if (a.querySelector("img")) {
+      a.replaceWith(...a.childNodes);
+      continue;
+    }
     const path = localFilePath(a.getAttribute("href") ?? "");
     if (path !== null) {
       const wrapper = document.createElement("span");
@@ -118,6 +123,8 @@ export function renderChatContent(
     a.rel = "noopener noreferrer";
   }
   for (const img of template.content.querySelectorAll("img")) {
+    const link = img.closest("a");
+    if (link) link.replaceWith(...link.childNodes);
     const raw = img.getAttribute("src") ?? "",
       src = localFilePath(raw) !== null ? null : safeUrl(raw, true);
     if (src) {
@@ -125,12 +132,11 @@ export function renderChatContent(
       wrapper.innerHTML = imageMarkup(src, img.alt);
       img.replaceWith(wrapper);
     } else if (localFilePath(raw) !== null) {
-      const wrapper = document.createElement("span");
-      wrapper.innerHTML = fileControl(
-        localFilePath(raw)!,
-        "Ouvrir l’image · " + (img.alt || raw),
-        session,
-      );
+      const wrapper = document.createElement("span"),
+        path = localFilePath(raw)!;
+      wrapper.innerHTML = session
+        ? imageMarkup(rawFileUrl(session, path), img.alt, { session, path })
+        : fileControl(path, img.alt || raw);
       img.replaceWith(wrapper);
     } else {
       const a = document.createElement("a"),

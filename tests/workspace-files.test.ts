@@ -201,3 +201,61 @@ test("File reader bounds concurrent reads across profiles and releases failed sl
   await Promise.all([first, second]);
   await assert.rejects(reader.read("one", ""), /FILE_UNAVAILABLE/);
 });
+
+test("Raw image transport: profile binding, exact binary, original filename, attachment-only active formats", async () => {
+  const owner = "10000000-0000-4000-8000-000000000001",
+    bytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  let reads = 0;
+  const files = new WorkspaceFiles(
+    { session: async () => ({ workspace: "one" }) as never },
+    {
+      read: async (_workspace, path) => {
+        reads++;
+        return {
+          kind: "file",
+          path,
+          parent: "",
+          name: "été.png",
+          mime: path === "active.html" ? "text/html" : "image/png",
+          bytes: bytes.length,
+          base64: bytes.toString("base64"),
+        };
+      },
+    },
+  );
+  const app = Fastify();
+  registerWorkspaceFiles(app, files, "/ui", () => owner);
+  const url =
+    "/ui/sessions/" + owner + "/files/raw?path=image.png&profile=" + owner;
+  try {
+    let res = await app.inject({ url });
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.rawPayload, bytes);
+    assert.equal(res.headers["content-type"], "image/png");
+    assert.match(
+      String(res.headers["content-disposition"]),
+      /^inline; filename\*=UTF-8''%C3%A9t%C3%A9.png$/,
+    );
+    assert.equal(res.headers["cache-control"], "no-store");
+    res = await app.inject({ url: url + "&download=true" });
+    assert.match(String(res.headers["content-disposition"]), /^attachment;/);
+    const before = reads;
+    res = await app.inject({
+      url: url.replace(
+        "profile=" + owner,
+        "profile=10000000-0000-4000-8000-000000000002",
+      ),
+    });
+    assert.equal(res.statusCode, 403);
+    assert.equal(reads, before);
+    res = await app.inject({ url: url.replace("image.png", "active.html") });
+    assert.equal(res.statusCode, 415);
+    res = await app.inject({
+      url: url.replace("image.png", "active.html") + "&download=true",
+    });
+    assert.equal(res.statusCode, 200);
+    assert.match(String(res.headers["content-disposition"]), /^attachment;/);
+  } finally {
+    await app.close();
+  }
+});

@@ -859,7 +859,12 @@ export function buildBrowser(options: {
     );
   });
   if (options.workspaceFiles)
-    registerWorkspaceFiles(app, options.workspaceFiles, "/ui");
+    registerWorkspaceFiles(
+      app,
+      options.workspaceFiles,
+      "/ui",
+      () => accounts?.state().account?.id,
+    );
   app.get("/ui/sessions/:id", (req, res) =>
     upstream(
       "GET",

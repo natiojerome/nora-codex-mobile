@@ -4,16 +4,33 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
-const mediaReview = process.argv.includes("--media-review");
+const previewReview = process.argv.includes("--preview-review");
+const mediaReview = previewReview || process.argv.includes("--media-review");
 const copyReview = process.argv.includes("--copy-review");
 const dist = path.resolve("apps/web/dist"),
-  folder = mediaReview
-    ? "output/playwright/chat-media"
-    : copyReview
-      ? "output/playwright/chat-copy"
-      : "output/playwright/rich-chat";
+  folder = previewReview
+    ? "output/playwright/chat-previews"
+    : mediaReview
+      ? "output/playwright/chat-media"
+      : copyReview
+        ? "output/playwright/chat-copy"
+        : "output/playwright/rich-chat";
 const server = createServer(async (req, res) => {
   try {
+    const requestUrl = new URL(req.url, "http://fixture");
+    // Chromium downloads bypass request interception. Serve this synthetic binary
+    // from the fixture HTTP server too; production always uses the authenticated gateway.
+    if (previewReview && requestUrl.pathname.endsWith("/files/raw")) {
+      res.writeHead(200, {
+        "Content-Type": "image/png",
+        "Content-Disposition":
+          requestUrl.searchParams.get("download") === "true"
+            ? "attachment; filename=image.png"
+            : "inline; filename=image.png",
+      });
+      return res.end(await readFile(dist + "/assets/logo.png"));
+    }
+
     const file = path.resolve(
       dist,
       "." + fixturePath(new URL(req.url, "http://fixture").pathname),
@@ -48,6 +65,7 @@ let clock = Date.now(),
   loseReply = false,
   conflictReply = false;
 let releaseSlow;
+let rawPreviewCalls = 0;
 const receipts = new Map(),
   missions = [];
 const add = (result) => {
@@ -128,7 +146,8 @@ const copyExtras = copyReview
     "`\n\n> Bonjour en citation.\n>\n> Adresse : `nora@example.test`\n>\n> À bientôt."
   : "";
 const source = add(
-  rich +
+  (previewReview ? "![Aperçu local](/projects/exemple/image.png)\n\n" : "") +
+    rich +
     copyExtras +
     "\n\n![Logo](/assets/logo.png)\n\n![Image externe](https://external.test/image.png)\n\n[Document local](/projects/exemple/rapport.md)",
 );
@@ -162,6 +181,26 @@ try {
         configured: true,
         account: { id: session, email: "fixture@example.test" },
       });
+    if (p.endsWith("/files/raw")) {
+      if (
+        previewReview &&
+        u.searchParams.get("download") !== "true" &&
+        ++rawPreviewCalls === 1
+      )
+        return send({ error: { code: "FILE_BUSY" } }, 429);
+      const image = await readFile(dist + "/assets/logo.png");
+      return route.fulfill({
+        status: 200,
+        body: image,
+        headers: {
+          "Content-Type": "image/png",
+          "Content-Disposition":
+            u.searchParams.get("download") === "true"
+              ? "attachment; filename=image.png"
+              : "inline; filename=image.png",
+        },
+      });
+    }
     if (p.endsWith("/files")) {
       const filePath = u.searchParams.get("path") ?? "";
       if (filePath === "slow")
@@ -341,10 +380,13 @@ try {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     "const message",
   );
-  await expect(page.locator(".chat-rich img")).toHaveCount(1);
+  await expect(page.locator(".chat-rich img")).toHaveCount(
+    previewReview ? 2 : 1,
+  );
   expect(
     await page
       .locator(".chat-rich img")
+      .first()
       .evaluate((img) => img.complete && img.naturalWidth > 0),
   ).toBe(true);
   await expect(
@@ -367,9 +409,120 @@ try {
   expect(checklist).toContain("☐");
   expect(checklist).not.toContain("<input");
   report.checks.markdownSanitizedTablesModesAndCodeCopy = true;
+  if (previewReview) {
+    await page.setViewportSize({ width: 390, height: 780 });
+    const preview = page.locator('.chat-image-preview img[src*="/files/raw?"]');
+    await preview.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        preview.evaluate((img) => img.complete && img.naturalWidth > 0),
+      )
+      .toBe(true);
+    await page.screenshot({
+      path: folder + "/inline-preview-390.png",
+      fullPage: true,
+    });
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator(".chat-image:has(.chat-image-preview) a[download]").click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("image.png");
+    expect(await readFile(await download.path())).toEqual(
+      await readFile(dist + "/assets/logo.png"),
+    );
+    expect(await download.failure()).toBeNull();
+    expect(rawPreviewCalls).toBeGreaterThan(1);
+    await page
+      .getByRole("button", {
+        name: "Ouvrir Aperçu local dans les fichiers",
+        exact: true,
+      })
+      .click();
+    await expect(
+      page.getByRole("dialog", { name: "Explorateur de fichiers" }),
+    ).toBeVisible();
+    await expect(page.locator("#settings .chat-image img")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 320, height: 780 });
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await page
+      .locator("#navigation-menu [data-action=chat-file-explorer]")
+      .click();
+    await expect(
+      page.getByRole("dialog", { name: "Explorateur de fichiers" }),
+    ).toBeVisible();
+    await expect(page.locator(".chat-file-list li")).toHaveCount(3);
+    await page.locator("#chat-file-filter").fill("contrôle");
+    await expect(page.locator(".chat-file-list li:visible")).toHaveCount(1);
+    await page.locator("#chat-file-filter").fill("absent");
+    await expect(page.locator("#chat-file-no-results")).toBeVisible();
+    await page.locator("#chat-file-filter").fill("");
+    await page
+      .getByRole("button", { name: "Dossier · Dossier médias", exact: true })
+      .click();
+    await expect(page.locator(".chat-file-breadcrumbs")).toContainText("media");
+    await page
+      .locator(".chat-file-breadcrumbs")
+      .getByRole("button", { name: "Dossier", exact: true })
+      .click();
+    await expect(page.locator(".chat-file-list li")).toHaveCount(3);
+    await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+    await expect(page.locator(".chat-file-list li")).toHaveCount(3);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 780 : 960 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: folder + "/explorer-" + width + ".png",
+        fullPage: true,
+      });
+    }
+    await page.getByRole("button", { name: "Dossiers", exact: true }).click();
+    await expect(page.locator("#settings")).toContainText(
+      "Dossiers des conversations",
+    );
+    await page
+      .getByRole("button", { name: "Espace personnel", exact: true })
+      .click();
+    await expect(page.locator("#chat-file-filter")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page
+      .locator(".desktop-sidebar [data-action=chat-file-explorer]")
+      .click();
+    await expect(page.locator("#chat-file-filter")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 320, height: 780 });
+    await page
+      .locator(".conversation-controls [data-action=chat-file-explorer]")
+      .click();
+    await expect(page.locator("#chat-file-filter")).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(new URL(page.url()).pathname).toContain(session);
+    const nested = await page.evaluate(async () => {
+      const { renderChatContent } = await import("/assets/chat-content.js");
+      const t = document.createElement("template");
+      t.innerHTML = renderChatContent(
+        "[![lié](/assets/logo.png)](https://example.test)",
+      );
+      return t.content.querySelectorAll("a button").length;
+    });
+    expect(nested).toBe(0);
+    report.checks.inlineWorkspaceImageBeforeClickAndExplorerFromMenuDesktopAndHeader = true;
+    report.checks.breadcrumbsDirectoryFilterRefreshAndWorkspaceChoice = true;
+  }
   if (mediaReview) {
-    await page.locator("[data-action=chat-image-toggle]").first().click();
-    await expect(page.locator(".chat-image img").first()).toBeHidden();
+    await page
+      .locator(
+        ".chat-image:not(:has(.chat-image-preview)) [data-action=chat-image-toggle]",
+      )
+      .first()
+      .click();
+    await expect(
+      page.locator('.chat-image img[src*="/assets/"]').first(),
+    ).toBeHidden();
     expect(
       await page.evaluate(async () => {
         return (await import("/assets/chat-content.js"))
@@ -377,9 +530,21 @@ try {
           .includes("chat-image collapsed");
       }),
     ).toBe(true);
-    await page.locator("[data-action=chat-image-toggle]").first().click();
-    await expect(page.locator(".chat-image img").first()).toBeVisible();
-    await page.locator("[data-action=chat-image-open]").first().click();
+    await page
+      .locator(
+        ".chat-image:not(:has(.chat-image-preview)) [data-action=chat-image-toggle]",
+      )
+      .first()
+      .click();
+    await expect(
+      page.locator('.chat-image img[src*="/assets/"]').first(),
+    ).toBeVisible();
+    await page
+      .locator(
+        ".chat-image:not(:has(.chat-image-preview)) [data-action=chat-image-open]",
+      )
+      .first()
+      .click();
     await expect(page.locator(".chat-image-stage img")).toBeVisible();
     await page
       .getByRole("button", { name: "Taille réelle", exact: true })
@@ -458,7 +623,7 @@ try {
     await page.evaluate(() => window.__filePending);
     await expect(page.locator("#settings")).not.toBeVisible();
     const originalImage = await page
-      .locator(".chat-image img")
+      .locator(".chat-image:not(:has(.chat-image-preview)) img")
       .first()
       .getAttribute("src");
     let imageRetries = 0;
@@ -467,7 +632,7 @@ try {
       return r.fulfill({ status: 404, body: "missing" });
     });
     await page
-      .locator(".chat-image img")
+      .locator(".chat-image:not(:has(.chat-image-preview)) img")
       .first()
       .evaluate((img) => {
         img.src = "/assets/review-missing.png";
@@ -475,7 +640,12 @@ try {
     await expect(
       page.locator(".chat-image.has-error .chat-image-error").first(),
     ).toBeVisible();
-    await page.locator("[data-action=chat-image-open]").first().click();
+    await page
+      .locator(
+        ".chat-image:not(:has(.chat-image-preview)) [data-action=chat-image-open]",
+      )
+      .first()
+      .click();
     await expect(page.locator("#settings [role=alert]")).toBeVisible();
     const beforeRetry = imageRetries;
     await page.getByRole("button", { name: "Réessayer", exact: true }).click();
@@ -483,7 +653,7 @@ try {
     await page.screenshot({ path: folder + "/image-error.png" });
     await page.keyboard.press("Escape");
     await page
-      .locator(".chat-image img")
+      .locator(".chat-image:not(:has(.chat-image-preview)) img")
       .first()
       .evaluate((img, src) => {
         img.src = src;
