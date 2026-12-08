@@ -209,5 +209,13 @@
     "run": "https://github.com/natiojerome/nora-codex-mobile/actions/runs/47990648605",
     "cause": "same missing detail-read wait in optional managed vault scenario",
     "remediation": "all MCP connection opens await loaded form; managed detail fixture delayed too"
-  }
+  },
+  "finalCi": {
+    "run": "https://github.com/natiojerome/nora-codex-mobile/actions/runs/47991246640",
+    "commit": "fbf9a24311a28beed26115b87b13a6d0fea9cbb2",
+    "conclusion": "failure",
+    "failureSuite": "project-workspaces",
+    "rootCauseConfirmed": false
+  },
+  "overallQualificationPassed": false
 }

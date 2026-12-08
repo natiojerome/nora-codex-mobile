@@ -1916,3 +1916,13 @@ sans supprimer les données des autres projets. Ce défaut d'exploitation reste
 à traiter. Les5services Nora sur dev sont actifs ; échec cloud-init-hotplugd distinct.
 Pas de benchmark de latence LLM/mobile ni de validation physique push/microphone.
 Preuves : output/qualification/audit-2026-12-08 ; contrôle GitHub du correctif séparé.
+
+Contrôle indépendant final : CI47991246640 surfbf9a24 **en échec** sur
+project-workspaces.mjs:337, après les scénarios MCP corrigés désormais passés.
+Nouvelle conversation du projet après réconciliation d'un envoi : bulle attendue
+absente, dialogue du précédent envoi incertain encore présent. Le scénario avait
+réussi dans les tranches nora-tests ; course entre visibilité de l'historique et
+acquittement du reçu suspectée, cause non confirmée. Aucun correctif de runtime ni
+augmentation arbitraire de timeout. La CI complète reste rouge et la qualification
+globale n'est pas déclarée réussie. Prochaine priorité concrète, suivie dans le
+projet. Preuves finales ci.json et overallQualificationPassed=false dans summary.json.

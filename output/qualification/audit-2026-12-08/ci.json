@@ -1,0 +1,95 @@
+{
+  "databaseId": 47991246640,
+  "headSha": "fbf9a24311a28beed26115b87b13a6d0fea9cbb2",
+  "status": "completed",
+  "conclusion": "failure",
+  "url": "https://github.com/natiojerome/nora-codex-mobile/actions/runs/47991246640",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm ci --include=dev --ignore-scripts",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm run check && npm run format:check && npm run build && npm test",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm audit --omit=dev --audit-level=high",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run python3 tests/check-product-build.py",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run python3 tests/test_private_state.py",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run python3 tests/test_deploy_compatibility.py",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run python3 tests/test_bootstrap_native.py",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run bash -n install.sh deploy/ubuntu/bootstrap.sh deploy/ubuntu/install-native.sh deploy/ubuntu/install-node.sh deploy/ubuntu/prerequisites.sh",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run node teams/development/generate-catalog.mjs --check",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run bash -n deploy/ubuntu/doctor.sh",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run node scripts/check-systemd.mjs",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run docker pull postgres:18.4-bookworm",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm run test:postgres",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npx playwright install --with-deps chromium --only-shell",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm run test:ui",
+      "conclusion": "failure"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "failure": {
+    "suite": "project-workspaces",
+    "line": 337,
+    "symptom": "Assistant bubble absent after a new project conversation send; previous unconfirmed send dialog visible",
+    "reproducedOnCi": true,
+    "passedInLocalBatches": true,
+    "rootCauseConfirmed": false,
+    "hypothesis": "History visibility can precede send receipt acknowledgement; test navigation may race the pending receipt",
+    "productionRuntimeChanged": false
+  }
+}
