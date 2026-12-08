@@ -1632,3 +1632,10 @@
 .connection-profile > div {
   flex: 1 1 180px;
 }
+
+.mcp-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}

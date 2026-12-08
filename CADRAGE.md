@@ -757,3 +757,8 @@ Tous/Essentiels/Facultatifs ; cartes compactes à icône, nom, état et nombre
 d’outils. La configuration, les outils et leur portée restent accessibles dans
 le dialog de gestion.
 Contrat : docs/specs/MCP-COMPACTS-ET-FILTRES.md.
+
+8décembre — ajout de Tout cocher/Tout décocher aux outils MCP. En recherche,
+les commandes ciblent tous les résultats du filtre, y compris les pages masquées.
+Choix individuels conservés ; prise d’effet après Enregistrer les accès. Plafond
+existant de32outils inchangé. Contrat : docs/specs/MCP-SELECTION-GROUPEE.md.

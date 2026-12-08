@@ -246,13 +246,15 @@ function filteredTools(d: Dialog) {
   return (d.item?.toolDetails ?? []).filter((t) =>
     (t.name + " " + t.description)
       .toLocaleLowerCase("fr")
-      .includes(d.query.toLocaleLowerCase("fr")),
+      .includes(d.query.trim().toLocaleLowerCase("fr")),
   );
 }
 function toolRows(d: Dialog) {
   const filtered = filteredTools(d),
     visible = filtered.slice(0, d.pages * 60);
-  return `<p class="hint mcp-grant-count">${d.draft.grants.size} autorisé(s) · ${filtered.length} résultat(s)</p><fieldset class="mcp-tool-choices" ${d.busy ? "disabled" : ""} aria-label="Outils autorisés">${visible.map((t) => `<label class="mcp-tool-choice"><input type="checkbox" name="grant" value="${esc(t.name)}" ${d.draft.grants.has(t.name) ? "checked" : ""}><span><strong>${esc(t.name)}</strong><small>${esc(t.description)}</small><span class="badge ${t.readOnly === true ? "" : "warn"}">${t.readOnly === true ? "Lecture déclarée" : "Action"}</span></span></label>`).join("")}</fieldset>${filtered.length > visible.length ? `<div class="catalog-pager"><span>${visible.length} sur ${filtered.length}</span><button type="button" class="button soft" data-action="mcp-more-tools">Afficher60 autres outils</button></div>` : ""}${!filtered.length ? '<p class="hint">Aucun outil dans cette sélection.</p>' : ""}`;
+  const allSelected = filtered.every((t) => d.draft.grants.has(t.name));
+  const anySelected = filtered.some((t) => d.draft.grants.has(t.name));
+  return `<p class="hint mcp-grant-count" role="status">${d.draft.grants.size} autorisé(s) · ${filtered.length} résultat(s)</p><div class="mcp-selection-actions" role="group" aria-label="Sélection des outils"><button type="button" class="button soft" data-action="mcp-tools-all" ${d.busy || !filtered.length || allSelected ? "disabled" : ""}>${d.query.trim() ? "Cocher les résultats" : "Tout cocher"}</button><button type="button" class="button soft" data-action="mcp-tools-none" ${d.busy || !anySelected ? "disabled" : ""}>${d.query.trim() ? "Décocher les résultats" : "Tout décocher"}</button></div><fieldset class="mcp-tool-choices" ${d.busy ? "disabled" : ""} aria-label="Outils autorisés">${visible.map((t) => `<label class="mcp-tool-choice"><input type="checkbox" name="grant" value="${esc(t.name)}" ${d.draft.grants.has(t.name) ? "checked" : ""}><span><strong>${esc(t.name)}</strong><small>${esc(t.description)}</small><span class="badge ${t.readOnly === true ? "" : "warn"}">${t.readOnly === true ? "Lecture déclarée" : "Action"}</span></span></label>`).join("")}</fieldset>${filtered.length > visible.length ? `<div class="catalog-pager"><span>${visible.length} sur ${filtered.length}</span><button type="button" class="button soft" data-action="mcp-more-tools">Afficher60 autres outils</button></div>` : ""}${!filtered.length ? '<p class="hint">Aucun outil dans cette sélection.</p>' : ""}`;
 }
 export function renderRemoteMcp() {
   const d = dialog;
@@ -433,6 +435,17 @@ export function remoteMcpInput(target: HTMLElement, change = false) {
         " autorisé(s) · " +
         filteredTools(d).length +
         " résultat(s)";
+    const filtered = filteredTools(d);
+    const all = document.querySelector<HTMLButtonElement>(
+      '[data-action="mcp-tools-all"]',
+    );
+    const none = document.querySelector<HTMLButtonElement>(
+      '[data-action="mcp-tools-none"]',
+    );
+    if (all)
+      all.disabled =
+        !filtered.length || filtered.every((t) => d.draft.grants.has(t.name));
+    if (none) none.disabled = !filtered.some((t) => d.draft.grants.has(t.name));
     return;
   }
   if (el.name === "mcp-project") {
@@ -519,6 +532,18 @@ export async function remoteMcpAction(
       d.busy = false;
       if (active(d)) renderRemoteMcp();
     }
+    return;
+  }
+  if (
+    d.mode === "manage" &&
+    (action === "mcp-tools-all" || action === "mcp-tools-none")
+  ) {
+    for (const tool of filteredTools(d)) {
+      if (action === "mcp-tools-all") d.draft.grants.set(tool.name, tool);
+      else d.draft.grants.delete(tool.name);
+    }
+    const host = document.querySelector("#mcp-tools-results");
+    if (host) host.innerHTML = toolRows(d);
     return;
   }
   if (action === "mcp-more-tools") {

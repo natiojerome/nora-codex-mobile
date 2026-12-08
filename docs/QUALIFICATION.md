@@ -1984,3 +1984,23 @@ Preuves : output/playwright/mcp-compact ; auto-revue dans
 docs/reviews/2026-12-08-mcp-compacts-et-filtres.md. Publication statique avec
 ancienne release conservée ; smoke HTTPS en lecture seule et session QA révoquée
 suivis dans live.json. Aucun appel LLM ni changement API/stockage/installateur.
+
+## 8 décembre — sélection groupée des outils MCP
+
+Tout cocher/Tout décocher dans le dialog, ou Cocher/Décocher les résultats pendant
+une recherche. La sélection couvre aussi les pages non affichées, conserve les
+choix hors filtre et les checkboxes individuels. Aucun envoi ni changement de
+droits avant Enregistrer les accès. États sans résultat/occupé/déjà sélectionné
+désactivés ; compteur accessible synchronisé.
+
+Sur nora-dev : check627frontières, format:check, build40routes ;116backend réussis
+et1opt-in ignoré ;2suites MCP UI réussies. Enregistrement de3outils puis effacement
+rechargés, annulation sans mutation, sélection123outils en brouillon avec60cases
+affichées, recherche et choix hors filtre vérifiés. Ce test123outils ne prétend pas
+qualifier un enregistrement au-delà du plafond existant de32. Aucune limite serveur
+modifiée. Captures320/390/768/1440 et dialog rempli ; auto-revue documentée.
+
+Preuves : output/playwright/mcp-bulk ; spec MCP-SELECTION-GROUPEE.md ; auto-revue
+docs/reviews/2026-12-08-mcp-selection-groupee.md. Publication statique avec release
+précédente conservée. Smoke HTTPS en brouillon/lecture seule, accès réels inchangés
+et révocation QA suivis dans live.json. Aucun appel LLM ni changement API/stockage.

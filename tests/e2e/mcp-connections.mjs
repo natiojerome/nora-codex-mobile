@@ -8,8 +8,8 @@ import { randomUUID } from "node:crypto";
 const unified = process.argv.includes("--unified");
 const dist = path.resolve("apps/web/dist"),
   folder = unified
-    ? "output/playwright/mcp-compact-unified"
-    : "output/playwright/mcp-compact-remote";
+    ? "output/playwright/mcp-bulk-unified"
+    : "output/playwright/mcp-bulk-remote";
 const server = createServer(async (req, res) => {
   try {
     const f = path.resolve(
@@ -386,6 +386,49 @@ try {
     await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await expect(page.locator(".mcp-tool-choice")).toHaveCount(3);
     await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(2);
+    const selectAll = page.locator("[data-action=mcp-tools-all]");
+    const selectNone = page.locator("[data-action=mcp-tools-none]");
+    await selectAll.click();
+    await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(3);
+    await expect(selectAll).toBeDisabled();
+    await page.locator("input[name=grant][value=projects_create]").uncheck();
+    await expect(selectAll).toBeEnabled();
+    await selectAll.click();
+    await selectNone.click();
+    await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(0);
+    await expect(selectNone).toBeDisabled();
+    expect(
+      (await current().list()).items.find(
+        (i) => i.managedService === "projects",
+      ).allowedTools,
+    ).toBe(2);
+    await page.keyboard.press("Escape");
+    await page
+      .locator("[data-service=projects] [data-action=mcp-open]")
+      .click();
+    await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(2);
+    await selectAll.click();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
+    expect(
+      (await current().list()).items.find(
+        (i) => i.managedService === "projects",
+      ).allowedTools,
+    ).toBe(3);
+    await selectNone.click();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
+    expect(
+      (await current().list()).items.find(
+        (i) => i.managedService === "projects",
+      ).allowedTools,
+    ).toBe(0);
+    await page.locator("input[name=grant][value=projects_search]").check();
+    await page.locator("input[name=grant][value=projects_overview]").check();
+    await page.locator("button[form=remote-mcp-form]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
+    report.checks.bulkSaveClearCancelAndIndividualSelection = true;
+
     await page.locator(".mcp-configuration summary").click();
     await expect(
       page.locator("#remote-mcp-form input[name=name]"),
@@ -427,6 +470,7 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
+      await page.locator(".mcp-selection-actions").scrollIntoViewIfNeeded();
       await page.screenshot({
         path: folder + "/managed-" + width + ".png",
         fullPage: true,
@@ -711,6 +755,15 @@ try {
     await page.locator("button[form=remote-mcp-form]").click();
     await expect(page.locator("#mcp-tool-search")).toBeVisible();
     await expect(page.locator(".mcp-tool-choice")).toHaveCount(60);
+    await page.locator("[data-action=mcp-tools-all]").click();
+    await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(
+      60,
+    );
+    await expect(page.locator(".mcp-grant-count")).toContainText(
+      "123 autorisé(s)",
+    );
+    expect((await current().list()).items[0].allowedTools).toBe(0);
+
     expect((await current().list()).items).toHaveLength(1);
     expect(
       await current().catalog({ projectId: null, policy: "yolo" }),
@@ -719,6 +772,42 @@ try {
     await expect(page.locator(".mcp-tool-choice")).toHaveCount(120);
     await page.locator("[data-action=mcp-more-tools]").click();
     await expect(page.locator(".mcp-tool-choice")).toHaveCount(123);
+    await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(
+      123,
+    );
+    await page.locator("#mcp-tool-search").fill("extra_read_119");
+    await page
+      .getByRole("button", { name: "Décocher les résultats", exact: true })
+      .click();
+    await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(0);
+    await expect(page.locator(".mcp-grant-count")).toContainText(
+      "122 autorisé(s)",
+    );
+    await page.setViewportSize({ width: 320, height: 668 });
+    await page.locator(".mcp-selection-actions").scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: folder + "/filtered-bulk-320.png",
+      fullPage: true,
+    });
+    await page
+      .getByRole("button", { name: "Cocher les résultats", exact: true })
+      .click();
+    await expect(page.locator(".mcp-grant-count")).toContainText(
+      "123 autorisé(s)",
+    );
+    await page.locator("#mcp-tool-search").fill("aucun_outil_fixture");
+    await expect(page.locator("[data-action=mcp-tools-all]")).toBeDisabled();
+    await expect(page.locator("[data-action=mcp-tools-none]")).toBeDisabled();
+    await page.locator("#mcp-tool-search").fill("");
+    await page.locator("[data-action=mcp-tools-none]").click();
+    await expect(page.locator(".mcp-grant-count")).toContainText(
+      "0 autorisé(s)",
+    );
+    // Restore full pagination for the existing scroll/search assertions.
+    await page.locator("[data-action=mcp-more-tools]").click();
+    await page.locator("[data-action=mcp-more-tools]").click();
+    report.checks.bulkIncludesUnrenderedPagesAndPreservesUnfilteredChoices = true;
+
     const before = await page.locator("#mcp-tool-search").boundingBox();
     await page
       .locator("#settings .overlay-body")

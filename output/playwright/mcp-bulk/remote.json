@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "bulkIncludesUnrenderedPagesAndPreservesUnfilteredChoices": true,
+    "realSdkDiscoveryAndExplicitSelection": true,
+    "searchedProjectScopeAndFourFormats": true,
+    "suspendReloadResumeRotateAndInventory": true,
+    "cancelAndDeleteWithoutAffectingBuiltins": true,
+    "failureVisibleAndUnsafeUrlRejected": true,
+    "lostCreationReconciledWithoutRepeatingCredentialWrite": true,
+    "conflictPreservesDraftUntilExplicitReread": true
+  },
+  "errors": [],
+  "realMcpProtocol": true
+}

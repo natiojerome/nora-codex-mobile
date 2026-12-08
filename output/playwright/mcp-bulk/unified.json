@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "localCombinedFiltersSearchFocusAndNavigation": true,
+    "bulkSaveClearCancelAndIndividualSelection": true,
+    "sameOverlayAndHistoricalReadMigration": true,
+    "inventoryNoDuplicatesAndActionPolicy": true,
+    "accountInSettingsAndConsistentMcpNavigation": true,
+    "accountRotationDisconnectReconnectNoGrantResurrection": true,
+    "cancelNoWriteAndFailedRenewalPreservesAccess": true,
+    "separateProfiles": true
+  },
+  "errors": [],
+  "realMcpProtocol": true
+}

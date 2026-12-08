@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "userWrites": 0,
+  "checks": {
+    "localFiltersAndCompactCards": true,
+    "bulkDraftWithoutSaving": true,
+    "mcpOverviewAndDetails": true,
+    "realPermissionsUnchanged": true,
+    "profileInSettings": true,
+    "menu": true,
+    "publishedAssetsMatchBuild": true
+  },
+  "errors": [],
+  "qaSessionRevoked": true
+}
