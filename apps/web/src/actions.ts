@@ -731,8 +731,22 @@ export async function submitForm(form: HTMLFormElement, render: () => void) {
   const previous = buttons.map((button) => button.disabled);
   for (const button of buttons) button.disabled = true;
   form.setAttribute("aria-busy", "true");
+  form.querySelector("[data-prompt-error]")?.remove();
   try {
     await saveForm(form, render);
+  } catch (e) {
+    if (form.id === "prompt-form" && form.isConnected) {
+      const feedback = document.createElement("p");
+      feedback.className = "field-error";
+      feedback.dataset.promptError = "";
+      feedback.setAttribute("role", "alert");
+      feedback.textContent =
+        e instanceof Error
+          ? e.message
+          : "Le prompt n’a pas pu être enregistré.";
+      form.prepend(feedback);
+    }
+    throw e;
   } finally {
     savingForms.delete(form);
     form.removeAttribute("aria-busy");

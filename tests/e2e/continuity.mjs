@@ -223,8 +223,8 @@ try {
   await page
     .getByRole("link", { name: "Créer un prompt", exact: false })
     .click();
-  await expect(page.locator("#settings #prompt-form")).toBeVisible();
-  expect(await page.locator(".content #prompt-form").count()).toBe(0);
+  await expect(page.locator(".content #prompt-form")).toBeVisible();
+  await expect(page.locator("#settings")).not.toBeVisible();
   await page.locator('[name="name"]').fill("Mon prompt");
   await page.locator('[name="body"]').fill("Texte à insérer");
   await page

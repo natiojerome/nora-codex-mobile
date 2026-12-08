@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-08T11:45:46.116Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "resumeReloadAndPromptReturn": true,
+    "defaultIsSeparateFromConversation": true,
+    "emptyDraftHiddenUntilFirstMessage": true,
+    "secondBrowserAndSecondMessage": true,
+    "providerOverlayAndVisibleError": true,
+    "renamePersistsAndRecoversFromFailure": true
+  },
+  "errors": []
+}

@@ -257,6 +257,9 @@ try {
     .getByRole("button", { name: "Enregistrer le prompt", exact: true })
     .click();
   expect((await conflict).status()).toBe(409);
+  await expect(
+    pa.locator("#prompt-form [data-prompt-error][role=alert]"),
+  ).toBeVisible();
   expect(docs.get(a.id).data.prompts.find((p) => p.id === promptId).body).toBe(
     "Version validée dans l’autre onglet",
   );

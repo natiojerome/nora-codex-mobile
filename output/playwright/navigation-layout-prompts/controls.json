@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-08T11:47:27.362Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "errors": [],
+  "checks": {
+    "resourcesAndLimitsSeparateWithPreservedDraft": true,
+    "lateCatalogDoesNotReplaceNewDialog": true,
+    "selectClosesWhenParentDialogCloses": true,
+    "customSelectCancelKeyboardFiltersPaginationAndConversationOnlyModel": true,
+    "specialistCataloguePagerUsesItsOwnController": true,
+    "searchDisabledGroupsFormContractAndClosedOnSourceChange": true,
+    "scrollWheelTouchKeyboardLastChoiceAndFixedHeader": true,
+    "projectOptionalLazySearchPaginationSelectionPreservedAndFailure": true
+  }
+}

@@ -121,7 +121,7 @@ import {
   submitConversationProject,
 } from "./conversation-project.js";
 import { promptRouteIds } from "./route-paths.js";
-import { filterPrompts } from "./prompts.js";
+import { filterPrompts, applyPromptFilter } from "./prompts.js";
 import {
   openExecutionRecovery,
   submitExecutionRecovery,
@@ -346,13 +346,6 @@ function renderPage() {
     applyHtml(onboarding());
     return;
   }
-  if (state.authenticated && promptRouteIds.has(r.id)) {
-    if (!root.querySelector(".app.actual")) {
-      const background = actual(screenById(r.session ? "S021" : "S003")!);
-      if (background) applyHtml(background);
-    }
-    return;
-  }
   const meta = screenById(r.id)!;
   document.title = assistantLabel(meta.title) + " · " + assistantName();
   const oldContent = root.querySelector<HTMLElement>(".content");
@@ -391,6 +384,7 @@ function renderPage() {
 }
 export function render() {
   renderPage();
+  applyPromptFilter();
   if (overlayKind() === "conversation-project" && state.authenticated) {
     syncNavigation();
     syncComposer();
@@ -549,7 +543,9 @@ document.addEventListener("click", (event) => {
   }
   if (name === "navigate-back") {
     closeOverlay();
-    goBack(target.dataset.fallback ?? "/");
+    if (["S109", "S113"].includes(route().id)) closePrompts();
+    else if (["S110", "S111", "S112"].includes(route().id)) backToPrompts();
+    else goBack(target.dataset.fallback ?? "/");
     return;
   }
   if (name === "execution-global" || name === "execution-conversation") {
@@ -600,11 +596,6 @@ document.addEventListener("click", (event) => {
   }
   if (name === "conversation-retry") {
     void navigate().catch(error);
-    return;
-  }
-  if (name === "close-panel" && promptRouteIds.has(route().id)) {
-    closeOverlay();
-    closePrompts();
     return;
   }
   if (name === "close-panel") {

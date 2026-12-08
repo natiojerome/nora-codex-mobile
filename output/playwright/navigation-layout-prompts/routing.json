@@ -1,0 +1,85 @@
+{
+  "at": "2026-12-08T11:50:30.510Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "mobileHeadersUnchangedAndDesktopCompacted": true,
+    "filesInPersonalSpace": true,
+    "directPromptPagesPreserveSessionWithoutStorage": true,
+    "allRoutePatternsAndMalformedPaths": true,
+    "desktopFourWidths": true,
+    "semanticPathsAndDirectRefresh": true,
+    "legacyBookmarksPreserveIdentity": true,
+    "historyBackForwardWithoutReload": true,
+    "overlayUrlsRetainConversation": true,
+    "mobileUnchanged": true
+  },
+  "errors": [],
+  "desktop": [
+    {
+      "width": 1100,
+      "height": 800,
+      "sidebar": {
+        "x": 24,
+        "y": 16,
+        "width": 224,
+        "height": 768
+      },
+      "main": {
+        "x": 272,
+        "y": 16,
+        "width": 804,
+        "height": 768
+      }
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "sidebar": {
+        "x": 24,
+        "y": 16,
+        "width": 224,
+        "height": 868
+      },
+      "main": {
+        "x": 272,
+        "y": 16,
+        "width": 984,
+        "height": 868
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "sidebar": {
+        "x": 24,
+        "y": 16,
+        "width": 224,
+        "height": 868
+      },
+      "main": {
+        "x": 272,
+        "y": 16,
+        "width": 880,
+        "height": 868
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "sidebar": {
+        "x": 104,
+        "y": 16,
+        "width": 224,
+        "height": 1048
+      },
+      "main": {
+        "x": 352,
+        "y": 16,
+        "width": 1200,
+        "height": 1048
+      }
+    }
+  ]
+}

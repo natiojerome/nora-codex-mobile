@@ -870,14 +870,14 @@ try {
     },
   ];
   await cleanPage.goto(origin + "/prompts/actifs");
-  await expect(cleanPage.locator("dialog[open]")).toContainText(
+  await expect(cleanPage.locator(".content")).toContainText(
     "Audit prompt global",
   );
-  await expect(cleanPage.locator("dialog[open]")).not.toContainText(
+  await expect(cleanPage.locator(".content")).not.toContainText(
     "Audit prompt du fil",
   );
   await cleanPage.goto(origin + "/prompts/actifs?conversation=" + conversation);
-  await expect(cleanPage.locator("dialog[open]")).toContainText(
+  await expect(cleanPage.locator(".content")).toContainText(
     "Audit prompt du fil",
   );
   report.checks.activePromptsUseExplicitConversationContext = true;

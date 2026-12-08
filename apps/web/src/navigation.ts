@@ -42,11 +42,13 @@ export function openNavigation() {
             ([id, label, ico]) =>
               `<a href="${navigationHref(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(ico, 20)}<span>${esc(id === "S055" ? "Fournisseurs" : id === "S061" ? "MCP" : assistantLabel(label))}</span>${icon("chevron", 14)}</a>`,
           )
-          .join("")}</div></section>`,
+          .join(
+            "",
+          )}${group.kind === "primary" && state.authenticated ? fileExplorerControl() : ""}</div></section>`,
     )
     .join(
       "",
-    )}${state.authenticated ? fileExplorerControl() : ""}</nav></div><footer class="navigation-account"><span class="account-name"><b class="user-avatar">${esc(preferences().name.slice(0, 1).toUpperCase())}</b>${esc(preferences().name)}</span><a href="${href("S079")}">${icon("settings", 19)}Réglages</a><button class="iconbutton" data-action="${state.authenticated ? "logout" : "connection"}" aria-label="${state.authenticated ? "Déconnexion" : "Se connecter"}">${icon("lock", 17)}</button></footer>`;
+    )}</nav></div><footer class="navigation-account"><span class="account-name"><b class="user-avatar">${esc(preferences().name.slice(0, 1).toUpperCase())}</b>${esc(preferences().name)}</span><a href="${href("S079")}">${icon("settings", 19)}Réglages</a><button class="iconbutton" data-action="${state.authenticated ? "logout" : "connection"}" aria-label="${state.authenticated ? "Déconnexion" : "Se connecter"}">${icon("lock", 17)}</button></footer>`;
   if (!dialog().open) dialog().showModal();
   syncNavigation();
 }

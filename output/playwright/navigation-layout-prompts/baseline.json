@@ -1,0 +1,212 @@
+{
+  "320/outils": {
+    "x": 16,
+    "y": 12,
+    "width": 288,
+    "height": 286
+  },
+  "320/skills": {
+    "x": 16,
+    "y": 12,
+    "width": 288,
+    "height": 296
+  },
+  "320/connexions": {
+    "x": 16,
+    "y": 12,
+    "width": 288,
+    "height": 286
+  },
+  "320/memoire": {
+    "x": 16,
+    "y": 12,
+    "width": 288,
+    "height": 250
+  },
+  "320/runs": {
+    "x": 16,
+    "y": 12,
+    "width": 288,
+    "height": 103
+  },
+  "390/outils": {
+    "x": 16,
+    "y": 12,
+    "width": 358,
+    "height": 286
+  },
+  "390/skills": {
+    "x": 16,
+    "y": 12,
+    "width": 358,
+    "height": 296
+  },
+  "390/connexions": {
+    "x": 16,
+    "y": 12,
+    "width": 358,
+    "height": 286
+  },
+  "390/memoire": {
+    "x": 16,
+    "y": 12,
+    "width": 358,
+    "height": 250
+  },
+  "390/runs": {
+    "x": 16,
+    "y": 12,
+    "width": 358,
+    "height": 103
+  },
+  "768/outils": {
+    "x": 32,
+    "y": 12,
+    "width": 704,
+    "height": 286
+  },
+  "768/skills": {
+    "x": 32,
+    "y": 12,
+    "width": 704,
+    "height": 296
+  },
+  "768/connexions": {
+    "x": 32,
+    "y": 12,
+    "width": 704,
+    "height": 286
+  },
+  "768/memoire": {
+    "x": 32,
+    "y": 12,
+    "width": 704,
+    "height": 198
+  },
+  "768/runs": {
+    "x": 32,
+    "y": 12,
+    "width": 704,
+    "height": 103
+  },
+  "1100/outils": {
+    "x": 305,
+    "y": 37,
+    "width": 738,
+    "height": 286
+  },
+  "1100/skills": {
+    "x": 305,
+    "y": 37,
+    "width": 738,
+    "height": 296
+  },
+  "1100/connexions": {
+    "x": 305,
+    "y": 37,
+    "width": 738,
+    "height": 286
+  },
+  "1100/memoire": {
+    "x": 305,
+    "y": 37,
+    "width": 738,
+    "height": 198
+  },
+  "1100/runs": {
+    "x": 305,
+    "y": 37,
+    "width": 738,
+    "height": 103
+  },
+  "1280/outils": {
+    "x": 305,
+    "y": 37,
+    "width": 918,
+    "height": 286
+  },
+  "1280/skills": {
+    "x": 305,
+    "y": 37,
+    "width": 918,
+    "height": 296
+  },
+  "1280/connexions": {
+    "x": 305,
+    "y": 37,
+    "width": 918,
+    "height": 286
+  },
+  "1280/memoire": {
+    "x": 305,
+    "y": 37,
+    "width": 918,
+    "height": 198
+  },
+  "1280/runs": {
+    "x": 305,
+    "y": 37,
+    "width": 918,
+    "height": 103
+  },
+  "1440/outils": {
+    "x": 305,
+    "y": 37,
+    "width": 1078,
+    "height": 286
+  },
+  "1440/skills": {
+    "x": 305,
+    "y": 37,
+    "width": 1078,
+    "height": 296
+  },
+  "1440/connexions": {
+    "x": 305,
+    "y": 37,
+    "width": 1078,
+    "height": 286
+  },
+  "1440/memoire": {
+    "x": 305,
+    "y": 37,
+    "width": 1078,
+    "height": 198
+  },
+  "1440/runs": {
+    "x": 305,
+    "y": 37,
+    "width": 1078,
+    "height": 103
+  },
+  "1920/outils": {
+    "x": 385,
+    "y": 37,
+    "width": 1398,
+    "height": 286
+  },
+  "1920/skills": {
+    "x": 385,
+    "y": 37,
+    "width": 1398,
+    "height": 296
+  },
+  "1920/connexions": {
+    "x": 385,
+    "y": 37,
+    "width": 1398,
+    "height": 286
+  },
+  "1920/memoire": {
+    "x": 385,
+    "y": 37,
+    "width": 1398,
+    "height": 198
+  },
+  "1920/runs": {
+    "x": 385,
+    "y": 37,
+    "width": 1398,
+    "height": 103
+  }
+}

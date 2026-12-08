@@ -39,7 +39,7 @@ export function promptList(currentOnly = false) {
     localNote() +
     `<div class="segment"><button data-action="prompt-tab" data-tab="insert" class="${state.promptTab === "insert" ? "selected" : ""}">À insérer</button><button data-action="prompt-tab" data-tab="active" class="${state.promptTab === "active" ? "selected" : ""}">Actifs</button></div><label class="field"><span>Rechercher un prompt</span><input id="prompt-search" type="search" value="${esc(query)}" placeholder="Nom ou contenu"></label>` +
     (items.length
-      ? `<div id="prompt-list">${items.map((p) => `<section class="card prompt-item" data-prompt-id="${p.id}" data-name="${esc(p.name.toLowerCase())}"><div class="flex between"><h2>${esc(p.name)}</h2><a class="iconbutton" aria-label="Modifier le prompt" href="${href("S111", { prompt: p.id })}">${icon("pen", 18)}</a></div><p>${esc(p.body.slice(0, 180))}</p><span class="badge">${p.usage === "insert" ? "À insérer" : "Pour la conversation"}</span><div class="actions">${p.usage === "insert" ? `<button class="button primary" data-action="insert-prompt" data-prompt="${p.id}">Insérer</button>` : `<button class="button soft" data-action="toggle-prompt" data-prompt="${p.id}">${p.active ? "Désactiver" : "Activer"}</button>`}</div></section>`).join("")}</div>`
+      ? `<div id="prompt-list">${items.map((p) => `<section class="card prompt-item" data-prompt-id="${p.id}" data-name="${esc(p.name.toLowerCase())}"><div class="flex between"><h2>${esc(p.name)}</h2><a class="iconbutton" aria-label="Modifier le prompt" href="${href("S111", { prompt: p.id, session: route().session ?? "" })}">${icon("pen", 18)}</a></div><p>${esc(p.body.slice(0, 180))}</p><span class="badge">${p.usage === "insert" ? "À insérer" : "Pour la conversation"}</span><div class="actions">${p.usage === "insert" ? `<button class="button primary" data-action="insert-prompt" data-prompt="${p.id}">Insérer</button>` : `<button class="button soft" data-action="toggle-prompt" data-prompt="${p.id}">${p.active ? "Désactiver" : "Activer"}</button>`}</div></section>`).join("")}</div>`
       : empty(
           "Aucun prompt enregistré",
           "Crée un prompt, puis insère-le dans le brouillon ou active-le pour une conversation.",
@@ -53,7 +53,7 @@ export function promptForm(edit: boolean) {
       empty(
         "Choisis un prompt à modifier",
         "Ouvre la bibliothèque de prompts.",
-      ) + link("S109", "Prompts", "file")
+      ) + link("S109", "Prompts", "file", { session: route().session ?? "" })
     );
   const openForm = document.querySelector<HTMLFormElement>("#prompt-form");
   const revision =

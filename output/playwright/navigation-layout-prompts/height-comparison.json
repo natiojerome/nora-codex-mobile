@@ -1,0 +1,102 @@
+{
+  "1100/outils": {
+    "before": 286,
+    "after": 115,
+    "saved": 171
+  },
+  "1100/skills": {
+    "before": 296,
+    "after": 127,
+    "saved": 169
+  },
+  "1100/connexions": {
+    "before": 286,
+    "after": 115,
+    "saved": 171
+  },
+  "1100/memoire": {
+    "before": 198,
+    "after": 151,
+    "saved": 47
+  },
+  "1100/runs": {
+    "before": 103,
+    "after": 60,
+    "saved": 43
+  },
+  "1280/outils": {
+    "before": 286,
+    "after": 115,
+    "saved": 171
+  },
+  "1280/skills": {
+    "before": 296,
+    "after": 127,
+    "saved": 169
+  },
+  "1280/connexions": {
+    "before": 286,
+    "after": 115,
+    "saved": 171
+  },
+  "1280/memoire": {
+    "before": 198,
+    "after": 151,
+    "saved": 47
+  },
+  "1280/runs": {
+    "before": 103,
+    "after": 60,
+    "saved": 43
+  },
+  "1440/outils": {
+    "before": 286,
+    "after": 115,
+    "saved": 171
+  },
+  "1440/skills": {
+    "before": 296,
+    "after": 127,
+    "saved": 169
+  },
+  "1440/connexions": {
+    "before": 286,
+    "after": 115,
+    "saved": 171
+  },
+  "1440/memoire": {
+    "before": 198,
+    "after": 151,
+    "saved": 47
+  },
+  "1440/runs": {
+    "before": 103,
+    "after": 60,
+    "saved": 43
+  },
+  "1920/outils": {
+    "before": 286,
+    "after": 115,
+    "saved": 171
+  },
+  "1920/skills": {
+    "before": 296,
+    "after": 127,
+    "saved": 169
+  },
+  "1920/connexions": {
+    "before": 286,
+    "after": 115,
+    "saved": 171
+  },
+  "1920/memoire": {
+    "before": 198,
+    "after": 151,
+    "saved": 47
+  },
+  "1920/runs": {
+    "before": 103,
+    "after": 60,
+    "saved": 43
+  }
+}

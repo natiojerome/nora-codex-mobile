@@ -23,17 +23,19 @@ export function desktopNavigation() {
   const recent = conversations.items.slice(0, 4);
   return `<aside class="desktop-sidebar" aria-label="Navigation desktop"><header class="desktop-identity"><span class="user-initial">${esc(preferences().name.slice(0, 1))}</span><div><small>Ton espace</small><strong>${esc(preferences().name)}</strong></div></header><nav aria-label="Menu principal desktop">${groups
     .map(
-      ({ label: name, ids }) =>
+      ({ label: name, ids, kind }) =>
         `<section><h2>${esc(name)}</h2>${ids
           .map((id) => {
             const entry = navigation.find((n) => n[0] === id)!;
             return `<a href="${navigationHref(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(entry[2], 18)}<span>${esc(id === "S055" ? "Fournisseurs" : entry[1])}</span></a>`;
           })
-          .join("")}</section>`,
+          .join(
+            "",
+          )}${kind === "primary" && state.authenticated ? fileExplorerControl() : ""}</section>`,
     )
     .join(
       "",
-    )}${state.authenticated ? fileExplorerControl() : ""}</nav>${recent.length ? `<section class="desktop-recent"><h2>À reprendre</h2>${recent.map((item) => `<a href="${href("S021", { session: item.id })}" title="${esc(item.title ?? item.prompt)}" ${active === "S019" && route().id !== "S019" && state.session === item.id ? 'aria-current="page"' : ""}>${icon("book", 15)}<span>${esc(item.title ?? item.prompt)}</span></a>`).join("")}</section>` : ""}<footer><a href="${href("S079")}" ${active === "S079" ? 'aria-current="page"' : ""}>${icon("sliders", 18)}Réglages</a><button data-action="${state.authenticated ? "logout" : "connection"}" aria-label="${state.authenticated ? "Déconnexion" : "Se connecter"}">${icon("lock", 18)}</button></footer></aside>`;
+    )}</nav>${recent.length ? `<section class="desktop-recent"><h2>À reprendre</h2>${recent.map((item) => `<a href="${href("S021", { session: item.id })}" title="${esc(item.title ?? item.prompt)}" ${active === "S019" && route().id !== "S019" && state.session === item.id ? 'aria-current="page"' : ""}>${icon("book", 15)}<span>${esc(item.title ?? item.prompt)}</span></a>`).join("")}</section>` : ""}<footer><a href="${href("S079")}" ${active === "S079" ? 'aria-current="page"' : ""}>${icon("sliders", 18)}Réglages</a><button data-action="${state.authenticated ? "logout" : "connection"}" aria-label="${state.authenticated ? "Déconnexion" : "Se connecter"}">${icon("lock", 18)}</button></footer></aside>`;
 }
 export function desktopContext() {
   if (!state.session) return "";

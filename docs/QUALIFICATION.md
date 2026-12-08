@@ -2222,3 +2222,26 @@ le fichier original réussis. Fil/brouillon conservés, fixture supprimée et co
 révoqué ; cinq services actifs. 84modules publics .js/.mjs sans map morte et assets
 conformes au build, 75modules dans le graphe initial. Preuves :
 output/playwright/pdf-worker-compat et pdf-worker-compat-real.
+
+## 8 décembre 2026 — navigation, en-têtes desktop et pages prompts
+
+Fichiers est placé dans Ton espace des deux menus. À partir de 1100 px,
+retour et titre partagent la première ligne ; navigation/recherche/filtres se
+réorganisent en barres compactes avec retour à la ligne. Géométries d’en-têtes
+mobiles inchangées à 320/390/768 px sur Outils, Skills, MCP, Mémoire et Activité.
+Bibliothèque, création/modification et aperçu des prompts rendus en pages,
+URLs/contextes conservés. Prompts rapides du composeur toujours en dialog.
+
+Contrat : docs/specs/NAVIGATION-ENTETES-PROMPTS.md ; auto-revue :
+docs/reviews/2026-12-08-navigation-entetes-prompts.md. Mesures et captures :
+output/playwright/navigation-layout-prompts. Suites desktop-routing, Onde,
+continuité, isolation des profils, identité/portée des prompts actifs et contrôles intégrés réussies avec fixtures.
+Types/647 frontières, format/build, 122 tests backend réussis/une suite optionnelle
+ignorée, quatre gardes produit. Aucun changement API/stockage ni appel modèle.
+
+Frontend publié atomiquement sur dev.natio.re et mêmes contrôles de routage,
+menu, géométrie et accès direct prompts réussis sur les assets HTTPS, avec API
+simulées dans le navigateur (aucune écriture métier réelle). Hashes des dix
+assets ciblés conformes au build, 75 modules initiaux sans source map morte.
+Cinq services requis actifs, sans redémarrage. Preuves de publication :
+output/playwright/navigation-layout-prompts-live et deployment-web.json.

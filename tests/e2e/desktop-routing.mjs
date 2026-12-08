@@ -34,7 +34,8 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 
-const origin = "http://127.0.0.1:" + server.address().port,
+const origin =
+    process.env.NORA_UI_ORIGIN ?? "http://127.0.0.1:" + server.address().port,
   browser = await chromium.launch({ headless: true });
 const missions = [],
   puts = [],
@@ -145,6 +146,26 @@ async function backend(r) {
   }
   if (p === "/ui/engine/key")
     return send({ error: { code: "INVALID_KEY" } }, 503);
+  if (p === "/ui/tools")
+    return send({
+      items: [
+        {
+          name: "nora_projects_search",
+          description:
+            "Rechercher les projets dont les noms et objectifs sont enregistrés dans le profil.",
+          readOnly: true,
+          origin: "local",
+        },
+      ],
+    });
+  if (p === "/ui/skills")
+    return send({
+      workspace: "demo",
+      revision: "fixture",
+      items: [],
+      warnings: 0,
+      truncated: false,
+    });
   if (p === "/ui/capabilities")
     return send({ version: 1, engine: { name: "codex" } });
   if (p === "/ui/data/status")
@@ -254,7 +275,8 @@ async function backend(r) {
   if (p.endsWith("/events")) return send({ items: [], nextAfter: null });
   return send({ error: { code: "NOT_FOUND" } }, 404);
 }
-const folder = "qualification/ui/desktop-routing";
+const folder =
+  process.env.NORA_LAYOUT_OUTPUT ?? "qualification/ui/desktop-routing";
 const session = "10000000-0000-4000-8000-000000000001";
 missions.push({
   id: "30000000-0000-4000-8000-000000000001",
@@ -278,6 +300,129 @@ try {
   page.on("console", (m) => {
     if (m.type() === "error") report.errors.push(m.text());
   });
+  const layoutFolder =
+    process.env.NORA_LAYOUT_OUTPUT ??
+    "output/playwright/navigation-layout-prompts";
+  await mkdir(layoutFolder, { recursive: true });
+  const baseline = JSON.parse(
+    await readFile("tests/e2e/fixtures/header-layout-before.json", "utf8"),
+  );
+  const geometry = {};
+  for (const width of [320, 390, 768, 1100, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const target of [
+      "/outils",
+      "/skills",
+      "/connexions",
+      "/memoire",
+      "/runs",
+    ]) {
+      await page.goto(origin + target);
+      await expect(page.locator(".app-head")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const key = width + target;
+      geometry[key] = await page.locator(".app-head").evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      });
+      if (width < 1100) expect(geometry[key]).toEqual(baseline[key]);
+      else expect(geometry[key].height).toBeLessThan(baseline[key].height);
+      expect(
+        await page
+          .locator(".app-head")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      ).toBe(true);
+      const bounds = await page.locator(".page-tools").evaluateAll((nodes) =>
+        nodes.flatMap((parent) =>
+          [...parent.querySelectorAll("input,select,button,a")]
+            .filter((el) => el.getClientRects().length)
+            .map((el) => {
+              const box = el.getBoundingClientRect(),
+                container = parent.getBoundingClientRect();
+              return (
+                box.left >= container.left - 1 &&
+                box.right <= container.right + 1
+              );
+            }),
+        ),
+      );
+      expect(bounds.every(Boolean)).toBe(true);
+      if (target === "/outils") {
+        await page.locator("#tool-search").fill("aucun outil ne correspond");
+        await page
+          .locator('[data-action="tools-filter"][data-filter="local"]')
+          .click();
+        await expect(page.locator("#tool-search")).toHaveValue(
+          "aucun outil ne correspond",
+        );
+        await page.locator("#tool-search").fill("");
+      }
+      if ([390, 1280, 1440].includes(width) && target === "/outils")
+        await page.screenshot({
+          path: layoutFolder + "/after-" + width + ".png",
+        });
+    }
+  }
+  await writeFile(
+    layoutFolder + "/geometry.json",
+    JSON.stringify(geometry, null, 2),
+  );
+  report.checks.mobileHeadersUnchangedAndDesktopCompacted = true;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(origin + "/");
+  await expect(
+    page
+      .locator(".desktop-sidebar nav section")
+      .filter({
+        has: page.getByRole("heading", { name: "Ton espace", exact: true }),
+      })
+      .locator('[data-action="chat-file-explorer"]'),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(
+    page.locator(
+      '#navigation-menu .menu-primary [data-action="chat-file-explorer"]',
+    ),
+  ).toBeVisible();
+  await page.screenshot({ path: layoutFolder + "/menu-390.png" });
+  await page
+    .getByRole("button", { name: "Fermer le menu", exact: true })
+    .click();
+  report.checks.filesInPersonalSpace = true;
+  const freshContext = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+  });
+  await freshContext.route("**/ui/**", backend);
+  const fresh = await freshContext.newPage();
+  await fresh.goto(origin + "/prompts?conversation=" + session);
+  await expect(fresh.locator('[data-screen="S109"]')).toBeVisible();
+  await expect(fresh.locator("#settings")).not.toBeVisible();
+  await fresh
+    .getByRole("link", { name: "Créer un prompt", exact: true })
+    .click();
+  await expect(fresh).toHaveURL(
+    origin + "/prompts/nouveau?conversation=" + session,
+  );
+  await expect(fresh.locator(".content #prompt-form")).toBeVisible();
+  await fresh.reload();
+  await expect(
+    fresh.locator(
+      '#prompt-form select[name="scope"] option[value="conversation"]',
+    ),
+  ).not.toBeDisabled();
+  await fresh
+    .getByRole("button", { name: "Revenir aux prompts", exact: true })
+    .click();
+  await expect(fresh).toHaveURL(origin + "/prompts?conversation=" + session);
+  await fresh
+    .getByRole("button", { name: "Revenir à la conversation", exact: true })
+    .click();
+  await expect(fresh).toHaveURL(origin + "/conversations/" + session);
+  await freshContext.close();
+  report.checks.directPromptPagesPreserveSessionWithoutStorage = true;
+
+  await page.setViewportSize({ width: 1440, height: 900 });
   const response = await page.goto(origin + "/conversations/" + session);
   expect(response.status()).toBe(200);
   await expect(page.locator(".bubble.nora")).toBeVisible();
@@ -430,15 +575,11 @@ try {
   ]) {
     const result = await page.goto(origin + path);
     expect(result.status()).toBe(200);
-    if (id === "S109") {
-      await expect(
-        page.locator('#settings[data-overlay="prompt-library"]'),
-      ).toBeVisible();
-      await expect(page.locator('[data-screen="S003"]')).toBeVisible();
-    } else
-      await expect(
-        page.locator('[data-screen="' + id + '"]').first(),
-      ).toBeVisible();
+    await expect(
+      page.locator('[data-screen="' + id + '"]').first(),
+    ).toBeVisible();
+    if (id === "S109")
+      await expect(page.locator("#settings")).not.toBeVisible();
     expect(new URL(page.url()).hash).toBe("");
   }
   await page.goto(origin + "/agents");

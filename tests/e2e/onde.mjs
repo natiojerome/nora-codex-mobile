@@ -560,20 +560,20 @@ try {
     .getByRole("link", { name: "Gérer les prompts", exact: true })
     .click();
   await expect(page).toHaveURL(/\/prompts\?conversation=/);
-  await expect(
-    page.locator('#settings[data-overlay="prompt-library"]'),
-  ).toBeVisible();
-  await expect(page.locator('[data-screen="S021"]')).toBeVisible();
+  await expect(page.locator('[data-screen="S109"]')).toBeVisible();
+  await expect(page.locator("#settings")).not.toBeVisible();
   await page.screenshot({ path: auditFolder + "/prompts-return-320.png" });
   await page
     .getByRole("link", { name: "Créer un prompt", exact: true })
     .click();
   await expect(page.locator("#prompt-form")).toBeVisible();
   await page
-    .getByRole("button", { name: "Retour aux prompts", exact: true })
+    .getByRole("button", { name: "Revenir aux prompts", exact: true })
     .click();
   await expect(page.locator("#prompt-form")).toHaveCount(0);
-  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Revenir à la conversation", exact: true })
+    .click();
   await expect(page.locator("#prompt")).toHaveValue(
     "Brouillon conservé pendant les réglages",
   );
@@ -582,7 +582,9 @@ try {
   const direct = await ctx.newPage();
   await direct.goto(origin + "/prompts?conversation=" + session);
   await direct.reload();
-  await direct.getByRole("button", { name: "Fermer", exact: true }).click();
+  await direct
+    .getByRole("button", { name: "Revenir à la conversation", exact: true })
+    .click();
   await expect(direct).toHaveURL(new RegExp("/conversations/" + session));
   await direct.close();
   const preview = await ctx.newPage();
@@ -592,11 +594,14 @@ try {
       session,
   );
   await expect(
-    preview.locator(
-      '#settings[data-overlay="prompt-preview"] .overlay-actions [data-action="insert-prompt"]',
-    ),
+    preview.locator('.content [data-action="insert-prompt"]'),
   ).toBeVisible();
-  await preview.getByRole("button", { name: "Fermer", exact: true }).click();
+  await preview
+    .getByRole("button", { name: "Revenir aux prompts", exact: true })
+    .click();
+  await preview
+    .getByRole("button", { name: "Revenir à la conversation", exact: true })
+    .click();
   await expect(preview).toHaveURL(new RegExp("/conversations/" + session));
   await preview.close();
   for (const width of [320, 390, 768, 1440]) {
@@ -736,17 +741,18 @@ try {
   await page
     .getByRole("link", { name: "Gérer les prompts", exact: true })
     .click();
-  await expect(
-    page.locator('#settings[data-overlay="prompt-library"]'),
-  ).toBeVisible();
-  expect(await page.locator(".content").evaluate((el) => el.scrollTop)).toBe(
-    220,
-  );
+  await expect(page.locator('[data-screen="S109"]')).toBeVisible();
+  await expect(page.locator("#settings")).not.toBeVisible();
   await page
     .getByRole("link", { name: "Créer un prompt", exact: true })
     .click();
   await expect(page.locator("#prompt-form")).toBeVisible();
-  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Revenir aux prompts", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Revenir à la conversation", exact: true })
+    .click();
   await expect(page.locator("#settings")).not.toBeVisible();
   await expect(page).toHaveURL(new RegExp("/conversations/" + session));
   await expect
@@ -761,18 +767,12 @@ try {
   );
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.locator('#navigation-menu a[href^="/prompts"]').click();
-  await expect(
-    page.locator('#settings[data-overlay="prompt-library"]'),
-  ).toBeVisible();
-  await expect(page.locator('[data-screen="S003"]')).toBeVisible();
+  await expect(page.locator('[data-screen="S109"]')).toBeVisible();
+  await expect(page.locator("#settings")).not.toBeVisible();
   expect(sessionInUrl(page.url())).toBeFalsy();
-  const toolbarY = (await page.locator(".overlay-toolbar").boundingBox()).y;
-  await page
-    .locator("#settings .overlay-body")
-    .evaluate((el) => (el.scrollTop = 100));
-  expect((await page.locator(".overlay-toolbar").boundingBox()).y).toBe(
-    toolbarY,
-  );
+  const toolbarY = (await page.locator(".page-tools").boundingBox()).y;
+  await page.locator(".content").evaluate((el) => (el.scrollTop = 100));
+  expect((await page.locator(".page-tools").boundingBox()).y).toBe(toolbarY);
   await page.locator("#prompt-search").fill("Faire le point");
   await expect(page.locator(".prompt-item:visible")).toHaveCount(1);
   await page
@@ -783,13 +783,15 @@ try {
     .fill("Faire le point détaillé");
   await page
     .locator('#prompt-form [name="body"]')
-    .fill("Prompt modifié depuis la bibliothèque modale.");
+    .fill("Prompt modifié depuis la page bibliothèque.");
   await page
     .getByRole("button", { name: "Enregistrer le prompt", exact: true })
     .click();
   await expect(page.locator("#prompt-search")).toHaveValue("Faire le point");
   await page.screenshot({ path: readableFolder + "/library-320.png" });
-  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Revenir à l’accueil", exact: true })
+    .click();
   await expect(page).toHaveURL(origin + "/");
   expect(puts.length).toBe(0);
   expect(posts.length).toBe(0);
@@ -838,7 +840,7 @@ try {
   );
   await page.locator('.prompt-item a[aria-label="Modifier le prompt"]').click();
   await page.getByRole("button", { name: "Supprimer", exact: true }).click();
-  await expect(page.locator("#settings")).toContainText(
+  await expect(page.locator(".content")).toContainText(
     "Aucun prompt enregistré",
   );
   await page.keyboard.press("Escape");
@@ -882,9 +884,9 @@ try {
     numericDatesInlineWithAuthor: true,
     readableFullWidthBubblesAndNoFooterScroll: true,
     compactTokenThresholds: true,
-    promptsModalRequiresAuthentication: true,
+    promptPagesRequireAuthentication: true,
     largeTextAndScopedPromptCrud: true,
-    promptsModalKeepsBackdropScrollAndDrafts: true,
+    promptPagesPreserveConversationScrollAndDrafts: true,
     promptLibraryWithoutGlobalComposer: true,
     uncertainExecutionClosedWithoutAnotherRun: true,
     executionGlobalAndConversationInheritance: true,

@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-08T11:54:36.420997+00:00",
+  "host": "nora-dev",
+  "commands": {
+    "npm run check": "passed",
+    "npm run format:check": "passed",
+    "npm run build": "passed",
+    "npm test": "passed",
+    "python3 tests/check-product-build.py": "passed"
+  },
+  "boundaries": 647,
+  "backend": {
+    "passed": 122,
+    "failed": 0,
+    "skippedOptionalPostgres": 1
+  },
+  "productGuards": 4,
+  "uiSuites": [
+    "desktop-routing",
+    "onde",
+    "continuity",
+    "controls-integration",
+    "full-profile-isolation",
+    "onboarding-identity"
+  ],
+  "liveAssetsAndRouting": "passed",
+  "modelCalls": 0,
+  "backendApiOrStorageChanged": false
+}

@@ -26,6 +26,14 @@ et vérification de suppression même si les essais échouent. Aucun nouveau tes
 Hetzner n’est revendiqué par cette décision ; les preuves antérieures restent
 historiques.
 
+## Navigation et prompts — 8 décembre 2026
+
+Fichiers rejoint Ton espace dans les deux menus. Les en-têtes desktop regroupent
+retour, recherche et filtres sans modifier la géométrie des en-têtes mobiles.
+La bibliothèque, la création, la modification et l’aperçu des prompts ont des pages
+à leurs URLs existantes ; les prompts rapides restent accessibles du composeur.
+Contrat et réception : [navigation et prompts](docs/specs/NAVIGATION-ENTETES-PROMPTS.md).
+
 ## Conventions communes
 
 Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de messages sont consignées dans [les conventions UI](docs/CONVENTIONS-UI.md). Elles sont indépendantes de la validation du thème graphique.

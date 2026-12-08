@@ -175,7 +175,7 @@ export function frame(
   const fab = creation
     ? "action" in creation
       ? `<button class="creation-fab" ${options.creationDisabled ? "disabled" : ""} data-action="${creation.action}" aria-label="${creation.label}" title="${creation.label}">${icon("plus", 24)}</button>`
-      : `<a class="creation-fab" href="${href(creation.route!)}" aria-label="${creation.label}" title="${creation.label}">${icon("plus", 24)}</a>`
+      : `<a class="creation-fab" href="${href(creation.route!, creation.route === "S110" ? { session: route().session ?? "" } : {})}" aria-label="${creation.label}" title="${creation.label}">${icon("plus", 24)}</a>`
     : "";
   const subtitles: Record<string, string> = {
     S003: new Intl.DateTimeFormat("fr-FR", {
