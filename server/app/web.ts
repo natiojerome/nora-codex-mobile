@@ -1,3 +1,6 @@
+import { WorkspaceFiles } from "../application/workspace-files.js";
+import { LocalWorkspaceFileClient } from "../modules/engine-setup/files-client.js";
+import { FileFailure } from "../contracts/workspace-files.js";
 import { RemoteMcpConnections } from "../modules/mcp-connections/service.js";
 import { runPushCycle } from "../application/push-cycle.js";
 import {
@@ -110,6 +113,32 @@ async function main() {
   };
   const app = buildBrowser({
     origin,
+    workspaceFiles: new WorkspaceFiles(
+      {
+        session: async (id: string) => {
+          const profile = currentProfile();
+          const response = await fetch(
+            "http://127.0.0.1:8787/v1/sessions/" + encodeURIComponent(id),
+            {
+              headers: {
+                Authorization: "Bearer " + token,
+                ...(profile ? { "X-Nora-Profile": profile } : {}),
+              },
+              redirect: "error",
+              signal: AbortSignal.timeout(10000),
+            },
+          );
+          if (!response.ok)
+            throw new FileFailure(
+              response.status === 404 ? "FILE_NOT_FOUND" : "FILE_UNAVAILABLE",
+            );
+          return response.json() as Promise<
+            import("../contracts/mission.js").Conversation
+          >;
+        },
+      },
+      new LocalWorkspaceFileClient(currentProfile),
+    ),
     mcpConnections: connections,
     ...(pushKeys ? { pushPublicKey: pushKeys.publicKey } : {}),
     auth,

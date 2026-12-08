@@ -1,3 +1,9 @@
+import {
+  chatMediaAction,
+  fileControl,
+  localFilePath,
+  imageMarkup,
+} from "./chat-media.js";
 import { marked } from "./vendor/marked.js";
 import purify from "./vendor/purify.js";
 import { esc, icon } from "./ui.js";
@@ -79,6 +85,7 @@ function safeUrl(value: string, image = false): string | null {
 export function renderChatContent(
   source: string,
   formRenderer?: (form: ChatForm, index: number) => string,
+  session?: string,
 ) {
   const template = document.createElement("template");
   template.innerHTML = cleanMarkdown(source);
@@ -90,6 +97,13 @@ export function renderChatContent(
         .join(" ");
   }
   for (const a of template.content.querySelectorAll("a")) {
+    const path = localFilePath(a.getAttribute("href") ?? "");
+    if (path !== null) {
+      const wrapper = document.createElement("span");
+      wrapper.innerHTML = fileControl(path, a.textContent ?? path, session);
+      a.replaceWith(wrapper);
+      continue;
+    }
     const url = safeUrl(a.getAttribute("href") ?? "");
     if (!url) {
       a.replaceWith(
@@ -105,11 +119,19 @@ export function renderChatContent(
   }
   for (const img of template.content.querySelectorAll("img")) {
     const raw = img.getAttribute("src") ?? "",
-      src = safeUrl(raw, true);
+      src = localFilePath(raw) !== null ? null : safeUrl(raw, true);
     if (src) {
-      img.src = src;
-      img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
+      const wrapper = document.createElement("span");
+      wrapper.innerHTML = imageMarkup(src, img.alt);
+      img.replaceWith(wrapper);
+    } else if (localFilePath(raw) !== null) {
+      const wrapper = document.createElement("span");
+      wrapper.innerHTML = fileControl(
+        localFilePath(raw)!,
+        "Ouvrir l’image · " + (img.alt || raw),
+        session,
+      );
+      img.replaceWith(wrapper);
     } else {
       const a = document.createElement("a"),
         url = safeUrl(raw);
@@ -243,6 +265,8 @@ function tableViewer() {
   );
 }
 export async function chatContentAction(action: string, target: HTMLElement) {
+  if (action.startsWith("chat-image-") || action.startsWith("chat-file-"))
+    return chatMediaAction(action, target);
   if (action === "chat-copy-code") {
     const value = target
       .closest(".chat-code")
@@ -307,4 +331,43 @@ export function chatFormRequests(source: string): ChatForm[] {
   return [...template.content.querySelectorAll("pre code.language-nora-ui")]
     .map((code) => parseChatForm(code.textContent ?? ""))
     .filter((form): form is ChatForm => form !== null);
+}
+
+export function chatSpeechText(source: string): string {
+  const template = document.createElement("template");
+  template.innerHTML = renderChatContent(source);
+  template.content
+    .querySelectorAll(".chat-code")
+    .forEach((n) =>
+      n.replaceWith(
+        document.createTextNode(
+          " Bloc de texte ou de code disponible dans le message. ",
+        ),
+      ),
+    );
+  template.content
+    .querySelectorAll(
+      "button,.chat-code-toolbar,.chat-table-toolbar,.chat-image-tools,.chat-image-error",
+    )
+    .forEach((n) => n.remove());
+  template.content
+    .querySelectorAll("img")
+    .forEach((n) =>
+      n.replaceWith(
+        document.createTextNode(
+          n.alt ? " Image : " + n.alt + ". " : " Image. ",
+        ),
+      ),
+    );
+  template.content
+    .querySelectorAll("th,td")
+    .forEach((n) => n.append(document.createTextNode(" ; ")));
+  template.content
+    .querySelectorAll("p,li,h1,h2,h3,h4,h5,h6,tr,br")
+    .forEach((n) => n.append(document.createTextNode("\n")));
+  return (template.content.textContent ?? "")
+    .replace(/Formulaire d’historique · lecture seule/g, "")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n/g, "\n")
+    .trim();
 }

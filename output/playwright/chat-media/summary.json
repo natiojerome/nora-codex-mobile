@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "backendPassed": 121,
+  "optionalSkipped": 1,
+  "postgresChecksPassed": 33,
+  "productGuardTestsPassed": 4,
+  "uiSuites": [
+    "chat-media",
+    "chat-copy",
+    "conversation-import"
+  ],
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "boundaries": 647,
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "review": "auto-revue"
+}

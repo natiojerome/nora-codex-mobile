@@ -1,0 +1,20 @@
+{
+  "clockInitiallyActive": true,
+  "clockRestored": true,
+  "deploy-engine.py": {
+    "at": "20261208T081451555586",
+    "release": "/opt/nora/engine-releases/20261208T081451555586",
+    "previous": "/opt/nora/engine-releases/20261202T050656122574",
+    "workerRestartedWhileIdle": true,
+    "apiRestarted": false,
+    "profilePreserved": true,
+    "brokerPrivateSocket": true
+  },
+  "deploy-gateway.py": {
+    "at": "20261208T081455941672",
+    "release": "/opt/nora/web-releases/20261208T081455941672",
+    "previous": "/opt/nora/web-releases/20261207T050728269368",
+    "accountRequired": true,
+    "webSha256": "452c81e6ce1c0ac9100a26c7d5dd6b068f16ff7c25b8f8015bacf42cae196db8"
+  }
+}

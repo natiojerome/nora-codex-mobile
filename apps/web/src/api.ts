@@ -82,6 +82,14 @@ export async function request<T>(
       )
         document.dispatchEvent(new Event("nora-auth-expired"));
       const message: Record<string, string> = {
+        FILE_BUSY:
+          "Les lectures de fichiers sont occupées. Réessaie dans quelques instants.",
+        FILE_DENIED:
+          "Ce chemin n’est pas accessible dans le dossier de cette conversation.",
+        FILE_NOT_FOUND: "Ce fichier a été déplacé ou supprimé.",
+        FILE_TOO_LARGE: "Ce fichier dépasse la limite de 8 Mio.",
+        FILE_UNAVAILABLE:
+          "Le fichier est indisponible ou en cours de modification. Réessaie.",
         IMPORT_SOURCE_CHANGED:
           "Cette conversation a changé sur le compte. Consulte l’original ; aucune fusion automatique n’est faite.",
         IMPORT_BUSY:

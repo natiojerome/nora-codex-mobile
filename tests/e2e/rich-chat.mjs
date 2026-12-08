@@ -4,11 +4,14 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
+const mediaReview = process.argv.includes("--media-review");
 const copyReview = process.argv.includes("--copy-review");
 const dist = path.resolve("apps/web/dist"),
-  folder = copyReview
-    ? "output/playwright/chat-copy"
-    : "output/playwright/rich-chat";
+  folder = mediaReview
+    ? "output/playwright/chat-media"
+    : copyReview
+      ? "output/playwright/chat-copy"
+      : "output/playwright/rich-chat";
 const server = createServer(async (req, res) => {
   try {
     const file = path.resolve(
@@ -44,6 +47,7 @@ let clock = Date.now(),
   posts = [],
   loseReply = false,
   conflictReply = false;
+let releaseSlow;
 const receipts = new Map(),
   missions = [];
 const add = (result) => {
@@ -128,7 +132,9 @@ const source = add(
     copyExtras +
     "\n\n![Logo](/assets/logo.png)\n\n![Image externe](https://external.test/image.png)\n\n[Document local](/projects/exemple/rapport.md)",
 );
-const browser = await chromium.launch(),
+const browser = await chromium.launch(
+    mediaReview ? { channel: "chromium" } : {},
+  ),
   context = await browser.newContext({
     viewport: { width: 390, height: 780 },
     permissions: ["clipboard-read", "clipboard-write"],
@@ -156,6 +162,63 @@ try {
         configured: true,
         account: { id: session, email: "fixture@example.test" },
       });
+    if (p.endsWith("/files")) {
+      const filePath = u.searchParams.get("path") ?? "";
+      if (filePath === "slow")
+        await new Promise((r) => {
+          releaseSlow = r;
+        });
+      if (filePath.includes("missing"))
+        return send({ error: { code: "FILE_NOT_FOUND" } }, 404);
+      if (filePath === "huge")
+        return send({ error: { code: "FILE_TOO_LARGE" } }, 413);
+      if (filePath === "denied")
+        return send({ error: { code: "FILE_DENIED" } }, 403);
+      if (!filePath)
+        return send({
+          kind: "directory",
+          path: "",
+          parent: null,
+          entries: [
+            {
+              name: "Rapport PDF avec un nom très long pour vérifier le mobile.pdf",
+              path: "rapport.pdf",
+              kind: "file",
+            },
+            { name: "Texte de contrôle.md", path: "rapport.md", kind: "file" },
+            { name: "Dossier médias", path: "media", kind: "directory" },
+          ],
+          truncated: false,
+        });
+      if (filePath === "media")
+        return send({
+          kind: "directory",
+          path: "media",
+          parent: "",
+          entries: [],
+          truncated: false,
+        });
+      const pdf = filePath.endsWith(".pdf"),
+        image = filePath.endsWith(".png");
+      const bytes = image
+        ? await readFile(dist + "/assets/logo.png")
+        : pdf
+          ? await readFile("design/station-claire/chapitres/01.pdf")
+          : Buffer.from("Bonjour é\n<script>alert(1)</script>");
+      return send({
+        kind: "file",
+        path: filePath,
+        parent: "",
+        name: image
+          ? "Image de contrôle.png"
+          : pdf
+            ? "Rapport de contrôle.pdf"
+            : "rapport.md",
+        mime: image ? "image/png" : pdf ? "application/pdf" : "text/plain",
+        bytes: bytes.length,
+        base64: bytes.toString("base64"),
+      });
+    }
     if (p === "/ui/engine")
       return send({
         ready: true,
@@ -260,7 +323,7 @@ try {
     });
   }
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.getByRole("button", { name: "Agrandir", exact: true }).click();
+  await page.locator("[data-action=chat-table-open]").click();
   await expect(page.locator(".chat-table-cards")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Cartes", exact: true }),
@@ -304,6 +367,230 @@ try {
   expect(checklist).toContain("☐");
   expect(checklist).not.toContain("<input");
   report.checks.markdownSanitizedTablesModesAndCodeCopy = true;
+  if (mediaReview) {
+    await page.locator("[data-action=chat-image-toggle]").first().click();
+    await expect(page.locator(".chat-image img").first()).toBeHidden();
+    expect(
+      await page.evaluate(async () => {
+        return (await import("/assets/chat-content.js"))
+          .renderChatContent("![Logo](/assets/logo.png)")
+          .includes("chat-image collapsed");
+      }),
+    ).toBe(true);
+    await page.locator("[data-action=chat-image-toggle]").first().click();
+    await expect(page.locator(".chat-image img").first()).toBeVisible();
+    await page.locator("[data-action=chat-image-open]").first().click();
+    await expect(page.locator(".chat-image-stage img")).toBeVisible();
+    await page
+      .getByRole("button", { name: "Taille réelle", exact: true })
+      .click();
+    await expect(page.locator(".chat-image-stage")).toHaveClass(/actual-size/);
+    const [imageDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#settings a[download]").click(),
+    ]);
+    expect(await imageDownload.failure()).toBeNull();
+    await page
+      .getByRole("button", { name: "Adapter à l’écran", exact: true })
+      .click();
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 780 : 960 });
+      await page.screenshot({
+        path: folder + "/image-" + width + ".png",
+        fullPage: true,
+      });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("button", { name: "Document local", exact: true })
+      .click();
+    await expect(page.locator(".chat-file-text")).toHaveText(
+      "Bonjour é\n<script>alert(1)</script>",
+    );
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    await page
+      .getByRole("button", { name: "Copier le texte", exact: true })
+      .click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Bonjour é\n<script>alert(1)</script>",
+    );
+    await page
+      .getByRole("button", { name: "Dossier parent", exact: true })
+      .click();
+    await page.getByRole("button", { name: /Rapport PDF avec/ }).click();
+    await expect(
+      page.getByRole("link", { name: "Ouvrir le PDF", exact: true }),
+    ).toHaveAttribute("href", /^blob:/);
+    const [pdfDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#settings a[download]").click(),
+    ]);
+    expect(pdfDownload.suggestedFilename()).toBe("Rapport de contrôle.pdf");
+    const pdfPath = await pdfDownload.path();
+    expect((await readFile(pdfPath)).subarray(0, 5).toString()).toBe("%PDF-");
+    const [pdfTab] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.getByRole("link", { name: "Ouvrir le PDF", exact: true }).click(),
+    ]);
+    await expect.poll(() => pdfTab.url()).toMatch(/^blob:/);
+    await pdfTab.close();
+    expect(await pdfDownload.failure()).toBeNull();
+    await page.keyboard.press("Escape");
+    await page.evaluate(async (session) => {
+      const target = document.createElement("button");
+      target.dataset.session = session;
+      target.dataset.path = "slow";
+      window.__filePending = (
+        await import("/assets/chat-media.js")
+      ).chatMediaAction("chat-file-open", target);
+    }, session);
+    await expect(page.locator("#settings [role=status]")).toContainText(
+      "Chargement",
+    );
+    await expect.poll(() => typeof releaseSlow).toBe("function");
+    await page.keyboard.press("Escape");
+    releaseSlow();
+    await page.evaluate(() => window.__filePending);
+    await expect(page.locator("#settings")).not.toBeVisible();
+    const originalImage = await page
+      .locator(".chat-image img")
+      .first()
+      .getAttribute("src");
+    let imageRetries = 0;
+    await page.route("**/assets/review-missing.png", (r) => {
+      imageRetries++;
+      return r.fulfill({ status: 404, body: "missing" });
+    });
+    await page
+      .locator(".chat-image img")
+      .first()
+      .evaluate((img) => {
+        img.src = "/assets/review-missing.png";
+      });
+    await expect(
+      page.locator(".chat-image.has-error .chat-image-error").first(),
+    ).toBeVisible();
+    await page.locator("[data-action=chat-image-open]").first().click();
+    await expect(page.locator("#settings [role=alert]")).toBeVisible();
+    const beforeRetry = imageRetries;
+    await page.getByRole("button", { name: "Réessayer", exact: true }).click();
+    await expect.poll(() => imageRetries).toBeGreaterThan(beforeRetry);
+    await page.screenshot({ path: folder + "/image-error.png" });
+    await page.keyboard.press("Escape");
+    await page
+      .locator(".chat-image img")
+      .first()
+      .evaluate((img, src) => {
+        img.src = src;
+      }, originalImage);
+    // Read projection and actual voice action, with a browser synthesis stub: no model/audio service.
+    await page.evaluate(() => {
+      window.__spoken = [];
+      window.speechSynthesis.speak = (u) => window.__spoken.push(u.text);
+      window.speechSynthesis.cancel = () => {};
+    });
+    await page
+      .locator(`[data-action=voice-read][data-mission="${source.id}"]`)
+      .click();
+    const spoken = await page.evaluate(() => window.__spoken[0]);
+    expect(spoken).toContain("Un résultat lisible");
+    expect(spoken).not.toContain("requestId");
+    expect(spoken).not.toContain("```nora-ui");
+    expect(spoken).not.toContain("chat-copy");
+    expect(spoken).not.toContain("const message");
+    await page
+      .locator(`[data-action=voice-read][data-mission="${source.id}"]`)
+      .click();
+    const projection = await page.evaluate(async () => {
+      const { chatSpeechText } = await import("/assets/chat-content.js");
+      return chatSpeechText(
+        "# Titre\n\n**Bonjour** [ami](https://example.test/secret)\n\n```sh\nrm -rf example\n```\n\n```nora-ui\n" +
+          JSON.stringify({
+            requestId: "x",
+            title: "Choix utile",
+            questions: [
+              {
+                id: "q",
+                type: "single",
+                label: "Quel format ?",
+                options: [
+                  { id: "a", label: "Court" },
+                  { id: "b", label: "Long" },
+                ],
+              },
+            ],
+          }) +
+          "\n```",
+      );
+    });
+    expect(projection).toContain("Choix utile");
+    expect(projection).toContain("Quel format ?");
+    expect(projection).toContain("Court");
+    expect(projection).not.toMatch(
+      /https:|rm -rf|requestId|Copier|lecture seule/,
+    );
+    // Open synthetic local targets through the same module and verify error states.
+    for (const [path, message] of [
+      ["missing", "déplacé ou supprimé"],
+      ["huge", "8 Mio"],
+      ["denied", "pas accessible"],
+    ]) {
+      await page.evaluate(
+        async ({ session, path }) => {
+          const target = document.createElement("button");
+          target.dataset.session = session;
+          target.dataset.path = path;
+          await (
+            await import("/assets/chat-media.js")
+          ).chatMediaAction("chat-file-open", target);
+        },
+        { session, path },
+      );
+      await expect(page.locator("#settings [role=alert]")).toContainText(
+        message,
+      );
+      await page.keyboard.press("Escape");
+    }
+    await page.evaluate(async (session) => {
+      const target = document.createElement("button");
+      target.dataset.session = session;
+      target.dataset.path = "picture.png";
+      await (
+        await import("/assets/chat-media.js")
+      ).chatMediaAction("chat-file-open", target);
+    }, session);
+    await expect(page.locator("#settings .chat-image img")).toBeVisible();
+    await page.keyboard.press("Escape");
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 780 : 960 });
+      await page
+        .getByRole("button", { name: "Document local", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Dossier parent", exact: true })
+        .click();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: folder + "/files-" + width + ".png",
+        fullPage: true,
+      });
+      await page.keyboard.press("Escape");
+    }
+    expect(posts).toHaveLength(0);
+    report.checks.imagesCollapseZoomDownloadAndFilesTextPdfDirectoryErrors = true;
+    report.checks.voiceReadsReadableProjectionWithoutCommandsOrFormJson = true;
+    await page.setViewportSize({ width: 320, height: 780 });
+  }
+
   if (copyReview) {
     await page
       .locator(".chat-table [data-action=chat-copy-table]")

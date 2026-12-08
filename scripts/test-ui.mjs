@@ -21,6 +21,7 @@ const suites = [
   "conversations",
   "rich-chat",
   "chat-copy",
+  "chat-media",
   "voice-capture",
   "onde",
   "desktop-routing",

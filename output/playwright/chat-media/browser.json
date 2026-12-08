@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "errors": [],
+  "checks": {
+    "markdownSanitizedTablesModesAndCodeCopy": true,
+    "imagesCollapseZoomDownloadAndFilesTextPdfDirectoryErrors": true,
+    "voiceReadsReadableProjectionWithoutCommandsOrFormJson": true,
+    "quickChoiceSameThreadPreservedDraftAndReload": true,
+    "validationPollingAndUnknownSendUsesSameReceipt": true,
+    "conflictingAnswerReconciledByReadingHistoryWithoutReplay": true
+  }
+}

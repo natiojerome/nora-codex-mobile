@@ -1,3 +1,4 @@
+import { chatSpeechText } from "./chat-content.js";
 import { state } from "./state.js";
 import { notify } from "./ui.js";
 import { icon } from "./design-kit.js";
@@ -125,7 +126,12 @@ export function readMessage(id: string, render: () => void) {
   }
   const text = state.missions.find((m) => m.id === id)?.result;
   if (!text) return;
-  const utterance = new SpeechSynthesisUtterance(text);
+  const readable = chatSpeechText(text);
+  if (!readable) {
+    notify("Ce message ne contient pas de texte à lire.");
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(readable);
   utterance.lang = "fr-FR";
   utterance.onend = () => {
     voice.speaking = false;

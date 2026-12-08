@@ -1,3 +1,4 @@
+import { WorkspaceFiles } from "../server/application/workspace-files.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
@@ -35,6 +36,18 @@ test("Browser access: one-use tickets, persistent sessions, logout and origin bo
   const addr = upstream.address();
   if (!addr || typeof addr === "string") throw Error("Test server missing");
   const app = buildBrowser({
+    workspaceFiles: new WorkspaceFiles(
+      { session: async () => ({ workspace: "demo" }) as never },
+      {
+        read: async () => ({
+          kind: "directory",
+          path: "",
+          parent: null,
+          entries: [],
+          truncated: false,
+        }),
+      },
+    ),
     origin: "https://dev.natio.re",
     auth,
     apiToken: "x".repeat(40),
@@ -84,6 +97,23 @@ test("Browser access: one-use tickets, persistent sessions, logout and origin bo
     const session = auth.token(cookie);
     assert.ok(session);
     assert.equal(await new BrowserAuth(folder).valid(session), true);
+    const filesPath =
+      "/ui/sessions/10000000-0000-4000-8000-000000000001/files?path=report.pdf";
+    assert.equal((await app.inject({ url: filesPath })).statusCode, 401);
+    assert.equal(
+      (
+        await app.inject({
+          url: filesPath,
+          headers: { cookie, origin: "https://evil.example" },
+        })
+      ).statusCode,
+      403,
+    );
+    assert.equal(
+      (await app.inject({ url: filesPath, headers: { cookie } })).statusCode,
+      200,
+    );
+
     assert.equal(
       (await app.inject({ url: "/ui/missions", headers: { cookie } }))
         .statusCode,

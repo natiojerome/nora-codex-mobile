@@ -1,3 +1,5 @@
+import { WorkspaceFiles } from "../server/application/workspace-files.js";
+import { LocalWorkspaceFiles } from "../server/modules/storage/workspace-files.js";
 import { qualifyTeamCatalog } from "./team-catalog-postgres.js";
 import { qualifyNotifications } from "./notifications-postgres.js";
 import { qualifyWebhooks } from "./webhooks-postgres.js";
@@ -402,6 +404,25 @@ test(
                 ]).then(resolve, reject);
               });
             });
+            await writeFile(
+              path.join(folder, "one", "chat-artifact.txt"),
+              "scoped artifact",
+            );
+            const artifact = await asProfile(owner, () =>
+              new WorkspaceFiles(
+                data.store,
+                new LocalWorkspaceFiles(data.workspaces),
+              ).read(saved[0]!.sessionId, "chat-artifact.txt"),
+            );
+            assert.equal(artifact.kind, "file");
+            await assert.rejects(
+              asProfile(randomUUID(), () =>
+                new WorkspaceFiles(
+                  data.store,
+                  new LocalWorkspaceFiles(data.workspaces),
+                ).read(saved[0]!.sessionId, "chat-artifact.txt"),
+              ),
+            );
             assert.equal(saved.length, 2);
             assert(
               saved.every((m) =>

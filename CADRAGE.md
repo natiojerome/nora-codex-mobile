@@ -778,3 +778,10 @@ Codex bloquantes. Contrat : docs/specs/CHAT-RICHE-ET-FORMULAIRES.md.
 feedback et repli manuel si Clipboard refusé. Commandes/modèles en blocs copiables
 dans les consignes worker. Zoom/images, fichiers locaux et projection de lecture
 vocale restent des fonctions distinctes à réaliser. Voir docs/specs/CHAT-COPIE-ET-REVUE.md.
+
+8 décembre — visionneuse du chat avec taille réelle/repli/téléchargement ;
+explorateur de fichiers cité dans un fil, limité au workspace authentifié,
+aperçu texte copiable et PDF confié au navigateur. Lecture vocale projetée sur
+le rendu assaini et les libellés, sans commandes en bloc ni JSON de formulaire.
+Qualification navigateur et service réel sans appel modèle ; limites documentées
+dans docs/specs/CHAT-MEDIAS-FICHIERS-VOIX.md.

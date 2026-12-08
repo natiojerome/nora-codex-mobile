@@ -1,3 +1,4 @@
+import { registerWorkspaceFiles } from "./workspace-files.js";
 import { isRequiredMcpService } from "../../contracts/mcp-services.js";
 import { dataMethods } from "../../contracts/remote-data.js";
 import { registerMcpConnections } from "./mcp-connections.js";
@@ -30,6 +31,7 @@ import type { AccountAccess } from "../../contracts/account.js";
 import { z } from "zod";
 import { BrowserAuth } from "./browser-auth.js";
 export function buildBrowser(options: {
+  workspaceFiles?: import("../../application/workspace-files.js").WorkspaceFiles;
   mcpConnections?: () => import("../../contracts/mcp-connections.js").McpConnections;
   pushPublicKey?: string;
   origin: string;
@@ -856,6 +858,8 @@ export function buildBrowser(options: {
       res,
     );
   });
+  if (options.workspaceFiles)
+    registerWorkspaceFiles(app, options.workspaceFiles, "/ui");
   app.get("/ui/sessions/:id", (req, res) =>
     upstream(
       "GET",

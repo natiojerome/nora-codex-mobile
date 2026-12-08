@@ -14,6 +14,7 @@ export function overlayKind() {
     .overlay;
 }
 export function closeOverlay() {
+  document.dispatchEvent(new Event("nora-overlay-change"));
   const dialog = document.querySelector<HTMLDialogElement>("#settings");
   if (dialog) {
     dialog.close();
@@ -34,6 +35,8 @@ export function showOverlay(
   } = {},
 ) {
   const dialog = document.querySelector<HTMLDialogElement>("#settings")!;
+  if (dialog.dataset.overlay !== kind || !dialog.open)
+    document.dispatchEvent(new Event("nora-overlay-change"));
   const template = document.createElement("template");
   template.innerHTML = content;
   const form = template.content.querySelector<HTMLFormElement>("form[id]");

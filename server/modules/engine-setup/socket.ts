@@ -12,6 +12,7 @@ export function callControl<T>(
   path: string,
   body?: unknown,
   profileId?: string,
+  maxResponseBytes = 2 * 1024 * 1024,
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     const payload = body === undefined ? undefined : JSON.stringify(body);
@@ -31,7 +32,7 @@ export function callControl<T>(
         res.setEncoding("utf8");
         res.on("data", (chunk: string) => {
           data += chunk;
-          if (Buffer.byteLength(data) > 2 * 1024 * 1024) req.destroy();
+          if (Buffer.byteLength(data) > maxResponseBytes) req.destroy();
         });
         res.on("error", () => reject(new ControlFailure("UNAVAILABLE")));
         res.on("end", () => {

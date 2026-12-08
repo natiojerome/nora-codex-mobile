@@ -2085,3 +2085,30 @@ Revue des manques : zoom/téléchargement image, port de fichiers locaux/PDF, le
 vocale dédiée au rendu riche et coloration/maths/diagrammes restent distincts et
 ne sont pas annoncés comme disponibles. Preuves output/playwright/chat-copy et
 chat-copy-live ; spec CHAT-COPIE-ET-REVUE.md, auto-revue2026-12-08-chat-copie.md.
+
+## 8 décembre 2026 — médias, fichiers du chat et projection vocale
+
+Livré et publié sur nora-dev : zoom par taille réelle/adaptation, repli persistant,
+téléchargement et erreurs d’images ; fichiers/dossiers cités via session et broker
+Unix du profil ; aperçu texte copiable, PDF ouvert par le navigateur ; synthèse
+sans Markdown technique ni commandes en bloc/JSON nora-ui. Pas de lecture hors
+workspace ni d’images externes chargées en secours.
+
+Contrôles : npm run check (647 frontières), format:check, build (40 routes),
+npm test (121 réussis, 1 suite optionnelle ignorée), PostgreSQL temporaire dédié
+(33 vérifications), 4 gardes produit. Suites chat-media (Chromium complet),
+chat-copy et conversation-import réussies. Médias/fichiers sur 320/390/768/1440,
+PDF réel, copies, erreurs, réponse tardive, HTML hostile et formulaires conservés.
+La projection vocale/action est vérifiée avec un stub du navigateur ; pas de
+qualification acoustique de chaque appareil ni d’appel modèle réel.
+
+Smoke HTTPS sur assets déployés/données interceptées, puis vraie lecture via
+passerelle/broker avec cookie et fichiers temporaires : texte, dossiers, 3 Mio,
+refus des chemins extérieurs/symlinks, 404/413, origine étrangère, cookie absent
+et session inconnue. Fixture supprimée et cookie de test révoqué. Les cinq
+services sont actifs ; horloge restaurée et releases précédentes conservées.
+73 modules navigateur sans source map morte ; aucun changement SQL, d’identifiants
+existants ou de permissions du worker. Preuves : output/playwright/chat-media et
+chat-media-live. Auto-revue : docs/reviews/2026-12-08-chat-medias-fichiers-voix.md.
+Les limites antérieures d’images/fichiers/voix sont remplacées par cet état ;
+coloration, mathématiques et Mermaid restent hors de ce lot.

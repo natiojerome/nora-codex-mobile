@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "liveServices": true,
+  "businessWrites": 0,
+  "modelCalls": 0,
+  "temporaryFixtureRemoved": true,
+  "temporaryBrowserSessionRevoked": true,
+  "authenticatedReadsAnd3MiBBrokerTransport": true,
+  "scopeSymlinkOriginMissingOversizeAndUnauthenticatedRefused": true
+}

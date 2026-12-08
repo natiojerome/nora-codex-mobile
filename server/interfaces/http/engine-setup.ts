@@ -1,3 +1,7 @@
+import {
+  FileFailure,
+  type WorkspaceFileReader,
+} from "../../contracts/workspace-files.js";
 import { registerNativeVoice } from "./native-voice.js";
 import type { NativeVoice } from "../../contracts/native-voice.js";
 import type { SkillPackages } from "../../contracts/skill-packages.js";
@@ -17,6 +21,7 @@ export function buildEngineSetup(
   workspaces?: ProjectWorkspaces,
   packages?: SkillPackages,
   voice?: NativeVoice,
+  files?: WorkspaceFileReader,
 ) {
   const app = Fastify({ logger: false, bodyLimit: 16384 });
   app.addHook("onRequest", async (req, res) => {
@@ -46,6 +51,33 @@ export function buildEngineSetup(
         },
       }),
   );
+  if (files)
+    app.post("/workspaces/files", async (req, res) => {
+      const { workspace, path } = z
+        .strictObject({
+          workspace: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/),
+          path: z.string().max(4096),
+        })
+        .parse(req.body);
+      try {
+        return await files.read(workspace, path);
+      } catch (e) {
+        if (!(e instanceof FileFailure)) throw e;
+        return res
+          .code(
+            e.code === "FILE_BUSY"
+              ? 429
+              : e.code === "FILE_TOO_LARGE"
+                ? 413
+                : e.code === "FILE_NOT_FOUND"
+                  ? 404
+                  : e.code === "FILE_DENIED"
+                    ? 403
+                    : 503,
+          )
+          .send({ error: { code: e.code } });
+      }
+    });
   if (skills) registerSkills(app, skills, "/skills", packages);
   if (workspaces)
     app.post("/workspaces/project", { bodyLimit: 70000 }, async (req, res) => {

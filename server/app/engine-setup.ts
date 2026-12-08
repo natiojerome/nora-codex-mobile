@@ -1,3 +1,4 @@
+import { LocalWorkspaceFiles } from "../modules/storage/workspace-files.js";
 import Fastify from "fastify";
 import { z } from "zod";
 import { lstat, chmod, mkdtemp, chown, rm } from "node:fs/promises";
@@ -143,7 +144,14 @@ async function main() {
       timing: (data) =>
         console.info(JSON.stringify({ event: "native_voice_start", ...data })),
     });
-    const app = buildEngineSetup(engine, skills, projects, packages, voice);
+    const app = buildEngineSetup(
+      engine,
+      skills,
+      projects,
+      packages,
+      voice,
+      new LocalWorkspaceFiles(workspaces),
+    );
     app.get("/profile/layout", async () => layout);
     await app.ready();
     return {
