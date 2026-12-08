@@ -488,7 +488,7 @@ try {
   // explicitly; real grant selection/discovery is exercised in unified-mcp.mjs.
   await page.goto(origin + "/connexions");
   await expect(page.getByRole("alert")).toContainText(
-    "La gestion des connexions MCP est indisponible",
+    "La gestion des serveurs MCP est indisponible",
   );
   report.checks.missingBrokerNeverShowsFakeControls = true;
   largeCatalog = true;

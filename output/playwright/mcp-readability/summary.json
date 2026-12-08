@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "backend": {
+    "passed": 116,
+    "failed": 0,
+    "skippedOptIn": 1
+  },
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "uiSuites": [
+    "unified-mcp",
+    "mcp-connections",
+    "capabilities",
+    "conversations"
+  ],
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "modelCalls": 0,
+  "postgresRun": false,
+  "postgresReason": "Frontend uniquement, aucun contrat API ou stockage modifié",
+  "review": "auto-revue, pas de revue indépendante"
+}

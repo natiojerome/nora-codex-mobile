@@ -179,6 +179,12 @@ export async function prepareRemoteMcp(id: string, render: () => void) {
 export function managedConnection(service: string) {
   return items.find((item) => item.managedService === service);
 }
+const serviceDescriptions: Record<string, string> = {
+  projects: "Projets, objectifs et avancement.",
+  memory: "Souvenirs et préférences durables.",
+  conversations: "Historique et sauvegarde des échanges.",
+  vault: "Conservation des informations confidentielles.",
+};
 function connectionCard(item: McpSummary) {
   const status = !item.enabled
     ? "Suspendu"
@@ -188,15 +194,17 @@ function connectionCard(item: McpSummary) {
   const repair =
     item.managedService &&
     (!item.configured || item.status === "auth_required");
-  return `<article class="card mcp-service connection-service" data-service="${esc(item.managedService ?? item.id)}"><div class="connection-service-heading"><h2>${esc(item.name)}</h2><span class="badge ${item.status === "connected" && item.enabled ? "" : "warn"}">${esc(status)}</span></div><div class="connection-catalog-count"><span class="badge ${item.required ? "mcp-required" : ""}">${item.required ? "Obligatoire" : "Facultatif"}</span><span>${item.allowedTools}/${item.tools} outils autorisés${item.truncated ? " · catalogue partiel" : ""}</span><span>${item.projectIds === null ? "Tout le profil" : item.projectIds.length + " projet(s)"}</span></div><p class="mcp-endpoint">${esc(item.url)}</p><div class="connection-service-actions"><button class="button soft" data-action="mcp-open" data-mcp="${item.id}">Gérer</button>${repair ? `<button class="button text" data-action="connection-manage" data-service="${esc(item.managedService)}" data-connected="${!!item.configured}">Reconnecter</button>` : ""}</div></article>`;
+  const description = serviceDescriptions[item.managedService ?? ""];
+  return `<article class="card mcp-service connection-service ${item.required ? "mcp-required" : ""}" data-service="${esc(item.managedService ?? item.id)}"><div class="connection-service-heading"><h3>${esc(item.name)}</h3><span class="badge ${item.status === "connected" && item.enabled ? "" : "warn"}">${esc(status)}</span></div>${description ? `<p class="mcp-service-description">${esc(description)}</p>` : ""}<dl class="mcp-service-facts"><div><dt>Outils autorisés</dt><dd><strong>${item.allowedTools}</strong> sur ${item.tools}${item.truncated ? " ou plus" : ""}</dd></div><div><dt>Disponibles dans</dt><dd>${item.projectIds === null ? "Tout le profil" : item.projectIds.length === 0 ? "Aucun projet" : item.projectIds.length === 1 ? "1 projet" : item.projectIds.length + " projets"}</dd></div></dl><div class="connection-service-actions"><button class="button soft" data-action="mcp-open" data-mcp="${esc(item.id)}">Gérer</button>${repair ? `<button class="button text" data-action="connection-manage" data-service="${esc(item.managedService)}" data-connected="${!!item.configured}">Reconnecter</button>` : ""}</div></article>`;
 }
 export function remoteMcpSection() {
   if (!state.account?.mcpConnections)
-    return '<p class="account-error" role="alert">La gestion des connexions MCP est indisponible. Actualise la page.</p>';
+    return '<p class="account-error" role="alert">La gestion des serveurs MCP est indisponible. Actualise la page.</p>';
   const essential = items.filter((item) => item.required);
   const optional = items.filter((item) => !item.required);
-  return `<section class="remote-mcp-section"><div class="skills-heading"><h2>Connexions</h2><button class="iconbutton paper" data-action="mcp-list-refresh" aria-label="Actualiser les serveurs MCP" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${loading ? '<p role="status"><span class="spinner"></span> Chargement des connexions…</p>' : ""}${issue ? `<p class="account-error" role="alert">${esc(issue)}</p>` : ""}${essential.length ? `<h3 class="mcp-group-title">Services essentiels</h3><div class="connection-services">${essential.map(connectionCard).join("")}</div>` : ""}${optional.length ? `<h3 class="mcp-group-title">Connexions facultatives</h3><div class="connection-services">${optional.map(connectionCard).join("")}</div>` : ""}${!items.length && !loading && !issue ? '<p class="hint">Aucune connexion disponible.</p>' : ""}</section>`;
+  return `<section class="remote-mcp-section"><div class="skills-heading"><p>Les serveurs qui donnent accès aux outils et aux données.</p><button class="iconbutton paper" data-action="mcp-list-refresh" aria-label="Actualiser les serveurs MCP" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${loading ? '<p role="status"><span class="spinner"></span> Chargement des serveurs…</p>' : ""}${issue ? `<p class="account-error" role="alert">${esc(issue)}</p>` : ""}${essential.length ? `<h2 class="mcp-group-title">Services essentiels</h2><p class="mcp-group-description">Requis pour tes projets, ta mémoire et tes conversations.</p><div class="connection-services">${essential.map(connectionCard).join("")}</div>` : ""}${optional.length ? `<h2 class="mcp-group-title">Autres serveurs</h2><p class="mcp-group-description">Des accès facultatifs que tu peux configurer ou suspendre.</p><div class="connection-services">${optional.map(connectionCard).join("")}</div>` : ""}${!items.length && !loading && !issue ? '<p class="hint">Aucun serveur MCP disponible.</p>' : ""}</section>`;
 }
+
 const choices = (value: string) =>
   [
     ["none", "Accès public"],

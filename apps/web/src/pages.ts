@@ -1,3 +1,4 @@
+import { accountProfileSection } from "./connections.js";
 import { assistantName } from "./assistant.js";
 import { toolsPage } from "./tools.js";
 import { notificationsPage } from "./notifications.js";
@@ -283,6 +284,7 @@ export function actual(meta: Screen): string | null {
     case "S079":
       pageTitle = "Réglages";
       body =
+        accountProfileSection() +
         note("Tes préférences de compte et d’affichage.") +
         `${pendingProfileChanges().length ? action("profile-pending", "Modifications en attente (" + pendingProfileChanges().length + ")", "clock") : ""}<form id="preferences-form">${input("name", "Ton prénom", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer</button></form>${link("S155", "Notifications", "bell")}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
       break;

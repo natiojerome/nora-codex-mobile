@@ -46,7 +46,10 @@ const profile = {
   timezone: "UTC",
 };
 const a = { id: owner, email: "alice@example.test" },
-  b = { id: randomUUID(), email: "bob@example.test" };
+  b = {
+    id: randomUUID(),
+    email: "profil-secondaire-avec-une-adresse-longue@exemple.test",
+  };
 let active = a,
   fail = false,
   writes = 0;
@@ -382,7 +385,7 @@ try {
     report.checks.inventoryNoDuplicatesAndActionPolicy = true;
     await page
       .locator(".capability-navigation")
-      .getByRole("link", { name: "Connexions MCP", exact: true })
+      .getByRole("link", { name: "MCP", exact: true })
       .click();
     await page
       .locator("[data-service=projects] [data-action=mcp-open]")
@@ -414,9 +417,29 @@ try {
     await expect(
       page.locator("[data-service=projects] [data-action=mcp-open]"),
     ).toHaveText("Gérer");
-    await expect(page.locator("[data-service=projects]")).toContainText(
-      "0/3 outils autorisés",
-    );
+    await expect(
+      page.locator("[data-service=projects] .mcp-service-facts"),
+    ).toContainText("0 sur 3");
+    await expect(page.locator(".connection-profile")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Changer de profil", exact: true }),
+    ).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(
+      page
+        .locator("#navigation-menu")
+        .getByRole("link", { name: "MCP", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page
+        .locator("#navigation-menu")
+        .getByRole("link", { name: "Connexions", exact: true }),
+    ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Fermer le menu", exact: true })
+      .click();
+    report.checks.accountInSettingsAndConsistentMcpNavigation = true;
     await page
       .locator("[data-service=projects] [data-action=mcp-open]")
       .click();
@@ -484,20 +507,57 @@ try {
     ).toHaveText("Connecté");
     await expect(page.locator(".mcp-required")).toHaveCount(3);
     report.checks.accountRotationDisconnectReconnectNoGrantResurrection = true;
-    await page.getByRole("button", { name: "Profils", exact: true }).click();
+    await page.goto(origin + "/reglages");
+    await page
+      .getByRole("button", { name: "Changer de profil", exact: true })
+      .click();
     await page
       .locator("[data-action=connection-pick-profile]")
       .filter({ hasText: b.email })
       .click();
     await page
       .locator("#connection-form input[name=password]")
+      .fill("wrong-password");
+    await page.locator("button[form=connection-form]").click();
+    await expect(page.locator("#settings [role=alert]")).toContainText(
+      "incorrect",
+    );
+    await expect(page.locator(".connection-profile")).toContainText(a.email);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.locator("#settings [role=alert]").scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: folder + "/profile-error-320.png",
+      fullPage: true,
+    });
+
+    await page
+      .locator("#connection-form input[name=password]")
       .fill("fixture-password");
     await page.locator("button[form=connection-form]").click();
+    await expect(page).toHaveURL(origin + "/reglages");
     await expect(page.locator(".connection-profile")).toContainText(b.email);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: folder + "/account-" + width + ".png",
+        fullPage: true,
+      });
+    }
+
+    await page.goto(origin + "/connexions");
+    await expect(page.locator(".connection-profile")).toHaveCount(0);
     await expect(
       page.locator("[data-service=projects] [data-action=mcp-open]"),
     ).toHaveText("Gérer");
-    await page.getByRole("button", { name: "Profils", exact: true }).click();
+    await page.goto(origin + "/reglages");
+    await page
+      .getByRole("button", { name: "Changer de profil", exact: true })
+      .click();
     await page
       .locator("[data-action=connection-pick-profile]")
       .filter({ hasText: a.email })
@@ -506,10 +566,32 @@ try {
       .locator("#connection-form input[name=password]")
       .fill("fixture-password");
     await page.locator("button[form=connection-form]").click();
+    await expect(page).toHaveURL(origin + "/reglages");
     await expect(page.locator(".connection-profile")).toContainText(a.email);
-    await expect(page.locator("[data-service=projects]")).toContainText(
-      "0/3 outils autorisés",
-    );
+    await page.goto(origin + "/connexions");
+    await expect(
+      page.locator("[data-service=projects] .mcp-service-facts"),
+    ).toContainText("0 sur 3");
+    await expect(page.locator(".connection-profile")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Changer de profil", exact: true }),
+    ).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(
+      page
+        .locator("#navigation-menu")
+        .getByRole("link", { name: "MCP", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page
+        .locator("#navigation-menu")
+        .getByRole("link", { name: "Connexions", exact: true }),
+    ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Fermer le menu", exact: true })
+      .click();
+    report.checks.accountInSettingsAndConsistentMcpNavigation = true;
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
       expect(
@@ -539,7 +621,9 @@ try {
       .click();
     await page
       .locator("#remote-mcp-form input[name=name]")
-      .fill("Notes distantes");
+      .fill(
+        "Notes, documents et archives de tous mes projets professionnels et personnels",
+      );
     await page
       .locator("#remote-mcp-form input[name=url]")
       .fill("https://mcp.example.test/bearer");
@@ -586,7 +670,7 @@ try {
     await page.locator(".mcp-tool-choice input").check();
     await page.locator("button[form=remote-mcp-form]").click();
     await expect(page.locator(".remote-mcp-section")).toContainText(
-      "1/123 outils autorisés",
+      "Outils autorisés1 sur 123",
     );
     expect(
       await current().catalog({ projectId: null, policy: "read-only" }),
@@ -628,6 +712,28 @@ try {
         fullPage: true,
       });
     }
+    await page.keyboard.press("Escape");
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await expect(
+        page.locator(".connection-service .mcp-endpoint"),
+      ).toHaveCount(0);
+      const heading = page.locator(".connection-service-heading h3");
+      await expect(heading).toContainText("professionnels et personnels");
+      expect(
+        await heading.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+      await page.screenshot({
+        path: folder + "/overview-long-" + width + ".png",
+        fullPage: true,
+      });
+    }
+    await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
     report.checks.searchedProjectScopeAndFourFormats = true;
     await page.locator("#remote-mcp-form input[name=enabled]").uncheck();
     await page.locator("button[form=remote-mcp-form]").click();
@@ -660,7 +766,7 @@ try {
       .fill("fixture-bearer-secret");
     await page.locator("button[form=remote-mcp-form]").click();
     await expect(page.locator(".remote-mcp-section")).toContainText(
-      "0/123 outils autorisés",
+      "Outils autorisés0 sur 123",
     );
     expect(
       await current().catalog({ projectId: project.id, policy: "yolo" }),
@@ -677,7 +783,7 @@ try {
     report.checks.suspendReloadResumeRotateAndInventory = true;
     await page
       .locator(".capability-navigation")
-      .getByRole("link", { name: "Connexions MCP", exact: true })
+      .getByRole("link", { name: "MCP", exact: true })
       .click();
     await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
     await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();

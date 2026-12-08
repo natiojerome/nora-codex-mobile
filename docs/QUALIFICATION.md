@@ -1943,3 +1943,25 @@ acquittement du reçu suspectée, cause non confirmée. Aucun correctif de runti
 augmentation arbitraire de timeout. La CI complète reste rouge et la qualification
 globale n'est pas déclarée réussie. Prochaine priorité concrète, suivie dans le
 projet. Preuves finales ci.json et overallQualificationPassed=false dans summary.json.
+
+## 8 décembre — lisibilité MCP et compte dans Réglages
+
+Menu/onglet/titre MCP cohérents, sélection de profil déplacée vers Réglages avec
+rechargement complet après changement. Cartes avec statut distinct, compte des
+outils et portée explicites, URL conservée dans le dialog de configuration.
+Aucun changement des contrats API, des cookies ou des permissions.
+
+Sur nora-dev : check (627 frontières), format:check, build40routes ;116tests backend
+réussis et1opt-in ignoré. Suites UI unified-mcp, mcp-connections, capabilities et
+conversations réussies, avec SDK MCP réel de fixture, sans LLM. Sélection A→B→A
+depuis un navigateur vierge, mauvais mot de passe, clés/suspension/reconnexion et
+droits isolés contrôlés. Captures320/390/768/1440, noms/adresses longs, erreur de
+dialog visible après défilement, conversations remplies et navigation préservées.
+Les attentes textuelles des tests ont été alignées sur les nouveaux libellés ;
+les échecs initiaux de libellés ne sont pas des validations produit.
+
+Preuves : output/playwright/mcp-readability. Publication statique seulement,
+ancienne release conservée. Smoke HTTPS en lecture seule et comparaison des
+assets suivis dans live.json ; session QA temporaire révoquée. Aucun test SQL
+requis pour ce changement exclusivement frontend. Auto-revue documentée dans
+docs/reviews/2026-12-08-mcp-lisibilite-et-compte.md.

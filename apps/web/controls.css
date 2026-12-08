@@ -1558,18 +1558,73 @@
   }
 }
 
-/* Common MCP cards: the same hierarchy for account and added connections. */
-.connection-catalog-count {
+/* MCP overview: status, permissions and scope have distinct reading levels. */
+.remote-mcp-section .mcp-group-title {
+  font-size: 17px;
+  margin: 24px 0 6px;
+}
+.mcp-group-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+.connection-service {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+}
+.connection-service.mcp-required {
+  background: #fff;
+}
+.connection-service-heading {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+}
+.connection-service-heading h3 {
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.connection-service-heading .badge {
+  flex: 0 0 auto;
+}
+.connection-service > .mcp-service-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+.mcp-service-facts {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  margin: 16px 0;
+  padding-top: 14px;
+  font-size: 14px;
+}
+.mcp-service-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.mcp-service-facts dt {
+  color: var(--muted);
+}
+.mcp-service-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.connection-service-actions {
+  margin-top: auto;
+}
+.connection-profile {
   flex-wrap: wrap;
 }
-.mcp-group-title {
-  font-size: 16px;
-  margin: 24px 0 12px;
-}
-.mcp-required {
-  color: #173e48;
-  background: #e2edf0;
+.connection-profile > div {
+  flex: 1 1 180px;
 }

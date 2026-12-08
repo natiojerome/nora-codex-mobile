@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "modelCalls": 0,
+  "userWrites": 0,
+  "checks": {
+    "mcpOverviewAndDetails": true,
+    "profileInSettings": true,
+    "menu": true,
+    "publishedAssetsMatchBuild": true
+  },
+  "errors": [],
+  "qaSessionRevoked": true
+}

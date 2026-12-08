@@ -39,7 +39,7 @@ export function openNavigation() {
           .filter((entry): entry is (typeof navigation)[number] => !!entry)
           .map(
             ([id, label, ico]) =>
-              `<a href="${navigationHref(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(ico, 20)}<span>${esc(id === "S055" ? "Fournisseurs" : id === "S061" ? "Connexions" : assistantLabel(label))}</span>${icon("chevron", 14)}</a>`,
+              `<a href="${navigationHref(id)}" ${id === active ? 'aria-current="page"' : ""}>${icon(ico, 20)}<span>${esc(id === "S055" ? "Fournisseurs" : id === "S061" ? "MCP" : assistantLabel(label))}</span>${icon("chevron", 14)}</a>`,
           )
           .join("")}</div></section>`,
     )

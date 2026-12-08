@@ -117,7 +117,7 @@ export const productScreens: Screen[] = [
   },
   {
     id: "S061",
-    title: "Connexions MCP",
+    title: "MCP",
     domain: "Connexions et outils",
     format: "mobile",
   },
@@ -258,7 +258,7 @@ export const navigation = [
   ["S153", "Mémoire", "memory"],
   ["S152", "Personnalité", "persona"],
   ["S055", "Fournisseurs", "cpu"],
-  ["S061", "Connexions MCP", "plug"],
+  ["S061", "MCP", "plug"],
   ["S156", "Outils", "tool"],
   ["S079", "Réglages", "sliders"],
 ] as const;

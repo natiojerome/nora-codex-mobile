@@ -386,10 +386,10 @@ try {
 
   await page
     .locator(".capability-navigation")
-    .getByRole("link", { name: "Connexions MCP", exact: true })
+    .getByRole("link", { name: "MCP", exact: true })
     .click();
   await expect(page.getByRole("alert")).toContainText(
-    "La gestion des connexions MCP est indisponible",
+    "La gestion des serveurs MCP est indisponible",
   );
   await page.evaluate(async () => {
     const data = await import("/assets/remote-data.js");
@@ -400,7 +400,7 @@ try {
     );
   });
   await expect(page.getByRole("alert")).toContainText(
-    "La gestion des connexions MCP est indisponible",
+    "La gestion des serveurs MCP est indisponible",
   );
   report.checks.missingBrokerVisibleAfterReset = true;
   metadataWait = true;

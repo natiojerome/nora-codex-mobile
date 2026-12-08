@@ -13,9 +13,12 @@ const names: Record<string, string> = {
   vault: "Coffre",
 };
 export function connectionPage() {
-  const managed = state.account?.profileManagement;
-  return `<div id="capability-toolbar">${capabilityNavigation("S061")}</div><section class="card connection-profile"><div><span class="hint">Profil actif</span><h2>${esc(state.account?.account?.email ?? "Compte MCP")}</h2><p>Connexions MCP de ce profil</p></div>${managed ? '<button class="button soft" data-action="connection-profiles">Profils</button>' : ""}</section>${remoteMcpSection()}<div class="data-links"><a class="button soft" href="${href("S156")}">Outils et autorisations</a><a class="button text" href="${href("S055")}">Fournisseurs LLM</a></div><p class="hint connection-shared">Les services essentiels assurent le suivi des projets, la mémoire et la sauvegarde. Les outils autorisés au modèle restent configurables.</p>`;
+  return `<div id="capability-toolbar">${capabilityNavigation("S061")}</div>${remoteMcpSection()}<div class="data-links"><a class="button soft" href="${href("S156")}">Outils et autorisations</a></div>`;
 }
+export function accountProfileSection() {
+  return `<section class="card connection-profile"><div><h2>Mon compte</h2><p>${esc(state.account?.account?.email ?? "Compte Nora")}</p></div>${state.account?.profileManagement ? '<button class="button soft" data-action="connection-profiles">Changer de profil</button>' : ""}</section>`;
+}
+
 type Dialog = {
   mode: "manage" | "reconnect" | "disconnect" | "profiles";
   service: string;
@@ -46,7 +49,7 @@ export function renderConnections() {
   else if (d.mode === "disconnect")
     body = `<p>Retirer l’accès ${esc(names[d.service])} de ce profil Nora ?</p><p class="hint">Les données restent sur le serveur MCP. Les nouvelles lectures et sauvegardes de ce service attendront sa reconnexion. Un appel déjà parti peut se terminer.</p><form id="connection-form"><button class="button primary danger" ${d.busy ? "disabled" : ""}>${d.busy ? "Déconnexion…" : "Déconnecter"}</button></form>`;
   else
-    body = `${d.mode === "profiles" ? `<p>Chaque profil garde son compte, ses projets, sa mémoire et ses conversations. Ce changement concerne seulement ce navigateur. Les autres profils continuent de fonctionner.</p>${d.items.length ? `<div class="connection-profile-list">${d.items.map((p) => `<button class="button soft" data-action="connection-pick-profile" data-email="${esc(p.email)}" ${d.busy ? "disabled" : ""}>${esc(p.email)}${p.id === state.account?.account?.id ? " · Actif" : ""}</button>`).join("")}</div>` : ""}<p class="hint">Sélectionne un profil ou saisis un autre compte MCP. Les demandes en cours restent rattachées à leur profil d’origine.</p>` : `<p>Compte : ${esc(state.account?.account?.email ?? "")}</p><p class="hint">Créer une nouvelle clé pour ce service, puis remplacer l’accès local. Les données sont conservées.</p>`}<form id="connection-form" class="data-form">${d.mode === "profiles" ? `<label class="field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="username" required value="${esc(d.email)}" ${d.busy ? "disabled" : ""}></label>` : ""}<label class="field"><span>Mot de passe du compte MCP</span><input name="password" type="password" autocomplete="current-password" required ${d.busy ? "disabled" : ""}></label><button class="button primary" ${d.busy ? "disabled" : ""}>${d.busy ? "Vérification…" : d.mode === "profiles" ? "Ouvrir ce profil" : "Reconnecter"}</button></form>`;
+    body = `${d.mode === "profiles" ? `<p>Chaque profil garde son compte, ses projets, sa mémoire et ses conversations. Ce changement concerne seulement ce navigateur. Les autres profils continuent de fonctionner.</p>${d.items.length ? `<div class="connection-profile-list">${d.items.map((p) => `<button class="button soft" data-action="connection-pick-profile" data-email="${esc(p.email)}" ${d.busy ? "disabled" : ""}>${esc(p.email)}${p.id === state.account?.account?.id ? " · Actif" : ""}</button>`).join("")}</div>` : ""}<p class="hint">Sélectionne un profil ou saisis un autre compte Nora. Les demandes en cours restent rattachées à leur profil d’origine.</p>` : `<p>Compte : ${esc(state.account?.account?.email ?? "")}</p><p class="hint">Créer une nouvelle clé pour ce service, puis remplacer l’accès local. Les données sont conservées.</p>`}<form id="connection-form" class="data-form">${d.mode === "profiles" ? `<label class="field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="username" required value="${esc(d.email)}" ${d.busy ? "disabled" : ""}></label>` : ""}<label class="field"><span>Mot de passe du compte Nora</span><input name="password" type="password" autocomplete="current-password" required ${d.busy ? "disabled" : ""}></label><button class="button primary" ${d.busy ? "disabled" : ""}>${d.busy ? "Vérification…" : d.mode === "profiles" ? "Ouvrir ce profil" : "Reconnecter"}</button></form>`;
   showOverlay(
     "connection",
     title ?? "Connexion",
@@ -147,7 +150,7 @@ export async function submitConnection(
                 : "Accès non confirmé. Vérifie les demandes en cours et actualise avant de réessayer.",
       );
     if (d.mode === "profiles") {
-      location.assign("/connexions");
+      location.assign("/reglages");
       return;
     }
     if (dialog === d) closeConnections();

@@ -1,7 +1,7 @@
 import { href } from "./router.js";
 import { icon } from "./design-kit.js";
 export function capabilityNavigation(active: string) {
-  return `<nav class="capability-navigation" aria-label="Outils, skills et connexions MCP">${(
+  return `<nav class="capability-navigation" aria-label="Outils, skills et MCP">${(
     [
       ["S156", "Outils", "terminal"],
       ["S151", "Skills", "puzzle"],
@@ -10,7 +10,7 @@ export function capabilityNavigation(active: string) {
   )
     .map(
       ([id, label, ico]) =>
-        `<a href="${href(id)}" ${id === active ? 'aria-current="page"' : ""} aria-label="${id === "S061" ? "Connexions MCP" : label}">${icon(ico, 17)}<span>${label}</span></a>`,
+        `<a href="${href(id)}" ${id === active ? 'aria-current="page"' : ""} aria-label="${label}">${icon(ico, 17)}<span>${label}</span></a>`,
     )
     .join("")}</nav>`;
 }

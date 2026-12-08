@@ -744,3 +744,10 @@ outils autorisés au modèle ; aucune permission supplémentaire automatique.
 Les anciens profils restent utilisables et les accès essentiels manquants se
 réparent lors d'une connexion explicite. Contrat et tests :
 docs/specs/MCP-CORE-ET-INTERFACE.md ; auto-revue dans docs/reviews.
+
+## 8 décembre — MCP et compte distincts
+
+Menu, onglet et titre MCP alignés ; compte actif et changement de profil dans
+Réglages. Cartes séparant nom, état, outils autorisés et portée ; URL dans les
+détails, services essentiels et autres serveurs regroupés. Contrats et droits
+conservés. Voir docs/specs/MCP-LISIBILITE-ET-COMPTE.md et docs/QUALIFICATION.md.

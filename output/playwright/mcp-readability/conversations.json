@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-08T05:43:14.035Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "errors": [],
+  "checks": {
+    "focusAndPolling": true,
+    "perConversationModelsAndFilters": true,
+    "lateMicrophonePermissionCannotReplaceNewCapture": true,
+    "noSubmitDuringNativeCapture": true,
+    "microphoneCaptureAndDraft": true,
+    "inFlightNavigationKeepsConversation": true,
+    "missingBrokerNeverShowsFakeControls": true,
+    "largeCatalogBoundedAndSearchable": true,
+    "ondeFixedChromeAndAccessibleMenu": true,
+    "principalAndSevenSpecialistsApprovedPortraits": true,
+    "noComposerOutsideConversation": true
+  }
+}
