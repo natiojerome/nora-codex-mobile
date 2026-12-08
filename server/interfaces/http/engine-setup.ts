@@ -1,3 +1,5 @@
+import { registerAttachmentBroker } from "./attachments.js";
+import type { AttachmentStorage } from "../../contracts/attachments.js";
 import {
   FileFailure,
   type WorkspaceFileReader,
@@ -22,6 +24,7 @@ export function buildEngineSetup(
   packages?: SkillPackages,
   voice?: NativeVoice,
   files?: WorkspaceFileReader,
+  attachments?: AttachmentStorage,
 ) {
   const app = Fastify({ logger: false, bodyLimit: 16384 });
   app.addHook("onRequest", async (req, res) => {
@@ -51,6 +54,7 @@ export function buildEngineSetup(
         },
       }),
   );
+  if (attachments) registerAttachmentBroker(app, attachments);
   if (files)
     app.post("/workspaces/files", async (req, res) => {
       const { workspace, path } = z

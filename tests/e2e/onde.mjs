@@ -449,7 +449,7 @@ try {
     .click();
   await page.screenshot({ path: folder + "/quick-prompts-390.png" });
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Joindre un fichier texte" }).click();
+  await page.getByRole("button", { name: "Joindre des fichiers" }).click();
   await expect(page.locator("#settings")).toContainText("Pièces jointes");
   expect(sessionInUrl(page.url())).toBe(session);
   await page.screenshot({ path: folder + "/attachments-390.png" });

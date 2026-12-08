@@ -1,3 +1,4 @@
+import { attachmentPanel } from "./attachments.js";
 import { accountProfileSection } from "./connections.js";
 import { assistantName } from "./assistant.js";
 import { toolsPage } from "./tools.js";
@@ -266,7 +267,7 @@ export function actual(meta: Screen): string | null {
       break;
     case "S115":
       body =
-        `<p class="lead">Les fichiers restent dans ce navigateur jusqu’à l’envoi de la demande.</p><div class="actions">${action("choose-file", "Fichier texte", "attach", "primary")}</div>` +
+        `<p class="lead">Les fichiers sont conservés dans le workspace de cette conversation.</p><div class="actions">${action("choose-file", "Ajouter des fichiers", "attach", "primary")}</div>` +
         (state.attachments.length
           ? state.attachments
               .map(
@@ -276,7 +277,7 @@ export function actual(meta: Screen): string | null {
               .join("")
           : empty(
               "Aucun fichier joint",
-              "Texte, Markdown, code, CSV ou JSON · 100 Ko maximum par fichier.",
+              "Tous types de fichiers · 50 Mo par fichier · 20 fichiers / 200 Mo par demande.",
             )) +
         link("S021", "Revenir au message", "book");
       break;
@@ -361,11 +362,8 @@ export function closePageOverlay() {
 export function renderPageOverlay() {
   const r = route();
   if (r.id === "S115") {
-    showOverlay(
-      "attachments",
-      "Pièces jointes",
-      `<p class="overlay-caption">Fichiers texte · 100 Ko maximum par fichier.</p>${action("choose-file", "Choisir un fichier texte", "attach", "primary")}${state.attachments.length ? state.attachments.map((f) => `<div class="attached-row"><span>${esc(f.name)}<small>${f.bytes} octets</small></span><button class="iconbutton" data-action="remove-file" data-file="${f.id}" aria-label="Retirer ${esc(f.name)}">${icon("close", 18)}</button></div>`).join("") : '<p class="empty-prompts">Aucun fichier joint à cette demande.</p>'}`,
-    );
+    if (overlayKind() === "chat-file") return;
+    showOverlay("attachments", "Pièces jointes", attachmentPanel());
   } else if (["S116", "S128"].includes(r.id)) {
     if (overlayKind() === "rename") return;
     showOverlay(

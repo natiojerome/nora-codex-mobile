@@ -8,6 +8,7 @@ import { esc, notify } from "./ui.js";
 import { icon } from "./design-kit.js";
 import { go } from "./router.js";
 export interface SessionState {
+  persistentAttachments?: boolean;
   mcpConnections?: boolean;
   authenticated: boolean;
   accountRequired?: boolean;

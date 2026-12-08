@@ -4,9 +4,18 @@ import type { Mission } from "./api.js";
 export interface Attachment {
   id: string;
   name: string;
-  text: string;
-  bytes: number;
+  size: number;
+  offset: number;
+  ready: boolean;
+  path: string;
+  mime: string;
+  extraction?: string;
+  textPath?: string;
+  reserved?: boolean;
+  missionId?: string;
+  bytes?: number;
 }
+
 export interface Capabilities {
   version: number;
   engine: unknown;
@@ -37,6 +46,9 @@ export const state = {
   pending: false,
   submitKey: undefined as string | undefined,
   attachments: [] as Attachment[],
+  attachmentUploading: false,
+  attachmentProgress: "",
+  attachmentError: "",
   error: "",
   initialized: false,
 };

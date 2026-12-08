@@ -1,3 +1,8 @@
+import {
+  chooseAttachments,
+  removeAttachment,
+  openAttachment,
+} from "./attachments.js";
 import { copyChatText } from "./chat-clipboard.js";
 import {
   pendingProfileChanges,
@@ -144,6 +149,7 @@ interface PendingSend {
     sessionId?: string;
     engine?: NonNullable<ReturnType<typeof selection>>;
     displayPrompt?: string;
+    attachmentIds?: string[];
   };
 }
 function outstanding(): PendingSend | undefined {
@@ -230,13 +236,19 @@ export async function send(
         active.map((p) => p.body).join("\n\n") +
         "\n\nDemande :\n"
       : "";
-    const attached =
-      !response && state.attachments.length
-        ? "\n\nFichiers joints par l’utilisateur :\n" +
-          state.attachments
-            .map((f) => `--- ${f.name} ---\n${f.text}`)
-            .join("\n\n")
-        : "";
+    if (
+      !response &&
+      (state.attachmentUploading || state.attachments.some((f) => !f.ready))
+    ) {
+      notify("Attends la fin du transfert ou retire les fichiers incomplets.");
+      return;
+    }
+    if (!response && state.attachments.some((f) => f.reserved)) {
+      notify(
+        "Un envoi précédent utilisant ces fichiers doit être vérifié avant de continuer.",
+      );
+      return;
+    }
     const startingSession = state.session,
       startingDraft = state.draft;
     if (startingSession && !details.has(startingSession))
@@ -248,7 +260,10 @@ export async function send(
       throw Error("Le contexte de cette conversation est indisponible.");
     const payload: PendingSend["payload"] = {
       workspace: context?.workspace ?? "demo",
-      prompt: prefix + outgoingDraft.trim() + attached,
+      prompt: prefix + outgoingDraft.trim(),
+      ...(!response && state.attachments.length
+        ? { attachmentIds: state.attachments.map((f) => f.id) }
+        : {}),
       displayPrompt: response?.displayText ?? outgoingDraft.trim(),
       ...(selection() ? { engine: selection()! } : {}),
       maxAttempts: 1,
@@ -534,41 +549,15 @@ export async function perform(
         render();
       }
       return;
-    case "choose-file": {
-      const fileInput = document.createElement("input");
-      fileInput.type = "file";
-      fileInput.multiple = true;
-      fileInput.accept =
-        ".txt,.md,.csv,.json,.ts,.js,.html,.css,.py,.yaml,.yml,.xml,.log";
-      fileInput.onchange = async () => {
-        try {
-          for (const f of Array.from(fileInput.files ?? [])) {
-            if (f.size > 100000 || state.attachments.length >= 4)
-              throw Error("Maximum 4 fichiers de 100 Ko.");
-            const text = await f.text();
-            if (text.includes("\u0000"))
-              throw Error("Ce fichier ne semble pas être du texte.");
-            state.attachments.push({
-              id: crypto.randomUUID(),
-              name: f.name,
-              text,
-              bytes: f.size,
-            });
-          }
-          render();
-        } catch (e) {
-          notify((e as Error).message);
-          render();
-        }
-      };
-      fileInput.click();
+    case "choose-file":
+      chooseAttachments(render);
       return;
-    }
     case "remove-file":
-      state.attachments = state.attachments.filter(
-        (f) => f.id !== el.dataset.file,
-      );
-      render();
+      if (el.dataset.file) await removeAttachment(el.dataset.file, render);
+      return;
+    case "attachment-open":
+      if (el.dataset.file && el.dataset.session)
+        await openAttachment(el.dataset.session, el.dataset.file);
       return;
     case "insert-prompt": {
       const p = prompts().find((x) => x.id === el.dataset.prompt);

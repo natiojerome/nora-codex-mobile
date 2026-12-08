@@ -551,7 +551,7 @@ try {
   await expect(page.locator(".conversation-entry")).toBeVisible();
   await page.goForward();
   await expect(page.locator("#prompt")).toHaveValue("Brouillon à conserver");
-  await page.getByRole("button", { name: "Joindre un fichier texte" }).click();
+  await page.getByRole("button", { name: "Joindre des fichiers" }).click();
   await expect(page).toHaveURL(
     origin + "/conversations/" + session + "/pieces-jointes",
   );

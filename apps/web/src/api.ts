@@ -132,6 +132,18 @@ export async function request<T>(
         BUSY_RUNS:
           "Termine ou annule les demandes en cours avant de modifier la connexion ou le modèle.",
         LOGIN_REQUIRED: "Connecte ce fournisseur pour choisir un modèle.",
+        ATTACHMENT_LIMIT:
+          "Le plafond de pièces jointes est atteint (50 Mo par fichier, 20 fichiers / 200 Mo par demande ; stockage du workspace limité à 2 Go).",
+        ATTACHMENT_CONFLICT:
+          "Ce fichier est incomplet, différent du transfert précédent ou réservé à un envoi à vérifier.",
+        ATTACHMENT_NOT_FOUND:
+          "Cette pièce jointe n’est pas disponible dans cette conversation.",
+        ATTACHMENT_INVALID:
+          "Ce fichier ou ce bloc de transfert n’est pas valide.",
+        ATTACHMENT_UNAVAILABLE:
+          "Le dépôt de fichiers est temporairement indisponible. Les fichiers déjà transférés sont conservés.",
+        ATTACHMENT_BUSY:
+          "Un autre transfert est en cours. Réessaie dans quelques instants.",
         INVALID_KEY: "La clé API est refusée par le fournisseur.",
         MODEL_NOT_AVAILABLE:
           "Ce modèle ou cet effort n’est pas disponible pour cette connexion.",

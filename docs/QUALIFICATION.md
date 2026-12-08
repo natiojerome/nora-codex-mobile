@@ -2245,3 +2245,32 @@ simulées dans le navigateur (aucune écriture métier réelle). Hashes des dix
 assets ciblés conformes au build, 75 modules initiaux sans source map morte.
 Cinq services requis actifs, sans redémarrage. Preuves de publication :
 output/playwright/navigation-layout-prompts-live et deployment-web.json.
+
+## 8 décembre 2026 — pièces jointes persistantes et plafonds relevés
+
+Tous types de fichiers acceptés ; 50 Mo/fichier, 20 fichiers/200 Mo par demande,
+2 Go de PJ/workspace. Originaux, métadonnées v1, SHA-256, transferts idempotents
+par blocs, brouillons serveur et réservations par clé d’envoi. Pas de nouveau SQL.
+Aperçus image et PDF intégré, téléchargement original depuis l’historique.
+PDF et DOCX/XLSX/PPTX/ODT/ODS/ODP : texte extrait borné, sans OCR ni conservation
+de toute la mise en page. Formats non extractibles conservés avec un état explicite.
+
+Types/677 frontières, format/build et quatre gardes produit réussis. 128 tests backend
+réussis/une suite optionnelle ignorée, 33 tests PostgreSQL réussis sur conteneur
+temporaire dédié. Suites UI attachments, rich-chat, Onde et PDF-reader réussies.
+Commande Node/setpriv : extraction réelle sous nobody, groupes vidés, no-new-privs,
+fichier privé hérité en lecture seule, original immuable, fixtures nettoyées.
+Audit npm production : aucune vulnérabilité connue signalée. Aucun appel modèle.
+Contrat : docs/specs/PIECES-JOINTES-PERSISTANTES.md ; auto-revue :
+docs/reviews/2026-12-08-pieces-jointes.md. Preuves : output/playwright/attachments.
+
+Publication engine/gateway/web réalisée avec conservation des états et des releases
+précédentes ; API et schéma SQL inchangés. Vérification réelle HTTPS : fichier de
+50 000 000 octets, téléchargement au SHA-256 identique, PDF/DOCX/CSV extraits par
+le broker natif, image reconnue, brouillons retrouvés après rechargement. Aperçus
+PDF et Office dans un navigateur réel, refus profil croisé et limite serveur 413.
+Lecture d’une image originale avec l’UID/GID Unix du moteur vérifiée séparément.
+Fichiers temporaires retirés, conversation de qualification supprimée via l’API,
+cookie temporaire révoqué, cinq services actifs. Aucun envoi de mission LLM.
+76 modules initiaux publics sans map morte ; assets ciblés conformes au build.
+Preuves réelles : output/playwright/attachments-real.

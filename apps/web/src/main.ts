@@ -1,3 +1,4 @@
+import { loadAttachments } from "./attachments.js";
 import { chatContentAction } from "./chat-content.js";
 import { chatFormInput, submitChatForm, resetChatForms } from "./chat-forms.js";
 import {
@@ -1074,6 +1075,8 @@ async function navigate() {
     try {
       await readSession(id);
       if (!current()) return;
+      await loadAttachments(id);
+      if (!current()) return;
     } catch (e) {
       if (!current()) return;
       conversations.loading = false;
@@ -1090,6 +1093,8 @@ async function navigate() {
     switchDraft(r.session);
     try {
       await readSession(r.session);
+      if (!current()) return;
+      await loadAttachments(r.session);
       if (!current()) return;
       if (["S116", "S128"].includes(r.id)) await loadHistory(r.session);
     } catch (e) {

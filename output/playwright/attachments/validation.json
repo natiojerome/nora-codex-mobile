@@ -1,0 +1,36 @@
+{
+  "commands": {
+    "npm run check": "passed",
+    "npm run format:check": "passed",
+    "npm run build": "passed",
+    "npm test": "passed",
+    "npm run test:postgres -- --no-build": "passed",
+    "python3 tests/check-product-build.py": "passed"
+  },
+  "boundaries": 677,
+  "backend": {
+    "passed": 128,
+    "failed": 0,
+    "skippedOptionalPostgres": 1
+  },
+  "isolatedPostgres": {
+    "passed": 33,
+    "failed": 0
+  },
+  "newBackendGroups": 6,
+  "modelCalls": 0,
+  "npmAuditProduction": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "uiSuites": [
+    "attachments",
+    "rich-chat",
+    "onde",
+    "pdf-reader"
+  ]
+}

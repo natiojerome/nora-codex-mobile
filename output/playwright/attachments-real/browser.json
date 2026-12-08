@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "realHttps": true,
+  "modelCalls": 0,
+  "missionSubmissions": 0,
+  "checks": {
+    "realFiftyMbAndBinaryExactDownload": true,
+    "nativePdfOfficeAndTextExtraction": true,
+    "serverDraftsPersisted": true,
+    "crossProfileQueryDenied": true,
+    "limitEnforcedByServer": true,
+    "realBrowserReloadPdfAndOfficePreview": true
+  },
+  "temporaryFilesRemoved": true,
+  "temporaryCookieRevoked": true
+}

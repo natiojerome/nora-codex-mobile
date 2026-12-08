@@ -34,6 +34,16 @@ La bibliothèque, la création, la modification et l’aperçu des prompts ont d
 à leurs URLs existantes ; les prompts rapides restent accessibles du composeur.
 Contrat et réception : [navigation et prompts](docs/specs/NAVIGATION-ENTETES-PROMPTS.md).
 
+## Pièces jointes — 8 décembre 2026
+
+Le dépôt PJ accepte tous types de fichiers, avec 50 Mo/fichier et 20 fichiers/200 Mo
+par demande. Originaux persistants dans le workspace et visibles dans l’historique,
+transfert par blocs avec reprise, téléchargement et aperçus image/PDF. Les PDF et
+formats bureautiques modernes ont une extraction texte bornée ; les autres formats
+restent disponibles en original. Le modèle reçoit des références vers les fichiers,
+pas leur binaire. [Contrat et limites](docs/specs/PIECES-JOINTES-PERSISTANTES.md).
+Pas de migration implicite des anciens fichiers intégrés comme texte dans le prompt.
+
 ## Conventions communes
 
 Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de messages sont consignées dans [les conventions UI](docs/CONVENTIONS-UI.md). Elles sont indépendantes de la validation du thème graphique.

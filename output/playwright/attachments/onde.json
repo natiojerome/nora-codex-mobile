@@ -1,0 +1,737 @@
+{
+  "at": "2026-12-08T13:01:21.507Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "numericDatesInlineWithAuthor": true,
+    "readableFullWidthBubblesAndNoFooterScroll": true,
+    "compactTokenThresholds": true,
+    "promptPagesRequireAuthentication": true,
+    "largeTextAndScopedPromptCrud": true,
+    "promptPagesPreserveConversationScrollAndDrafts": true,
+    "promptLibraryWithoutGlobalComposer": true,
+    "uncertainExecutionClosedWithoutAnotherRun": true,
+    "executionGlobalAndConversationInheritance": true,
+    "contextualBackAndDirectReload": true,
+    "alignedOverlayActionsFourFormats": true,
+    "realProductGeometrySixFormats": true,
+    "fullWidthAutogrow": true,
+    "scopedQuickPromptsWithoutNetworkOrSend": true,
+    "fixedHeaderAndMenuFocus": true,
+    "attachmentsOverlayAndSessionRetained": true,
+    "connectedRoutesResponsive": true,
+    "nonConversationPagesHaveNoComposer": true
+  },
+  "errors": [],
+  "geometry": [
+    {
+      "width": 320,
+      "height": 568,
+      "head": {
+        "x": 16,
+        "y": 12,
+        "w": 288,
+        "h": 147,
+        "right": 304,
+        "bottom": 159
+      },
+      "header": {
+        "x": 16,
+        "y": 13,
+        "w": 288,
+        "h": 64,
+        "right": 304,
+        "bottom": 77
+      },
+      "css": [
+        {
+          "s": ".app-head",
+          "border": "1px",
+          "margin": "12px 16px 0px",
+          "padding": "0px",
+          "width": "288px",
+          "html": "app-head"
+        },
+        {
+          "s": ".app-header",
+          "border": "0px",
+          "margin": "0px -1px",
+          "padding": "0px 8px 0px 0px",
+          "width": "288px",
+          "html": "app-header"
+        },
+        {
+          "s": ".topbar",
+          "border": "0px",
+          "margin": "0px",
+          "padding": "0px",
+          "width": "128px",
+          "html": "topbar"
+        }
+      ],
+      "title": {
+        "x": 72,
+        "y": 24.59375,
+        "w": 128,
+        "h": 40.796875,
+        "right": 200,
+        "bottom": 65.390625
+      },
+      "body": {
+        "x": 28,
+        "y": 235,
+        "w": 264,
+        "h": 25.59375,
+        "right": 292,
+        "bottom": 260.59375
+      },
+      "author": {
+        "x": 72,
+        "y": 187,
+        "w": 220,
+        "h": 40,
+        "right": 292,
+        "bottom": 227
+      },
+      "bubble": {
+        "x": 16,
+        "y": 175,
+        "w": 288,
+        "h": 97.59375,
+        "right": 304,
+        "bottom": 272.59375
+      },
+      "footer": {
+        "x": 16,
+        "y": 436,
+        "w": 288,
+        "h": 116,
+        "right": 304,
+        "bottom": 552
+      },
+      "input": {
+        "x": 25,
+        "y": 445,
+        "w": 270,
+        "h": 48,
+        "right": 295,
+        "bottom": 493
+      },
+      "field": {
+        "x": 25,
+        "y": 445,
+        "w": 270,
+        "h": 48,
+        "right": 295,
+        "bottom": 493
+      },
+      "toolbar": {
+        "x": 17,
+        "y": 493,
+        "w": 286,
+        "h": 58,
+        "right": 303,
+        "bottom": 551
+      },
+      "mic": {
+        "x": 213,
+        "y": 499,
+        "w": 44,
+        "h": 44,
+        "right": 257,
+        "bottom": 543
+      }
+    },
+    {
+      "width": 360,
+      "height": 640,
+      "head": {
+        "x": 16,
+        "y": 12,
+        "w": 328,
+        "h": 147,
+        "right": 344,
+        "bottom": 159
+      },
+      "header": {
+        "x": 16,
+        "y": 13,
+        "w": 328,
+        "h": 64,
+        "right": 344,
+        "bottom": 77
+      },
+      "css": [
+        {
+          "s": ".app-head",
+          "border": "1px",
+          "margin": "12px 16px 0px",
+          "padding": "0px",
+          "width": "328px",
+          "html": "app-head"
+        },
+        {
+          "s": ".app-header",
+          "border": "0px",
+          "margin": "0px -1px",
+          "padding": "0px 8px 0px 0px",
+          "width": "328px",
+          "html": "app-header"
+        },
+        {
+          "s": ".topbar",
+          "border": "0px",
+          "margin": "0px",
+          "padding": "0px",
+          "width": "168px",
+          "html": "topbar"
+        }
+      ],
+      "title": {
+        "x": 72,
+        "y": 24.59375,
+        "w": 168,
+        "h": 40.796875,
+        "right": 240,
+        "bottom": 65.390625
+      },
+      "body": {
+        "x": 28,
+        "y": 235,
+        "w": 304,
+        "h": 25.59375,
+        "right": 332,
+        "bottom": 260.59375
+      },
+      "author": {
+        "x": 72,
+        "y": 187,
+        "w": 260,
+        "h": 40,
+        "right": 332,
+        "bottom": 227
+      },
+      "bubble": {
+        "x": 16,
+        "y": 175,
+        "w": 328,
+        "h": 97.59375,
+        "right": 344,
+        "bottom": 272.59375
+      },
+      "footer": {
+        "x": 16,
+        "y": 508,
+        "w": 328,
+        "h": 116,
+        "right": 344,
+        "bottom": 624
+      },
+      "input": {
+        "x": 25,
+        "y": 517,
+        "w": 310,
+        "h": 48,
+        "right": 335,
+        "bottom": 565
+      },
+      "field": {
+        "x": 25,
+        "y": 517,
+        "w": 310,
+        "h": 48,
+        "right": 335,
+        "bottom": 565
+      },
+      "toolbar": {
+        "x": 17,
+        "y": 565,
+        "w": 326,
+        "h": 58,
+        "right": 343,
+        "bottom": 623
+      },
+      "mic": {
+        "x": 249,
+        "y": 571,
+        "w": 44,
+        "h": 44,
+        "right": 293,
+        "bottom": 615
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "head": {
+        "x": 16,
+        "y": 12,
+        "w": 358,
+        "h": 147,
+        "right": 374,
+        "bottom": 159
+      },
+      "header": {
+        "x": 16,
+        "y": 13,
+        "w": 358,
+        "h": 64,
+        "right": 374,
+        "bottom": 77
+      },
+      "css": [
+        {
+          "s": ".app-head",
+          "border": "1px",
+          "margin": "12px 16px 0px",
+          "padding": "0px",
+          "width": "358px",
+          "html": "app-head"
+        },
+        {
+          "s": ".app-header",
+          "border": "0px",
+          "margin": "0px -1px",
+          "padding": "0px 8px 0px 0px",
+          "width": "358px",
+          "html": "app-header"
+        },
+        {
+          "s": ".topbar",
+          "border": "0px",
+          "margin": "0px",
+          "padding": "0px",
+          "width": "198px",
+          "html": "topbar"
+        }
+      ],
+      "title": {
+        "x": 72,
+        "y": 23.296875,
+        "w": 198,
+        "h": 43.390625,
+        "right": 270,
+        "bottom": 66.6875
+      },
+      "body": {
+        "x": 28,
+        "y": 235,
+        "w": 334,
+        "h": 25.59375,
+        "right": 362,
+        "bottom": 260.59375
+      },
+      "author": {
+        "x": 72,
+        "y": 187,
+        "w": 290,
+        "h": 40,
+        "right": 362,
+        "bottom": 227
+      },
+      "bubble": {
+        "x": 16,
+        "y": 175,
+        "w": 358,
+        "h": 97.59375,
+        "right": 374,
+        "bottom": 272.59375
+      },
+      "footer": {
+        "x": 16,
+        "y": 712,
+        "w": 358,
+        "h": 116,
+        "right": 374,
+        "bottom": 828
+      },
+      "input": {
+        "x": 25,
+        "y": 721,
+        "w": 340,
+        "h": 48,
+        "right": 365,
+        "bottom": 769
+      },
+      "field": {
+        "x": 25,
+        "y": 721,
+        "w": 340,
+        "h": 48,
+        "right": 365,
+        "bottom": 769
+      },
+      "toolbar": {
+        "x": 17,
+        "y": 769,
+        "w": 356,
+        "h": 58,
+        "right": 373,
+        "bottom": 827
+      },
+      "mic": {
+        "x": 279,
+        "y": 775,
+        "w": 44,
+        "h": 44,
+        "right": 323,
+        "bottom": 819
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "head": {
+        "x": 32,
+        "y": 12,
+        "w": 704,
+        "h": 147,
+        "right": 736,
+        "bottom": 159
+      },
+      "header": {
+        "x": 32,
+        "y": 13,
+        "w": 704,
+        "h": 64,
+        "right": 736,
+        "bottom": 77
+      },
+      "css": [
+        {
+          "s": ".app-head",
+          "border": "1px",
+          "margin": "12px 32px 0px",
+          "padding": "0px",
+          "width": "704px",
+          "html": "app-head"
+        },
+        {
+          "s": ".app-header",
+          "border": "0px",
+          "margin": "0px -1px",
+          "padding": "0px 8px 0px 0px",
+          "width": "704px",
+          "html": "app-header"
+        },
+        {
+          "s": ".topbar",
+          "border": "0px",
+          "margin": "0px",
+          "padding": "0px",
+          "width": "544px",
+          "html": "topbar"
+        }
+      ],
+      "title": {
+        "x": 88,
+        "y": 23.296875,
+        "w": 544,
+        "h": 43.390625,
+        "right": 632,
+        "bottom": 66.6875
+      },
+      "body": {
+        "x": 44,
+        "y": 235,
+        "w": 680,
+        "h": 25.59375,
+        "right": 724,
+        "bottom": 260.59375
+      },
+      "author": {
+        "x": 88,
+        "y": 187,
+        "w": 636,
+        "h": 40,
+        "right": 724,
+        "bottom": 227
+      },
+      "bubble": {
+        "x": 32,
+        "y": 175,
+        "w": 704,
+        "h": 97.59375,
+        "right": 736,
+        "bottom": 272.59375
+      },
+      "footer": {
+        "x": 32,
+        "y": 892,
+        "w": 704,
+        "h": 116,
+        "right": 736,
+        "bottom": 1008
+      },
+      "input": {
+        "x": 41,
+        "y": 901,
+        "w": 686,
+        "h": 48,
+        "right": 727,
+        "bottom": 949
+      },
+      "field": {
+        "x": 41,
+        "y": 901,
+        "w": 686,
+        "h": 48,
+        "right": 727,
+        "bottom": 949
+      },
+      "toolbar": {
+        "x": 33,
+        "y": 949,
+        "w": 702,
+        "h": 58,
+        "right": 735,
+        "bottom": 1007
+      },
+      "mic": {
+        "x": 641,
+        "y": 955,
+        "w": 44,
+        "h": 44,
+        "right": 685,
+        "bottom": 999
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "head": {
+        "x": 305,
+        "y": 37,
+        "w": 814,
+        "h": 141,
+        "right": 1119,
+        "bottom": 178
+      },
+      "header": {
+        "x": 305,
+        "y": 38,
+        "w": 814,
+        "h": 58,
+        "right": 1119,
+        "bottom": 96
+      },
+      "css": [
+        {
+          "s": ".app-head",
+          "border": "1px",
+          "margin": "20px 32px 0px",
+          "padding": "0px",
+          "width": "814px",
+          "html": "app-head"
+        },
+        {
+          "s": ".app-header",
+          "border": "0px",
+          "margin": "0px -1px",
+          "padding": "0px 12px 0px 0px",
+          "width": "814px",
+          "html": "app-header"
+        },
+        {
+          "s": ".topbar",
+          "border": "0px",
+          "margin": "0px",
+          "padding": "0px",
+          "width": "694px",
+          "html": "topbar"
+        }
+      ],
+      "title": {
+        "x": 361,
+        "y": 45.296875,
+        "w": 694,
+        "h": 43.390625,
+        "right": 1055,
+        "bottom": 88.6875
+      },
+      "body": {
+        "x": 317,
+        "y": 262,
+        "w": 790,
+        "h": 25.59375,
+        "right": 1107,
+        "bottom": 287.59375
+      },
+      "author": {
+        "x": 361,
+        "y": 214,
+        "w": 746,
+        "h": 40,
+        "right": 1107,
+        "bottom": 254
+      },
+      "bubble": {
+        "x": 305,
+        "y": 202,
+        "w": 814,
+        "h": 97.59375,
+        "right": 1119,
+        "bottom": 299.59375
+      },
+      "footer": {
+        "x": 305,
+        "y": 743,
+        "w": 814,
+        "h": 116,
+        "right": 1119,
+        "bottom": 859
+      },
+      "input": {
+        "x": 314,
+        "y": 752,
+        "w": 796,
+        "h": 48,
+        "right": 1110,
+        "bottom": 800
+      },
+      "field": {
+        "x": 314,
+        "y": 752,
+        "w": 796,
+        "h": 48,
+        "right": 1110,
+        "bottom": 800
+      },
+      "toolbar": {
+        "x": 306,
+        "y": 800,
+        "w": 812,
+        "h": 58,
+        "right": 1118,
+        "bottom": 858
+      },
+      "mic": {
+        "x": 1024,
+        "y": 806,
+        "w": 44,
+        "h": 44,
+        "right": 1068,
+        "bottom": 850
+      }
+    },
+    {
+      "width": 390,
+      "height": 500,
+      "head": {
+        "x": 16,
+        "y": 12,
+        "w": 358,
+        "h": 147,
+        "right": 374,
+        "bottom": 159
+      },
+      "header": {
+        "x": 16,
+        "y": 13,
+        "w": 358,
+        "h": 64,
+        "right": 374,
+        "bottom": 77
+      },
+      "css": [
+        {
+          "s": ".app-head",
+          "border": "1px",
+          "margin": "12px 16px 0px",
+          "padding": "0px",
+          "width": "358px",
+          "html": "app-head"
+        },
+        {
+          "s": ".app-header",
+          "border": "0px",
+          "margin": "0px -1px",
+          "padding": "0px 8px 0px 0px",
+          "width": "358px",
+          "html": "app-header"
+        },
+        {
+          "s": ".topbar",
+          "border": "0px",
+          "margin": "0px",
+          "padding": "0px",
+          "width": "198px",
+          "html": "topbar"
+        }
+      ],
+      "title": {
+        "x": 72,
+        "y": 23.296875,
+        "w": 198,
+        "h": 43.390625,
+        "right": 270,
+        "bottom": 66.6875
+      },
+      "body": {
+        "x": 28,
+        "y": 235,
+        "w": 334,
+        "h": 25.59375,
+        "right": 362,
+        "bottom": 260.59375
+      },
+      "author": {
+        "x": 72,
+        "y": 187,
+        "w": 290,
+        "h": 40,
+        "right": 362,
+        "bottom": 227
+      },
+      "bubble": {
+        "x": 16,
+        "y": 175,
+        "w": 358,
+        "h": 97.59375,
+        "right": 374,
+        "bottom": 272.59375
+      },
+      "footer": {
+        "x": 16,
+        "y": 368,
+        "w": 358,
+        "h": 116,
+        "right": 374,
+        "bottom": 484
+      },
+      "input": {
+        "x": 25,
+        "y": 377,
+        "w": 340,
+        "h": 48,
+        "right": 365,
+        "bottom": 425
+      },
+      "field": {
+        "x": 25,
+        "y": 377,
+        "w": 340,
+        "h": 48,
+        "right": 365,
+        "bottom": 425
+      },
+      "toolbar": {
+        "x": 17,
+        "y": 425,
+        "w": 356,
+        "h": 58,
+        "right": 373,
+        "bottom": 483
+      },
+      "mic": {
+        "x": 279,
+        "y": 431,
+        "w": 44,
+        "h": 44,
+        "right": 323,
+        "bottom": 475
+      }
+    }
+  ]
+}

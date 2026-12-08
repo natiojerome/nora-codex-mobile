@@ -1,0 +1,7 @@
+{
+  "nora-api": "active",
+  "nora-web": "active",
+  "nora-worker": "active",
+  "nora-engine-setup": "active",
+  "nora-automations": "active"
+}

@@ -1,3 +1,5 @@
+import { registerAttachments, attachmentError } from "./attachments.js";
+import { AttachmentFailure } from "../../contracts/attachments.js";
 import { registerWorkspaceFiles } from "./workspace-files.js";
 import { isRequiredMcpService } from "../../contracts/mcp-services.js";
 import { dataMethods } from "../../contracts/remote-data.js";
@@ -31,6 +33,7 @@ import type { AccountAccess } from "../../contracts/account.js";
 import { z } from "zod";
 import { BrowserAuth } from "./browser-auth.js";
 export function buildBrowser(options: {
+  attachments?: import("../../application/attachments.js").Attachments;
   workspaceFiles?: import("../../application/workspace-files.js").WorkspaceFiles;
   mcpConnections?: () => import("../../contracts/mcp-connections.js").McpConnections;
   pushPublicKey?: string;
@@ -310,6 +313,7 @@ export function buildBrowser(options: {
                       ? options.legacyBrowserOwnerId
                       : undefined,
                   profileManagement: !!options.profiles,
+                  persistentAttachments: !!options.attachments,
                   ...(options.mcpConnections ? { mcpConnections: true } : {}),
                   profilePreferences: !!options.profiles,
                 }
@@ -858,6 +862,12 @@ export function buildBrowser(options: {
       res,
     );
   });
+  if (options.attachments)
+    registerAttachments(
+      app,
+      options.attachments,
+      () => accounts?.state().account?.id,
+    );
   if (options.workspaceFiles)
     registerWorkspaceFiles(
       app,
@@ -1268,13 +1278,49 @@ export function buildBrowser(options: {
         scope.sessionId,
         z.uuid().parse(req.headers["idempotency-key"]),
       );
-    return upstream(
-      "POST",
-      "/v1/missions",
-      req.body,
-      z.string().uuid().parse(req.headers["idempotency-key"]),
-      res,
-    );
+    const key = z.uuid().parse(req.headers["idempotency-key"]);
+    const body = { ...(req.body as Record<string, unknown>) };
+    const ids = z
+      .array(z.uuid())
+      .max(20)
+      .parse(body.attachmentIds ?? []);
+    delete body.attachmentIds;
+    try {
+      if (ids.length) {
+        if (!options.attachments || !scope.sessionId)
+          throw new AttachmentFailure("ATTACHMENT_UNAVAILABLE");
+        body.prompt =
+          String(body.prompt ?? "") +
+          (await options.attachments.reserve(scope.sessionId, ids, key));
+      }
+      let status = 200;
+      const result = await upstream("POST", "/v1/missions", body, key, {
+        code: (n) => {
+          status = n;
+          res.code(n);
+        },
+      });
+      if (ids.length && options.attachments && scope.sessionId) {
+        if (status >= 200 && status < 300) {
+          const mission = z.object({ id: z.uuid() }).parse(result);
+          await options.attachments.run(scope.sessionId, {
+            action: "sent",
+            ids,
+            key,
+            missionId: mission.id,
+          });
+        } else if (status >= 400 && status < 500)
+          await options.attachments.run(scope.sessionId, {
+            action: "release",
+            ids,
+            key,
+          });
+      }
+      return result;
+    } catch (e) {
+      if (e instanceof AttachmentFailure) return attachmentError(e, res);
+      throw e;
+    }
   });
   app.post("/ui/missions/:id/reconcile", (req, res) => {
     const id = z.object({ id: z.string().uuid() }).parse(req.params).id;

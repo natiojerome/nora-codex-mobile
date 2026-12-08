@@ -1,3 +1,4 @@
+import { LocalAttachments } from "../modules/storage/attachments.js";
 import { LocalWorkspaceFiles } from "../modules/storage/workspace-files.js";
 import Fastify from "fastify";
 import { z } from "zod";
@@ -151,6 +152,7 @@ async function main() {
       packages,
       voice,
       new LocalWorkspaceFiles(workspaces),
+      new LocalAttachments(workspaces, layout.gid),
     );
     app.get("/profile/layout", async () => layout);
     await app.ready();

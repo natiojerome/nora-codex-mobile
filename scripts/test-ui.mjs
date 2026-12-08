@@ -20,6 +20,7 @@ const suites = [
   "continuity",
   "conversations",
   "rich-chat",
+  "attachments",
   "chat-copy",
   "chat-media",
   "chat-previews",
