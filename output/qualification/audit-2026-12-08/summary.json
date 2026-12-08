@@ -202,5 +202,12 @@
     "test host root filesystem full",
     "doctor status remains hardcoded incomplete",
     "cloud-init-hotplugd failed on dev host"
-  ]
+  ],
+  "pythonScriptsParsed": 47,
+  "shellEntrypointsSyntax": true,
+  "followupCiFailure": {
+    "run": "https://github.com/natiojerome/nora-codex-mobile/actions/runs/47990648605",
+    "cause": "same missing detail-read wait in optional managed vault scenario",
+    "remediation": "all MCP connection opens await loaded form; managed detail fixture delayed too"
+  }
 }

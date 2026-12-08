@@ -248,7 +248,7 @@ const gateway = buildBrowser({
 let offline = false,
   lostCreate = false,
   creates = 0,
-  detailDelay = 0;
+  detailDelay = unified ? 250 : 0;
 await page.route("**/ui/tools", (r) =>
   r.fulfill({
     json: {
@@ -317,6 +317,7 @@ try {
     await page
       .locator("[data-service=projects] [data-action=mcp-open]")
       .click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await expect(page.locator(".mcp-tool-choice")).toHaveCount(3);
     await expect(page.locator(".mcp-tool-choice input:checked")).toHaveCount(2);
     await page.locator(".mcp-configuration summary").click();
@@ -386,6 +387,7 @@ try {
     await page
       .locator("[data-service=projects] [data-action=mcp-open]")
       .click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await expect(page.locator("#mcp-tool-search")).toBeVisible();
     await page
       .getByRole("button", { name: "Gérer l’accès du compte", exact: true })
@@ -418,6 +420,7 @@ try {
     await page
       .locator("[data-service=projects] [data-action=mcp-open]")
       .click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await expect(page.locator("input[name=enabled]")).toBeChecked();
     await expect(page.locator("input[name=enabled]")).toBeDisabled();
     await page
@@ -431,6 +434,7 @@ try {
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await page.locator("[data-service=vault] [data-action=mcp-open]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await expect(page.locator("input[name=enabled]")).toBeEnabled();
     await page.locator("input[name=enabled]").uncheck();
     await page.locator("button[form=remote-mcp-form]").click();
@@ -440,9 +444,13 @@ try {
       page.locator("[data-service=vault] .connection-service-heading .badge"),
     ).toHaveText("Suspendu");
     await page.locator("[data-service=vault] [data-action=mcp-open]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await page.locator("input[name=enabled]").check();
     await page.locator("button[form=remote-mcp-form]").click();
     await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
+    await expect(
+      page.locator("[data-service=vault] .connection-service-heading .badge"),
+    ).toHaveText("Connecté");
     await page
       .getByRole("button", { name: "Gérer l’accès du compte", exact: true })
       .click();
@@ -453,6 +461,7 @@ try {
     await page.getByRole("button", { name: "Annuler", exact: true }).click();
     expect(writes).toBe(beforeCancel);
     await page.locator("[data-service=vault] [data-action=mcp-open]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await page
       .getByRole("button", { name: "Gérer l’accès du compte", exact: true })
       .click();
@@ -631,6 +640,7 @@ try {
     await expect(page.locator(".remote-mcp-section")).toContainText("Suspendu");
     detailDelay = 250;
     await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await expect(page.locator("#mcp-tool-search")).toBeVisible();
     const activeConnection = page.locator(
       "#remote-mcp-form input[name=enabled]",
@@ -670,11 +680,13 @@ try {
       .getByRole("link", { name: "Connexions MCP", exact: true })
       .click();
     await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await expect(page.locator("#mcp-tool-search")).toBeVisible();
     await page.locator("[data-action=mcp-delete]").click();
     await page.keyboard.press("Escape");
     expect((await current().list()).items).toHaveLength(1);
     await page.locator(".remote-mcp-section [data-action=mcp-open]").click();
+    await expect(page.locator("button[form=remote-mcp-form]")).toBeEnabled();
     await expect(page.locator("#mcp-tool-search")).toBeVisible();
     await page.locator("[data-action=mcp-delete]").click();
     await page.locator("button[form=remote-mcp-form]").click();
