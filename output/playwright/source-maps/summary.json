@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "backendPassed": 116,
+  "backendFailed": 0,
+  "optionalSkipped": 1,
+  "productGuardTestsPassed": 4,
+  "compiledFrontendJs": 68,
+  "liveChromeModules": 66,
+  "sourceMapReferences": 0,
+  "backendMapsPreserved": true,
+  "userWrites": 0,
+  "modelCalls": 0,
+  "review": "auto-revue"
+}

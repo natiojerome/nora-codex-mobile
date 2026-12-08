@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "frontendJsChecked": 68,
+  "sourceMapReferences": [],
+  "frontendMapFiles": 0,
+  "backendMapsPreserved": true,
+  "targets": [
+    "assets/main.js",
+    "assets/primary-agent.js"
+  ]
+}

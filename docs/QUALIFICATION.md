@@ -2004,3 +2004,22 @@ Preuves : output/playwright/mcp-bulk ; spec MCP-SELECTION-GROUPEE.md ; auto-revu
 docs/reviews/2026-12-08-mcp-selection-groupee.md. Publication statique avec release
 précédente conservée. Smoke HTTPS en brouillon/lecture seule, accès réels inchangés
 et révocation QA suivis dans live.json. Aucun appel LLM ni changement API/stockage.
+
+## 8 décembre — warnings DevTools source maps
+
+Cause : le frontend héritait sourceMap=true, alors que le déploiement exclut
+*.map. main.js et primary-agent.js publiés conservaient des références404.
+Surcharge sourceMap=false limitée au workspace web, reconstruction et publication
+statique atomique ; backend et politique de déploiement conservés.
+
+Sur nora-dev : check627frontières, format:check, build40routes ;116backend réussis
+et1suite optionnelle ignorée ;4gardes produit réussies. Inspection68JS du build :
+0sourceMappingURL et0map frontend, maps backend toujours présentes.
+
+Chrome/CDP en HTTPS, contexte vierge sans authentification :66modules réellement
+chargés, dont main.js et primary-agent.js,0sourceMapURL. Les deux JS servis sont
+identiques au build. Aucun appel LLM ni écriture utilisateur. Les anciens onglets
+doivent recharger leur JS ; le débogage TypeScript frontend n’est pas revendiqué.
+Preuves : output/playwright/source-maps. Contrat FRONTEND-SOURCE-MAPS.md ;
+auto-revue docs/reviews/2026-12-08-source-maps.md. Aucun parcours ou service runtime
+modifié, ancienne release disponible pour retour arrière.

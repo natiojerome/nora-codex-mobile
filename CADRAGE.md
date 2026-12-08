@@ -762,3 +762,7 @@ Contrat : docs/specs/MCP-COMPACTS-ET-FILTRES.md.
 les commandes ciblent tous les résultats du filtre, y compris les pages masquées.
 Choix individuels conservés ; prise d’effet après Enregistrer les accès. Plafond
 existant de32outils inchangé. Contrat : docs/specs/MCP-SELECTION-GROUPEE.md.
+
+8décembre — frontend publié sans références aux source maps exclues du déploiement.
+Warnings404 DevTools corrigés sur les nouveaux chargements ; maps backend conservées.
+Contrat et qualification : docs/specs/FRONTEND-SOURCE-MAPS.md et docs/QUALIFICATION.md.
