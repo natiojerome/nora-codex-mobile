@@ -2,6 +2,8 @@ export type WorkspaceEntry = {
   name: string;
   path: string;
   kind: "directory" | "file";
+  bytes?: number;
+  modifiedAt?: string;
 };
 export type WorkspaceContent =
   | {
@@ -18,6 +20,7 @@ export type WorkspaceContent =
       name: string;
       mime: string;
       bytes: number;
+      modifiedAt?: string;
       base64: string;
     };
 export interface WorkspaceFileReader {

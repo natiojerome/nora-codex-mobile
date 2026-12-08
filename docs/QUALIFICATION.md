@@ -2140,3 +2140,33 @@ modèle réel. Preuves : output/playwright/chat-previews et chat-previews-real.
 
 Les workspaces accessibles sont ceux des conversations du compte. Ce lot ne livre
 pas le registre de livrables, l’audio/vidéo ou le lecteur PDF.js de l’ancienne Nora.
+
+## 8 décembre 2026 — fidélité des composants images et fichiers à Nora
+
+Référence /projects/nora réellement transposée : cartes markdown-image-* et
+explorateur file-explorer-* (composition, styles, palette locale, typographie et
+mesures). Image encadrée/rayon8, barre compacte nom+deux icônes, repli explicite,
+paysage/portrait centrés. L’image tient dans la hauteur du chat sans passer sous
+le composeur. Explorateur avec retour/titre/actualiser/fermer, chemin horizontal,
+recherche, icônes/type/taille/date, compteur/pied fixes ; aperçu séparé et actions
+par icônes. Le retour conserve filtre et défilement. Les métadonnées viennent du
+fichier réel, jamais d’une valeur fictive si elles sont absentes.
+
+Contrat : docs/specs/CHAT-FIDELITE-NORA.md ; auto-revue :
+docs/reviews/2026-12-08-chat-fidelite-nora.md. Types647frontières, format/build,
+122tests backend réussis et1suite optionnelle ignorée ; PostgreSQL dans conteneur
+temporaire dédié :33vérifications ;4gardes produit. Suites chat-faithful (inclut les
+parcours médias/formulaires), chat-copy et conversation-import réussies.
+Mesures/captures relues sur320/390/768/1440 : barre image41px (minimum40px), header62,
+chemin42, lignes64, pied42, panneau min(720px,96vw) sur tablette/desktop. Deux formats
+raster et27entrées avec noms longs, compteur filtré et retour vérifiés.
+
+Frontend/broker publiés, horloge rétablie, cinq services requis actifs. Qualification
+du site sur fichiers temporaires réels, routes de lecture/binaire non interceptées,
+message synthétique sans nouvelle mission : image/téléchargement exact/liste à
+métadonnées/filtre/aperçu/copie/fil et brouillon conservés ; refus d’accès périmé,
+non authentifié et texte inline. Fixture supprimée, cookie temporaire révoqué.
+75modules Chrome sans map morte, assets conformes au build. Aucun appel LLM,
+changement SQL, de droits worker ou de sandbox. Preuves : output/playwright/chat-faithful
+et chat-faithful-real. PDF natif et formats déjà raccordés restent inchangés ; aucune
+parité complète des services historiques n’est annoncée par cette reprise visuelle.

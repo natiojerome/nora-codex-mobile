@@ -793,3 +793,10 @@ autorisés par les conversations. Qualifié sur vrais fichiers/route binaire du 
 avec messages synthétiques et sans appel modèle. Le lot précédent se limitait à
 une ouverture au clic et ne constituait pas cet aperçu intégré.
 Contrat : docs/specs/CHAT-APERCUS-ET-EXPLORATEUR.md.
+
+8 décembre — présentation des images et de l’explorateur reprise depuis les vrais
+composants de /projects/nora : cartes à deux icônes, panneaux denses et aperçu dédié,
+métadonnées réelles, compteur et retour conservant le filtre. Vérifications de
+mesures, captures320/390/768/1440 et parcours sur fichiers réels du site. Cette
+transposition visuelle remplace les premières présentations à boutons texte.
+Contrat : docs/specs/CHAT-FIDELITE-NORA.md.

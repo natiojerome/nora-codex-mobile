@@ -33,6 +33,7 @@ test("Workspace files: bounded reads, directories, traversal, secrets, symlinks 
       "Bonjour é\n<script>alert(1)</script>",
     );
     assert.equal(read.mime, "text/plain");
+    assert.match(read.modifiedAt ?? "", /^\d{4}-\d{2}-\d{2}T/);
     assert.deepEqual(
       await files.read("one", path.join(root, "one/docs/été.md")),
       read,

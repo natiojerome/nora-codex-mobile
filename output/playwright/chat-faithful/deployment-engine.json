@@ -1,0 +1,13 @@
+{
+  "clockInitiallyActive": true,
+  "broker": {
+    "at": "20261208T091557329888",
+    "release": "/opt/nora/engine-releases/20261208T091557329888",
+    "previous": "/opt/nora/engine-releases/20261208T081451555586",
+    "workerRestartedWhileIdle": true,
+    "apiRestarted": false,
+    "profilePreserved": true,
+    "brokerPrivateSocket": true
+  },
+  "clockRestored": true
+}

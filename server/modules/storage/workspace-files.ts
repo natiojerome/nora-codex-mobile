@@ -1,5 +1,5 @@
 import { constants } from "node:fs";
-import { open, opendir } from "node:fs/promises";
+import { open, opendir, lstat } from "node:fs/promises";
 import path from "node:path";
 import type { WorkspaceResolver } from "../../contracts/ports.js";
 import {
@@ -99,7 +99,22 @@ export class LocalWorkspaceFiles implements WorkspaceFileReader {
               truncated = true;
               break;
             }
+            let metadata;
+            try {
+              metadata = await lstat(
+                `/proc/self/fd/${handle.fd}/${entry.name}`,
+              );
+            } catch {
+              continue;
+            }
+            if (
+              metadata.isSymbolicLink() ||
+              (!metadata.isFile() && !metadata.isDirectory())
+            )
+              continue;
             entries.push({
+              ...(metadata.isFile() ? { bytes: metadata.size } : {}),
+              modifiedAt: metadata.mtime.toISOString(),
               name: entry.name,
               path: [current, entry.name].filter(Boolean).join("/"),
               kind: entry.isDirectory() ? "directory" : "file",
@@ -153,6 +168,7 @@ export class LocalWorkspaceFiles implements WorkspaceFileReader {
             mimes[path.extname(current).toLowerCase()] ??
             "application/octet-stream",
           bytes,
+          modifiedAt: after.mtime.toISOString(),
           base64: buffer.subarray(0, bytes).toString("base64"),
         };
       } finally {

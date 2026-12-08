@@ -4,17 +4,21 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fixturePath, sessionInUrl } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
-const previewReview = process.argv.includes("--preview-review");
+const faithfulReview = process.argv.includes("--faithful-review");
+const previewReview =
+  faithfulReview || process.argv.includes("--preview-review");
 const mediaReview = previewReview || process.argv.includes("--media-review");
 const copyReview = process.argv.includes("--copy-review");
 const dist = path.resolve("apps/web/dist"),
-  folder = previewReview
-    ? "output/playwright/chat-previews"
-    : mediaReview
-      ? "output/playwright/chat-media"
-      : copyReview
-        ? "output/playwright/chat-copy"
-        : "output/playwright/rich-chat";
+  folder = faithfulReview
+    ? "output/playwright/chat-faithful"
+    : previewReview
+      ? "output/playwright/chat-previews"
+      : mediaReview
+        ? "output/playwright/chat-media"
+        : copyReview
+          ? "output/playwright/chat-copy"
+          : "output/playwright/rich-chat";
 const server = createServer(async (req, res) => {
   try {
     const requestUrl = new URL(req.url, "http://fixture");
@@ -66,6 +70,7 @@ let clock = Date.now(),
   conflictReply = false;
 let releaseSlow;
 let rawPreviewCalls = 0;
+let denseFiles = false;
 const receipts = new Map(),
   missions = [];
 const add = (result) => {
@@ -173,7 +178,30 @@ try {
     const req = route.request(),
       u = new URL(req.url()),
       p = u.pathname,
-      send = (body, status = 200) => route.fulfill({ status, json: body });
+      send = (body, status = 200) =>
+        route.fulfill({
+          status,
+          json:
+            body?.kind === "directory"
+              ? {
+                  ...body,
+                  entries: [
+                    ...body.entries,
+                    ...(denseFiles && !body.path
+                      ? Array.from({ length: 24 }, (_, i) => ({
+                          name: `Rapport de qualification avec un nom long ${i + 1}.md`,
+                          path: `rapport-${i + 1}.md`,
+                          kind: "file",
+                        }))
+                      : []),
+                  ].map((e) => ({
+                    ...e,
+                    ...(e.kind === "file" ? { bytes: 4096 } : {}),
+                    modifiedAt: "2026-12-08T09:00:00.000Z",
+                  })),
+                }
+              : body,
+        });
     if (p === "/ui/session")
       return send({
         authenticated: true,
@@ -340,7 +368,7 @@ try {
   await expect(page.locator(".chat-rich h1")).toContainText(
     "Un résultat lisible",
   );
-  await expect(page.locator(".chat-rich strong").first()).toHaveText("gras");
+  await expect(page.locator(".chat-rich p strong").first()).toHaveText("gras");
   await expect(page.locator(".chat-rich table")).toHaveCount(1);
   await expect(page.locator(".chat-form")).toHaveCount(1);
   await expect(
@@ -441,7 +469,9 @@ try {
     await expect(
       page.getByRole("dialog", { name: "Explorateur de fichiers" }),
     ).toBeVisible();
-    await expect(page.locator("#settings .chat-image img")).toBeVisible();
+    await expect(
+      page.locator("#settings .file-media-preview img"),
+    ).toBeVisible();
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 320, height: 780 });
     await page.getByRole("button", { name: "Menu", exact: true }).click();
@@ -485,7 +515,7 @@ try {
       "Dossiers des conversations",
     );
     await page
-      .getByRole("button", { name: "Espace personnel", exact: true })
+      .getByRole("button", { name: "Dossier · Espace personnel", exact: true })
       .click();
     await expect(page.locator("#chat-file-filter")).toBeVisible();
     await page.keyboard.press("Escape");
@@ -527,7 +557,7 @@ try {
       await page.evaluate(async () => {
         return (await import("/assets/chat-content.js"))
           .renderChatContent("![Logo](/assets/logo.png)")
-          .includes("chat-image collapsed");
+          .includes("markdown-image-shell collapsed");
       }),
     ).toBe(true);
     await page
@@ -584,9 +614,7 @@ try {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "Bonjour é\n<script>alert(1)</script>",
     );
-    await page
-      .getByRole("button", { name: "Dossier parent", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Retour", exact: true }).click();
     await page.getByRole("button", { name: /Rapport PDF avec/ }).click();
     await expect(
       page.getByRole("link", { name: "Ouvrir le PDF", exact: true }),
@@ -734,16 +762,16 @@ try {
         await import("/assets/chat-media.js")
       ).chatMediaAction("chat-file-open", target);
     }, session);
-    await expect(page.locator("#settings .chat-image img")).toBeVisible();
+    await expect(
+      page.locator("#settings .file-media-preview img"),
+    ).toBeVisible();
     await page.keyboard.press("Escape");
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: width < 700 ? 780 : 960 });
       await page
         .getByRole("button", { name: "Document local", exact: true })
         .click();
-      await page
-        .getByRole("button", { name: "Dossier parent", exact: true })
-        .click();
+      await page.getByRole("button", { name: "Retour", exact: true }).click();
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -968,6 +996,135 @@ try {
   await expect(page.locator(".chat-code code").last()).toContainText(
     "Invalide",
   );
+  if (faithfulReview) {
+    const photos = await page.evaluate(() =>
+      [
+        [1280, 720],
+        [720, 1280],
+      ].map(([w, h]) => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const x = c.getContext("2d");
+        x.fillStyle = "#dceee8";
+        x.fillRect(0, 0, w, h);
+        x.fillStyle = "#2d6d91";
+        x.fillRect(w * 0.08, h * 0.08, w * 0.84, h * 0.5);
+        x.fillStyle = "#176b5c";
+        x.beginPath();
+        x.moveTo(0, h);
+        x.lineTo(w * 0.45, h * 0.35);
+        x.lineTo(w, h);
+        x.fill();
+        x.fillStyle = "#f3b590";
+        x.beginPath();
+        x.arc(w * 0.75, h * 0.25, Math.min(w, h) * 0.08, 0, Math.PI * 2);
+        x.fill();
+        return c.toDataURL("image/png");
+      }),
+    );
+    source.result = `![Paysage de qualification au nom volontairement très long pour vérifier la troncature](${photos[0]})\n\n![Portrait de qualification](${photos[1]})`;
+    await page.reload();
+    await expect(page.locator(".markdown-image-shell")).toHaveCount(2);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 780 : 960 });
+      for (const [index, name] of [
+        [0, "landscape"],
+        [1, "portrait"],
+      ]) {
+        const card = page.locator(".markdown-image-shell").nth(index);
+        await card.scrollIntoViewIfNeeded();
+        const geometry = await card.evaluate((el) => {
+          const bar = el.querySelector(".markdown-image-toolbar"),
+            img = el.querySelector("img");
+          return {
+            toolbar: bar.getBoundingClientRect().height,
+            actions: bar.textContent.trim(),
+            image: img.getBoundingClientRect().height,
+            overflow: el.scrollWidth > el.clientWidth,
+          };
+        });
+        expect(geometry.toolbar).toBe(41);
+        expect(geometry.actions).not.toMatch(/Télécharger|Réduire|Agrandir/);
+        expect(geometry.image).toBeLessThanOrEqual(
+          Math.min((width < 700 ? 780 : 960) * 0.62, 560) + 1,
+        );
+        expect(geometry.overflow).toBe(false);
+        expect(
+          await card.evaluate(
+            (el) =>
+              el.getBoundingClientRect().height <=
+              el.closest(".content").clientHeight,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          path: folder + `/${name}-${width}.png`,
+          fullPage: true,
+        });
+      }
+    }
+    const card = page.locator(".markdown-image-shell").last();
+    await card
+      .locator(".markdown-image-toolbar [data-action=chat-image-toggle]")
+      .click();
+    await expect(card.locator(".markdown-image-preview")).toBeHidden();
+    await expect(card.locator(".markdown-image-reopen")).toBeVisible();
+    await card.locator(".markdown-image-reopen").click();
+    await expect(card.locator(".markdown-image-preview")).toBeVisible();
+    denseFiles = true;
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 700 ? 780 : 960 });
+      await page
+        .locator(".conversation-controls [data-action=chat-file-explorer]")
+        .click();
+      await expect(page.locator(".file-entry")).toHaveCount(27);
+      const measurements = await page.locator("#settings").evaluate((el) => ({
+        header: el
+          .querySelector(".file-explorer-heading")
+          .getBoundingClientRect().height,
+        crumb: el.querySelector(".file-breadcrumb").getBoundingClientRect()
+          .height,
+        row: el.querySelector(".file-entry").getBoundingClientRect().height,
+        footer: el
+          .querySelector(".file-explorer-footer")
+          .getBoundingClientRect().height,
+        width: el.getBoundingClientRect().width,
+        overflow: el.scrollWidth > el.clientWidth,
+      }));
+      expect(measurements.header).toBe(62);
+      expect(measurements.crumb).toBe(42);
+      expect(measurements.row).toBe(64);
+      expect(measurements.footer).toBe(42);
+      expect(measurements.width).toBe(
+        width < 680 ? width : Math.min(720, width * 0.96),
+      );
+      expect(measurements.overflow).toBe(false);
+      await page.screenshot({
+        path: folder + `/dense-explorer-${width}.png`,
+        fullPage: true,
+      });
+      await page.locator("#chat-file-filter").fill("qualification");
+      await expect(page.locator("#chat-file-count")).toHaveText("24 éléments");
+      await page.locator("#chat-file-filter").fill("contrôle");
+      await expect(page.locator("#chat-file-count")).toHaveText("1 élément");
+      await page
+        .getByRole("button", { name: "Texte de contrôle.md", exact: true })
+        .click();
+      await expect(page.locator(".file-preview")).toBeVisible();
+      await expect(page.locator("#settings .markdown-image-shell")).toHaveCount(
+        0,
+      );
+      await page.screenshot({
+        path: folder + `/text-preview-${width}.png`,
+        fullPage: true,
+      });
+      await page.getByRole("button", { name: "Retour", exact: true }).click();
+      await expect(page.locator("#chat-file-filter")).toHaveValue("contrôle");
+      await expect(page.locator("#chat-file-count")).toHaveText("1 élément");
+      await page.keyboard.press("Escape");
+    }
+    report.checks.referenceImageCardsAndDenseExplorerGeometry = true;
+  }
   expect(report.errors).toEqual([]);
   report.passed = true;
 } finally {

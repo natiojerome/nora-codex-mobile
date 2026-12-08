@@ -342,6 +342,12 @@ export function chatFormRequests(source: string): ChatForm[] {
 export function chatSpeechText(source: string): string {
   const template = document.createElement("template");
   template.innerHTML = renderChatContent(source);
+  template.content.querySelectorAll(".markdown-image-shell").forEach((card) => {
+    const alt = card.querySelector("img")?.alt;
+    card.replaceWith(
+      document.createTextNode(alt ? " Image : " + alt + ". " : " Image. "),
+    );
+  });
   template.content
     .querySelectorAll(".chat-code")
     .forEach((n) =>

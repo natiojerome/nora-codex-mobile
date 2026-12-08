@@ -1,3 +1,15 @@
+import {
+  entryRow,
+  directoryBody,
+  explorerHeader,
+  explorerBreadcrumbs,
+  explorerState,
+  metadata,
+  sizeLabel,
+  fileIcon,
+  type FileEntry,
+} from "./file-explorer-view.js";
+import { icon } from "./design-kit.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
 import { esc } from "./ui.js";
@@ -8,7 +20,7 @@ type Content =
       kind: "directory";
       path: string;
       parent: string | null;
-      entries: { name: string; path: string; kind: string }[];
+      entries: FileEntry[];
       truncated: boolean;
     }
   | {
@@ -18,6 +30,7 @@ type Content =
       name: string;
       mime: string;
       bytes: number;
+      modifiedAt?: string;
       base64: string;
     };
 const previewRetries = new WeakMap<HTMLImageElement, number>();
@@ -124,16 +137,37 @@ export function imageMarkup(
   file?: { session: string; path: string },
 ) {
   const hidden = collapsedImages.has(src),
-    label = alt || "Image";
-  const image = `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">`;
-  return `<figure class="chat-image ${hidden ? "collapsed" : ""} ${failedImages.has(src) ? "has-error" : ""}"><div class="chat-image-tools"><span>${esc(label)}</span>${file ? `<a class="button text" href="${esc(rawFileUrl(file.session, file.path, true))}" download="${esc(file.path.split("/").at(-1) || "image")}">Télécharger</a>` : ""}<button type="button" class="button text" data-action="chat-image-toggle" aria-expanded="${!hidden}">${hidden ? "Afficher" : "Réduire"}</button><button type="button" class="button text" data-action="chat-image-open">Agrandir</button></div>${file ? `<button type="button" class="chat-image-preview" data-action="chat-file-open" data-session="${esc(file.session)}" data-path="${esc(file.path)}" aria-label="Ouvrir ${esc(label)} dans les fichiers">${image}</button>` : image}<p class="chat-image-error" role="status">Image indisponible. Ouvre-la pour réessayer.</p></figure>`;
+    label = alt.trim() || "Image",
+    download = file ? rawFileUrl(file.session, file.path, true) : src;
+  const name = file
+    ? file.path.split("/").at(-1) || "image"
+    : src.startsWith("data:")
+      ? "image"
+      : new URL(src, location.origin).pathname.split("/").at(-1) || "image";
+  return `<figure class="chat-image markdown-image-shell ${hidden ? "collapsed" : ""} ${failedImages.has(src) ? "has-error" : ""}"><figcaption class="chat-image-tools markdown-image-toolbar"><span>${icon("image", 15)}<strong title="${esc(label)}">${esc(label)}</strong></span><span><a href="${esc(download)}" download="${esc(name)}" aria-label="Télécharger ${esc(label)}" title="Télécharger">${icon("download", 16)}</a><button type="button" data-action="chat-image-toggle" aria-label="${hidden ? "Afficher" : "Masquer"} ${esc(label)}" title="${hidden ? "Afficher l’image" : "Masquer l’image"}" aria-expanded="${!hidden}">${icon(hidden ? "eye" : "close", 16)}</button></span></figcaption><button type="button" class="markdown-image-preview ${file ? "chat-image-preview" : ""}" data-action="${file ? "chat-file-open" : "chat-image-open"}" ${file ? `data-session="${esc(file.session)}" data-path="${esc(file.path)}"` : ""} aria-label="Ouvrir ${esc(label)}${file ? " dans les fichiers" : ""}"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="markdown-image-reopen" data-action="chat-image-toggle">${icon("eye", 15)}<span>Afficher l’image</span></button><p class="chat-image-error" role="status">Image indisponible. Ouvre-la pour réessayer.</p></figure>`;
 }
-function showFile(
-  title: string,
-  body: string,
-  options: Parameters<typeof showOverlay>[3] = {},
-) {
-  showOverlay("chat-file", title, body, options);
+let currentDirectory = "",
+  currentName = "";
+type PanelOptions = NonNullable<Parameters<typeof showOverlay>[3]> & {
+  back?: string | null;
+  status?: string;
+  busy?: boolean;
+};
+function showFile(title: string, body: string, options: PanelOptions = {}) {
+  const status = options.status ?? "",
+    back =
+      options.back === undefined
+        ? currentName
+          ? currentDirectory
+          : currentDirectory.split("/").slice(0, -1).join("/") || null
+        : options.back;
+  showOverlay("chat-file", title, body, {
+    header: explorerHeader(currentSession, currentPath, back, options.busy),
+    toolbar:
+      options.toolbar ??
+      explorerBreadcrumbs(currentSession, currentDirectory, currentName),
+    footer: `<div class="file-explorer-footer"><span id="chat-file-count">${esc(status)}</span><span title="${esc(currentPath || "Dossier de la conversation")}">${esc(currentDirectory || (currentSession ? "Dossier de la conversation" : "Workspaces"))}</span></div>`,
+  });
   document
     .querySelector("#settings")
     ?.setAttribute("aria-label", "Explorateur de fichiers");
@@ -148,24 +182,21 @@ function imageViewer(src: string, alt: string, download = src) {
     },
   );
 }
-function fileTools(parent: string | null, directory = parent ?? "") {
-  const crumbs = [{ label: "Dossier", path: "" }];
-  let path = "";
-  for (const part of directory.split("/").filter(Boolean)) {
-    path += (path ? "/" : "") + part;
-    crumbs.push({ label: part, path });
-  }
-  return `<nav class="chat-file-breadcrumbs" aria-label="Chemin du dossier"><button type="button" class="button text" data-action="chat-file-workspaces">Dossiers</button>${crumbs.map((c) => fileControl(c.path, c.label, currentSession)).join('<span aria-hidden="true">/</span>')}</nav><div class="chat-media-tools"><small>Lecture seule</small>${parent !== null ? fileControl(parent, "Dossier parent", currentSession) : ""}${fileControl(currentPath, "Actualiser", currentSession)}<button type="button" class="button text" data-action="chat-file-copy">Copier le chemin</button></div>`;
-}
 let workspaceAfter: string | null = null;
 const workspaceChoices = new Map<string, { id: string; label: string }>();
 async function workspaceChooser(more = false) {
   release();
+  currentSession = "";
+  currentPath = "";
+  currentDirectory = "";
+  currentName = "";
   if (!more) {
     workspaceChoices.clear();
     workspaceAfter = null;
   }
-  showFile("Fichiers", '<p role="status">Chargement des dossiers…</p>');
+  showFile("Fichiers", explorerState("Chargement des dossiers"), {
+    busy: true,
+  });
   const ticket = generation,
     account = state.account?.account?.id;
   try {
@@ -200,7 +231,11 @@ async function workspaceChooser(more = false) {
     workspaceAfter = page.nextAfter;
     showFile(
       "Fichiers",
-      `<h3>Dossiers des conversations</h3><ul class="chat-file-list">${[...workspaceChoices.values()].map((s) => `<li>${fileControl("", s.label, s.id)}</li>`).join("")}</ul>${!workspaceChoices.size ? "<p>Aucun dossier de conversation disponible.</p>" : ""}${workspaceAfter ? '<button type="button" class="button text" data-action="chat-file-more-workspaces">Charger la suite</button>' : ""}<p>Lecture seule · les dossiers accessibles à ce profil.</p>`,
+      `<ul class="chat-file-list file-entry-list">${[...workspaceChoices.values()].map((s) => entryRow({ name: s.label, path: "", kind: "directory" }, s.id)).join("")}</ul>${!workspaceChoices.size ? explorerState("Aucun dossier de conversation") : ""}${workspaceAfter ? '<button type="button" class="button text" data-action="chat-file-more-workspaces">Charger la suite</button>' : ""}<p class="file-explorer-notice">Dossiers des conversations accessibles à ce profil.</p>`,
+      {
+        status: `${workspaceChoices.size} dossier${workspaceChoices.size > 1 ? "s" : ""}`,
+        back: null,
+      },
     );
   } catch (e) {
     if (
@@ -230,14 +265,44 @@ document.addEventListener("input", (event) => {
     });
   const empty = document.querySelector<HTMLElement>("#chat-file-no-results");
   if (empty) empty.hidden = count > 0;
+  const counter = document.querySelector("#chat-file-count");
+  if (counter)
+    counter.textContent = count + " élément" + (count > 1 ? "s" : "");
 });
-async function openFile(session: string, path: string) {
+let directoryMemory:
+  | {
+      session: string;
+      path: string;
+      account: string | undefined;
+      filter: string;
+      scroll: number;
+    }
+  | undefined;
+async function openFile(
+  session: string,
+  path: string,
+  restoreDirectory = false,
+) {
   if (!session) return;
+  const search = document.querySelector<HTMLInputElement>("#chat-file-filter"),
+    area = document.querySelector<HTMLElement>("#settings .overlay-body");
+  if (search)
+    directoryMemory = {
+      session: currentSession,
+      path: currentDirectory,
+      account: state.account?.account?.id,
+      filter: search.value,
+      scroll: area?.scrollTop ?? 0,
+    };
   const originSession = state.session;
   release();
   currentSession = session;
   currentPath = path;
-  showFile("Fichiers", '<p role="status">Chargement…</p>');
+  showFile(
+    "Fichiers",
+    `<div role="status">${explorerState("Chargement…")}</div>`,
+    { busy: true },
+  );
   const ticket = generation,
     account = state.account?.account?.id;
   try {
@@ -255,12 +320,42 @@ async function openFile(session: string, path: string) {
     )
       return;
     currentPath = data.path;
+    currentName = data.kind === "file" ? data.name : "";
+    currentDirectory = data.kind === "directory" ? data.path : data.parent;
     if (data.kind === "directory") {
       showFile(
         "Fichiers",
-        `<label class="field chat-file-filter"><span>Filtrer ce dossier</span><input id="chat-file-filter" type="search" placeholder="Nom du fichier ou du dossier"></label><ul class="chat-file-list">${data.entries.map((e) => `<li data-file-name="${esc(e.name)}">${fileControl(e.path, (e.kind === "directory" ? "Dossier · " : "") + e.name, session)}</li>`).join("")}</ul><p id="chat-file-no-results" role="status" hidden>Aucun résultat dans ce dossier.</p>${!data.entries.length ? "<p>Ce dossier est vide.</p>" : ""}${data.truncated ? "<p>Ce dossier est volumineux : affichage partiel, limité à 500 entrées.</p>" : ""}`,
-        { toolbar: fileTools(data.parent, data.path) },
+        directoryBody(data.entries, session, data.truncated),
+        {
+          back: data.parent,
+          status:
+            data.entries.length +
+            " élément" +
+            (data.entries.length > 1 ? "s" : ""),
+        },
       );
+      const memory = directoryMemory;
+      if (
+        restoreDirectory &&
+        memory?.session === session &&
+        memory.path === data.path &&
+        memory.account === account
+      ) {
+        const input =
+          document.querySelector<HTMLInputElement>("#chat-file-filter");
+        if (input) {
+          input.value = memory.filter;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        requestAnimationFrame(() => {
+          if (generation === ticket) {
+            const body = document.querySelector<HTMLElement>(
+              "#settings .overlay-body",
+            );
+            if (body) body.scrollTop = memory.scroll;
+          }
+        });
+      }
       return;
     }
     const bytes = Uint8Array.from(atob(data.base64), (c) => c.charCodeAt(0));
@@ -268,19 +363,23 @@ async function openFile(session: string, path: string) {
     const image = data.mime.startsWith("image/");
     currentText =
       data.mime === "text/plain" ? new TextDecoder().decode(bytes) : "";
-    const content = image
-      ? imageMarkup(`data:${data.mime};base64,${data.base64}`, data.name)
+    const body = image
+      ? `<div class="file-media-preview"><img src="data:${data.mime};base64,${data.base64}" alt="${esc(data.name)}"></div>`
       : data.mime === "text/plain"
-        ? `<pre class="chat-file-text">${esc(new TextDecoder().decode(bytes.subarray(0, 200000)))}</pre>${bytes.length > 200000 ? "<p>Aperçu limité à 200 ko ; le téléchargement contient le fichier complet.</p>" : ""}`
-        : `<p>${data.mime === "application/pdf" ? "Ce PDF s’ouvre dans le lecteur de ton navigateur." : "Télécharge ce fichier pour l’ouvrir dans une application compatible."}</p>`;
-    showFile(
-      data.name,
-      `<p class="chat-file-path">${esc(data.path)} · ${data.bytes} octets</p>${content}`,
-      {
-        toolbar: fileTools(data.parent),
-        footer: `${data.mime === "text/plain" ? `<button type="button" class="button text" data-action="chat-file-copy-text">Copier le texte</button>` : ""}${data.mime === "application/pdf" ? `<a class="button text" href="${esc(downloadUrl)}" target="_blank" rel="noopener">Ouvrir le PDF</a>` : ""}<a class="button primary" href="${esc(downloadUrl)}" download="${esc(data.name)}">Télécharger</a>`,
-      },
-    );
+        ? `<div class="file-text-preview-wrap"><pre class="chat-file-text file-text-preview"><code>${esc(new TextDecoder().decode(bytes.subarray(0, 200000)))}</code></pre>${bytes.length > 200000 ? '<p class="file-explorer-notice">Aperçu limité à 200 ko ; le téléchargement contient le fichier complet.</p>' : ""}</div>`
+        : `${explorerState(data.mime === "application/pdf" ? "Document PDF" : "Aperçu indisponible")}${data.mime === "application/pdf" ? `<a class="file-native-open" href="${esc(downloadUrl)}" target="_blank" rel="noopener">${icon("file", 16)}Ouvrir le PDF</a>` : ""}`;
+    const entry: FileEntry = {
+      name: data.name,
+      path: data.path,
+      kind: "file",
+      bytes: data.bytes,
+      ...(data.modifiedAt ? { modifiedAt: data.modifiedAt } : {}),
+    };
+    const preview = `<section class="file-preview"><header><span class="file-entry-icon">${icon(fileIcon(data.name), 18)}</span><span><strong title="${esc(data.name)}">${esc(data.name)}</strong><small>${esc(metadata(entry))}</small></span><span class="file-preview-actions">${data.mime === "text/plain" ? `<button type="button" class="file-icon-command" data-action="chat-file-copy-text" aria-label="Copier le texte" title="Copier le texte">${icon("copy", 19)}</button>` : ""}<a class="file-icon-command" href="${esc(downloadUrl)}" download="${esc(data.name)}" aria-label="Télécharger ${esc(data.name)}" title="Télécharger">${icon("download", 19)}</a></span></header><div class="file-preview-body">${body}</div></section>`;
+    showFile(data.name, preview, {
+      back: data.parent,
+      status: sizeLabel(data.bytes),
+    });
   } catch (e) {
     if (
       ticket !== generation ||
@@ -292,7 +391,7 @@ async function openFile(session: string, path: string) {
     showFile(
       "Fichier inaccessible",
       `<p role="alert">${esc(e instanceof Error ? e.message : "Le fichier ne peut pas être chargé.")}</p><p class="chat-file-path">${esc(path)}</p><button type="button" class="button text" data-action="chat-file-open" data-session="${esc(session)}" data-path="${esc(path)}">Réessayer</button>`,
-      { toolbar: fileTools("") },
+      { back: "", status: "Lecture impossible" },
     );
   }
 }
@@ -303,6 +402,12 @@ export async function chatMediaAction(action: string, target: HTMLElement) {
   }
   if (action === "chat-file-workspaces") await workspaceChooser();
   if (action === "chat-file-more-workspaces") await workspaceChooser(true);
+  if (action === "chat-file-back")
+    await openFile(
+      target.dataset.session ?? "",
+      target.dataset.path ?? "",
+      true,
+    );
   if (action === "chat-file-open")
     await openFile(target.dataset.session ?? "", target.dataset.path ?? "");
   if (action === "chat-file-copy-text") await copyChatText(currentText, target);
@@ -319,8 +424,19 @@ export async function chatMediaAction(action: string, target: HTMLElement) {
           collapsedImages.delete(collapsedImages.values().next().value!);
       } else collapsedImages.delete(src);
     }
-    target.textContent = hidden ? "Afficher" : "Réduire";
-    target.setAttribute("aria-expanded", String(!hidden));
+    const header = figure?.querySelector<HTMLButtonElement>(
+      ".chat-image-tools [data-action=chat-image-toggle]",
+    );
+    if (header) {
+      const label = figure?.querySelector("img")?.alt || "Image";
+      header.innerHTML = icon(hidden ? "eye" : "close", 16);
+      header.setAttribute(
+        "aria-label",
+        (hidden ? "Afficher " : "Masquer ") + label,
+      );
+      header.title = hidden ? "Afficher l’image" : "Masquer l’image";
+      header.setAttribute("aria-expanded", String(!hidden));
+    }
   }
   if (action === "chat-image-open") {
     const img = target.closest(".chat-image")?.querySelector("img");
