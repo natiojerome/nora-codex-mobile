@@ -17,7 +17,7 @@ Les droits d’exécution actuels sont conservés. Les commentaires des personna
 sont préservés. Aucun auth.json, token, réglage fournisseur ni session native dans
 les contenus portables. Les archives d’exploitation privées restent distinctes.
 
-Contrôles : check/build/format, suite 141 tests (140 passent, un PostgreSQL opt-in),
+Contrôles : check/build/format, suite 142 tests (141 passent, un PostgreSQL opt-in),
 34 contrôles PostgreSQL sur conteneur temporaire supprimé. Parcours navigateur
 320/390/768/1440, aucun débordement horizontal/erreur JS, sélection/remplacements,
 point de retour, ZIP exact, non-régression des onglets. Qualification moteur natif
@@ -37,3 +37,12 @@ aperçus/travaux récents et les blobs utiles restent dans le cache applicatif.
 Revue effectuée par l’agent d’implémentation, pas de revue indépendante revendiquée.
 La publication de Nora et la sauvegarde automatique du compte propriétaire restent
 à vérifier après déploiement ; ne pas confondre ces essais isolés et ce contrôle.
+
+Complément de revue : la preuve de possession d’un projet est résolue par le
+collecteur web via le courtier natif ; l’API conserve les personnalités dans le
+dossier privé du compte et vérifie l’identité calculée de son workspace. Elle
+n’obtient aucun accès au socket d’administration natif. La qualification de
+restauration inclut un skill et une personnalité de projet. Le navigateur conserve
+l’ID d’envoi après une réponse perdue, permet de retrouver le dernier point de retour
+et refuse un ZIP dont le téléchargement aboutit après déconnexion. Un reçu de
+travail annulé ne peut pas relancer une ancienne restauration.

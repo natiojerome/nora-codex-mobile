@@ -137,22 +137,33 @@ export class NoraLibrarySources implements LibraryLocal {
         files: [file("AGENT.md", a.markdown)],
       });
     }
-    for (const p of await this.api.call<PortablePersona[]>(
-      "/v1/library/personas",
-    ))
+    const personas = await this.api.call<PortablePersona[]>(
+        "/v1/library/personas",
+      ),
+      projects = personas.some((p) => p.scope === "project")
+        ? await this.skills.workspaces()
+        : [];
+    for (const p of personas) {
+      const projectId =
+        p.scope === "project"
+          ? projects.find((entry) => entry.workspace === p.workspace)?.projectId
+          : undefined;
+      if (p.scope === "project" && !projectId)
+        throw new LibraryFailure("CONFLICT");
       entries.push({
-        key: "persona:" + (p.projectId ?? "installation"),
+        key: "persona:" + (projectId ?? "installation"),
         kind: "assistant",
         name:
           p.scope === "project"
             ? "Personnalité du projet"
             : "Personnalité de Nora",
         scope: p.scope === "project" ? "project" : "profile",
-        ...(p.projectId ? { projectId: p.projectId } : {}),
+        ...(projectId ? { projectId } : {}),
         metadata: { source: "persona", scope: p.scope },
         dependencies: [],
         files: [file("PERSONA.md", p.raw)],
       });
+    }
     const patch = this.identity(
       await this.api.call<ProfileDocumentState>("/v1/preferences"),
     );
@@ -236,12 +247,21 @@ export class NoraLibrarySources implements LibraryLocal {
         (m.scope === "project") !== (a.scope === "project")
       )
         throw new LibraryFailure("INVALID");
+      const workspace =
+        m.scope === "project"
+          ? (await this.skills.workspaces()).find(
+              (p) => p.projectId === a.projectId,
+            )?.workspace
+          : undefined;
+      if (m.scope === "project" && !workspace)
+        throw new LibraryFailure("NOT_FOUND");
       const raw = this.text(files, "PERSONA.md");
       await this.api.call("/v1/library/personas/validate", { raw });
       return {
         type: "persona" as const,
         input: {
           scope: m.scope,
+          ...(workspace ? { workspace } : {}),
           ...(a.projectId ? { projectId: a.projectId } : {}),
           raw,
         },
@@ -259,8 +279,8 @@ export class NoraLibrarySources implements LibraryLocal {
     a: LibraryArtifact,
     files: { path: string; base64: string }[],
   ): Promise<LibraryInspection> {
-    const parsed = await this.parse(a, files);
     try {
+      const parsed = await this.parse(a, files);
       if (parsed.type === "skill")
         return await this.skills.inspect(parsed.input);
       if (parsed.type === "builtin") {
@@ -311,6 +331,9 @@ export class NoraLibrarySources implements LibraryLocal {
           "/v1/library/personas/inspect",
           {
             scope: parsed.input.scope,
+            ...(parsed.input.workspace
+              ? { workspace: parsed.input.workspace }
+              : {}),
             ...(parsed.input.projectId
               ? { projectId: parsed.input.projectId }
               : {}),

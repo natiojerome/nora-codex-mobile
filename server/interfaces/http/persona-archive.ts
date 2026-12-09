@@ -5,9 +5,15 @@ const target = z
   .strictObject({
     scope: z.enum(["installation", "project"]),
     projectId: z.uuid().optional(),
+    workspace: z
+      .string()
+      .regex(/^p-[a-f0-9]{64}$/)
+      .optional(),
   })
   .refine((value) =>
-    value.scope === "project" ? !!value.projectId : !value.projectId,
+    value.scope === "project"
+      ? !!value.projectId && !!value.workspace
+      : !value.projectId && !value.workspace,
   );
 export function registerPersonaArchive(
   app: FastifyInstance,

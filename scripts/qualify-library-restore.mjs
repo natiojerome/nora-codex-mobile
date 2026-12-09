@@ -20,6 +20,7 @@ import { composeData } from "../dist/server/app/compose.js";
 import { loadConfig } from "../dist/server/app/config.js";
 import { buildApi } from "../dist/server/interfaces/http/api.js";
 import { CodexSetup } from "../dist/server/modules/engines/codex/setup.js";
+import { LocalProjectWorkspaces } from "../dist/server/modules/storage/project-workspaces.js";
 import { LocalWorkspaces } from "../dist/server/modules/storage/workspaces.js";
 import { LocalSkillArchive } from "../dist/server/modules/skills/archive.js";
 import { NoraLibrarySources } from "../dist/server/modules/library/source.js";
@@ -40,6 +41,7 @@ const fixture = JSON.parse(
   await readFile(process.env.NORA_LIBRARY_RESTORE_FIXTURE, "utf8"),
 );
 assert.equal(fixture.version, 1);
+const projectId = randomUUID();
 const owner = fixture.a.id,
   admin = new Pool({ connectionString: url.href, max: 1 }),
   folder = await mkdtemp(path.join(os.tmpdir(), "nora-library-restoration-")),
@@ -110,6 +112,13 @@ async function instance(label) {
       personas: data.personas,
       personaArchive: data.personaArchive,
     });
+  const projects = new LocalProjectWorkspaces(workspaces);
+  const project = await projects.prepare({
+    id: projectId,
+    accountId: owner,
+    name: "Projet de qualification",
+    objective: "Restaurer sa personnalité",
+  });
   const engine = new CodexSetup(
       {
         command: process.env.NORA_SKILLS_CODEX_BIN ?? "codex",
@@ -136,7 +145,7 @@ async function instance(label) {
       home,
       state: path.join(base, "skill-journal"),
       workspaces: resolver,
-      owned: async () => [],
+      owned: () => projects.owned(owner),
       accountId: owner,
       catalog: skills,
       uid: process.getuid(),
@@ -191,6 +200,7 @@ async function instance(label) {
     archive,
     client,
     rawPersonas,
+    project,
     close,
     home,
     base,
@@ -235,6 +245,27 @@ try {
     operationId: randomUUID(),
     expectedFingerprint: initial.fingerprint,
   });
+  const projectSkill = {
+      placement: "project",
+      projectId,
+      name: "project-proof",
+      enabled: true,
+      executablePaths: [],
+      files: [
+        {
+          path: "SKILL.md",
+          base64: Buffer.from(
+            "---\nname: project-proof\ndescription: Check owned project restoration.\n---\n\nKeep project context.\n",
+          ).toString("base64"),
+        },
+      ],
+    },
+    projectBefore = await source.archive.inspect(projectSkill);
+  await source.archive.restore({
+    ...projectSkill,
+    operationId: randomUUID(),
+    expectedFingerprint: projectBefore.fingerprint,
+  });
   const identity = {
     assistantName: "Nora restaurée",
     assistantAvatar: "drone",
@@ -249,6 +280,12 @@ try {
     { workspace: "demo", project: false },
     "installation",
     raw,
+    libraryHash("null"),
+  );
+  await source.rawPersonas.portableRestore(
+    { workspace: source.project.workspace, project: true },
+    "project",
+    raw + "\nPersonnalité du projet.\n",
     libraryHash("null"),
   );
   const team = await source.client.call("/v1/library/agents"),
@@ -326,6 +363,8 @@ try {
     completeSourceEquality: true,
     archivedAgentMetadataAndAssociations: true,
     rawPersonaComments: true,
+    ownedProjectPersonality: true,
+    ownedProjectSkill: true,
     identity: true,
     binaryAndExecutableBits: true,
     disabledNativeSkill: true,

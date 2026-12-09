@@ -52,6 +52,7 @@ let owner: string | undefined,
   preview: Preview | undefined,
   selected = new Set<string>(),
   screen: "list" | "preview" | "job" = "list";
+let restoreId: string | undefined;
 const messages: Record<string, string> = {
   UNAVAILABLE: "Bibliothèque indisponible. Réessaie dans quelques instants.",
   CONNECTION_REQUIRED:
@@ -95,6 +96,7 @@ export function resetLibrary() {
   snapshots = [];
   cursor = null;
   preview = undefined;
+  restoreId = undefined;
   selected = new Set();
   screen = "list";
 }
@@ -153,7 +155,10 @@ export function renderLibrary() {
   let body = "",
     footer = "";
   if (screen === "list") {
-    body = snapshotRows();
+    body =
+      (status?.job
+        ? `<button class="button text" data-action="library-job">Dernière restauration</button>`
+        : "") + snapshotRows();
     if (cursor)
       body += `<button class="button soft" data-action="library-more" ${busy ? "disabled" : ""}>Voir la suite</button>`;
     footer = pageRefresh(
@@ -169,7 +174,7 @@ export function renderLibrary() {
   if (screen === "job") {
     const j = status?.job;
     body = j
-      ? `<div class="library-job" role="status"><strong>${j.status === "completed" ? "Restauration terminée" : j.status === "failed" ? "Restauration interrompue" : j.status === "cancelled" ? "Restauration arrêtée" : "Restauration en cours"}</strong><progress max="${Math.max(1, j.selected.length)}" value="${j.applied.length}"></progress><p>${j.applied.length} / ${j.selected.length} éléments restaurés</p>${j.error ? `<p class="account-error">${esc(message(j.error))}</p>` : ""}${j.checkpointId ? `<button class="button soft" data-action="library-preview" data-id="${esc(j.checkpointId)}">Voir le point de retour</button>` : ""}</div>`
+      ? `<div class="library-job" role="status"><strong>${j.status === "completed" ? "Restauration terminée" : j.status === "failed" ? "Restauration interrompue" : j.status === "cancelled" ? "Restauration arrêtée" : "Restauration en cours"}</strong><progress max="${Math.max(1, j.selected.length)}" value="${j.applied.length}"></progress><p>${j.applied.length} / ${j.selected.length} éléments restaurés</p>${j.error ? `<p class="account-error">${esc(message(j.error))}</p>` : ""}${j.checkpointId && !active() ? `<button class="button soft" data-action="library-preview" data-id="${esc(j.checkpointId)}">Voir le point de retour</button>` : ""}</div>`
       : "<p>Lecture de la restauration…</p>";
     footer =
       j?.status === "failed"
@@ -195,6 +200,8 @@ async function readList(append = false) {
   cursor = result.nextCursor;
 }
 async function download(id: string) {
+  const boundOwner = owner,
+    boundGeneration = generation;
   const snapshot = await request<{
       manifest: {
         schema: string;
@@ -242,8 +249,14 @@ async function download(id: string) {
       if (size > 67108864) throw Error(message("LIMIT"));
       files["artifacts/" + a.id + "/" + f.path] = bytes;
     }
-  const { zipSync } = await import("./vendor/fflate.js"),
-    bytes = zipSync(files, { level: 0 }),
+  const { zipSync } = await import("./vendor/fflate.js");
+  if (
+    !state.authenticated ||
+    boundGeneration !== generation ||
+    boundOwner !== state.account?.account?.id
+  )
+    throw new ApiError("Le profil a changé.", 409, "STALE_PROFILE");
+  const bytes = zipSync(files, { level: 0 }),
     url = URL.createObjectURL(
       new Blob([new Uint8Array(bytes).buffer], { type: "application/zip" }),
     ),
@@ -271,7 +284,8 @@ export async function libraryAction(
       showOverlay("library", "Restaurer skills et agents", "");
       renderLibrary();
       if (screen === "list") await readList();
-    } else if (name === "library-refresh") {
+    } else if (name === "library-job") screen = "job";
+    else if (name === "library-refresh") {
       status = await request<Status>("/library/status");
     } else if (name === "library-list-refresh" || name === "library-back") {
       screen = "list";
@@ -284,6 +298,7 @@ export async function libraryAction(
       preview = await request<Preview>("/library/preview", "POST", {
         id: target.dataset.id,
       });
+      restoreId = crypto.randomUUID();
       selected = new Set(
         preview.items
           .filter((i) => i.action === "create" || i.action === "same")
@@ -298,8 +313,13 @@ export async function libraryAction(
       );
     } else if (name === "library-select-none") selected.clear();
     else if (name === "library-restore" && preview) {
+      if (
+        status?.job?.status === "failed" &&
+        status.job.checkpointId === preview.snapshot.id
+      )
+        status = await request<Status>("/library/discard", "POST", {});
       const job = await request<Job>("/library/restore", "POST", {
-        id: crypto.randomUUID(),
+        id: (restoreId ??= crypto.randomUUID()),
         previewId: preview.id,
         selected: [...selected],
         replacements: preview.items

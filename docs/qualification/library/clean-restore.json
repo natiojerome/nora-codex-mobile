@@ -10,6 +10,8 @@
     "completeSourceEquality": true,
     "archivedAgentMetadataAndAssociations": true,
     "rawPersonaComments": true,
+    "ownedProjectPersonality": true,
+    "ownedProjectSkill": true,
     "identity": true,
     "binaryAndExecutableBits": true,
     "disabledNativeSkill": true,

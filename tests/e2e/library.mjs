@@ -163,7 +163,10 @@ const manifest = {
     },
   ],
 };
-let restoreBody, job;
+let restoreBody,
+  job,
+  loseRestoreReply = true,
+  firstRestoreId;
 try {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -226,6 +229,8 @@ try {
     if (p === "/ui/library/preview") return send(preview);
     if (p === "/ui/library/restore") {
       restoreBody = req.postDataJSON();
+      if (!firstRestoreId) firstRestoreId = restoreBody.id;
+      else expect(restoreBody.id).toBe(firstRestoreId);
       job = {
         ...restoreBody,
         snapshotId: snapshot.id,
@@ -233,6 +238,10 @@ try {
         applied: restoreBody.selected.map((id) => ({ id, key: "fixture" })),
         checkpointId: randomUUID(),
       };
+      if (loseRestoreReply) {
+        loseRestoreReply = false;
+        return send({ error: { code: "LIBRARY_OUTCOME_UNKNOWN" } }, 503);
+      }
       return send(job);
     }
     if (p === "/ui/library/snapshots/" + snapshot.id) return send({ manifest });
@@ -398,6 +407,8 @@ try {
   await page.locator("[data-action=library-preview]").click();
   await page.locator("[data-action=library-select-all]").click();
   await page.locator("[data-action=library-restore]").click();
+  await expect(page.locator("#settings [role=alert]")).toBeVisible();
+  await page.locator("[data-action=library-restore]").click();
   await expect(page.locator(".library-job")).toContainText(
     "Restauration terminée",
   );
@@ -408,6 +419,7 @@ try {
   );
   await page.screenshot({ path: folder + "/completed.png" });
   report.checks.restoreSelectionReplacementAndCheckpoint = true;
+  report.checks.lostRestoreReplyRetainsOperationId = true;
   await page.locator("[data-action=library-back]").click();
   const downloading = page.waitForEvent("download");
   await page.locator("[data-action=library-download]").click();
@@ -428,6 +440,30 @@ try {
   await page.getByRole("tab", { name: "Général", exact: true }).click();
   expect(documentLoads).toBe(initialDocuments);
   report.checks.settingsTabsStillLocal = true;
+  await page.locator("[data-action=library-open]").click();
+  let lateDownloads = 0;
+  page.on("download", () => lateDownloads++);
+  await page.evaluate(() => {
+    const original = crypto.subtle.digest.bind(crypto.subtle);
+    Object.defineProperty(crypto.subtle, "digest", {
+      configurable: true,
+      value: async (...args) => {
+        window.__digestWaiting = true;
+        await new Promise((resolve) => (window.__releaseDigest = resolve));
+        return original(...args);
+      },
+    });
+  });
+  await page.locator("[data-action=library-download]").click();
+  await page.waitForFunction(() => window.__digestWaiting);
+  logged = false;
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event("nora-auth-expired"));
+    window.__releaseDigest();
+  });
+  await page.waitForTimeout(300);
+  expect(lateDownloads).toBe(0);
+  report.checks.noLateDownloadAfterLogout = true;
   expect(errors).toEqual([]);
   expect(unknown).toEqual([]);
   expect(report.missionWrites).toBe(0);

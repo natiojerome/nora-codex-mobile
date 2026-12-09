@@ -897,3 +897,13 @@ La sélection locale appelle directement le contrôleur, sans relais Window.
 Général utilise /reglages, Notifications /reglages/notifications et Système
 /reglages/systeme. Le chemin conserve la section après rechargement ; les anciennes
 queries onglet restent compatibles. [Contrat](docs/specs/NAVIGATION-DIRECTE-SECTIONS-REGLAGES.md).
+
+## Bibliothèque du compte — 9 décembre 2026
+
+Skills natifs et ressources, agents actifs/archivés, associations, identité et
+personnalités installation/projet sont sauvegardables dans le MCP privé /library.
+File persistante, versions immuables, aperçu, conflits, point de retour, reprise
+et ZIP portable. Service MCP publié ; restauration qualifiée entre deux bases et
+deux homes Codex temporaires du même compte, sans génération. Publication du client
+Nora et sauvegarde de l’installation propriétaire en cours de vérification.
+[Contrat](docs/specs/BIBLIOTHEQUE-COMPTE-SKILLS-AGENTS.md).

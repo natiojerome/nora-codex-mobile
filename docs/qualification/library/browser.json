@@ -6,8 +6,10 @@
   "checks": {
     "fourWidthsNoHorizontalOverflowAndExplicitConflicts": true,
     "restoreSelectionReplacementAndCheckpoint": true,
+    "lostRestoreReplyRetainsOperationId": true,
     "portableZipExactBinary": true,
-    "settingsTabsStillLocal": true
+    "settingsTabsStillLocal": true,
+    "noLateDownloadAfterLogout": true
   },
   "errors": []
 }

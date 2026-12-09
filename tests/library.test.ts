@@ -475,3 +475,30 @@ test("Library browser routes enforce account cookies, origin, profile binding an
       await app.close();
     }
   }));
+
+test("A cancelled restore receipt cannot resurrect an abandoned operation", () =>
+  using(async (folder) => {
+    const f = fixture(),
+      app = new AccountLibrary(new FileLibraryState(folder), f.local, f.remote),
+      snapshot = (await app.sync())!;
+    f.entries = [];
+    const preview = await app.preview(snapshot.id),
+      input = {
+        id: randomUUID(),
+        previewId: preview.id,
+        selected: preview.items.map((i) => i.id),
+        replacements: [],
+      };
+    f.failRestore = true;
+    assert.equal((await app.restore(input)).status, "failed");
+    await app.discard();
+    assert.equal((await app.restore(input)).status, "cancelled");
+    assert.equal(f.localWrites, 0);
+    const fresh = await app.preview(snapshot.id);
+    assert.equal(
+      (await app.restore({ ...input, id: randomUUID(), previewId: fresh.id }))
+        .status,
+      "completed",
+    );
+    assert.equal(f.localWrites, 1);
+  }));

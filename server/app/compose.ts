@@ -1,4 +1,4 @@
-import { LocalSkillArchiveClient } from "../modules/engine-setup/skill-archive-client.js";
+import { libraryHash } from "../core/library.js";
 import { chatPresentationInstructions } from "../core/chat-presentation.js";
 import { McpRuntimeClient } from "../modules/mcp-connections/runtime-client.js";
 import { PostgresNotifications } from "../modules/storage/postgres/notifications.js";
@@ -95,55 +95,38 @@ export function composeData(
     }
     return repository;
   };
-  const personaArchiveWorkspaces = () =>
-    new LocalSkillArchiveClient(undefined, () =>
-      profiles.current(),
-    ).workspaces();
+  // The trusted web collector resolves project ownership through the native broker.
+  // API files remain confined to this account and to its computed workspace identity.
   const personaArchiveContext = async (target: {
     scope: "installation" | "project";
     projectId?: string | undefined;
+    workspace?: string | undefined;
   }) => {
     if (target.scope === "installation")
       return { workspace: "demo", project: false };
-    const item = (await personaArchiveWorkspaces()).find(
-      (p) =>
-        p.projectId === target.projectId && p.projectId !== profiles.current(),
-    );
-    if (!item)
-      throw new DomainError(
-        "NOT_FOUND",
-        "Le projet doit être présent sur cette installation.",
-      );
-    return { workspace: item.workspace, project: true };
+    const accountId = profiles.current();
+    if (
+      !accountId ||
+      !target.projectId ||
+      target.projectId === accountId ||
+      target.workspace !==
+        "p-" + libraryHash(JSON.stringify({ accountId, id: target.projectId }))
+    )
+      throw new DomainError("INVALID", "Contexte de projet invalide.");
+    return { workspace: target.workspace, project: true };
   };
   const personaArchive: import("../contracts/persona-archive.js").PersonaArchive =
     {
       validate: async (raw) => {
         parsePersonaMarkdown(raw);
       },
-      read: async () => {
-        const entries = await (await personaRepository()).portableRead(),
-          projects = entries.some((e) => e.scope === "project")
-            ? await personaArchiveWorkspaces()
-            : [];
-        return entries.map((e) => {
-          const projectId = projects.find(
-            (p) =>
-              p.workspace === e.workspace && p.projectId !== profiles.current(),
-          )?.projectId;
-          if (e.scope === "project" && !projectId)
-            throw new DomainError(
-              "CONFLICT",
-              "Une personnalité ne peut pas être reliée à son projet.",
-            );
-          return {
-            scope: e.scope,
-            ...(projectId ? { projectId } : {}),
-            raw: e.raw,
-            fingerprint: e.fingerprint,
-          };
-        });
-      },
+      read: async () =>
+        (await (await personaRepository()).portableRead()).map((e) => ({
+          scope: e.scope,
+          ...(e.scope === "project" ? { workspace: e.workspace } : {}),
+          raw: e.raw,
+          fingerprint: e.fingerprint,
+        })),
       inspect: async (input) =>
         (await personaRepository()).portableInspect(
           await personaArchiveContext(input),
