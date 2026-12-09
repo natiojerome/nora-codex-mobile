@@ -54,6 +54,12 @@ Le composeur montre uniquement le compte des PJ sur le trombone ; les fichiers
 prêts peuvent être envoyés sans texte. Les limites du panneau sont centrées.
 [Compteur et envoi PJ seules](docs/specs/COMPTEUR-PJ-ENVOI-SANS-TEXTE.md).
 
+## Filtres desktop et composeur — 9 décembre 2026
+
+Les contrôles Skills et Agents sont alignés à 36 px en desktop ; filtres mobiles
+conservés. Envoyer porte le fond vert, le micro reste une icône au repos et
+conserve son état d’écoute distinct. [Contrat](docs/specs/ALIGNEMENT-FILTRES-ET-ENVOI.md).
+
 ## Conventions communes
 
 Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de messages sont consignées dans [les conventions UI](docs/CONVENTIONS-UI.md). Elles sont indépendantes de la validation du thème graphique.

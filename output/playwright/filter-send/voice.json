@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-09T03:22:07.774Z",
+  "passed": true,
+  "simulatedNativePeer": true,
+  "checks": {
+    "nativeSessionAcknowledgedBeforeMicrophone": true,
+    "latePermissionReleased": true,
+    "capturesIsolated": true,
+    "streamingAndFinalWithoutDuplication": true,
+    "nativeFailureClosesCapture": true,
+    "heartbeatLossClosesCapture": true,
+    "cancellationBeforeStart": true,
+    "captureAccountPreservedAfterProfileSwitch": true
+  }
+}

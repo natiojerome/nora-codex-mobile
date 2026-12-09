@@ -2317,3 +2317,19 @@ isolation/rechargement, aperçus et téléchargement exact. Sources et services
 simulés de qualification, aucun appel modèle réel. Preuves spécifiques dans
 output/playwright/attachment-counter. Les preuves natives de téléchargement et
 extraction du lot précédent restent valides ; aucun nouvel essai modèle revendiqué.
+
+
+## Alignement Skills/Agents et bouton Envoyer — 9 décembre 2026
+
+Livré : règles desktop à partir de 1100 px pour aligner les contrôles Skills et
+le bouton du select Agents à 36 px, sans modifier les filtres mobiles. Fond vert
+et icône blanche sur Envoyer, micro transparent au repos, écoute distincte ;
+largeur totale de barre conservée, aucun changement des gardes d’envoi ou dictée.
+
+check (677 frontières), build (40 routes), format:check et tests passés :
+128 succès, 1 essai PostgreSQL opt-in ignoré. Géométrie des filtres validée sur
+1100/1280/1440/1920 ; composeur sur 320/390/768/1440 avec bouton vide désactivé,
+texte activé et bonnes couleurs. En-têtes mobiles identiques à leur référence.
+Suites desktop-routing, attachments, dev-team, voice-capture et Onde passées. Dictée
+qualifiée avec pair natif simulé ; aucun modèle réel appelé. Preuves spécifiques :
+output/playwright/filter-send. Auto-revue dans docs/reviews/2026-12-09-filtres-et-envoi.md.

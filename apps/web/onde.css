@@ -934,13 +934,20 @@ summary {
   padding: 10px;
 }
 .composer-actions .voice-button {
+  width: 40px;
+  height: 44px;
+  background: transparent;
+  color: inherit;
+  border-radius: 50%;
+}
+.composer-actions .send {
   width: 44px;
   height: 44px;
   background: var(--accent);
   color: white;
   border-radius: 50%;
 }
-.voice-button.listening {
+.composer-actions .voice-button.listening {
   background: var(--orange);
   color: #653d27;
 }
@@ -1666,7 +1673,7 @@ html[data-motion="reduced"] *,
     width: 36px;
     padding: 8px;
   }
-  .composer-actions .voice-button {
+  .composer-actions .send {
     width: 44px;
   }
   .compose-model {

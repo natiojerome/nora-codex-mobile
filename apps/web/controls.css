@@ -3291,3 +3291,29 @@
   font-weight: 800;
   line-height: 1;
 }
+
+/* Keep catalogue controls on the same desktop baseline, including custom selects. */
+@media (min-width: 1100px) {
+  .runtime-shell > .actual #skills-toolbar .capability-navigation {
+    margin: 0;
+  }
+  .runtime-shell > .actual #skills-toolbar .capability-navigation a {
+    min-height: 30px;
+  }
+  .runtime-shell
+    > .actual
+    :is(#skills-toolbar, #team-toolbar)
+    .field
+    > .select-control {
+    margin: 0;
+  }
+  .runtime-shell
+    > .actual
+    :is(#skills-toolbar, #team-toolbar)
+    :is(input, .select-trigger, .segment button) {
+    height: 36px;
+    min-height: 36px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+}

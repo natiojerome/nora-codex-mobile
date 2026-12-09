@@ -368,6 +368,72 @@ try {
     JSON.stringify(geometry, null, 2),
   );
   report.checks.mobileHeadersUnchangedAndDesktopCompacted = true;
+  const controlGeometry = {};
+  for (const width of [1100, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const target of ["/skills", "/agents"]) {
+      await page.goto(origin + target);
+      const selector =
+        target === "/skills"
+          ? "#skills-toolbar .capability-navigation, #skill-search, #skills-toolbar .segment"
+          : "#team-search, #team-toolbar .select-trigger";
+      await expect(
+        page.locator(
+          target === "/skills"
+            ? "#skill-search"
+            : "#team-toolbar .select-trigger",
+        ),
+      ).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const boxes = await page.locator(selector).evaluateAll((nodes) =>
+        nodes.map((n) => {
+          const b = n.getBoundingClientRect();
+          return { top: b.top, height: b.height };
+        }),
+      );
+      controlGeometry[width + target] = boxes;
+      expect(boxes.length).toBe(target === "/skills" ? 3 : 2);
+      for (const box of boxes) {
+        expect(Math.abs(box.top - boxes[0].top)).toBeLessThan(1);
+        expect(Math.abs(box.height - 36)).toBeLessThan(1);
+      }
+      await page.screenshot({
+        path:
+          layoutFolder + "/filters-" + target.slice(1) + "-" + width + ".png",
+      });
+    }
+  }
+  await writeFile(
+    layoutFolder + "/filter-geometry.json",
+    JSON.stringify(controlGeometry, null, 2),
+  );
+  report.checks.skillsAndAgentsDesktopControlsAligned = true;
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(origin + "/conversations/" + session);
+    await expect(page.locator("#composer .send")).toBeVisible();
+    await page.locator("#prompt").fill("");
+    await expect(page.locator("#composer .send")).toBeDisabled();
+    await page.locator("#prompt").fill("Brouillon de qualification");
+    await expect(page.locator("#composer .send")).toBeEnabled();
+    const colors = await page.locator("#composer").evaluate((form) => {
+      const send = getComputedStyle(form.querySelector(".send")),
+        mic = getComputedStyle(form.querySelector(".voice-button"));
+      return {
+        send: send.backgroundColor,
+        ink: send.color,
+        mic: mic.backgroundColor,
+      };
+    });
+    expect(colors.send).toBe("rgb(8, 127, 121)");
+    expect(colors.ink).toBe("rgb(255, 255, 255)");
+    expect(colors.mic).toBe("rgba(0, 0, 0, 0)");
+    await page.screenshot({
+      path: layoutFolder + "/composer-" + width + ".png",
+    });
+  }
+  report.checks.greenSendPlainMicrophoneAndSendGuards = true;
+
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(origin + "/");
   await expect(
