@@ -288,7 +288,13 @@ let renderedRoute = "";
 const readingPositions = new Map<string, number>();
 const viewKey = () => {
   const r = route();
-  return [state.account?.account?.id, r.id, r.session, r.project].join(":");
+  return [
+    state.account?.account?.id,
+    r.id,
+    r.session,
+    r.project,
+    r.wallet,
+  ].join(":");
 };
 function applyHtml(markup: string) {
   const r = route();

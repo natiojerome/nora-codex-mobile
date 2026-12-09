@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "deployed": false,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "compactNameAddressAndNamedNetworks": true,
+    "groupedAddressAndCopy": true,
+    "assetAmountsNetworkFilterAndColdDetail": true,
+    "backupsStillAccessible": true
+  },
+  "errors": [],
+  "blockedWrites": 0
+}
