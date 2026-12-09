@@ -32,6 +32,7 @@ const suites = [
   "desktop-routing",
   "list-refresh",
   "settings-tabs",
+  "library",
   "skills",
   "personas",
   "skill-packages",

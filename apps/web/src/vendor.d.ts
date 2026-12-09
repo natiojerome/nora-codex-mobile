@@ -9,3 +9,10 @@ declare module "*vendor/purify.js" {
 declare module "*vendor/pdfjs/pdf.mjs" {
   export * from "pdfjs-dist";
 }
+
+declare module "*vendor/fflate.js" {
+  export function zipSync(
+    files: Record<string, Uint8Array>,
+    options: { level: 0 },
+  ): Uint8Array;
+}

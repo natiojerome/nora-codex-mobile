@@ -148,6 +148,8 @@ try {
       p = u.pathname,
       method = req.method();
     const send = (json, status = 200) => route.fulfill({ status, json });
+    if (p === "/ui/library/status")
+      return send({ state: "saved", lastSavedAt: "2026-12-09T05:00:00Z" });
     if (p === "/ui/session")
       return send({
         authenticated: logged,

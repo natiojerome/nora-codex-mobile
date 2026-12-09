@@ -104,6 +104,7 @@ const vendor = new URL("vendor/", assets);
 await mkdir(vendor, { recursive: true });
 for (const [source, target] of [
   ["marked/lib/marked.esm.js", "marked.js"],
+  ["fflate/esm/browser.js", "fflate.js"],
   ["dompurify/dist/purify.es.mjs", "purify.js"],
 ]) {
   const code = await readFile(
@@ -115,6 +116,10 @@ for (const [source, target] of [
     code.replace(/^\/\/# sourceMappingURL=.*$/gm, ""),
   );
 }
+await cp(
+  new URL("../../node_modules/fflate/LICENSE", import.meta.url),
+  new URL("fflate-LICENSE.txt", vendor),
+);
 await cp(
   new URL("../../node_modules/marked/LICENSE", import.meta.url),
   new URL("marked-LICENSE.txt", vendor),

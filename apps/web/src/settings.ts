@@ -1,3 +1,4 @@
+import { librarySettingsMarkup } from "./library.js";
 import { frame, input } from "./components.js";
 import { accountProfileSection } from "./connections.js";
 import { preferences, pendingProfileChanges } from "./store.js";
@@ -67,7 +68,7 @@ export function settingsPage(meta: Screen) {
     draft && draft.owner === state.account?.account?.id ? draft : preferences();
   let content = "";
   if (tab === "general")
-    content = `${accountProfileSection()}${pendingProfileChanges().length ? `<button class="button soft" data-action="profile-pending">Modifications en attente (${pendingProfileChanges().length})</button>` : ""}<form id="preferences-form" class="settings-card"><div class="settings-fields">${input("name", "Prénom", p.name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${p.scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${p.scale === "large" ? "selected" : ""}>Grande</option></select></label></div><label class="checkrow"><input name="reduceMotion" type="checkbox" ${p.reduceMotion ? "checked" : ""}>Réduire les animations</label><div class="settings-actions"><button class="button primary">Enregistrer</button></div></form><div class="settings-session"><button type="button" class="button text danger" data-action="logout">${icon("lock", 18)}Déconnexion</button></div>`;
+    content = `${accountProfileSection()}${librarySettingsMarkup()}${pendingProfileChanges().length ? `<button class="button soft" data-action="profile-pending">Modifications en attente (${pendingProfileChanges().length})</button>` : ""}<form id="preferences-form" class="settings-card"><div class="settings-fields">${input("name", "Prénom", p.name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${p.scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${p.scale === "large" ? "selected" : ""}>Grande</option></select></label></div><label class="checkrow"><input name="reduceMotion" type="checkbox" ${p.reduceMotion ? "checked" : ""}>Réduire les animations</label><div class="settings-actions"><button class="button primary">Enregistrer</button></div></form><div class="settings-session"><button type="button" class="button text danger" data-action="logout">${icon("lock", 18)}Déconnexion</button></div>`;
   if (tab === "notifications")
     content = `<section id="settings-notification-panel" class="settings-card">${notificationSettingsMarkup()}</section>`;
   if (tab === "system") {

@@ -1,4 +1,11 @@
 import {
+  prepareLibrary,
+  libraryAction,
+  renderLibrary,
+  resetLibrary,
+  initLibrary,
+} from "./library.js";
+import {
   captureSettingsDraft,
   syncSettingsFocus,
   initSettingsNavigation,
@@ -425,6 +432,7 @@ export function render() {
   syncComposer();
   renderExecution();
   renderPrimaryAgent();
+  renderLibrary();
 }
 function error(e: unknown) {
   if (!state.authenticated && state.initialized) render();
@@ -442,6 +450,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name.startsWith("library-")) {
+    void libraryAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("usage-")) {
     void usageAction(name, render).catch(error);
     return;
@@ -1029,7 +1041,10 @@ async function navigate() {
   closeSharedPublication();
   closeExecution();
   // Selecting a settings section is local UI navigation, not a profile sync.
-  if (state.authenticated && r.id === "S079") render();
+  if (state.authenticated && r.id === "S079") {
+    render();
+    if ((r.settingsTab ?? "general") === "general") void prepareLibrary(render);
+  }
   if (state.authenticated && !r.design && ["S055", "S060"].includes(r.id))
     await prepareEngineRoute(r.id);
   if (!current()) return;
@@ -1379,6 +1394,7 @@ setInterval(() => {
         ? prepareEventRules(render, true)
         : prepareAutomations(render, true));
 }, 15000);
+initLibrary(render);
 initSelectSheets();
 initNavigation();
 initViewport();
@@ -1478,6 +1494,7 @@ document.addEventListener("nora-auth-expired", () => {
   closeConnections();
   closeResume();
   resetDevTeam();
+  resetLibrary();
   closePrimaryAgent();
   resetAutomations();
   resetEventRules();
