@@ -56,6 +56,7 @@ const missions = [item],
   sessions = sessionFixture(missions);
 
 let version = 1,
+  failProfileReads = false,
   profileData = { prompts: [], preferences: { name: "Fixture" }, archived: [] },
   logged = true,
   engineReady = true,
@@ -176,7 +177,10 @@ try {
           },
         ],
       });
-    if (p === "/ui/preferences") return send({ version, data: profileData });
+    if (p === "/ui/preferences")
+      return failProfileReads
+        ? send({ error: { code: "PROFILE_UNAVAILABLE" } }, 503)
+        : send({ version, data: profileData });
     if (p === "/ui/preferences/operations" && method === "POST") {
       const b = req.postDataJSON();
       expect(b.operation.type).toBe("preferences");
@@ -253,6 +257,21 @@ try {
   await page.goto(origin + "/reglages?conversation=" + session);
   await expect(page.locator("#preferences-form")).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(3);
+  failProfileReads = true;
+  await page.getByRole("tab", { name: "Notifications", exact: true }).click();
+  await expect(
+    page.getByRole("tab", { name: "Notifications", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#notification-settings-form")).toBeVisible();
+  await page.getByRole("tab", { name: "Système", exact: true }).click();
+  await expect(
+    page.getByRole("tab", { name: "Système", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Général", exact: true }).click();
+  await expect(page.locator("#preferences-form")).toBeVisible();
+  failProfileReads = false;
+  report.checks.tabsDoNotDependOnProfileService = true;
+
   await expect(page.getByText("Ma session", { exact: true })).toHaveCount(0);
   await expect(
     page.getByText("Moteur et capacités", { exact: true }),

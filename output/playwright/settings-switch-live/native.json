@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "https": true,
+  "faultInjected": true,
+  "userWrites": 0,
+  "modelCalls": 0,
+  "profileReadsDuringSwitch": 0,
+  "steps": [
+    {
+      "name": "Notifications",
+      "selected": true
+    },
+    {
+      "name": "Système",
+      "selected": true
+    },
+    {
+      "name": "Général",
+      "selected": true
+    }
+  ],
+  "errors": []
+}

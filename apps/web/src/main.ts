@@ -1018,7 +1018,7 @@ async function navigate() {
     conversations.loading = true;
     render();
   }
-  if (state.authenticated && (promptRouteIds.has(r.id) || r.id === "S079")) {
+  if (state.authenticated && promptRouteIds.has(r.id)) {
     await refreshStore();
     if (!current()) return;
   }
@@ -1032,6 +1032,8 @@ async function navigate() {
   if (!inPrompts) promptBackdropScroll = undefined;
   closeSharedPublication();
   closeExecution();
+  // Selecting a settings section is local UI navigation, not a profile sync.
+  if (state.authenticated && r.id === "S079") render();
   if (state.authenticated && !r.design && ["S055", "S060"].includes(r.id))
     await prepareEngineRoute(r.id);
   if (!current()) return;

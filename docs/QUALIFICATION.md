@@ -2412,3 +2412,19 @@ origin/cookie/usage unique présents dans les tests backend existants.
 
 Preuves : output/playwright/settings-tabs. Auto-revue :
 reviews/2026-12-09-reglages-compacts.md. Contrat : specs/REGLAGES-COMPACTS.md.
+
+
+## Correction du changement d’onglet — 9 décembre 2026
+
+La navigation Réglages ne dépend plus de la relecture du profil. La panne simulée
+503 reproduisait auparavant une URL modifiée avec Général encore affiché ; la
+régression vérifie désormais Notifications / Système / Général et le formulaire
+Notifications. Le diagnostic HTTPS initial fonctionnait en réseau normal.
+
+check : 677 frontières ; format:check conforme ; build : 40 routes ; tests :
+128 succès, 1 opt-in ignoré, aucun échec. Suites settings-tabs et notifications
+passées, avec les quatre formats 320/390/768/1440. Aucun changement backend,
+aucun appel modèle et aucune écriture de mission. La version HTTPS publiée est
+contrôlée avec panne profil injectée après ouverture et mutations API bloquées.
+Preuves : output/playwright/settings-switch et settings-switch-live.
+Auto-revue : reviews/2026-12-09-correction-onglets-reglages.md.

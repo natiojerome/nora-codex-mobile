@@ -23,6 +23,7 @@ export function clearSettingsDraft() {
 }
 export function selectSettingsTab(value: string) {
   if (!["general", "notifications", "system"].includes(value)) return;
+  if (value === (route().settingsTab ?? "general")) return;
   captureSettingsDraft();
   history.replaceState(
     history.state,
@@ -30,6 +31,7 @@ export function selectSettingsTab(value: string) {
     href("S079", { settingsTab: value, session: route().session }),
   );
   window.dispatchEvent(new Event("nora-routechange"));
+  document.querySelector(".actual > .content")?.scrollTo(0, 0);
 }
 export function captureSettingsDraft() {
   if (route().id !== "S079") {
