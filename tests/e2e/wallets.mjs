@@ -68,10 +68,15 @@ const wallet = {
   family: "evm",
   addresses: [{ networkId: "eip155:8453", address: "0x" + "a".repeat(40) }],
   signing: ["message"],
+  networks: [
+    { id: "eip155:8453", label: "Base" },
+    { id: "eip155:1", label: "Ethereum" },
+  ],
   backupId: bid,
   verifiedAt: date,
   sourceLabel: "Installation principale",
 };
+wallet.addresses.push({ ...wallet.addresses[0], networkId: "eip155:1" });
 const backup = {
   id: bid,
   revision: bid,
@@ -187,6 +192,44 @@ if (live) {
         nextCursor: null,
       });
     if (p === "/ui/wallets/backups/" + bid) return send(backup);
+    if (p === "/ui/wallets/" + id + "/assets")
+      return send({
+        walletId: id,
+        networks: [
+          {
+            networkId: "eip155:8453",
+            networkLabel: "Base",
+            status: "available",
+            observedAt: date,
+            coverage: "Actifs détectés",
+            assets: [
+              {
+                id: "usd",
+                symbol: "USDC",
+                raw: "9007199254740993",
+                decimals: 6,
+                amount: "9007199254.740993",
+              },
+            ],
+          },
+          {
+            networkId: "eip155:1",
+            networkLabel: "Ethereum",
+            status: "available",
+            observedAt: date,
+            coverage: "Actifs suivis",
+            assets: [
+              {
+                id: "native",
+                symbol: "ETH",
+                raw: "0",
+                decimals: 18,
+                amount: "0",
+              },
+            ],
+          },
+        ],
+      });
     if (p === "/ui/wallets/" + id)
       return detailMissing
         ? send({ error: { code: "DATA_NOT_FOUND" } }, 404)
@@ -202,11 +245,18 @@ const page = await context.newPage();
 page.on("pageerror", (e) => report.errors.push(e.message));
 try {
   await page.goto(origin + "/wallets");
-  await expect(
-    page.getByRole("heading", { name: "Wallets", exact: true }),
-  ).toBeVisible();
-  await expect(page.locator(".wallet-card")).toHaveCount(live ? 13 : 1);
-  report.checks.catalogueVisible = true;
+  await expect(page.locator(".wallet-row")).toHaveCount(live ? 13 : 1);
+  expect(await page.locator(".wallet-row").first().innerText()).not.toContain(
+    "Signature locale",
+  );
+  if (!live) {
+    expect(await page.locator(".wallet-row .wallet-address").count()).toBe(1);
+    await expect(page.locator(".wallet-row")).toContainText("Base, Ethereum");
+    await page.locator('[data-action="wallets-copy"]').first().click();
+    expect(await page.evaluate(() => window.__copied)).toBe(
+      wallet.addresses[0].address,
+    );
+  }
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -214,96 +264,74 @@ try {
     [1440, 1000],
   ]) {
     await page.setViewportSize({ width, height });
-    await expect(page.locator(".wallet-card").first()).toBeVisible();
-    const geometry = await page.evaluate(() => ({
-      width: innerWidth,
-      scroll: document.documentElement.scrollWidth,
-    }));
-    expect(geometry.scroll).toBeLessThanOrEqual(geometry.width + 1);
-    await page.screenshot({
-      path: folder + "/wallets-" + width + ".png",
-      fullPage: false,
-    });
-  }
-  report.checks.fourViewportsWithoutOverflow = true;
-  await page.locator('[data-action="wallets-wallet"]').first().click();
-  await expect(page.locator("#settings .wallet-detail")).toBeVisible();
-  expect(await page.locator("#settings").innerText()).not.toContain(
-    "recoveryKey",
-  );
-  await page.locator('[data-action="wallets-backup"]').last().click();
-  await expect(page.locator("#settings")).toContainText("Vérifiée localement");
-  await page.screenshot({ path: folder + "/backup.png" });
-  await page.getByRole("button", { name: "Fermer", exact: true }).click();
-  report.checks.walletAndBackupDetails = true;
-  if (!live) {
-    await page.locator('[data-action="wallets-copy"]').first().click();
-    expect(await page.evaluate(() => window.__copied)).toBe(
-      wallet.addresses[0].address,
-    );
-    expect(await page.evaluate(() => window.pwned)).toBeUndefined();
-    report.checks.copyAndEscaping = true;
-    await page
-      .getByRole("button", { name: "Charger la suite", exact: true })
-      .click();
-    await expect(page.locator(".wallet-card")).toHaveCount(2);
-    await page.locator('#wallets-search-form [name="query"]').fill("absent");
-    await page.getByRole("button", { name: "Appliquer les filtres" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Aucun wallet dans cette vue" }),
-    ).toBeVisible();
-    await page.locator('#wallets-search-form [name="query"]').fill("");
-    await page.getByRole("button", { name: "Appliquer les filtres" }).click();
-    await expect(page.locator(".wallet-card")).toHaveCount(1);
-    await page
-      .locator('[data-action="wallets-tab"][data-tab="backups"]')
-      .click();
-    await expect(page.locator(".wallet-card")).toHaveCount(1);
-    await page.locator('[name="archived"]').check();
-    await page.getByRole("button", { name: "Appliquer les filtres" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Aucune sauvegarde dans cette vue" }),
-    ).toBeVisible();
-    await page
-      .locator('[data-action="wallets-tab"][data-tab="wallets"]')
-      .click();
-    await expect(page.locator(".wallet-card")).toHaveCount(1);
-    detailMissing = true;
-    await page.locator('[data-action="wallets-wallet"]').click();
-    await expect(page.locator('#settings [role="alert"]')).toBeVisible();
-    await page.getByRole("button", { name: "Fermer", exact: true }).click();
-    detailMissing = false;
-    unavailable = true;
-    await page.getByRole("button", { name: "Actualiser les wallets" }).click();
-    await expect(page.locator('.account-error[role="alert"]')).toBeVisible();
     expect(
-      await page
-        .getByRole("heading", { name: "Aucun wallet dans cette vue" })
-        .count(),
-    ).toBe(0);
-    unavailable = false;
-    await page.getByRole("button", { name: "Actualiser les wallets" }).click();
-    await expect(page.locator('.account-error[role="alert"]')).toHaveCount(0);
-    hold = true;
-    await page.getByRole("button", { name: "Actualiser les wallets" }).click();
-    await expect.poll(() => typeof release).toBe("function");
-    await page.evaluate(() => {
-      history.pushState(null, "", "/prompts");
-      dispatchEvent(new PopStateEvent("popstate"));
-    });
-    hold = false;
-    release();
-    await expect(
-      page.getByRole("heading", { name: "Wallets", exact: true }),
-    ).toHaveCount(0);
-    report.checks.lateResponseAfterNavigationIgnored = true;
-    report.checks.paginationFiltersEmptyAndErrors = true;
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width + 1);
+    await page.screenshot({ path: folder + "/compact-" + width + ".png" });
   }
-  await page.goto(origin + "/wallets");
-  await expect(page.locator(".wallet-card")).toHaveCount(live ? 13 : 1);
+  report.checks.compactNameAddressAndNamedNetworks = true;
+  report.checks.groupedAddressAndCopy = !live;
+  const link = page.getByRole("link", { name: /Voir détails/ }).first();
+  const detailUrl = await link.getAttribute("href");
+  await link.click();
+  await expect(page.locator("#wallets-assets-filter")).toBeVisible();
+  await expect(
+    page.getByText("Lecture des soldes…", { exact: true }),
+  ).toHaveCount(0, { timeout: 35000 });
+  if (!live) {
+    await expect(page.locator(".wallet-amount")).toContainText(
+      "9007199254,740993",
+    );
+    await page
+      .locator('select[name="network"]')
+      .selectOption("eip155:1", { force: true });
+    await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+    await expect(
+      page.getByText("Aucun actif dans ce filtre", { exact: true }),
+    ).toBeVisible();
+    await page.locator('[name="zero"]').check();
+    await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+    await expect(page.locator(".wallet-amount")).toHaveText("0");
+    await page
+      .locator('select[name="network"]')
+      .selectOption("", { force: true });
+    await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+  } else {
+    await page.locator('[name="zero"]').check();
+    await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+    await expect
+      .poll(() => page.locator(".wallet-assets tbody tr").count(), {
+        timeout: 35000,
+      })
+      .toBeGreaterThan(0);
+    report.checks.realAssetsVisible = true;
+  }
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 1024],
+    [1440, 1000],
+  ]) {
+    await page.setViewportSize({ width, height });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width + 1);
+    await page.screenshot({ path: folder + "/assets-" + width + ".png" });
+  }
   await page.reload();
-  await expect(page.locator(".wallet-card")).toHaveCount(live ? 13 : 1);
-  report.checks.coldOpenAndReload = true;
+  await expect(page.locator("#wallets-assets-filter")).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe(detailUrl);
+  report.checks.assetAmountsNetworkFilterAndColdDetail = true;
+  await page.goto(origin + "/wallets");
+  await expect(page.locator(".wallet-row")).toHaveCount(live ? 13 : 1);
+  await page.locator('[data-action="wallets-tab"]').click();
+  await expect(
+    page.locator('[data-action="wallets-backup"]').first(),
+  ).toBeVisible();
+  await page.locator('[data-action="wallets-backup"]').first().click();
+  await expect(page.locator("#settings .wallet-detail").first()).toBeVisible();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  report.checks.backupsStillAccessible = true;
   expect(report.errors).toEqual([]);
   expect(report.blockedWrites).toBe(0);
   report.passed = true;

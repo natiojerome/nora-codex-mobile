@@ -6,6 +6,12 @@ export interface Screen {
   format: "mobile" | "tablet" | "desktop";
 }
 export const productScreens: Screen[] = [
+  {
+    id: "S158",
+    title: "Actifs du wallet",
+    domain: "Wallets",
+    format: "mobile",
+  },
   { id: "S157", title: "Wallets", domain: "Wallets", format: "mobile" },
   {
     id: "S156",

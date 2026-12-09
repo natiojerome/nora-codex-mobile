@@ -921,3 +921,10 @@ La page Wallets est publiée dans l’app Nora : catalogue réel des 13 wallets 
 compte actif vérifié en HTTPS, détails et sauvegardes lisibles dans l’app. Signature
 et restauration des clés restent locales. Les autres accès et préférences sont
 conservés ; aucune nouvelle permission modèle activée implicitement.
+
+## Wallets lisibles et actifs — 9 décembre
+
+Vue compacte nom/adresse/réseaux regroupés ; Voir détails ouvre une page d'actifs
+et montants filtrables par réseau. Pannes séparées des soldes nuls, aucune fausse
+valorisation. Lecture via le MCP, sans signature ou clé dans le navigateur.
+[Contrat](docs/specs/WALLETS-ACTIFS.md).

@@ -60,6 +60,30 @@ test("Wallets gateway exposes authenticated, bounded public reads only and strip
         calls.push({ method, args });
         if (malformed) return {};
         if (failure) throw new DataFailure(failure);
+        if (method === "wallets_assets")
+          return {
+            walletId: id,
+            networks: [
+              {
+                networkId: "eip155:1",
+                networkLabel: "Ethereum",
+                status: "available",
+                observedAt: wallet.verifiedAt,
+                coverage: "Test",
+                assets: [
+                  {
+                    id: "native",
+                    symbol: "ETH",
+                    raw: "9007199254740993",
+                    decimals: 18,
+                    amount: "0.009007199254740993",
+                    recoveryKey: "PRIVATE-SENTINEL",
+                  },
+                ],
+                rpc: "PRIVATE-SENTINEL",
+              },
+            ],
+          };
         if (method === "wallets_get") return wallet;
         if (method === "wallets_backup_get") return backup;
         return {
@@ -76,6 +100,10 @@ test("Wallets gateway exposes authenticated, bounded public reads only and strip
     for (const [url, method] of [
       ["/ui/wallets?query=EVM&family=evm&limit=2", "wallets_list"],
       ["/ui/wallets/" + id, "wallets_get"],
+      [
+        "/ui/wallets/" + id + "/assets?networkId=eip155:1&refresh=true",
+        "wallets_assets",
+      ],
       ["/ui/wallets/backups?archived=true", "wallets_backups_list"],
       ["/ui/wallets/backups/" + backupId, "wallets_backup_get"],
     ]) {
@@ -87,6 +115,7 @@ test("Wallets gateway exposes authenticated, bounded public reads only and strip
     }
     for (const url of [
       "/ui/wallets?limit=999",
+      "/ui/wallets/" + id + "/assets?url=https://arbitrary.test",
       "/ui/wallets?userId=" + randomUUID(),
       "/ui/wallets?method=wallets_sign",
       "/ui/wallets/backups?archived=garbage",
@@ -122,6 +151,7 @@ test("Wallets gateway exposes authenticated, bounded public reads only and strip
       "/ui/wallets/" + id,
       "/ui/wallets/backups",
       "/ui/wallets/backups/" + backupId,
+      "/ui/wallets/" + id + "/assets",
     ])
       assert.equal((await get(url)).statusCode, 503);
   } finally {

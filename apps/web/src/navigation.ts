@@ -20,17 +20,20 @@ export function closeNavigation() {
 }
 export function openNavigation() {
   const current = route().id;
-  const active = ["S021", "S122", "S116", "S128"].includes(current)
-    ? "S019"
-    : ["S009", "S010", "S011", "S012"].includes(current)
-      ? "S007"
-      : ["S110", "S111", "S112", "S113"].includes(current)
-        ? "S109"
-        : current === "S121" || current === "S060"
-          ? "S055"
-          : ["S039", "S040"].includes(current)
-            ? "S037"
-            : current;
+  const active =
+    current === "S158"
+      ? "S157"
+      : ["S021", "S122", "S116", "S128"].includes(current)
+        ? "S019"
+        : ["S009", "S010", "S011", "S012"].includes(current)
+          ? "S007"
+          : ["S110", "S111", "S112", "S113"].includes(current)
+            ? "S109"
+            : current === "S121" || current === "S060"
+              ? "S055"
+              : ["S039", "S040"].includes(current)
+                ? "S037"
+                : current;
   const groups = navigationGroups;
   dialog().innerHTML = `<header class="navigation-head"><div><h2 id="navigation-title">Explorer</h2></div><button class="iconbutton" data-action="menu-close" aria-label="Fermer le menu" autofocus>${icon("close", 20)}</button></header><div class="navigation-body"><nav class="menu-groups" aria-label="Menu principal">${groups
     .map(

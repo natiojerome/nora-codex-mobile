@@ -780,7 +780,7 @@ document.addEventListener("submit", (event) => {
     void saveConversationModel(form, render).catch(error);
     return;
   }
-  if (form.id === "wallets-search-form") {
+  if (["wallets-search-form", "wallets-assets-filter"].includes(form.id)) {
     void walletsSubmit(form, render);
     return;
   }

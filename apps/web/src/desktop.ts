@@ -10,6 +10,7 @@ import { icon } from "./design-kit.js";
 import { esc, statuses } from "./ui.js";
 function activeRoute() {
   const id = route().id;
+  if (id === "S158") return "S157";
   if (["S021", "S122", "S115", "S116", "S128"].includes(id)) return "S019";
   if (["S008", "S009", "S010", "S011", "S012"].includes(id)) return "S007";
   if (["S110", "S111", "S112", "S113"].includes(id)) return "S109";

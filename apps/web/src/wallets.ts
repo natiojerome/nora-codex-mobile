@@ -1,53 +1,69 @@
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
-import { route, href } from "./router.js";
+import { route, href, go } from "./router.js";
 import { frame, empty, stamp } from "./components.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { esc, notify } from "./ui.js";
 import { icon } from "./design-kit.js";
 import type { Screen } from "./catalog.js";
+interface Network {
+  id: string;
+  label: string;
+}
 interface Wallet {
   id: string;
   label: string;
-  family: "evm" | "ed25519" | "watch";
+  family: string;
   addresses: { networkId: string; address: string }[];
-  signing: string[];
+  networks?: Network[];
   backupId?: string;
-  verifiedAt?: string;
-  sourceLabel?: string;
 }
 interface Backup {
   id: string;
-  revision: string;
   sourceLabel: string;
   createdAt: string;
   verifiedAt: string | null;
-  status: "received" | "verified";
+  status: string;
   walletCount: number;
-  networkCount: number;
-  archived: boolean;
-  version: number;
-  catalogue?: { wallets: Wallet[]; networks: { id: string; label: string }[] };
+  catalogue?: { wallets: Wallet[]; networks: Network[] };
 }
-let tab: "wallets" | "backups" = "wallets",
-  wallets: Wallet[] = [],
+interface Balance {
+  networkId: string;
+  networkLabel: string;
+  status: "available" | "stale" | "unavailable";
+  observedAt: string | null;
+  coverage: string;
+  error?: string;
+  assets: {
+    id: string;
+    symbol: string;
+    raw: string;
+    amount: string;
+    decimals: number;
+  }[];
+}
+let wallets: Wallet[] = [],
   backups: Backup[] = [],
   next: string | null = null,
   query = "",
-  family = "",
   archived = false,
+  tab = "wallets",
   loading = false,
   error = "",
   owner: string | undefined,
   generation = 0,
   detailGeneration = 0;
+let selected: Wallet | null = null,
+  balances: Balance[] = [],
+  assetLoading = false,
+  assetError = "",
+  networkFilter = "",
+  assetQuery = "",
+  showZero = false;
 const currentOwner = () => state.account?.account?.id;
-const valid = (ticket: number, key: string | undefined) =>
-  ticket === generation &&
-  key === currentOwner() &&
-  state.authenticated &&
-  route().id === "S157";
+const available = () =>
+  state.authenticated && ["S157", "S158"].includes(route().id);
 export function resetWallets() {
   generation++;
   detailGeneration++;
@@ -58,9 +74,15 @@ export function resetWallets() {
   loading = false;
   error = "";
   query = "";
-  family = "";
   archived = false;
   tab = "wallets";
+  selected = null;
+  balances = [];
+  assetError = "";
+  assetLoading = false;
+  networkFilter = "";
+  assetQuery = "";
+  showZero = false;
   if (overlayKind() === "wallets") closeOverlay();
 }
 function guard() {
@@ -72,10 +94,27 @@ function guard() {
 const problem = (e: unknown) =>
   e instanceof ApiError &&
   ["DATA_CONNECTION_REQUIRED", "DATA_AUTH_REQUIRED"].includes(e.code ?? "")
-    ? "Connecte le service Wallets de ton compte dans MCP."
+    ? "Connecte Wallets dans MCP pour voir tes portefeuilles."
     : e instanceof Error
       ? e.message
-      : "Wallets indisponible. Réessaie.";
+      : "Lecture indisponible. Réessaie.";
+function addresses(w: Wallet, names: Network[] = w.networks ?? []) {
+  const groups = new Map<string, { address: string; networks: string[] }>();
+  for (const a of w.addresses) {
+    const k = w.family === "evm" ? a.address.toLowerCase() : a.address;
+    let group = groups.get(k);
+    if (!group) {
+      group = { address: a.address, networks: [] };
+      groups.set(k, group);
+    }
+    group.networks.push(
+      names.find((n) => n.id === a.networkId)?.label ?? a.networkId,
+    );
+  }
+  return [...groups.values()];
+}
+const copy = (address: string) =>
+  `<span class="wallet-address"><code>${esc(address)}</code><button class="iconbutton" type="button" data-action="wallets-copy" data-copy-address="${esc(address)}" aria-label="Copier l’adresse">${icon("copy", 16)}</button></span>`;
 async function load(render: () => void, more = false) {
   guard();
   const ticket = ++generation,
@@ -85,45 +124,83 @@ async function load(render: () => void, more = false) {
   render();
   const params = new URLSearchParams({ limit: "20" });
   if (more && next) params.set("cursor", next);
-  if (tab === "wallets") {
-    if (query) params.set("query", query);
-    if (family) params.set("family", family);
-  } else params.set("archived", String(archived));
+  if (tab === "wallets" && query) params.set("query", query);
+  if (tab === "backups") params.set("archived", String(archived));
   try {
-    if (tab === "wallets") {
-      const p = await request<{ items: Wallet[]; nextCursor: string | null }>(
-        "/wallets?" + params,
-      );
-      if (!valid(ticket, key)) return;
-      wallets = more
-        ? [...new Map([...wallets, ...p.items].map((w) => [w.id, w])).values()]
-        : p.items;
-      next = p.nextCursor;
-    } else {
-      const p = await request<{ items: Backup[]; nextCursor: string | null }>(
-        "/wallets/backups?" + params,
-      );
-      if (!valid(ticket, key)) return;
+    const p = await request<{
+      items: Wallet[] | Backup[];
+      nextCursor: string | null;
+    }>("/wallets" + (tab === "backups" ? "/backups" : "") + "?" + params);
+    if (
+      ticket !== generation ||
+      key !== currentOwner() ||
+      route().id !== "S157"
+    )
+      return;
+    if (tab === "wallets")
+      wallets = (
+        more ? [...wallets, ...(p.items as Wallet[])] : (p.items as Wallet[])
+      ).sort((a, b) => a.label.localeCompare(b.label));
+    else
       backups = more
-        ? [...new Map([...backups, ...p.items].map((w) => [w.id, w])).values()]
-        : p.items;
-      next = p.nextCursor;
-    }
+        ? [...backups, ...(p.items as Backup[])]
+        : (p.items as Backup[]);
+    next = p.nextCursor;
   } catch (e) {
-    if (valid(ticket, key)) error = problem(e);
+    if (ticket === generation && key === currentOwner()) error = problem(e);
   } finally {
-    if (valid(ticket, key)) {
+    if (
+      ticket === generation &&
+      key === currentOwner() &&
+      route().id === "S157"
+    ) {
       loading = false;
+      render();
+    }
+  }
+}
+async function loadAssets(render: () => void, refresh = false) {
+  const id = route().wallet;
+  if (!id) return;
+  const ticket = ++detailGeneration,
+    key = currentOwner();
+  assetLoading = true;
+  assetError = "";
+  render();
+  try {
+    const p = await request<{ walletId: string; networks: Balance[] }>(
+      "/wallets/" + id + "/assets" + (refresh ? "?refresh=true" : ""),
+    );
+    if (
+      ticket !== detailGeneration ||
+      key !== currentOwner() ||
+      route().wallet !== id ||
+      route().id !== "S158"
+    )
+      return;
+    balances = p.networks;
+  } catch (e) {
+    if (ticket === detailGeneration && key === currentOwner())
+      assetError = problem(e);
+  } finally {
+    if (
+      ticket === detailGeneration &&
+      key === currentOwner() &&
+      route().wallet === id &&
+      route().id === "S158"
+    ) {
+      assetLoading = false;
       render();
     }
   }
 }
 export async function prepareWallets(id: string, render: () => void) {
   if (route().id !== id) return;
-  if (id !== "S157") {
+  if (!["S157", "S158"].includes(id)) {
     generation++;
     detailGeneration++;
     loading = false;
+    assetLoading = false;
     if (overlayKind() === "wallets") closeOverlay();
     return;
   }
@@ -132,81 +209,163 @@ export async function prepareWallets(id: string, render: () => void) {
     return;
   }
   guard();
-  await load(render);
-}
-const button = (action: string, label: string, id?: string) =>
-  `<button type="button" class="button soft" data-action="wallets-${action}" ${id ? `data-id="${esc(id)}"` : ""}>${label}</button>`;
-const addresses = (w: Wallet) =>
-  w.addresses
-    .map(
-      (a) =>
-        `<div class="wallet-address"><span class="hint">${esc(a.networkId)}</span><code>${esc(a.address)}</code><button type="button" class="iconbutton" data-action="wallets-copy" data-copy-address="${esc(a.address)}" aria-label="Copier l’adresse ${esc(a.networkId)}">${icon("copy", 18)}</button></div>`,
-    )
-    .join("");
-const verification = (b: Backup) =>
-  `<span class="badge">${b.status === "verified" ? "Vérifiée localement" : "Vérification en attente"}</span>`;
-export function walletsPage(meta: Screen) {
-  guard();
-  const rows = tab === "wallets" ? wallets : backups;
-  return frame(
-    meta,
-    `<div class="wallets-toolbar"><div class="segment" role="group" aria-label="Afficher"><button type="button" data-action="wallets-tab" data-tab="wallets" aria-pressed="${tab === "wallets"}" class="${tab === "wallets" ? "active" : ""}">Portefeuilles</button><button type="button" data-action="wallets-tab" data-tab="backups" aria-pressed="${tab === "backups"}" class="${tab === "backups" ? "active" : ""}">Sauvegardes</button></div><form id="wallets-search-form">${
-      tab === "wallets"
-        ? `<label class="field"><span class="sr-only">Rechercher un wallet</span><input name="query" type="search" placeholder="Nom ou adresse…" maxlength="120" value="${esc(query)}"></label><label class="field"><span class="sr-only">Famille</span><select name="family">${[
-            ["", "Toutes les familles"],
-            ["evm", "EVM"],
-            ["ed25519", "Solana"],
-            ["watch", "Lecture seule"],
-          ]
-            .map(
-              ([value, label]) =>
-                `<option value="${value}" ${family === value ? "selected" : ""}>${label}</option>`,
-            )
-            .join("")}</select></label>`
-        : `<label class="checkrow"><input name="archived" type="checkbox" ${archived ? "checked" : ""}>Sauvegardes archivées</label>`
-    }<button class="iconbutton paper" aria-label="Appliquer les filtres" ${loading ? "disabled" : ""}>${icon("search", 18)}</button></form></div>${error ? `<p class="account-error" role="alert">${esc(error)}</p><a class="button soft" href="${href("S061")}">Ouvrir MCP</a>` : ""}${loading ? '<p role="status">Chargement des wallets…</p>' : ""}<div class="wallets-list">${tab === "wallets" ? wallets.map((w) => `<article class="card wallet-card"><div class="wallet-heading"><strong>${esc(w.label)}</strong><span class="badge">${w.family === "ed25519" ? "Solana" : esc(w.family.toUpperCase())}</span></div>${addresses(w)}<p class="hint">${w.signing.length ? "Signature locale" : "Lecture seule"}${w.verifiedAt ? ` · Sauvegarde vérifiée ${esc(stamp(w.verifiedAt))}` : ""}</p>${button("wallet", "Détails", w.id)}</article>`).join("") : backups.map((b) => `<article class="card wallet-card"><strong>${esc(b.sourceLabel)}</strong><p>${esc(stamp(b.createdAt))} · ${b.walletCount} portefeuille${b.walletCount > 1 ? "s" : ""}</p>${verification(b)}${button("backup", "Détails", b.id)}</article>`).join("")}</div>${!rows.length && !loading && !error ? empty(tab === "wallets" ? "Aucun wallet dans cette vue" : "Aucune sauvegarde dans cette vue", tab === "wallets" ? "Le catalogue affiche les portefeuilles des sauvegardes vérifiées de ton compte." : "Modifie le filtre pour consulter les sauvegardes archivées.") : ""}${next ? `<button class="button soft" data-action="wallets-more" ${loading ? "disabled" : ""}>Charger la suite</button>` : ""}${pageRefresh("wallets-refresh", "Actualiser les wallets", loading)}`,
-    { title: "Wallets", subtitle: "" },
-  );
-}
-async function detail(kind: "wallet" | "backup", id: string) {
+  if (id === "S157") {
+    detailGeneration++;
+    await load(render);
+    return;
+  }
+  generation++;
+  selected = null;
+  balances = [];
+  assetError = "";
+  networkFilter = "";
+  assetQuery = "";
+  showZero = false;
+  const walletId = route().wallet;
+  if (!walletId) {
+    assetError = "Portefeuille introuvable.";
+    return;
+  }
   const ticket = ++detailGeneration,
     key = currentOwner();
-  showOverlay(
-    "wallets",
-    kind === "wallet" ? "Portefeuille" : "Sauvegarde",
-    '<p role="status">Chargement…</p>',
-  );
+  assetLoading = true;
+  render();
   try {
-    let body: string;
-    if (kind === "wallet") {
-      const w = await request<Wallet>("/wallets/" + id);
-      body = `<strong>${esc(w.label)}</strong>${addresses(w)}<p class="hint">${w.signing.length ? "Signature locale · " + esc(w.signing.join(", ")) : "Lecture seule"}</p>${w.backupId ? button("backup", "Voir la sauvegarde", w.backupId) : ""}`;
-    } else {
-      const b = await request<Backup>("/wallets/backups/" + id);
-      body = `<strong>${esc(b.sourceLabel)}</strong><p>${esc(stamp(b.createdAt))}</p>${verification(b)}${b.verifiedAt ? `<p class="hint">Vérifiée ${esc(stamp(b.verifiedAt))}</p>` : ""}<div class="wallets-list">${b.catalogue?.wallets.map((w) => `<article class="wallet-detail"><strong>${esc(w.label)}</strong>${addresses(w)}</article>`).join("") ?? ""}</div><p class="hint">La restauration et la signature utilisent le client local autorisé.</p>`;
-    }
+    const w = await request<Wallet>("/wallets/" + walletId);
     if (
-      ticket === detailGeneration &&
-      key === currentOwner() &&
-      route().id === "S157" &&
-      overlayKind() === "wallets"
+      ticket !== detailGeneration ||
+      key !== currentOwner() ||
+      route().wallet !== walletId ||
+      route().id !== "S158"
     )
-      showOverlay(
-        "wallets",
-        kind === "wallet" ? "Portefeuille" : "Sauvegarde",
-        `<div class="wallet-detail">${body}</div>`,
-      );
+      return;
+    selected = w;
+    await loadAssets(render);
   } catch (e) {
     if (
       ticket === detailGeneration &&
       key === currentOwner() &&
-      route().id === "S157" &&
+      route().wallet === walletId
+    ) {
+      assetLoading = false;
+      assetError = problem(e);
+      render();
+    }
+  }
+}
+function assetPage(meta: Screen) {
+  const visible = balances.filter(
+      (b) => !networkFilter || b.networkId === networkFilter,
+    ),
+    rows = visible.flatMap((b) =>
+      b.assets
+        .filter(
+          (a) =>
+            (showZero || !/^0$/.test(a.raw)) &&
+            (!assetQuery ||
+              [a.symbol, a.id].some((s) =>
+                s.toLowerCase().includes(assetQuery.toLowerCase()),
+              )),
+        )
+        .map((a) => ({ ...a, networkLabel: b.networkLabel })),
+    );
+  return frame(
+    meta,
+    `${
+      selected
+        ? `<div class="wallet-identities">${addresses(selected)
+            .map(
+              (a) =>
+                `<div>${copy(a.address)}<span class="wallet-networks">${esc(a.networks.join(", "))}</span></div>`,
+            )
+            .join("")}</div>`
+        : ""
+    }<form id="wallets-assets-filter" class="wallets-assets-filter"><label class="field"><span class="sr-only">Réseau</span><select name="network"><option value="">Tous les réseaux</option>${(selected?.networks ?? []).map((n) => `<option value="${esc(n.id)}" ${networkFilter === n.id ? "selected" : ""}>${esc(n.label)}</option>`).join("")}</select></label><label class="field"><span class="sr-only">Rechercher un actif</span><input type="search" name="asset" placeholder="Rechercher un actif…" value="${esc(assetQuery)}"></label><label class="checkrow"><input type="checkbox" name="zero" ${showZero ? "checked" : ""}>Afficher les soldes nuls</label><button class="button soft" type="submit">Filtrer</button></form>${assetLoading ? '<p role="status">Lecture des soldes…</p>' : ""}${assetError ? `<p class="account-error" role="alert">${esc(assetError)}</p>` : ""}${visible
+      .filter((b) => b.status !== "available")
+      .map(
+        (b) =>
+          `<p class="wallet-network-error" role="status"><strong>${esc(b.networkLabel)}</strong> : ${esc(b.error ?? "Solde indisponible.")}</p>`,
+      )
+      .join(
+        "",
+      )}${rows.length ? `<table class="wallet-assets"><thead><tr><th>Actif</th><th>Réseau</th><th>Montant</th></tr></thead><tbody>${rows.map((a) => `<tr><td><strong>${esc(a.symbol)}</strong>${a.symbol === "Jeton Solana" ? `<small title="${esc(a.id)}">${esc(a.id.slice(0, 6) + "…" + a.id.slice(-6))}</small>` : ""}</td><td>${esc(a.networkLabel)}</td><td class="wallet-amount">${esc(a.amount.replace(".", ","))}</td></tr>`).join("")}</tbody></table>` : !assetLoading && !assetError && visible.some((b) => b.status !== "unavailable") ? empty("Aucun actif dans ce filtre", showZero ? "Modifie le réseau ou la recherche." : "Les soldes nuls sont masqués.") : ""}${!assetLoading && visible.length ? `<div class="wallet-coverage">${[...new Set(visible.filter((b) => b.status !== "unavailable").map((b) => b.coverage))].map((c) => `<p>${esc(c)}</p>`).join("")}${visible.some((b) => b.observedAt) ? `<p>Mis à jour ${esc(stamp(visible.find((b) => b.observedAt)!.observedAt!))}</p>` : ""}</div>` : ""}${pageRefresh("wallets-assets-refresh", "Actualiser les actifs", assetLoading)}`,
+    { title: selected?.label ?? "Actifs du wallet", subtitle: "" },
+  );
+}
+export function walletsPage(meta: Screen) {
+  guard();
+  if (meta.id === "S158") return assetPage(meta);
+  return frame(
+    meta,
+    `<div class="wallets-toolbar"><form id="wallets-search-form">${tab === "wallets" ? `<label class="field"><span class="sr-only">Rechercher un wallet</span><input name="query" type="search" placeholder="Nom ou adresse…" maxlength="120" value="${esc(query)}"></label>` : `<label class="checkrow"><input name="archived" type="checkbox" ${archived ? "checked" : ""}>Sauvegardes archivées</label>`}<button class="iconbutton paper" aria-label="Appliquer les filtres" ${loading ? "disabled" : ""}>${icon("search", 18)}</button></form><button type="button" class="button text" data-action="wallets-tab" data-tab="${tab === "wallets" ? "backups" : "wallets"}">${tab === "wallets" ? "Sauvegardes" : "Retour aux wallets"}</button></div>${error ? `<p class="account-error" role="alert">${esc(error)}</p><a class="button soft" href="${href("S061")}">Ouvrir MCP</a>` : ""}${loading ? '<p role="status">Chargement…</p>' : ""}<div class="wallets-list ${tab === "wallets" ? "wallets-compact" : ""}">${
+      tab === "wallets"
+        ? wallets
+            .map(
+              (w) =>
+                `<article class="wallet-card wallet-row"><strong class="wallet-name">${esc(w.label)}</strong><div class="wallet-identities">${addresses(
+                  w,
+                )
+                  .map(
+                    (a) =>
+                      `<div class="wallet-identity">${copy(a.address)}<span class="wallet-networks">${esc(a.networks.join(", "))}</span></div>`,
+                  )
+                  .join(
+                    "",
+                  )}</div><a class="wallet-details-link" href="${href("S158", { wallet: w.id })}">Voir détails ${icon("chevron", 16)}</a></article>`,
+            )
+            .join("")
+        : backups
+            .map(
+              (b) =>
+                `<article class="card wallet-card"><strong>${esc(b.sourceLabel)}</strong><p>${esc(stamp(b.createdAt))} · ${b.walletCount} portefeuilles</p><button class="button text" data-action="wallets-backup" data-id="${esc(b.id)}">Voir détails</button></article>`,
+            )
+            .join("")
+    }</div>${!(tab === "wallets" ? wallets : backups).length && !loading && !error ? empty(tab === "wallets" ? "Aucun wallet dans cette vue" : "Aucune sauvegarde dans cette vue", "Modifie la recherche ou le filtre.") : ""}${next ? `<button class="button soft" data-action="wallets-more" ${loading ? "disabled" : ""}>Charger la suite</button>` : ""}${pageRefresh("wallets-refresh", "Actualiser les wallets", loading)}`,
+    { title: "Wallets", subtitle: "" },
+  );
+}
+async function backupDetail(id: string) {
+  const ticket = ++detailGeneration,
+    key = currentOwner();
+  showOverlay("wallets", "Sauvegarde", '<p role="status">Chargement…</p>');
+  try {
+    const b = await request<Backup>("/wallets/backups/" + id);
+    if (
+      ticket !== detailGeneration ||
+      key !== currentOwner() ||
+      overlayKind() !== "wallets"
+    )
+      return;
+    showOverlay(
+      "wallets",
+      "Sauvegarde",
+      `<strong>${esc(b.sourceLabel)}</strong><p>${esc(stamp(b.createdAt))} · ${b.walletCount} portefeuilles</p>${(
+        b.catalogue?.wallets ?? []
+      )
+        .map(
+          (w) =>
+            `<div class="wallet-detail"><strong>${esc(w.label)}</strong>${addresses(
+              w,
+              b.catalogue?.networks,
+            )
+              .map(
+                (a) =>
+                  `<div>${copy(a.address)}<small>${esc(a.networks.join(", "))}</small></div>`,
+              )
+              .join("")}</div>`,
+        )
+        .join("")}`,
+    );
+  } catch (e) {
+    if (
+      ticket === detailGeneration &&
+      key === currentOwner() &&
       overlayKind() === "wallets"
     )
       showOverlay(
         "wallets",
-        "Détail indisponible",
-        `<p role="alert" class="account-error">${esc(problem(e))}</p>`,
+        "Sauvegarde",
+        `<p class="account-error" role="alert">${esc(problem(e))}</p>`,
       );
   }
 }
@@ -215,22 +374,25 @@ export async function walletsAction(
   target: HTMLElement,
   render: () => void,
 ) {
-  if (route().id !== "S157" || !state.authenticated) return;
+  if (!available()) return;
   guard();
   if (name === "wallets-copy") {
-    const address = target.dataset.copyAddress;
-    if (address) {
-      await navigator.clipboard.writeText(address);
+    if (target.dataset.copyAddress) {
+      await navigator.clipboard.writeText(target.dataset.copyAddress);
       notify("Adresse copiée.");
     }
     return;
   }
-  if (name === "wallets-wallet" || name === "wallets-backup") {
-    if (target.dataset.id)
-      await detail(
-        name === "wallets-wallet" ? "wallet" : "backup",
-        target.dataset.id,
-      );
+  if (name === "wallets-backup") {
+    if (target.dataset.id) await backupDetail(target.dataset.id);
+    return;
+  }
+  if (name === "wallets-wallet") {
+    if (target.dataset.id) go("S158", { wallet: target.dataset.id });
+    return;
+  }
+  if (name === "wallets-assets-refresh") {
+    await loadAssets(render, true);
     return;
   }
   if (name === "wallets-tab") {
@@ -243,8 +405,14 @@ export async function walletsAction(
 }
 export async function walletsSubmit(form: HTMLFormElement, render: () => void) {
   const values = new FormData(form);
+  if (form.id === "wallets-assets-filter") {
+    networkFilter = String(values.get("network") ?? "");
+    assetQuery = String(values.get("asset") ?? "");
+    showZero = values.get("zero") === "on";
+    render();
+    return;
+  }
   query = String(values.get("query") ?? "").slice(0, 120);
-  family = String(values.get("family") ?? "");
   archived = values.get("archived") === "on";
   await load(render);
 }

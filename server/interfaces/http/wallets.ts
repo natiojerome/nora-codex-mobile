@@ -11,11 +11,6 @@ const wallet = z.object({
   addresses: z.array(z.object({ networkId: text, address: text })).max(128),
   signing: z.array(text).max(4),
 });
-const entry = wallet.extend({
-  backupId: id,
-  verifiedAt: date,
-  sourceLabel: text,
-});
 const backup = z.object({
   id,
   revision: id,
@@ -43,6 +38,12 @@ const network = z.object({
       }),
     )
     .optional(),
+});
+const entry = wallet.extend({
+  networks: z.array(network).max(128).default([]),
+  backupId: id,
+  verifiedAt: date,
+  sourceLabel: text,
 });
 const publicValue = <T extends z.ZodType>(
   schema: T,
@@ -93,6 +94,54 @@ export function registerWallets(app: FastifyInstance, data: RemoteData) {
           })
           .parse(req.query),
       ),
+    ),
+  );
+  app.get("/ui/wallets/:id/assets", async (req) =>
+    publicValue(
+      z.object({
+        walletId: id,
+        networks: z
+          .array(
+            z.object({
+              networkId: text,
+              networkLabel: text,
+              status: z.enum(["available", "stale", "unavailable"]),
+              observedAt: date.nullable(),
+              coverage: z.string().max(600),
+              error: z.string().max(300).optional(),
+              assets: z
+                .array(
+                  z.object({
+                    id: text,
+                    symbol: text,
+                    raw: z
+                      .string()
+                      .max(256)
+                      .regex(/^-?\d+$/),
+                    decimals: z.number().int().min(0).max(255),
+                    amount: z
+                      .string()
+                      .max(600)
+                      .regex(/^-?\d+(?:\.\d+)?$/),
+                  }),
+                )
+                .max(2000),
+            }),
+          )
+          .max(128),
+      }),
+      await data.call("wallets_assets", {
+        ...z.object({ id }).parse(req.params),
+        ...z
+          .strictObject({
+            networkId: z.string().min(1).max(120).optional(),
+            refresh: z
+              .enum(["true", "false"])
+              .default("false")
+              .transform((v) => v === "true"),
+          })
+          .parse(req.query),
+      }),
     ),
   );
   const backupDetail = backup.extend({

@@ -2551,3 +2551,13 @@ HTTPS réel aux quatre formats : 13 wallets, détails et sauvegarde, accès dire
 reload, aucune erreur JS/écriture métier/LLM ; session QA révoquée. Preuves
 [HTTPS](qualification/wallets/browser-live.json) et
 [sauvegarde](qualification/wallets/backup.json).
+
+## Wallets compacts et actifs — 9 décembre
+
+Liste regroupée nom/adresse/réseaux nommés, page /wallets/:wallet et actifs exacts
+filtrables par réseau. Check/types753frontières/format/build42routes,145tests
+(144 succès+1opt-in ignoré),34PostgreSQL temporaires ; UI remplie aux4formats,
+adresse commune et montants >2^53, filtre et reload. MCP : lecteur RPC borné,
+cache/propriétaire et contrôle chainId, pannes explicites,5tests de lecture et RLS
+A/B ; lecture réelle sur Base réussie. Aucun appel LLM ni transaction.
+[Contrat](specs/WALLETS-ACTIFS.md), [auto-revue](reviews/WALLETS-ACTIFS.md).

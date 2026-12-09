@@ -5,6 +5,7 @@ export interface ServiceCredential {
   token: string;
 }
 export type DataMethod =
+  | "wallets_assets"
   | "wallets_list"
   | "wallets_get"
   | "wallets_backups_list"
@@ -80,6 +81,7 @@ export class DataFailure extends Error {
 }
 
 export const dataMethods = new Set<DataMethod>([
+  "wallets_assets",
   "wallets_list",
   "wallets_get",
   "wallets_backups_list",
