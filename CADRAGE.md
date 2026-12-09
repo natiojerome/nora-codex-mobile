@@ -889,3 +889,11 @@ Général, Notifications et Système sont des liens avec leurs URLs et le contex
 de conversation. La sélection locale conserve les brouillons ; la navigation
 native reste disponible si elle ne s’exécute pas. Ouverture dans un nouvel onglet,
 clavier et géométrie conservés. [Contrat](docs/specs/LIENS-ONGLETS-REGLAGES.md).
+
+
+## Sections Réglages : navigation directe — 9 décembre 2026
+
+La sélection locale appelle directement le contrôleur, sans relais Window.
+Général utilise /reglages, Notifications /reglages/notifications et Système
+/reglages/systeme. Le chemin conserve la section après rechargement ; les anciennes
+queries onglet restent compatibles. [Contrat](docs/specs/NAVIGATION-DIRECTE-SECTIONS-REGLAGES.md).

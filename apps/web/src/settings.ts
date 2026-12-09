@@ -21,16 +21,21 @@ let draft:
 export function clearSettingsDraft() {
   draft = undefined;
 }
+let navigateSettings: (() => void) | undefined;
+export function initSettingsNavigation(navigate: () => void) {
+  navigateSettings = navigate;
+}
 export function selectSettingsTab(value: string) {
   if (!["general", "notifications", "system"].includes(value)) return;
   if (value === (route().settingsTab ?? "general")) return;
+  if (!navigateSettings) return;
   captureSettingsDraft();
   history.replaceState(
     history.state,
     "",
     href("S079", { settingsTab: value, session: route().session }),
   );
-  window.dispatchEvent(new Event("nora-routechange"));
+  navigateSettings();
   document.querySelector(".actual > .content")?.scrollTo(0, 0);
 }
 export function captureSettingsDraft() {

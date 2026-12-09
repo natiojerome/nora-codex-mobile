@@ -268,20 +268,64 @@ try {
   await page.goto(origin + "/reglages?conversation=" + session);
   await expect(page.locator("#preferences-form")).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(3);
-  for (const [tab, name] of [
-    ["general", "Général"],
-    ["notifications", "Notifications"],
-    ["system", "Système"],
+  for (const [path, name] of [
+    ["/reglages", "Général"],
+    ["/reglages/notifications", "Notifications"],
+    ["/reglages/systeme", "Système"],
   ]) {
     const link = page.getByRole("tab", { name, exact: true });
     await expect(link).toHaveAttribute(
       "href",
-      `/reglages?onglet=${tab}&conversation=${session}`,
+      `${path}?conversation=${session}`,
     );
     expect(await link.evaluate((node) => node.tagName)).toBe("A");
     await expect(link).not.toHaveAttribute("data-action", /./);
   }
   report.checks.realSectionLinksPreserveConversation = true;
+  // Cold entry and repeated document reloads resolve the section from the path.
+  const cold = await context.newPage();
+  for (const [path, name] of [
+    ["/reglages", "Général"],
+    ["/reglages/notifications", "Notifications"],
+    ["/reglages/systeme", "Système"],
+  ]) {
+    await cold.goto(origin + path + "?conversation=" + session);
+    for (let reload = 0; reload < 3; reload++) {
+      await expect(
+        cold.getByRole("tab", { name, exact: true }),
+      ).toHaveAttribute("aria-selected", "true");
+      expect(new URL(cold.url()).pathname).toBe(path);
+      if (reload < 2) await cold.reload();
+    }
+  }
+  for (const [url, path, name] of [
+    [
+      "/reglages?onglet=notifications",
+      "/reglages/notifications",
+      "Notifications",
+    ],
+    ["/reglages?onglet=system", "/reglages/systeme", "Système"],
+    [
+      "/#/S079?onglet=notifications",
+      "/reglages/notifications",
+      "Notifications",
+    ],
+    [
+      "/reglages/notifications?onglet=system",
+      "/reglages/notifications",
+      "Notifications",
+    ],
+  ]) {
+    await cold.goto(origin + url);
+    await expect(cold.getByRole("tab", { name, exact: true })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(new URL(cold.url()).pathname).toBe(path);
+  }
+  await cold.close();
+  report.checks.coldSectionPathsRepeatedReloadsAndLegacyQueries = true;
+
   const initialDocuments = documentLoads;
   await page.getByRole("tab", { name: "Notifications", exact: true }).click();
   await expect(page.locator("#notification-settings-form")).toBeVisible();
@@ -307,23 +351,38 @@ try {
   expect(new URL(page.url()).searchParams.get("conversation")).toBe(session);
   report.checks.nativeNavigationWithoutApplicationClickHandlers = true;
 
-  // Updating the URL without rendering must also fall back to a real document.
+  // Normal tab selection has no dependency on the Window event relay.
   await page.evaluate(() => {
-    const dispatch = window.dispatchEvent;
+    window.__settingsDispatch = window.dispatchEvent;
     window.dispatchEvent = function (event) {
-      if (event.type === "nora-routechange") {
-        window.dispatchEvent = dispatch;
-        return true;
-      }
-      return dispatch.call(this, event);
+      if (event.type === "nora-routechange")
+        throw Error("Window relay unavailable");
+      return window.__settingsDispatch.call(this, event);
     };
+  });
+  await page.getByRole("tab", { name: "Système", exact: true }).click();
+  await expect(
+    page.getByRole("tab", { name: "Système", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  expect(documentLoads).toBe(initialDocuments + 1);
+  await page.evaluate(() => {
+    window.dispatchEvent = window.__settingsDispatch;
+  });
+  report.checks.directControllerWithoutWindowRelay = true;
+
+  // An unavailable controller still uses the real section path natively.
+  await page.evaluate(async () => {
+    const settings = await import(
+      document.scripts[0].src.replace("/main.js", "/settings.js")
+    );
+    settings.initSettingsNavigation(() => {});
   });
   await Promise.all([
     page.waitForNavigation(),
-    page.getByRole("tab", { name: "Système", exact: true }).click(),
+    page.getByRole("tab", { name: "Notifications", exact: true }).click(),
   ]);
   await expect(
-    page.getByRole("tab", { name: "Système", exact: true }),
+    page.getByRole("tab", { name: "Notifications", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
   expect(documentLoads).toBe(initialDocuments + 2);
   report.checks.nativeFallbackWhenLocalRenderDoesNotRun = true;
@@ -372,7 +431,7 @@ try {
     .getByLabel("Prénom", { exact: true })
     .fill("Prénom conservé entre les onglets");
   await page.getByRole("tab", { name: "Notifications", exact: true }).click();
-  await expect(page).toHaveURL(/onglet=notifications/);
+  await expect(page).toHaveURL(/\/reglages\/notifications/);
   await expect(
     page.locator("#settings-notification-panel #notification-settings-form"),
   ).toBeVisible();
@@ -501,7 +560,7 @@ try {
     await page.goto(origin + legacy);
     const system = legacy.includes("moteur") || legacy.includes("S085");
     await expect(page).toHaveURL(
-      origin + "/reglages?onglet=" + (system ? "system" : "general"),
+      origin + (system ? "/reglages/systeme" : "/reglages"),
     );
     await expect(
       page.getByRole("tab", {

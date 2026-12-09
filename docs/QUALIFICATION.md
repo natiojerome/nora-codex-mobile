@@ -2488,3 +2488,36 @@ promet pas la conservation des brouillons seulement présents en mémoire.
 Preuves : output/playwright/settings-links et settings-links-live.
 Contrat : specs/LIENS-ONGLETS-REGLAGES.md.
 Auto-revue : reviews/2026-12-09-liens-onglets-reglages.md.
+
+
+## Sections Réglages : contrôleur direct et chemins — 9 décembre 2026
+
+Livré : chemins dédiés aux sections de S079, priorité au chemin sur la query,
+compatibilité des anciennes queries/hashes et chemins Session/Moteur. Le clic
+appelle directement le contrôleur raccordé par main, sans événement Window.
+Les vrais liens et le secours natif restent utilisables. Le secours conserve la
+section même sans query string ; les brouillons locaux restent conservés dans le
+parcours nominal, avec la limite déjà documentée du rechargement de secours.
+
+check : 677 frontières ; format:check conforme ; build : 40 vues produit ; tests :
+128 succès, 1 opt-in ignoré, aucun échec. Suites Réglages, notifications et navigation
+desktop, ainsi que construction versionnée passantes. Pas de nouvelle réussite
+globale de test:ui revendiquée.
+
+La régression couvre contrôleur direct avec relais Window neutralisé, chemins
+ouverts à froid puis rechargés deux fois, queries anciennes et contradictoires,
+secours avec contrôleur inactif et sans gestionnaires, Ctrl-clic, conversation,
+clavier, brouillons, sauvegardes, défauts de modèle et déconnexion. Captures aux
+quatre formats conservées ; Notifications 320 px relue.
+
+Vérification HTTPS native après publication : 9 clics par viewport sans requête de
+document (18 au total), relais Window neutralisé, trois ouvertures à froid par
+viewport et deux rechargements par section (12 au total), queries anciennes
+canonisées et secours natif conservant la section. Souris 1440 px, toucher 390 px,
+aucune erreur navigateur. 78 modules initiaux, assets conformes au build, aucune
+référence de source map. Aucun appel modèle ni écriture utilisateur ; credential
+éphémère révoqué. Aucun changement backend/API/stockage.
+
+Preuves : output/playwright/settings-direct et settings-direct-live.
+Contrat : specs/NAVIGATION-DIRECTE-SECTIONS-REGLAGES.md.
+Auto-revue : reviews/2026-12-09-navigation-directe-reglages.md.

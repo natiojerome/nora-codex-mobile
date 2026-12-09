@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "https": true,
+  "version": "9806b1aed90899ce2f2f",
+  "userWrites": 0,
+  "modelCalls": 0,
+  "contexts": [
+    {
+      "width": 1440,
+      "input": "mouse",
+      "nineClicksWithoutReload": true,
+      "windowRelayNeutralized": true,
+      "threeColdSectionPaths": true,
+      "twoReloadsPerSection": true,
+      "legacyQueryCanonicalized": true,
+      "nativeFallbackKeepsSection": true,
+      "moduleVersionMatchesBuild": true
+    },
+    {
+      "width": 390,
+      "input": "touch",
+      "nineClicksWithoutReload": true,
+      "windowRelayNeutralized": true,
+      "threeColdSectionPaths": true,
+      "twoReloadsPerSection": true,
+      "legacyQueryCanonicalized": true,
+      "nativeFallbackKeepsSection": true,
+      "moduleVersionMatchesBuild": true
+    }
+  ],
+  "errors": []
+}

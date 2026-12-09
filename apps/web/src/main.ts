@@ -1,4 +1,8 @@
-import { captureSettingsDraft, syncSettingsFocus } from "./settings.js";
+import {
+  captureSettingsDraft,
+  syncSettingsFocus,
+  initSettingsNavigation,
+} from "./settings.js";
 import { prepareNotificationSettingsPage } from "./notifications.js";
 import { loadAttachments } from "./attachments.js";
 import { chatContentAction } from "./chat-content.js";
@@ -1378,6 +1382,10 @@ setInterval(() => {
 initSelectSheets();
 initNavigation();
 initViewport();
+initSettingsNavigation(() => {
+  closeNavigation();
+  void navigate().catch(error);
+});
 initRouter(() => {
   closeNavigation();
   void navigate().catch(error);

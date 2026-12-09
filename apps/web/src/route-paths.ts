@@ -42,6 +42,11 @@ export const paths: Record<string, string> = {
   S128: "/conversations/:session/options",
   S150: "/agents",
 };
+export const settingsPaths = {
+  general: "/reglages",
+  notifications: "/reglages/notifications",
+  system: "/reglages/systeme",
+} as const;
 // Specific literals precede dynamic resource segments (e.g. prompts/nouveau).
 const patterns = Object.entries(paths).sort(
   (a, b) => Number(a[1].includes(":")) - Number(b[1].includes(":")),
@@ -49,6 +54,10 @@ const patterns = Object.entries(paths).sort(
 export function matchPath(
   pathname: string,
 ): { id: string; params: Record<string, string> } | null {
+  for (const [settingsTab, path] of Object.entries(settingsPaths)) {
+    if (settingsTab !== "general" && pathname.replace(/\/$/, "") === path)
+      return { id: "S079", params: { settingsTab } };
+  }
   if (pathname === "/conversation") return { id: "S021", params: {} };
   const parts = pathname.replace(/\/$/, "").split("/");
   for (const [id, pattern] of patterns) {

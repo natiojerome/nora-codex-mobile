@@ -1,6 +1,11 @@
 import { state } from "./state.js";
 import { canonicalId, liveIds, aliases } from "./catalog.js";
-import { paths, matchPath, promptRouteIds } from "./route-paths.js";
+import {
+  paths,
+  matchPath,
+  promptRouteIds,
+  settingsPaths,
+} from "./route-paths.js";
 export interface Route {
   settingsTab?: "general" | "notifications" | "system" | undefined;
   agent?: string | undefined;
@@ -37,11 +42,10 @@ export function route(): Route {
   const q = new URLSearchParams(legacy ? oldQuery : location.search);
   const get = (key: string) =>
     matched?.params[key] ?? q.get(queryNames[key]!) ?? q.get(key);
+  const section = matched?.params.settingsTab ?? q.get("onglet");
   return {
-    settingsTab: ["general", "notifications", "system"].includes(
-      q.get("onglet") ?? "",
-    )
-      ? (q.get("onglet") as "general" | "notifications" | "system")
+    settingsTab: ["general", "notifications", "system"].includes(section ?? "")
+      ? (section as "general" | "notifications" | "system")
       : undefined,
     agent: /^[a-z][a-z0-9-]{0,40}$/.test(q.get("agent") ?? "")
       ? q.get("agent")!
@@ -89,6 +93,14 @@ export function href(
   )
     values.session = state.session;
   let path = paths[id]!;
+  if (
+    id === "S079" &&
+    values.settingsTab &&
+    Object.hasOwn(settingsPaths, values.settingsTab)
+  ) {
+    path = settingsPaths[values.settingsTab as keyof typeof settingsPaths];
+    delete values.settingsTab;
+  }
   const used = new Set<string>();
   if (id === "S021" && !values.session) path = "/conversation";
   path = path.replace(/:([a-z]+)/g, (_, key: string) => {
