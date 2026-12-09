@@ -881,3 +881,11 @@ et leur worker reprennent cette version. La simulation d’un ancien gestionnair
 reproduit les onglets visibles mais inactifs ; une recharge du nouveau build les
 rétablit. La cause exacte dans le navigateur signalé reste non confirmée.
 [Contrat et limites](docs/specs/FRONTEND-VERSIONS-COHERENTES.md).
+
+
+## Liens des sections Réglages — 9 décembre 2026
+
+Général, Notifications et Système sont des liens avec leurs URLs et le contexte
+de conversation. La sélection locale conserve les brouillons ; la navigation
+native reste disponible si elle ne s’exécute pas. Ouverture dans un nouvel onglet,
+clavier et géométrie conservés. [Contrat](docs/specs/LIENS-ONGLETS-REGLAGES.md).

@@ -3376,10 +3376,23 @@
   margin: 0;
   gap: 4px;
 }
-#settings-toolbar .settings-tabs button {
+#settings-toolbar .settings-tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 1;
-  padding-inline: 8px;
+  min-height: 36px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  font-size: 12px;
   white-space: nowrap;
+}
+#settings-toolbar .settings-tabs a.selected {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .settings-layout {
   width: min(100%, 760px);

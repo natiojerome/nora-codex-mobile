@@ -57,7 +57,7 @@ export function settingsPage(meta: Screen) {
     ["notifications", "Notifications"],
     ["system", "Système"],
   ];
-  const tools = `<div id="settings-toolbar"><div class="segment settings-tabs" role="tablist" aria-label="Réglages">${tabs.map(([id, label]) => `<button type="button" role="tab" id="settings-tab-${id}" aria-controls="settings-panel" aria-selected="${tab === id}" tabindex="${tab === id ? 0 : -1}" class="${tab === id ? "selected" : ""}" data-action="settings-tab" data-tab="${id}">${label}</button>`).join("")}</div></div>`;
+  const tools = `<div id="settings-toolbar"><div class="segment settings-tabs" role="tablist" aria-label="Réglages">${tabs.map(([id, label]) => `<a href="${esc(href("S079", { settingsTab: id, session: route().session }))}" data-native-navigation role="tab" id="settings-tab-${id}" aria-controls="settings-panel" aria-selected="${tab === id}" tabindex="${tab === id ? 0 : -1}" class="${tab === id ? "selected" : ""}" data-tab="${id}">${label}</a>`).join("")}</div></div>`;
   const p =
     draft && draft.owner === state.account?.account?.id ? draft : preferences();
   let content = "";
@@ -78,7 +78,7 @@ export function settingsPage(meta: Screen) {
 }
 let focusRequested: string | undefined;
 export function syncSettingsFocus() {
-  const selected = document.querySelector<HTMLButtonElement>(
+  const selected = document.querySelector<HTMLAnchorElement>(
     `.settings-tabs [data-tab="${focusRequested}"][aria-selected=true]`,
   );
   if (focusRequested && selected) {
@@ -86,20 +86,50 @@ export function syncSettingsFocus() {
     focusRequested = undefined;
   }
 }
+// Links remain usable if this enhancement or the application dispatcher fails.
+document.addEventListener("click", (event) => {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  const link =
+    event.target instanceof Element
+      ? event.target.closest<HTMLAnchorElement>(".settings-tabs a[data-tab]")
+      : null;
+  if (!link || link.target || link.hasAttribute("download")) return;
+  try {
+    selectSettingsTab(link.dataset.tab ?? "");
+    const selected = document.getElementById(link.id);
+    if (selected?.getAttribute("aria-selected") === "true")
+      event.preventDefault();
+  } catch {
+    // Let the browser follow the href; never leave an inert control after an error.
+  }
+});
 document.addEventListener("keydown", (event) => {
   const target = event.target;
   if (
     !(target instanceof HTMLElement) ||
     !target.matches(".settings-tabs [role=tab]") ||
-    !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+    !["ArrowLeft", "ArrowRight", "Home", "End", " "].includes(event.key)
   )
     return;
+  if (event.key === " ") {
+    event.preventDefault();
+    target.click();
+    return;
+  }
   const tabs = [
-      ...document.querySelectorAll<HTMLButtonElement>(
+      ...document.querySelectorAll<HTMLAnchorElement>(
         ".settings-tabs [role=tab]",
       ),
     ],
-    index = tabs.indexOf(target as HTMLButtonElement);
+    index = tabs.indexOf(target as HTMLAnchorElement);
   const next =
     event.key === "Home"
       ? 0

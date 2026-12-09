@@ -216,7 +216,12 @@ export function initRouter(onNavigate: () => void) {
     )
       return;
     const a = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
-    if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self"))
+    if (
+      !a ||
+      a.hasAttribute("data-native-navigation") ||
+      a.hasAttribute("download") ||
+      (a.target && a.target !== "_self")
+    )
       return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || url.hash || !matchPath(url.pathname))

@@ -2458,3 +2458,33 @@ Aucun appel modèle ni écriture utilisateur dans cette vérification ; credenti
 Preuves : output/playwright/settings-versions et settings-versions-live.
 Contrat : specs/FRONTEND-VERSIONS-COHERENTES.md.
 Auto-revue : reviews/2026-12-09-versions-frontend.md.
+
+
+## Liens réels des sections Réglages — 9 décembre 2026
+
+Livré : balises A avec href canonique, sans data-action ; sélection locale autonome
+et navigation native de secours. Le clic est annulé seulement après sélection
+visible, le routeur général ne bloque pas le secours. Les URLs gardent le contexte
+de conversation, les modificateurs et le clavier restent utilisables.
+
+check : 677 frontières ; format:check conforme ; build : 40 routes ; tests backend :
+128 succès, 1 opt-in ignoré, aucun échec. Test de construction versionnée et suites
+Réglages / notifications / desktop-routing passants. Pas de nouvelle campagne
+complète test:ui revendiquée ; ses constats précédents restent documentés.
+
+Vérifiés : href des trois liens, absence de recharge en sélection locale, requête
+réelle de document sans gestionnaire de clics, puis après suppression du signal au
+routeur ; Ctrl-clic dans une autre page avec conversation inchangée ; Entrée/Espace,
+flèches/Home/End, brouillons, sauvegardes, conflits notifications, anciens favoris
+et déconnexion. Captures synthétiques 320/390/768/1440 ; géométrie 320 relue.
+
+Sur le domaine HTTPS publié : souris 1440 et toucher 390, trois sections sélectionnées,
+liens réels et navigation native avec gestionnaires de clics neutralisés. 78 modules
+initiaux, aucun source map annoncé, assets conformes au build. Aucun appel modèle
+ni écriture utilisateur dans ces vérifications ; credential éphémère révoqué.
+Aucun changement API/authentification/stockage. Le secours par rechargement ne
+promet pas la conservation des brouillons seulement présents en mémoire.
+
+Preuves : output/playwright/settings-links et settings-links-live.
+Contrat : specs/LIENS-ONGLETS-REGLAGES.md.
+Auto-revue : reviews/2026-12-09-liens-onglets-reglages.md.

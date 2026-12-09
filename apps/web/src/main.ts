@@ -1,8 +1,4 @@
-import {
-  selectSettingsTab,
-  captureSettingsDraft,
-  syncSettingsFocus,
-} from "./settings.js";
+import { captureSettingsDraft, syncSettingsFocus } from "./settings.js";
 import { prepareNotificationSettingsPage } from "./notifications.js";
 import { loadAttachments } from "./attachments.js";
 import { chatContentAction } from "./chat-content.js";
@@ -522,10 +518,6 @@ document.addEventListener("click", (event) => {
   if (name === "delete-cancel") {
     closeConversationTrash();
     render();
-    return;
-  }
-  if (name === "settings-tab") {
-    selectSettingsTab(target.dataset.tab ?? "");
     return;
   }
   if (name === "conversation-filter") {

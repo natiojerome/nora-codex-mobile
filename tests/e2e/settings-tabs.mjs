@@ -8,8 +8,6 @@ import { sessionFixture } from "./session-fixture.mjs";
 const folder =
   process.env.NORA_SETTINGS_OUTPUT ?? "output/playwright/settings-tabs";
 await mkdir(folder, { recursive: true });
-let legacyEntry = true,
-  staleEntryLoads = 0;
 const server = createServer(async (req, res) => {
   try {
     const file = path.resolve(
@@ -29,26 +27,7 @@ const server = createServer(async (req, res) => {
         ".ttf": "font/ttf",
       }[path.extname(file)] ?? "application/octet-stream",
     );
-    let body = await readFile(file);
-    if (file.endsWith("/index.html") && legacyEntry)
-      body = Buffer.from(
-        body.toString().replace(/(assets\/main\.js)\?v=[a-f0-9]+/, "$1"),
-      );
-    if (
-      file.endsWith("/assets/main.js") &&
-      !new URL(req.url, "http://fixture").search
-    ) {
-      const current = body.toString();
-      const stale = current.replace(
-        /if \(name === "settings-tab"\) \{[^}]*\}/,
-        'if (name === "settings-tab") { return; }',
-      );
-      if (stale === current)
-        throw Error("Missing settings action in test entrypoint");
-      body = Buffer.from(stale);
-      staleEntryLoads++;
-    }
-    res.end(body);
+    res.end(await readFile(file));
   } catch {
     res.writeHead(404).end();
   }
@@ -275,10 +254,11 @@ try {
   });
   const page = await context.newPage();
   const loadedVersions = new Set();
+  let documentLoads = 0;
   page.on("request", (request) => {
     const url = new URL(request.url());
+    if (request.isNavigationRequest()) documentLoads++;
     if (
-      !legacyEntry &&
       url.pathname.startsWith("/assets/") &&
       /\.(?:js|mjs)$/.test(url.pathname)
     )
@@ -288,25 +268,82 @@ try {
   await page.goto(origin + "/reglages?conversation=" + session);
   await expect(page.locator("#preferences-form")).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(3);
-  // Reproduce the reported symptom with the older entrypoint: visible tabs,
-  // click ignored, unchanged URL. A new HTML document must bypass that old URL.
-  const beforeClick = page.url();
+  for (const [tab, name] of [
+    ["general", "Général"],
+    ["notifications", "Notifications"],
+    ["system", "Système"],
+  ]) {
+    const link = page.getByRole("tab", { name, exact: true });
+    await expect(link).toHaveAttribute(
+      "href",
+      `/reglages?onglet=${tab}&conversation=${session}`,
+    );
+    expect(await link.evaluate((node) => node.tagName)).toBe("A");
+    await expect(link).not.toHaveAttribute("data-action", /./);
+  }
+  report.checks.realSectionLinksPreserveConversation = true;
+  const initialDocuments = documentLoads;
   await page.getByRole("tab", { name: "Notifications", exact: true }).click();
-  await page.waitForTimeout(100);
-  expect(page.url()).toBe(beforeClick);
-  await expect(
-    page.getByRole("tab", { name: "Général", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
-  expect(staleEntryLoads).toBe(1);
-  legacyEntry = false;
-  await page.reload();
+  await expect(page.locator("#notification-settings-form")).toBeVisible();
+  await page.getByRole("tab", { name: "Général", exact: true }).click();
   await expect(page.locator("#preferences-form")).toBeVisible();
-  expect(staleEntryLoads).toBe(1);
+  expect(documentLoads).toBe(initialDocuments);
+  report.checks.localSelectionKeepsDocument = true;
+
+  // Native links still navigate if no application click handler gets the event.
+  await page.evaluate(() =>
+    document.addEventListener(
+      "click",
+      (event) => event.stopImmediatePropagation(),
+      { capture: true, once: true },
+    ),
+  );
+  await Promise.all([
+    page.waitForNavigation(),
+    page.getByRole("tab", { name: "Notifications", exact: true }).click(),
+  ]);
+  await expect(page.locator("#notification-settings-form")).toBeVisible();
+  expect(documentLoads).toBe(initialDocuments + 1);
+  expect(new URL(page.url()).searchParams.get("conversation")).toBe(session);
+  report.checks.nativeNavigationWithoutApplicationClickHandlers = true;
+
+  // Updating the URL without rendering must also fall back to a real document.
+  await page.evaluate(() => {
+    const dispatch = window.dispatchEvent;
+    window.dispatchEvent = function (event) {
+      if (event.type === "nora-routechange") {
+        window.dispatchEvent = dispatch;
+        return true;
+      }
+      return dispatch.call(this, event);
+    };
+  });
+  await Promise.all([
+    page.waitForNavigation(),
+    page.getByRole("tab", { name: "Système", exact: true }).click(),
+  ]);
+  await expect(
+    page.getByRole("tab", { name: "Système", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  expect(documentLoads).toBe(initialDocuments + 2);
+  report.checks.nativeFallbackWhenLocalRenderDoesNotRun = true;
+
+  const [popup] = await Promise.all([
+    context.waitForEvent("page"),
+    page
+      .getByRole("tab", { name: "Notifications", exact: true })
+      .click({ modifiers: ["ControlOrMeta"] }),
+  ]);
+  await expect(popup.locator("#notification-settings-form")).toBeVisible();
+  expect(new URL(popup.url()).searchParams.get("conversation")).toBe(session);
+  await popup.close();
+  report.checks.modifiedClickOpensIndependentSection = true;
+  await page.getByRole("tab", { name: "Général", exact: true }).click();
+  await expect(page.locator("#preferences-form")).toBeVisible();
   const { version: buildVersion } = JSON.parse(
     await readFile("apps/web/dist/build.json", "utf8"),
   );
   expect([...loadedVersions]).toEqual([buildVersion]);
-  report.checks.reloadBypassesOldClickHandler = true;
   report.checks.loadedModuleGraphHasOneVersion = true;
 
   failProfileReads = true;
@@ -395,6 +432,14 @@ try {
   await expect(
     page.getByRole("tab", { name: "Système", exact: true }),
   ).toBeFocused();
+  await page.getByRole("tab", { name: "Notifications", exact: true }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.locator("#notification-settings-form")).toBeVisible();
+  const keyboardDocuments = documentLoads;
+  await page.keyboard.press("Enter");
+  expect(documentLoads).toBe(keyboardDocuments);
+  await page.getByRole("tab", { name: "Système", exact: true }).click();
+  report.checks.linksSupportSpaceAndEnter = true;
   await expect(page.locator(".provider-connection")).toHaveCount(1);
   await expect(page.locator(".settings-diagnostic")).not.toHaveAttribute(
     "open",
