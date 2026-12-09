@@ -1,3 +1,4 @@
+import { walletsPage } from "./wallets.js";
 import { settingsPage } from "./settings.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { renderAttachmentManager } from "./attachments.js";
@@ -112,6 +113,7 @@ export function actual(meta: Screen): string | null {
   if (meta.id === "S156") return toolsPage(meta);
   if (meta.id === "S155") return notificationsPage(meta);
   if (meta.id === "S154") return automationsPage(meta);
+  if (meta.id === "S157") return walletsPage(meta);
   if (meta.id === "S153") return memoryPage(meta);
   if (meta.id === "S152") return personasPage(meta);
   if (meta.id === "S151") return skillsPage(meta);

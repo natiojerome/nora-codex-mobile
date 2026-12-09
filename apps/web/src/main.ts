@@ -1,4 +1,10 @@
 import {
+  prepareWallets,
+  resetWallets,
+  walletsAction,
+  walletsSubmit,
+} from "./wallets.js";
+import {
   prepareLibrary,
   libraryAction,
   renderLibrary,
@@ -319,6 +325,7 @@ function renderPage() {
     resetSkills();
     resetPersonas();
     resetMemory();
+    resetWallets();
   }
   const r = route();
   const pref = preferences();
@@ -592,6 +599,10 @@ document.addEventListener("click", (event) => {
     void sharedPublicationAction(name, render).catch(error);
     return;
   }
+  if (name.startsWith("wallets-")) {
+    void walletsAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("memory-")) {
     void memoryAction(name, target, render).catch(error);
     return;
@@ -767,6 +778,10 @@ document.addEventListener("submit", (event) => {
   }
   if (form.id === "conversation-model-form") {
     void saveConversationModel(form, render).catch(error);
+    return;
+  }
+  if (form.id === "wallets-search-form") {
+    void walletsSubmit(form, render);
     return;
   }
   if (form.id.startsWith("memory-")) {
@@ -1175,6 +1190,8 @@ async function navigate() {
   await prepareTools(r.id, render);
   if (!current()) return;
   await prepareSkills(r.id, render);
+  if (!current()) return;
+  await prepareWallets(r.id, render);
   if (!current()) return;
   await prepareMemory(r.id, render);
   if (!current()) return;

@@ -94,7 +94,14 @@ async function main() {
             throw Error("Profile changed");
           const legacy = await policy().status();
           return (
-            ["projects", "conversations", "memory", "vault", "library"] as const
+            [
+              "projects",
+              "conversations",
+              "memory",
+              "vault",
+              "library",
+              "wallets",
+            ] as const
           ).map((service) => ({
             service,
             url: accounts.state().server + "/" + service,

@@ -479,6 +479,7 @@ export function buildBrowser(options: {
       "conversations",
       "vault",
       "library",
+      "wallets",
     ]);
     app.post("/ui/data/:service/disconnect", async (req, res) => {
       const name = z.object({ service }).parse(req.params).service;

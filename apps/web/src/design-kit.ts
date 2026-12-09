@@ -1,6 +1,7 @@
 import { icon as baseIcon, iconNames as baseNames } from "./icons.js";
 export { brand } from "./identity.js";
 const paths: Record<string, string> = {
+  wallet: "M3 5h16v15H3z M3 5V3h14 M15 10h6v5h-6z M18 12h.01",
   film: "M4 3h16v18H4ZM8 3v18M16 3v18M4 7h4M4 12h4M4 17h4M16 7h4M16 12h4M16 17h4",
   "file-text":
     "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h6",

@@ -907,3 +907,12 @@ et ZIP portable. Service MCP publié ; restauration qualifiée entre deux bases 
 deux homes Codex temporaires du même compte, sans génération. Client Nora publié ; première sauvegarde automatique du compte propriétaire
 confirmée, liste/aperçu et onglets contrôlés en HTTPS sur mobile et desktop.
 [Contrat](docs/specs/BIBLIOTHEQUE-COMPTE-SKILLS-AGENTS.md).
+
+## Wallets dans l’app — 9 décembre 2026
+
+Page /wallets dans Ton espace, catalogue et historique de sauvegardes via le MCP
+Wallets du compte, adresses copiables et détails. Lecture publique filtrée ; aucune
+clé privée, signature distante ou fausse valorisation. Contrat et critères dans
+[Wallets dans Nora](docs/specs/WALLETS-DANS-NORA.md). Le service/admin seuls ne
+constituent pas la livraison de cet écran ; publication et accès réels sont
+vérifiés séparément dans la qualification.

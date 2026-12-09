@@ -1,10 +1,14 @@
 export type DataService =
-  "projects" | "conversations" | "memory" | "vault" | "library";
+  "projects" | "conversations" | "memory" | "vault" | "library" | "wallets";
 export interface ServiceCredential {
   url: string;
   token: string;
 }
 export type DataMethod =
+  | "wallets_list"
+  | "wallets_get"
+  | "wallets_backups_list"
+  | "wallets_backup_get"
   | "library_blob_put"
   | "library_blob_get"
   | "library_commit"
@@ -76,6 +80,10 @@ export class DataFailure extends Error {
 }
 
 export const dataMethods = new Set<DataMethod>([
+  "wallets_list",
+  "wallets_get",
+  "wallets_backups_list",
+  "wallets_backup_get",
   "library_blob_put",
   "library_blob_get",
   "library_commit",

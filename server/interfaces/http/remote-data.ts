@@ -1,3 +1,4 @@
+import { registerWallets } from "./wallets.js";
 import { registerMemories } from "./memories.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -77,6 +78,7 @@ export function registerRemoteData(
         }),
     );
     registerMemories(scope, data);
+    registerWallets(scope, data);
     scope.get("/ui/data/status", () => data.status());
     if (connectHistory)
       scope.post(

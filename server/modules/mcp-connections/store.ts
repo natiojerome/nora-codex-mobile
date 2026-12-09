@@ -49,7 +49,14 @@ export const recordSchema = z.object({
   oauth: oauth.optional(),
   creationHash: z.string(),
   managedService: z
-    .enum(["projects", "conversations", "memory", "vault", "library"])
+    .enum([
+      "projects",
+      "conversations",
+      "memory",
+      "vault",
+      "library",
+      "wallets",
+    ])
     .optional(),
   sourceHash: z.string().optional(),
   legacyReads: z.array(z.string()).max(2).optional(),

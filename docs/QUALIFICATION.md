@@ -2531,3 +2531,14 @@ complète depuis deux bases/homes temporaires, sans génération ; 34 contrôles
 142 tests ordinaires (141 + un opt-in), navigateur aux quatre formats. Publié en HTTPS ; première sauvegarde propriétaire de 15 éléments acquittée,
 chaque ressource vérifiée. Liste/aperçu réels et onglets contrôlés à 390/1440 px,
 sans écriture de contenu et sans erreur JS. Credential navigateur éphémère révoqué.
+
+## Wallets dans Nora — 9 décembre 2026
+
+Correction de l’écran absent : nouvelle route du manifeste et entrée Ton espace,
+service MCP géré du compte et quatre lectures publiques fermées. Check/types,
+753 frontières, format et build41routes ; 145 tests (144 succès, 1 opt-in ignoré),
+34 contrôles PostgreSQL sur base temporaire supprimée. UI Wallets aux quatre
+formats sur nora-dev, MCP unifié et onglets Réglages passants, sans LLM ni écriture
+métier. [Auto-revue](reviews/WALLETS-DANS-NORA.md). Sauvegarde privée chiffrée
+vérifiée hors machine avant publication. Le constat HTTPS après déploiement reste
+une preuve distincte des données interceptées du navigateur de test.

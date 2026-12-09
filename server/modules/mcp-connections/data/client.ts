@@ -67,7 +67,14 @@ export class McpData implements RemoteData {
   }
   async status(): ReturnType<RemoteData["status"]> {
     const services = await boundedMap(
-      ["projects", "conversations", "memory", "vault", "library"] as const,
+      [
+        "projects",
+        "conversations",
+        "memory",
+        "vault",
+        "library",
+        "wallets",
+      ] as const,
       async (id) => {
         const configured = !!this.credentials(id);
         if (!configured)
@@ -128,13 +135,15 @@ export class McpData implements RemoteData {
   }
   async call(method: DataMethod, args: Record<string, unknown>) {
     if (!known.has(method)) throw new DataFailure("DATA_INVALID");
-    const service = method.startsWith("library_")
-      ? "library"
-      : method.startsWith("projects_")
-        ? "projects"
-        : method.startsWith("memory_")
-          ? "memory"
-          : "conversations";
+    const service = method.startsWith("wallets_")
+      ? "wallets"
+      : method.startsWith("library_")
+        ? "library"
+        : method.startsWith("projects_")
+          ? "projects"
+          : method.startsWith("memory_")
+            ? "memory"
+            : "conversations";
     return this.use(
       service,
       async (client) => {

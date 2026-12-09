@@ -744,13 +744,15 @@ export class RemoteMcpConnections implements McpConnections {
   }
   async dataCall(method: DataMethod, args: Record<string, unknown>) {
     if (!known.has(method)) throw new DataFailure("DATA_INVALID");
-    const service = method.startsWith("library_")
-      ? "library"
-      : method.startsWith("projects_")
-        ? "projects"
-        : method.startsWith("memory_")
-          ? "memory"
-          : "conversations";
+    const service = method.startsWith("wallets_")
+      ? "wallets"
+      : method.startsWith("library_")
+        ? "library"
+        : method.startsWith("projects_")
+          ? "projects"
+          : method.startsWith("memory_")
+            ? "memory"
+            : "conversations";
     const r = await this.raw(managedId(service));
     if (!r.enabled || !r.token)
       throw new DataFailure("DATA_CONNECTION_REQUIRED");

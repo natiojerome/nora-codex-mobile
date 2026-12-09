@@ -83,7 +83,8 @@ export class PortalSession {
     return this.serviceKey("conversations", installationId);
   }
   async serviceKey(
-    name: "projects" | "memory" | "vault" | "conversations" | "library",
+    name:
+      "projects" | "memory" | "vault" | "conversations" | "library" | "wallets",
     installationId: string,
   ) {
     const listed = await this.call("/api/services", "GET");
@@ -104,7 +105,7 @@ export class PortalSession {
       (v) => v.slug === name && v.route === "/" + name && v.status === "active",
     );
     if (!service) throw Error("Conversations unavailable");
-    if (name === "library") {
+    if (name === "library" || name === "wallets") {
       // A lost key-creation reply cannot be recovered as plaintext. Reconcile
       // only this installation's orphan grants before creating a replacement.
       let before: string | null = null;
@@ -132,7 +133,7 @@ export class PortalSession {
         for (const key of page.items)
           if (
             key.mcp_id === service.id &&
-            key.label === "Nora library " + installationId &&
+            key.label === "Nora " + name + " " + installationId &&
             !key.revoked_at
           )
             orphanIds.push(key.id);

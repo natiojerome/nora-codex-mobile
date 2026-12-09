@@ -2953,3 +2953,78 @@ svg {
 .delegation-model {
   overflow-wrap: anywhere;
 }
+
+/* Wallet catalogue shares the account's existing cards and header controls. */
+.wallets-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+#wallets-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+#wallets-search-form .field {
+  margin: 0;
+  flex: 1;
+  min-width: 140px;
+}
+.wallets-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+}
+.wallet-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.wallet-card strong,
+.wallet-detail strong {
+  overflow-wrap: anywhere;
+}
+.wallet-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.wallet-address {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+.wallet-address .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+.wallet-address code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+.wallet-detail {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.wallet-detail .wallets-list {
+  margin-block: 12px;
+}
+@media (min-width: 1024px) {
+  #wallets-search-form input,
+  #wallets-search-form select {
+    height: 36px;
+  }
+}

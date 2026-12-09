@@ -111,22 +111,25 @@ export async function mcpFixture() {
       "conversations",
       "memory",
       "vault",
+      "wallets",
     ].includes(u.pathname.slice(1))
       ? u.pathname.slice(1)
       : null;
     if (integrated && m.method === "tools/list") {
       const names =
-        integrated === "projects"
-          ? ["projects_search", "projects_overview", "projects_create"]
-          : integrated === "memory"
-            ? ["memory_search", "memory_get", "memory_create"]
-            : integrated === "conversations"
-              ? [
-                  "conversations_list",
-                  "conversations_get",
-                  "conversations_append",
-                ]
-              : ["vault_list", "vault_get", "vault_create"];
+        integrated === "wallets"
+          ? ["wallets_list", "wallets_get", "wallets_backup_archive"]
+          : integrated === "projects"
+            ? ["projects_search", "projects_overview", "projects_create"]
+            : integrated === "memory"
+              ? ["memory_search", "memory_get", "memory_create"]
+              : integrated === "conversations"
+                ? [
+                    "conversations_list",
+                    "conversations_get",
+                    "conversations_append",
+                  ]
+                : ["vault_list", "vault_get", "vault_create"];
       return result({
         tools: names.map((name, index) => ({
           name,

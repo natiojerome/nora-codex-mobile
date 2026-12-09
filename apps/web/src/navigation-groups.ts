@@ -1,6 +1,10 @@
 import { href, route } from "./router.js";
 export const navigationGroups = [
-  { label: "Ton espace", kind: "primary", ids: ["S003", "S007", "S019"] },
+  {
+    label: "Ton espace",
+    kind: "primary",
+    ids: ["S003", "S007", "S019", "S157"],
+  },
   {
     label: "Équipe et capacités",
     kind: "tools",

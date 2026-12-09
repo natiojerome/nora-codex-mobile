@@ -17,6 +17,7 @@ const suites = [
   "engine-setup",
   "remote-data",
   "memory",
+  "wallets",
   "shared-publication",
   "continuity",
   "conversations",
