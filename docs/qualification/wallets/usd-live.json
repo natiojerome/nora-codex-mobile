@@ -4,6 +4,7 @@
   "fixtureOnly": false,
   "modelCalls": 0,
   "checks": {
+    "realListUsdVisible": true,
     "compactNameAddressAndNamedNetworks": true,
     "groupedAddressAndCopy": false,
     "realAssetsVisible": true,

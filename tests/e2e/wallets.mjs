@@ -273,6 +273,15 @@ try {
       wallet.addresses[0].address,
     );
   }
+  if (live) {
+    await expect(
+      page
+        .locator(".wallet-visual-row")
+        .filter({ hasText: "XRPL Batch" })
+        .locator(".wallet-value"),
+    ).toContainText("$US", { timeout: 35000 });
+    report.checks.realListUsdVisible = true;
+  }
   for (const [width, height] of [
     [320, 568],
     [390, 844],
