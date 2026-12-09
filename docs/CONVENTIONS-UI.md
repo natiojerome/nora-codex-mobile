@@ -138,3 +138,14 @@ descriptions qui répètent l’en-tête. Garder les vrais titres d’items, sou
 distinctes, états vides, chargements, attentes, erreurs et informations nécessaires
 à une décision. Corriger explicitement les vues, sans heuristique supprimant le
 contenu utilisateur. Contrat : specs/LISTES-ACTUALISABLES-ET-TEXTES-UTILES.md.
+
+
+## Réglages regroupés — 9 décembre 2026
+
+Les réglages courants restent sur /reglages : Général, Notifications, Système.
+Les onglets sont dans l’en-tête fixe et l’URL (?onglet=), sans empiler les onglets
+dans l’historique ; Retour quitte la page. Les formulaires compacts ne répètent
+pas leur en-tête. Déconnexion est un bouton direct de Général ; le diagnostic
+technique est replié dans Système. Les anciennes URLs restent compatibles.
+Réutiliser les contrôleurs existants pour notifications, fournisseurs, modèle et
+exécution. Une valeur par défaut doit être distincte du réglage d’un fil existant.

@@ -1,12 +1,11 @@
+import { settingsPage } from "./settings.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { renderAttachmentManager } from "./attachments.js";
-import { accountProfileSection } from "./connections.js";
 import { assistantName } from "./assistant.js";
 import { toolsPage } from "./tools.js";
 import { notificationsPage } from "./notifications.js";
 import { automationsPage } from "./automations.js";
 import { importedMessages } from "./conversation-import.js";
-import { pendingProfileChanges } from "./store.js";
 import { details } from "./conversations.js";
 import { promptList, promptForm } from "./prompts.js";
 import { memoryPage } from "./memory.js";
@@ -45,7 +44,6 @@ import {
   sessionTitle,
   message,
   selected,
-  input,
   stamp,
   busy,
 } from "./components.js";
@@ -150,7 +148,7 @@ export function actual(meta: Screen): string | null {
           "Ton espace est prêt à être raccordé",
           "Choisis tes connexions et tes préférences pour travailler avec Nora.",
         ) +
-        link("S085", "Capacités du moteur", "server") +
+        link("S079", "Système", "server", { settingsTab: "system" }) +
         link("S079", "Mes préférences", "sliders");
       break;
     case "S006": // Compatibility while startup resolves the legacy menu URL.
@@ -283,26 +281,14 @@ export function actual(meta: Screen): string | null {
         link("S021", "Revenir au message", "book");
       break;
     case "S079":
-      pageTitle = "Réglages";
-      body =
-        accountProfileSection() +
-        note("Tes préférences de compte et d’affichage.") +
-        `${pendingProfileChanges().length ? action("profile-pending", "Modifications en attente (" + pendingProfileChanges().length + ")", "clock") : ""}<form id="preferences-form">${input("name", "Ton prénom", preferences().name, "text", true)}<label class="field"><span>Taille du texte</span><select name="scale"><option value="normal" ${preferences().scale === "normal" ? "selected" : ""}>Normale</option><option value="large" ${preferences().scale === "large" ? "selected" : ""}>Grande</option></select></label><label class="checkrow"><input name="reduceMotion" type="checkbox" ${preferences().reduceMotion ? "checked" : ""}>Réduire les animations</label><button class="button primary">Enregistrer</button></form>${link("S155", "Notifications", "bell")}${link("S083", "Ma session", "lock")}${link("S085", "Moteur et capacités", "server")}`;
-      break;
     case "S083":
-      body =
-        empty(
-          "Cette session est connectée",
-          "Le cookie de session est privé et inaccessible au JavaScript. La liste des autres appareils n’est pas encore disponible.",
-        ) + action("logout", "Se déconnecter de ce navigateur", "lock");
-      break;
+      return settingsPage(meta);
     case "S116":
     case "S121":
-      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Le mode d’exécution et le modèle de ce fil peuvent être choisis séparément du défaut global.")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}${link("S128", "Options de cette conversation", "sliders")}`;
+      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Le mode d’exécution et le modèle de ce fil peuvent être choisis séparément du défaut global.")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts actifs", "file")}${link("S079", "Système", "server", { settingsTab: "system" })}${link("S128", "Options de cette conversation", "sliders")}`;
       break;
     case "S085":
-      body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p></section>${link("S055", "Fournisseurs", "cpu")}${pageRefresh("refresh", "Actualiser le diagnostic")}${state.error ? note(state.error) : ""}`;
-      break;
+      return settingsPage(meta);
     case "S089":
       body =
         empty(

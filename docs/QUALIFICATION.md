@@ -2385,3 +2385,30 @@ changement API/stockage serveur ; pas de nouvel essai PostgreSQL réel revendiqu
 Preuves : output/playwright/list-refresh. Auto-revue :
 reviews/2026-12-09-listes-textes-utiles.md. Inventaire des pages :
 specs/LISTES-ACTUALISABLES-ET-TEXTES-UTILES.md.
+
+
+## Réglages compacts — 9 décembre 2026
+
+Livré : une page, trois onglets Général / Notifications / Système, URL partageable,
+clavier et en-tête fixe. Déconnexion directe, champs compte/affichage compacts,
+notifications et appareil intégrés, défauts et fournisseurs sans quitter la vue,
+diagnostic repliable. Les chemins Session/Moteur et favoris historiques sont
+réorientés sans ajouter d’étape. Les 40 routes du manifeste incluent ces chemins
+de compatibilité ; aucune ancienne vue Session/Moteur n’est présentée.
+
+check : 677 frontières ; build : 40 routes ; format:check conforme ; tests :
+128 succès, 1 essai PostgreSQL opt-in ignoré, aucun échec dans l’exécution finale
+sur artefacts compilés sans build backend concurrent. settings-tabs, notifications,
+Onde et unified-mcp passés sur services de qualification, aucun modèle réel.
+
+Vérifiés à 320/390/768/1440 : onglets/URL/clavier, brouillons Général et Notifications,
+sauvegarde/rechargement, profil, versions/conflit/relecture et réponse perdue,
+permission tardive annulée en quittant l’onglet, diagnostic et choix par défaut
+sans modifier un fil, liens Session/Moteur (path et hash), accessibilité sans moteur,
+déconnexion et rechargement sans formulaire privé. Dialog contextuel de la boîte
+Notifications conservé ; mêmes contrôleurs et contrats. Aucun changement de
+l’authentification serveur, des cookies, du stockage ou de l’API ; contrôles
+origin/cookie/usage unique présents dans les tests backend existants.
+
+Preuves : output/playwright/settings-tabs. Auto-revue :
+reviews/2026-12-09-reglages-compacts.md. Contrat : specs/REGLAGES-COMPACTS.md.

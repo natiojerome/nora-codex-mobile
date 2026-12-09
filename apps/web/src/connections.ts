@@ -19,7 +19,7 @@ export function connectionPage() {
   return `${remoteMcpToolbar()}${remoteMcpSection()}<div class="data-links"><a class="button soft" href="${href("S156")}">Outils et autorisations</a></div>`;
 }
 export function accountProfileSection() {
-  return `<section class="card connection-profile"><div><h2>Mon compte</h2><p>${esc(state.account?.account?.email ?? "Compte Nora")}</p></div>${state.account?.profileManagement ? '<button class="button soft" data-action="connection-profiles">Changer de profil</button>' : ""}</section>`;
+  return `<section class="card connection-profile"><div><strong title="${esc(state.account?.account?.email ?? "Compte Nora")}">${esc(state.account?.account?.email ?? "Compte Nora")}</strong></div>${state.account?.profileManagement ? '<button class="button soft" data-action="connection-profiles">Changer de profil</button>' : ""}</section>`;
 }
 
 type Dialog = {

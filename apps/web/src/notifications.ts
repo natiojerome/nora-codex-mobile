@@ -1,3 +1,5 @@
+import { applyHtml } from "./dom.js";
+import { route as currentRoute } from "./router.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
@@ -47,6 +49,12 @@ let settings: {
   needsRead: boolean;
   testId: string;
 } | null = null;
+let inline: {
+  owner: string;
+  location: string;
+  loading: boolean;
+  error: string;
+} | null = null;
 const account = () => state.account?.account?.id ?? "";
 const labels: Record<string, string> = {
   completed: "Mission terminée",
@@ -64,6 +72,7 @@ const registration = () =>
 export function closeNotifications() {
   settingsEpoch++;
   settings = null;
+  inline = null;
   if (overlayKind() === "notifications") closeOverlay();
 }
 export function resetNotifications() {
@@ -193,13 +202,24 @@ function capture() {
 export function notificationInput(target: HTMLElement) {
   if (target.closest("#notification-settings-form")) capture();
 }
-async function loadSettings() {
+async function loadSettings(asPage = !!inline) {
   const ticket = ++settingsEpoch;
-  showOverlay(
-    "notifications",
-    "Notifications",
-    '<p role="status">Chargement…</p>',
-  );
+  settings = null;
+  inline = asPage
+    ? {
+        owner: account(),
+        location: location.pathname + location.search,
+        loading: true,
+        error: "",
+      }
+    : null;
+  if (asPage) renderNotifications();
+  else
+    showOverlay(
+      "notifications",
+      "Notifications",
+      '<p role="status">Chargement…</p>',
+    );
   const own = account(),
     dialogLocation = location.pathname + location.search;
   try {
@@ -227,6 +247,7 @@ async function loadSettings() {
       needsRead: false,
       testId: crypto.randomUUID(),
     };
+    if (inline) inline.loading = false;
     renderNotifications();
   } catch (e) {
     if (
@@ -234,17 +255,23 @@ async function loadSettings() {
       own === account() &&
       dialogLocation === location.pathname + location.search
     )
-      showOverlay(
-        "notifications",
-        "Notifications",
-        '<p role="alert">' +
-          esc(e instanceof Error ? e.message : "Réglages indisponibles.") +
-          "</p>",
-        {
-          footer:
-            '<button class="button soft" data-action="notification-settings">Réessayer</button>',
-        },
-      );
+      if (asPage && inline) {
+        inline.loading = false;
+        inline.error =
+          e instanceof Error ? e.message : "Réglages indisponibles.";
+        renderNotifications();
+      } else
+        showOverlay(
+          "notifications",
+          "Notifications",
+          '<p role="alert">' +
+            esc(e instanceof Error ? e.message : "Réglages indisponibles.") +
+            "</p>",
+          {
+            footer:
+              '<button class="button soft" data-action="notification-settings">Réessayer</button>',
+          },
+        );
   }
 }
 const testLabels: Record<string, string> = {
@@ -255,16 +282,7 @@ const testLabels: Record<string, string> = {
   expired: "Test expiré.",
   skipped: "Test non envoyé : réglages, lecture ou session modifiés.",
 };
-export function renderNotifications() {
-  const d = settings;
-  if (!d) return;
-  if (
-    d.owner !== account() ||
-    d.location !== location.pathname + location.search
-  ) {
-    closeNotifications();
-    return;
-  }
+function notificationSettingsView(d: NonNullable<typeof settings>) {
   const permission = supported() ? Notification.permission : "unsupported";
   const status = !supported()
     ? "Ce navigateur ne permet pas les alertes ici. Sur iPhone, ajoute Nora à l’écran d’accueil."
@@ -275,14 +293,12 @@ export function renderNotifications() {
         : d.browser.active
           ? "Cet appareil est activé."
           : "Cet appareil n’est pas activé.";
-  showOverlay(
-    "notifications",
-    "Notifications",
-    `${d.error ? `<p role="alert">${esc(d.error)}</p>` : ""}<form id="notification-settings-form" ${d.busy ? 'inert aria-busy="true"' : ""}>${[
+  return {
+    body: `${d.error ? `<p role="alert">${esc(d.error)}</p>` : ""}<form id="notification-settings-form" ${d.busy ? 'inert aria-busy="true"' : ""}>${[
       ["completed", "Mission terminée"],
       ["failed", "Échec"],
       ["attention", "Vérification nécessaire"],
-      ["pushEnabled", "Autoriser les alertes push du profil"],
+      ["pushEnabled", "Alertes push du profil"],
     ]
       .map(
         ([key, label]) =>
@@ -290,11 +306,64 @@ export function renderNotifications() {
       )
       .join(
         "",
-      )}</form><hr><h3>Sur cet appareil</h3><p class="hint">${esc(status)}</p><p class="hint">Les alertes sur écran verrouillé restent génériques. Le contenu est consultable après connexion.</p><div class="automation-actions">${supported() && d.server.available && permission !== "denied" ? `<button class="button soft" data-action="notification-device" ${d.busy ? "disabled" : ""}>${d.browser.active ? "Désactiver cet appareil" : "Activer sur cet appareil"}</button>` : ""}${d.browser.active ? `<button class="button soft" data-action="notification-test" ${d.busy || !d.value.pushEnabled ? "disabled" : ""}>Envoyer un test</button>` : ""}<button class="button soft" data-action="notification-device-refresh" ${d.busy ? "disabled" : ""}>Vérifier l’état</button></div>${d.browser.lastTest ? `<p role="status">${esc(testLabels[d.browser.lastTest] ?? "État du test indisponible.")}</p>` : ""}<p class="hint">Nora peut être installée depuis le menu du navigateur : Ajouter à l’écran d’accueil. L’affichage dépend aussi des réglages et de la connexion du téléphone.</p>`,
-    {
-      footer: `${d.needsRead ? '<button class="button soft" data-action="notification-reread">Relire</button>' : ""}<button class="button primary" data-action="notification-save" ${d.busy || d.needsRead ? "disabled" : ""}>${d.busy ? "Enregistrement…" : "Enregistrer"}</button>`,
-    },
-  );
+      )}</form><hr><h3>Sur cet appareil</h3><p class="hint">${esc(status)}</p><div class="automation-actions">${supported() && d.server.available && permission !== "denied" ? `<button class="button soft" data-action="notification-device" ${d.busy ? "disabled" : ""}>${d.browser.active ? "Désactiver cet appareil" : "Activer sur cet appareil"}</button>` : ""}${d.browser.active ? `<button class="button soft" data-action="notification-test" ${d.busy || !d.value.pushEnabled ? "disabled" : ""}>Envoyer un test</button>` : ""}<button class="button soft" data-action="notification-device-refresh" ${d.busy ? "disabled" : ""}>Vérifier l’état</button></div>${d.browser.lastTest ? `<p role="status">${esc(testLabels[d.browser.lastTest] ?? "État du test indisponible.")}</p>` : ""}`,
+    footer: `${d.needsRead ? '<button class="button soft" data-action="notification-reread">Relire</button>' : ""}<button class="button primary" data-action="notification-save" ${d.busy || d.needsRead ? "disabled" : ""}>${d.busy ? "Enregistrement…" : "Enregistrer"}</button>`,
+  };
+}
+export function notificationSettingsMarkup() {
+  if (
+    !inline ||
+    inline.owner !== account() ||
+    inline.location !== location.pathname + location.search
+  )
+    return '<p role="status">Chargement…</p>';
+  if (inline.error)
+    return `<p class="account-error" role="alert">${esc(inline.error)}</p><button class="button soft" data-action="notification-settings-inline">Réessayer</button>`;
+  if (inline.loading || !settings) return '<p role="status">Chargement…</p>';
+  const view = notificationSettingsView(settings);
+  return view.body + `<div class="settings-actions">${view.footer}</div>`;
+}
+export async function prepareNotificationSettingsPage() {
+  if (
+    inline?.owner === account() &&
+    inline.location === location.pathname + location.search &&
+    settings
+  ) {
+    renderNotifications();
+    return;
+  }
+  await loadSettings(true);
+}
+export function renderNotifications() {
+  const here = location.pathname + location.search;
+  if (inline) {
+    if (inline.owner !== account() || inline.location !== here) {
+      if (
+        inline.owner === account() &&
+        currentRoute().id === "S079" &&
+        !inline.loading &&
+        !settings?.busy
+      )
+        return;
+      closeNotifications();
+      return;
+    }
+    const host = document.querySelector<HTMLElement>(
+      "#settings-notification-panel",
+    );
+    if (host) applyHtml(host, notificationSettingsMarkup());
+    return;
+  }
+  const d = settings;
+  if (!d) return;
+  if (d.owner !== account() || d.location !== here) {
+    closeNotifications();
+    return;
+  }
+  const view = notificationSettingsView(d);
+  showOverlay("notifications", "Notifications", view.body, {
+    footer: view.footer,
+  });
 }
 async function device(d: NonNullable<typeof settings>) {
   if (d.browser.active) {
@@ -369,8 +438,12 @@ export async function notificationAction(
     await prepareNotifications(render, true);
     return;
   }
+  if (action === "notification-settings-inline") {
+    await loadSettings(true);
+    return;
+  }
   if (action === "notification-settings") {
-    await loadSettings();
+    await loadSettings(false);
     return;
   }
   const d = settings;
@@ -419,7 +492,8 @@ export async function notificationAction(
         throw e;
       });
       if (settings === d) {
-        closeNotifications();
+        if (inline) await loadSettings(true);
+        else closeNotifications();
         notify("Préférences enregistrées.");
       }
     } else if (action === "notification-device") {

@@ -323,6 +323,7 @@
       #automation-toolbar,
       #notification-toolbar,
       #conversation-toolbar,
+      #settings-toolbar,
       form
     ) {
     display: flex;

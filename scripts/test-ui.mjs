@@ -30,6 +30,7 @@ const suites = [
   "onde",
   "desktop-routing",
   "list-refresh",
+  "settings-tabs",
   "skills",
   "personas",
   "skill-packages",

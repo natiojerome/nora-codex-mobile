@@ -76,6 +76,14 @@ Les rappels permanents de stockage/sauvegarde normale et les descriptions
 redondantes sont retirés ; attentes, erreurs, états vides et contenu des items
 restent visibles. [Contrat et inventaire](docs/specs/LISTES-ACTUALISABLES-ET-TEXTES-UTILES.md).
 
+## Réglages regroupés — 9 décembre 2026
+
+Une page à trois onglets : Général (compte, affichage, déconnexion), Notifications
+(préférences et appareil intégrés), Système (défauts, fournisseurs et diagnostic
+repliable). Les anciens liens Session/Moteur mènent au bon onglet. Aucun nouveau
+parcours en chaîne ; onglets dans l’URL, actions raccordées et dialogs contextuels.
+[Contrat](docs/specs/REGLAGES-COMPACTS.md).
+
 ## Conventions communes
 
 Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de messages sont consignées dans [les conventions UI](docs/CONVENTIONS-UI.md). Elles sont indépendantes de la validation du thème graphique.

@@ -1,3 +1,9 @@
+import {
+  selectSettingsTab,
+  captureSettingsDraft,
+  syncSettingsFocus,
+} from "./settings.js";
+import { prepareNotificationSettingsPage } from "./notifications.js";
 import { loadAttachments } from "./attachments.js";
 import { chatContentAction } from "./chat-content.js";
 import { chatFormInput, submitChatForm, resetChatForms } from "./chat-forms.js";
@@ -316,7 +322,7 @@ function renderPage() {
   if (!r.design && state.authenticated && state.account?.accountRequired) {
     if (
       (state.engine?.required ?? true) &&
-      !["S037", "S016", "S040"].includes(r.id)
+      !["S037", "S016", "S040", "S079"].includes(r.id)
     ) {
       document.title = "Configurer " + assistantName();
       applyHtml(enginePage());
@@ -385,6 +391,7 @@ function renderPage() {
 }
 export function render() {
   renderPage();
+  syncSettingsFocus();
   applyPromptFilter();
   document
     .querySelector("#mission-search")
@@ -515,6 +522,10 @@ document.addEventListener("click", (event) => {
   if (name === "delete-cancel") {
     closeConversationTrash();
     render();
+    return;
+  }
+  if (name === "settings-tab") {
+    selectSettingsTab(target.dataset.tab ?? "");
     return;
   }
   if (name === "conversation-filter") {
@@ -922,6 +933,7 @@ let navigationGeneration = 0;
 let navigatingPrompt = false;
 let promptBackdropScroll: number | undefined;
 async function navigate() {
+  captureSettingsDraft();
   closeConversationTrash();
   if (overlayKind() === "conversation-project") closeOverlay();
   const ticket = ++navigationGeneration;
@@ -929,6 +941,17 @@ async function navigate() {
   const current = () =>
     ticket === navigationGeneration && owner === state.account?.account?.id;
   if (!catalog.length) return;
+  const settingsLegacy = route();
+  if (["S083", "S085"].includes(settingsLegacy.id)) {
+    history.replaceState(
+      { nora: true },
+      "",
+      href("S079", {
+        settingsTab: settingsLegacy.id === "S085" ? "system" : "general",
+        session: settingsLegacy.session,
+      }),
+    );
+  }
   const legacyMenu = route().id === "S006";
   if (legacyMenu) history.replaceState(history.state, "", href("S003"));
   normalizeLocation();
@@ -1019,6 +1042,9 @@ async function navigate() {
   if (state.authenticated) {
     if (r.id === "S155") await prepareNotifications(render);
     else void prepareNotifications(render);
+    if (!current()) return;
+    if (r.id === "S079" && r.settingsTab === "notifications")
+      await prepareNotificationSettingsPage();
     if (!current()) return;
     await resumeNotificationIntent();
     if (!current()) return;
@@ -1118,7 +1144,11 @@ async function navigate() {
     }
   }
   if (!current()) return;
-  if (state.authenticated && ["S079", "S021", "S116", "S128"].includes(r.id)) {
+  if (
+    state.authenticated &&
+    ((r.id === "S079" && r.settingsTab === "system") ||
+      ["S021", "S116", "S128"].includes(r.id))
+  ) {
     try {
       await loadExecution();
       if (!current()) return;

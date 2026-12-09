@@ -1,3 +1,4 @@
+import { clearSettingsDraft } from "./settings.js";
 import { refreshPage } from "./page-toolbar.js";
 import {
   chooseAttachments,
@@ -819,7 +820,8 @@ async function saveForm(form: HTMLFormElement, render: () => void) {
       scale: data.get("scale") === "large" ? "large" : "normal",
       reduceMotion: data.get("reduceMotion") === "on",
     });
-    notify("Préférences enregistrées dans ton profil.");
+    clearSettingsDraft();
+    notify("Préférences enregistrées.");
     render();
   } else if (form.id === "rename-form" && state.session) {
     const session = form.dataset.session;

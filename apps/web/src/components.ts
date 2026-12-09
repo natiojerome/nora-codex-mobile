@@ -217,6 +217,7 @@ export function frame(
       control.remove();
     }
     for (const selector of [
+      "#settings-toolbar",
       "#conversation-toolbar",
       "#notification-toolbar",
       "#automation-toolbar",

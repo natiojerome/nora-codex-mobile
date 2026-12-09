@@ -2,6 +2,7 @@ import { state } from "./state.js";
 import { canonicalId, liveIds, aliases } from "./catalog.js";
 import { paths, matchPath, promptRouteIds } from "./route-paths.js";
 export interface Route {
+  settingsTab?: "general" | "notifications" | "system" | undefined;
   agent?: string | undefined;
   notification: string | undefined;
   trash: boolean;
@@ -19,6 +20,7 @@ const uuid = (value: string | null | undefined) =>
     ? value
     : undefined;
 const queryNames: Record<string, string> = {
+  settingsTab: "onglet",
   agent: "agent",
   notification: "notification",
   session: "conversation",
@@ -36,6 +38,11 @@ export function route(): Route {
   const get = (key: string) =>
     matched?.params[key] ?? q.get(queryNames[key]!) ?? q.get(key);
   return {
+    settingsTab: ["general", "notifications", "system"].includes(
+      q.get("onglet") ?? "",
+    )
+      ? (q.get("onglet") as "general" | "notifications" | "system")
+      : undefined,
     agent: /^[a-z][a-z0-9-]{0,40}$/.test(q.get("agent") ?? "")
       ? q.get("agent")!
       : undefined,
@@ -97,6 +104,7 @@ export function href(
 export function normalizeLocation() {
   const r = route(),
     url = href(r.id, {
+      settingsTab: r.settingsTab,
       agent: r.agent,
       notification: r.notification,
       session: r.session,

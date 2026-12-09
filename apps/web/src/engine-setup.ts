@@ -175,7 +175,7 @@ export function renderProviderOverlay() {
       content,
   );
 }
-function manager() {
+export function providerSettings() {
   const e = state.engine;
   return `${pageRefresh("engine-refresh", "Actualiser les fournisseurs", busy)}${error && !providerAuth ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}<div class="provider-connections">${e?.providers.map((p) => `<div class="provider-connection"><span><strong>${esc(providerName(p.id))}</strong><small>${p.id === "chatgpt" ? "Abonnement ChatGPT" : "Clé API"} · ${p.connected ? "connecté" : "à connecter"}</small></span><button class="button soft" data-action="engine-connect" data-provider="${p.id}">${p.connected ? "Gérer" : "Connecter"}</button></div>`).join("") ?? ""}</div>`;
 }
@@ -229,7 +229,7 @@ function body(summary = false) {
 export function enginePage(meta?: Screen, summary = false) {
   const e = state.engine;
   if (meta && e?.ready)
-    return frame(meta, manager(), {
+    return frame(meta, providerSettings(), {
       title: "Fournisseurs",
       noNav: true,
     });

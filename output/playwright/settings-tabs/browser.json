@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "checks": {
+    "inlineNotificationsDraftConflictLostReplyAndLatePermission": true,
+    "tabsKeyboardAndDefaultsKeepExistingConversation": true,
+    "generalSaveReloadAndProfileDialog": true,
+    "legacyBookmarksResolveToOnePage": true,
+    "threeCompactSectionsFourFormats": true,
+    "settingsRemainAvailableWithoutEngine": true,
+    "directLogoutAndReloadNoPrivateForm": true
+  },
+  "errors": []
+}
