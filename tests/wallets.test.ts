@@ -22,6 +22,7 @@ test("Wallets gateway exposes authenticated, bounded public reads only and strip
     backupId = randomUUID(),
     calls: { method: DataMethod; args: Record<string, unknown> }[] = [];
   let malformed = false;
+  let malformedPrice = false;
   let failure: ConstructorParameters<typeof DataFailure>[0] | undefined;
   const wallet = {
     id,
@@ -72,6 +73,13 @@ test("Wallets gateway exposes authenticated, bounded public reads only and strip
                 coverage: "Test",
                 assets: [
                   {
+                    usd: {
+                      price: "2.5",
+                      value: malformedPrice ? "NaN" : "0.0225179981368524825",
+                      source: "DefiLlama",
+                      asOf: wallet.verifiedAt,
+                      recoveryKey: "PRIVATE-SENTINEL",
+                    },
                     id: "native",
                     symbol: "ETH",
                     raw: "9007199254740993",
@@ -113,8 +121,17 @@ test("Wallets gateway exposes authenticated, bounded public reads only and strip
       assert.ok(!r.body.includes("PRIVATE-SENTINEL"));
       assert.ok(!r.body.includes("recoveryKey"));
     }
+    const quoted = await get("/ui/wallets/" + id + "/assets");
+    assert.equal(
+      quoted.json().networks[0].assets[0].usd.value,
+      "0.0225179981368524825",
+    );
+    malformedPrice = true;
+    assert.equal((await get("/ui/wallets/" + id + "/assets")).statusCode, 503);
+    malformedPrice = false;
     for (const url of [
       "/ui/wallets?limit=999",
+      "/ui/wallets?archived=maybe",
       "/ui/wallets/" + id + "/assets?url=https://arbitrary.test",
       "/ui/wallets?userId=" + randomUUID(),
       "/ui/wallets?method=wallets_sign",

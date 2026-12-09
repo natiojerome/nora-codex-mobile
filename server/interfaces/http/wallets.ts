@@ -40,6 +40,8 @@ const network = z.object({
     .optional(),
 });
 const entry = wallet.extend({
+  archived: z.boolean().default(false),
+  version: z.number().int().positive().default(1),
   networks: z.array(network).max(128).default([]),
   backupId: id,
   verifiedAt: date,
@@ -74,6 +76,10 @@ export function registerWallets(app: FastifyInstance, data: RemoteData) {
             ...pagination,
             query: z.string().max(120).optional(),
             family: z.enum(["evm", "ed25519", "watch"]).optional(),
+            archived: z
+              .enum(["true", "false"])
+              .default("false")
+              .transform((v) => v === "true"),
           })
           .parse(req.query),
       ),
@@ -112,6 +118,21 @@ export function registerWallets(app: FastifyInstance, data: RemoteData) {
               assets: z
                 .array(
                   z.object({
+                    usd: z
+                      .object({
+                        price: z
+                          .string()
+                          .max(600)
+                          .regex(/^\d+(?:\.\d+)?$/),
+                        value: z
+                          .string()
+                          .max(1200)
+                          .regex(/^-?\d+(?:\.\d+)?$/),
+                        source: z.literal("DefiLlama"),
+                        asOf: date,
+                      })
+                      .nullable()
+                      .optional(),
                     id: text,
                     symbol: text,
                     raw: z

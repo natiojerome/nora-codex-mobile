@@ -1305,6 +1305,17 @@ document.addEventListener(
   true,
 );
 document.addEventListener("change", (event) => {
+  const walletTarget = event.target;
+  if (
+    (walletTarget instanceof HTMLSelectElement ||
+      (walletTarget instanceof HTMLInputElement &&
+        walletTarget.type === "checkbox")) &&
+    walletTarget.form?.matches("#wallets-assets-filter,#wallets-search-form")
+  ) {
+    walletTarget.form.requestSubmit();
+    return;
+  }
+
   if (
     event.target instanceof HTMLSelectElement &&
     event.target.id === "team-filter"

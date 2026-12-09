@@ -1,0 +1,9 @@
+# Wallets visuels et USD
+
+État : liste compacte encore dominée par adresses longues et texte ; aucune valorisation. Révision : ligne à identité visuelle, nom et badges réseau, adresse abrégée avec copie complète ; montant USD estimé mis en avant. Détail : lignes d'actifs à deux niveaux (quantité exacte puis USD), filtres compacts et couverture technique repliée. Conserver thème Nora, navigation, sauvegardes et accessibilité320px.
+
+Prix côté MCP via endpoint HTTPS fixe DefiLlama, identités par chaîne/contrat ou actif natif explicite, jamais par symbole libre. Cours récents et confiance>=0,9 ; absence ou panne = valeur inconnue, pas zéro. Montants cryptos inchangés ; multiplication décimale entière, USD estimatifs. Cache borné, requêtes coalescées et délais/tailles limités. Somme partielle annoncée si un actif non nul n'a pas de cours ou si réseau indisponible. Source/horodatage consultables. Aucun prix figé de stablecoin.
+
+Nettoyage opérateur : inventaire réel frais avant action, conserver Solana et anciens Keepers multi. Aucun archivage sur simple absence de données. Lorsque la couverture est bornée aux actifs suivis, archivage réversible uniquement après lecture fraîche de tous ces soldes à zéro ; ne pas assimiler cela à une preuve universelle d’absence de fonds. Les clés et sauvegardes restent conservées ; tout retrait de la liste est réversible. Inventaire séparé du rendu, pas de suppression de clés ou transfert de fonds. Si les lectures restent insuffisantes, conserver et expliquer précisément.
+
+Plan : inventaire des treize wallets et états réseau ; port public USD et tests précision/panne ; UI/contrat serveur ; contrôles types/format/build/backend/PG/navigateur ; revue et publication ; archivage uniquement des identités vérifiées sans fonds, avec preuve et retour arrière.

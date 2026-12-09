@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { fixturePath } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
 const live = process.argv.includes("--https");
+const liveCount = Number(process.env.WALLETS_LIVE_COUNT ?? 13);
 let secret;
 if (live) {
   let input = "";
@@ -90,6 +91,7 @@ const backup = {
   version: 2,
   catalogue: { wallets: [wallet], networks: [] },
 };
+let pricingUnavailable = false;
 let unavailable = false,
   detailMissing = false,
   hold = false,
@@ -209,6 +211,14 @@ if (live) {
                 raw: "9007199254740993",
                 decimals: 6,
                 amount: "9007199254.740993",
+                usd: pricingUnavailable
+                  ? null
+                  : {
+                      price: "0.999",
+                      value: "8998192055.486252007",
+                      source: "DefiLlama",
+                      asOf: date,
+                    },
               },
             ],
           },
@@ -245,13 +255,19 @@ const page = await context.newPage();
 page.on("pageerror", (e) => report.errors.push(e.message));
 try {
   await page.goto(origin + "/wallets");
-  await expect(page.locator(".wallet-row")).toHaveCount(live ? 13 : 1);
-  expect(await page.locator(".wallet-row").first().innerText()).not.toContain(
-    "Signature locale",
+  await expect(page.locator(".wallet-visual-row")).toHaveCount(
+    live ? liveCount : 1,
   );
+  expect(
+    await page.locator(".wallet-visual-row").first().innerText(),
+  ).not.toContain("Signature locale");
   if (!live) {
-    expect(await page.locator(".wallet-row .wallet-address").count()).toBe(1);
-    await expect(page.locator(".wallet-row")).toContainText("Base, Ethereum");
+    expect(
+      await page.locator(".wallet-visual-row .wallet-address").count(),
+    ).toBe(1);
+    await expect(page.locator(".wallet-visual-row")).toContainText(
+      /Base.*Ethereum/,
+    );
     await page.locator('[data-action="wallets-copy"]').first().click();
     expect(await page.evaluate(() => window.__copied)).toBe(
       wallet.addresses[0].address,
@@ -275,32 +291,41 @@ try {
   const detailUrl = await link.getAttribute("href");
   await link.click();
   await expect(page.locator("#wallets-assets-filter")).toBeVisible();
-  await expect(
-    page.getByText("Lecture des soldes…", { exact: true }),
-  ).toHaveCount(0, { timeout: 35000 });
+  await expect(page.getByText("Actualisation…", { exact: true })).toHaveCount(
+    0,
+    { timeout: 35000 },
+  );
   if (!live) {
     await expect(page.locator(".wallet-amount")).toContainText(
-      "9007199254,740993",
+      "9 007 199 254,740993",
     );
     await page
       .locator('select[name="network"]')
       .selectOption("eip155:1", { force: true });
-    await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Filtrer les actifs", exact: true })
+      .click();
     await expect(
       page.getByText("Aucun actif dans ce filtre", { exact: true }),
     ).toBeVisible();
     await page.locator('[name="zero"]').check();
-    await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Filtrer les actifs", exact: true })
+      .click();
     await expect(page.locator(".wallet-amount")).toHaveText("0");
     await page
       .locator('select[name="network"]')
       .selectOption("", { force: true });
-    await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Filtrer les actifs", exact: true })
+      .click();
   } else {
     await page.locator('[name="zero"]').check();
-    await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Filtrer les actifs", exact: true })
+      .click();
     await expect
-      .poll(() => page.locator(".wallet-assets tbody tr").count(), {
+      .poll(() => page.locator(".wallet-asset-row").count(), {
         timeout: 35000,
       })
       .toBeGreaterThan(0);
@@ -322,8 +347,26 @@ try {
   await expect(page.locator("#wallets-assets-filter")).toBeVisible();
   expect(new URL(page.url()).pathname).toBe(detailUrl);
   report.checks.assetAmountsNetworkFilterAndColdDetail = true;
+  await expect(page.locator(".wallet-overview-value")).toBeVisible();
+  report.checks.usdVisualHierarchy = true;
+  if (!live) {
+    pricingUnavailable = true;
+    await page.locator('[name="zero"]').uncheck();
+    await page.locator('[data-action="wallets-assets-refresh"]').click();
+    await expect(page.locator(".wallet-usd").first()).toHaveText("—");
+    await expect(page.locator(".wallet-overview-value")).toHaveText("—");
+    await expect(page.locator(".wallet-overview")).toContainText("partielle");
+    await expect(page.locator(".wallet-amount").first()).toHaveText(
+      "9 007 199 254,740993",
+    );
+    report.checks.unpricedAssetsStayUnknown = true;
+    pricingUnavailable = false;
+  }
+
   await page.goto(origin + "/wallets");
-  await expect(page.locator(".wallet-row")).toHaveCount(live ? 13 : 1);
+  await expect(page.locator(".wallet-visual-row")).toHaveCount(
+    live ? liveCount : 1,
+  );
   await page.locator('[data-action="wallets-tab"]').click();
   await expect(
     page.locator('[data-action="wallets-backup"]').first(),
