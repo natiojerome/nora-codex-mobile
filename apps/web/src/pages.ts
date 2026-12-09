@@ -1,3 +1,4 @@
+import { pageRefresh } from "./page-toolbar.js";
 import { renderAttachmentManager } from "./attachments.js";
 import { accountProfileSection } from "./connections.js";
 import { assistantName } from "./assistant.js";
@@ -197,20 +198,22 @@ export function actual(meta: Screen): string | null {
         (conversations.trash
           ? '<h2>Corbeille</h2><p class="hint">Les copies sur ton compte sont archivées. Restaurer réactive la sauvegarde.</p>'
           : conversationSyncSummary()) +
-        action(
-          "conversation-trash",
-          conversations.trash ? "Mes conversations" : "Corbeille",
-          "trash",
-        ) +
-        (conversations.trash
-          ? ""
-          : action(
-              "show-archives",
-              state.showArchived
-                ? "Voir mes conversations"
-                : "Voir les archives",
-              "folder",
-            )) +
+        `<div id="conversation-toolbar"><div class="segment" aria-label="Filtrer les conversations">${[
+          ["active", "Actives"],
+          ["archived", "Archives"],
+          ["trash", "Corbeille"],
+        ]
+          .map(([value, label]) => {
+            const selected =
+              value ===
+              (conversations.trash
+                ? "trash"
+                : state.showArchived
+                  ? "archived"
+                  : "active");
+            return `<button type="button" data-action="conversation-filter" data-filter="${value}" class="${selected ? "selected" : ""}" aria-pressed="${selected}">${label}</button>`;
+          })
+          .join("")}</div></div>` +
         (ids.length
           ? ids
               .map(
@@ -300,7 +303,7 @@ export function actual(meta: Screen): string | null {
       body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Le mode d’exécution et le modèle de ce fil peuvent être choisis séparément du défaut global.")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts actifs", "file")}${link("S085", "Capacités disponibles", "server")}${link("S128", "Options de cette conversation", "sliders")}`;
       break;
     case "S085":
-      body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p></section>${link("S055", "Fournisseurs", "cpu")}${action("refresh", "Actualiser le diagnostic", "refresh")}${state.error ? note(state.error) : ""}`;
+      body = `<section class="card"><h2>Codex CLI ${esc(state.engine?.version ?? "")}</h2><p>${state.engine?.available ? "Moteur joignable" : state.capabilities ? "API joignable · connexion du fournisseur à vérifier" : "Moteur indisponible"}</p><p>Fournisseur : ${esc(state.engine?.profile?.provider ?? "à configurer")}</p><p>Modèle : ${esc(state.engine?.profile?.model ?? "à choisir")}</p><p>Configuration : ${state.engine?.ready ? "terminée" : "incomplète"}</p></section>${link("S055", "Fournisseurs", "cpu")}${pageRefresh("refresh", "Actualiser le diagnostic")}${state.error ? note(state.error) : ""}`;
       break;
     case "S089":
       body =

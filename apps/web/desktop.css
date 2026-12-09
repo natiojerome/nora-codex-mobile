@@ -322,6 +322,7 @@
       #persona-toolbar,
       #automation-toolbar,
       #notification-toolbar,
+      #conversation-toolbar,
       form
     ) {
     display: flex;
@@ -337,7 +338,7 @@
     padding: 2px;
   }
   .runtime-shell > .actual .page-tools .capability-navigation a {
-    min-height: 32px;
+    min-height: 30px;
     padding: 5px 8px;
     font-size: 13px;
   }
@@ -346,7 +347,7 @@
     min-width: 160px;
     margin: 0;
   }
-  .runtime-shell > .actual .page-tools .field:has(input[type="search"]) > span {
+  .runtime-shell > .actual .page-tools .field > span:not(.select-control) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -356,7 +357,19 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .runtime-shell > .actual .page-tools :is(input, select) {
+  .runtime-shell > .actual .page-tools .field > .select-control {
+    margin: 0;
+  }
+  .runtime-shell
+    > .actual
+    .page-tools
+    :is(
+      input:not(.select-native),
+      .select-trigger,
+      .segment button,
+      .iconbutton
+    ) {
+    height: 36px;
     min-height: 36px;
     padding-top: 7px;
     padding-bottom: 7px;

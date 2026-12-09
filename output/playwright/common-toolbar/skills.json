@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-09T03:42:13.855Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "realRouteAndLoadedState": true,
+    "searchFiltersAndEscaping": true,
+    "desiredStateAndNoPathsInMutation": true,
+    "reloadPersistence": true,
+    "conflictReloadWithoutOverwrite": true,
+    "unknownOutcomeNoAutomaticReplay": true,
+    "detailsOverlay": true,
+    "conversationWorkspaceAndDraftSurviveReload": true,
+    "mobileDesktopAndFixedHeader": true,
+    "unavailableDistinctFromEmpty": true
+  },
+  "errors": []
+}

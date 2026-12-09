@@ -1,3 +1,4 @@
+import { pageRefresh } from "./page-toolbar.js";
 import { capabilityNavigation } from "./capability-navigation.js";
 import { href } from "./router.js";
 import {
@@ -191,7 +192,7 @@ export function skillsPage(meta: Screen) {
     .join("")}</div></div>`;
   const body =
     tools +
-    `<div class="skills-heading"><span>${catalog ? catalog.items.length + " skills natifs" : ""}</span><button class="button soft" data-action="skills-refresh" ${loading || busy ? "disabled" : ""}>${loading ? '<span class="spinner"></span> Chargement…' : "Actualiser"}</button></div>${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}${busy ? '<p class="skill-saving" role="status"><span class="spinner"></span> Enregistrement…</p>' : ""}<div id="skills-results">${catalog ? rows() : loading ? '<p role="status" class="empty-prompts">Découverte des skills…</p>' : ""}</div><div id="team-skills-results">${teamRows()}</div>${catalog?.warnings ? '<p class="hint">Certains fichiers n’ont pas pu être chargés ou sont hors du périmètre autorisé.</p>' : ""}${catalog?.truncated ? '<p class="hint">Affichage limité à 300 skills.</p>' : ""}<p class="skill-policy">Un skill est une méthode de travail, pas une connexion. Réglage de ce profil, appliqué aux prochains chargements. Les instructions déjà présentes dans un historique restent dans ce fil.</p>`;
+    `<div class="skills-heading"><span>${catalog ? catalog.items.length + " skills natifs" : ""}</span>${pageRefresh("skills-refresh", "Actualiser les skills", loading || busy)}</div>${error ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}${busy ? '<p class="skill-saving" role="status"><span class="spinner"></span> Enregistrement…</p>' : ""}<div id="skills-results">${catalog ? rows() : loading ? '<p role="status" class="empty-prompts">Découverte des skills…</p>' : ""}</div><div id="team-skills-results">${teamRows()}</div>${catalog?.warnings ? '<p class="hint">Certains fichiers n’ont pas pu être chargés ou sont hors du périmètre autorisé.</p>' : ""}${catalog?.truncated ? '<p class="hint">Affichage limité à 300 skills.</p>' : ""}<p class="skill-policy">Un skill est une méthode de travail, pas une connexion. Réglage de ce profil, appliqué aux prochains chargements. Les instructions déjà présentes dans un historique restent dans ce fil.</p>`;
   return frame(meta, body, {
     title: "Skills",
     creationDisabled: !catalog || loading || busy || !!error,

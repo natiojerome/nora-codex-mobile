@@ -222,10 +222,16 @@ try {
   await page.screenshot({ path: folder + "/trash-320.png" });
   await page.getByRole("button", { name: "Restaurer", exact: true }).click();
   await expect(page.getByText("Corbeille vide", { exact: true })).toBeVisible();
-  await page
-    .getByRole("button", { name: "Mes conversations", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Actives", exact: true }).click();
   await expect(page.locator(".conversation-entry")).toHaveCount(1);
+  await page.getByRole("button", { name: "Archives", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Archives", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".conversation-entry")).toHaveCount(0);
+  await page.getByRole("button", { name: "Actives", exact: true }).click();
+  await expect(page.locator(".conversation-entry")).toHaveCount(1);
+  await expect(page.locator("#conversation-toolbar")).toBeVisible();
   expect(missions).toHaveLength(1);
   report.checks.deleteConflictLostResponseTrashHistoryAndRestore = true;
   expect(report.errors).toEqual([]);

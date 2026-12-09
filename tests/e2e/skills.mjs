@@ -320,7 +320,9 @@ try {
   await expect(
     page.getByRole("switch", { name: "quality-check" }),
   ).toBeDisabled();
-  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Actualiser les skills", exact: true })
+    .click();
   await expect(
     page.getByRole("switch", { name: "quality-check" }),
   ).toBeEnabled();
@@ -328,7 +330,9 @@ try {
   await page.getByRole("switch", { name: "quality-check" }).click();
   await expect(page.getByRole("alert")).toContainText("à vérifier");
   const afterUnknown = skillWrites.length;
-  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Actualiser les skills", exact: true })
+    .click();
   await expect(
     page.getByRole("switch", { name: "quality-check" }),
   ).toHaveAttribute("aria-checked", "true");
@@ -369,11 +373,15 @@ try {
     await page.screenshot({ path: folder + "/catalogue-" + width + ".png" });
   }
   failList = true;
-  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Actualiser les skills", exact: true })
+    .click();
   await expect(page.getByRole("alert")).toContainText("pas disponible");
   expect(await page.locator(".skill-row").count()).toBe(0);
   failList = false;
-  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Actualiser les skills", exact: true })
+    .click();
   await expect(page.locator(".skill-row")).toHaveCount(2);
   const session = "10000000-0000-4000-8000-000000000001";
   await page.goto(origin + "/conversations/" + session);

@@ -514,6 +514,16 @@ document.addEventListener("click", (event) => {
     render();
     return;
   }
+  if (name === "conversation-filter") {
+    const value = target.dataset.filter;
+    if (!["active", "archived", "trash"].includes(value ?? "")) return;
+    state.showArchived = value === "archived";
+    const trash = value === "trash";
+    if (trash !== route().trash)
+      go("S019", { session: "", trash: trash ? "true" : "" });
+    else render();
+    return;
+  }
   if (name === "conversation-trash") {
     void toggleConversationTrash(render).catch(error);
     return;

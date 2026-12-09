@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "emptyDraftHiddenAndNotBackedUp": true,
+    "firstMessageCreatesOneVisibleConversationAndCancelIsSafe": true,
+    "deleteConflictLostResponseTrashHistoryAndRestore": true
+  },
+  "errors": []
+}

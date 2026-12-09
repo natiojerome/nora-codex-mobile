@@ -301,6 +301,17 @@ try {
     await page.screenshot({ path: folder + "/center-" + width + ".png" });
   }
   report.checks.readableCenterCompactBellAndFourFormats = true;
+  await expect(
+    page.locator(".app-header [data-action=notification-refresh]"),
+  ).toBeVisible();
+  await expect(
+    page.locator("#notification-toolbar [data-action=notification-read-all]"),
+  ).toBeVisible();
+  await expect(
+    page.locator(".content [data-action=notification-read-all]"),
+  ).toHaveCount(0);
+  report.checks.refreshInHeaderBulkReadInToolbar = true;
+
   await page.locator('[data-action="notification-open"]').first().click();
   await expect(page).toHaveURL(new RegExp("/conversations/" + sessionId));
   expect(modelCalls).toBe(0);
@@ -310,6 +321,9 @@ try {
   await expect(page.locator(".notification-row")).toHaveCount(1);
   await page.locator('[data-action="notification-read-all"]').click();
   await expect(page.locator(".notification-row")).toHaveCount(0);
+  await expect(
+    page.locator("[data-action=notification-read-all]"),
+  ).toBeDisabled();
   report.checks.serverFilterAndReadThrough = true;
   await page.locator('[data-action="notification-settings"]').click();
   expect(await page.evaluate(() => window.__permissionCalls)).toBe(0);

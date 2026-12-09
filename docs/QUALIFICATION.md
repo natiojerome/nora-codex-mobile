@@ -2333,3 +2333,29 @@ texte activé et bonnes couleurs. En-têtes mobiles identiques à leur référen
 Suites desktop-routing, attachments, dev-team, voice-capture et Onde passées. Dictée
 qualifiée avec pair natif simulé ; aucun modèle réel appelé. Preuves spécifiques :
 output/playwright/filter-send. Auto-revue dans docs/reviews/2026-12-09-filtres-et-envoi.md.
+
+
+## Barres de filtres et actions communes — 9 décembre 2026
+
+Livré : filtres Projets/Mémoire alignés en desktop à partir de 1100 px, avec une
+règle partagée pour les champs et boutons des selects. Icône Actualiser 40 px
+commune dans l’en-tête avant Notifications, une seule par page raccordée, y compris
+après filtrage local MCP. Actives / Archives / Corbeille utilisent les segments
+des autres listes. Tout marquer comme lu rejoint la barre des notifications,
+icône nommée sur téléphone et libellé complet sur grand écran ; désactivé sans
+non-lues. Les actions propres aux dialogs restent contextuelles.
+
+check : 677 frontières ; build : 40 routes ; format:check conforme ; tests :
+128 succès, 1 PostgreSQL opt-in ignoré, aucun échec. Contrôles de géométrie sur
+1100/1280/1440/1920 pour Skills/Agents/Projets/Mémoire ; hauteur et bords communs.
+Icône et slot d’Actualiser vérifiés sur neuf pages à 320/390/768/1440. Les en-têtes
+mobiles n’augmentent pas en hauteur ; les filtres Projets/Mémoire gardent leur
+structure mobile. Le titre reste prioritaire et le sous-titre tronqué au besoin.
+
+Suites navigateur desktop-routing, memory, remote-data, skills, notifications,
+conversation-trash, automations, personas et MCP raccordés : services de
+qualification, pas de modèle réel. Vérification du curseur through et de la
+lecture globale, filtres et restauration, CRUD/erreurs/reprises existants. Sources
+et résultats dans output/playwright/common-toolbar ; auto-revue dans
+reviews/2026-12-09-barres-actions-communes.md. Aucun changement API ou stockage,
+aucun nouvel essai modèle ou PostgreSQL réel revendiqué par ce lot.

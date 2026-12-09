@@ -99,3 +99,20 @@ Boutons40×40px dans des colonnes de même largeur, rayon8px, grille distincte s
 ## Fiches agents — 4 décembre
 
 Même carte et même en-tête de profil pour le principal et les spécialistes. La fiche présente avant d’éditer : portrait, nom, rôle, puis Personnalité, Outils/Skills et Exécution. Modifier ouvre les formulaires en overlay ; les guides détaillés restent avancés. L’identité de Nora appartient à sa fiche, le compte humain et l’affichage aux Réglages. Chaque sous-éditeur du principal propose Revenir au profil ; Fermer ou Escape revient aussi à la fiche. Retour navigateur ferme la fiche sans changer de compte ou de conversation.
+
+
+## Barres de filtres et Actualiser — 9 décembre 2026
+
+Les pages disposant d’une action Actualiser utilisent `pageRefresh` et le slot
+d’actions commun de l’en-tête, avant Notifications : icône 40 px, forme et position
+identiques, nom accessible et titre contextuels. Une seule action de page,
+indépendante de la longueur des résultats et des mises à jour locales de liste.
+Les actions propres aux dialogs gardent leur portée et leur emplacement.
+
+En desktop (≥1100 px), les contrôles visibles des filtres ont une hauteur commune
+36 px, y compris les boutons des selects. Le label natif reste accessible ; les
+libellés peuvent être masqués visuellement. Les filtres de Conversations utilisent
+les mêmes segments et états aria-pressed que les autres listes. Les actions
+collectives telles que Tout marquer comme lu sont dans la barre des filtres,
+pas entre les résultats ; nom accessible conservé quand leur texte est masqué
+sur petit écran. Contrat : specs/BARRES-FILTRES-ACTIONS-COMMUNES.md.

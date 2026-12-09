@@ -1,3 +1,4 @@
+import { pageRefresh } from "./page-toolbar.js";
 import { capabilityNavigation } from "./capability-navigation.js";
 import { assistantName } from "./assistant.js";
 import { request, ApiError } from "./api.js";
@@ -211,7 +212,7 @@ function resultRows() {
         (filter === "essential" ? !!item.required : !item.required)) &&
       searchable(item.name + " " + item.url).includes(searchable(query.trim())),
   );
-  return `<div class="capability-summary"><p class="capability-count" role="status">${selected.length} serveur${selected.length > 1 ? "s" : ""}</p><button class="iconbutton paper" data-action="mcp-list-refresh" aria-label="Actualiser les serveurs MCP" ${loading ? "disabled" : ""}>${icon("refresh", 18)}</button></div>${selected.length ? `<div class="connection-services">${selected.map(connectionCard).join("")}</div>` : !loading && !issue ? '<p class="empty-state">Aucun serveur dans cette sélection.</p>' : ""}`;
+  return `<div class="capability-summary"><p class="capability-count" role="status">${selected.length} serveur${selected.length > 1 ? "s" : ""}</p></div>${selected.length ? `<div class="connection-services">${selected.map(connectionCard).join("")}</div>` : !loading && !issue ? '<p class="empty-state">Aucun serveur dans cette sélection.</p>' : ""}`;
 }
 export function remoteMcpToolbar() {
   return `<div id="capability-toolbar">${capabilityNavigation("S061")}<label class="field"><span class="sr-only">Rechercher un serveur MCP</span><input id="mcp-server-search" type="search" value="${esc(query)}" placeholder="Nom ou adresse du serveur…"></label><div class="segment" aria-label="Filtrer les serveurs MCP">${[
@@ -228,7 +229,7 @@ export function remoteMcpToolbar() {
 export function remoteMcpSection() {
   if (!state.account?.mcpConnections)
     return '<p class="account-error" role="alert">La gestion des serveurs MCP est indisponible. Actualise la page.</p>';
-  return `<section class="remote-mcp-section">${loading ? '<p role="status"><span class="spinner"></span> Chargement des serveurs…</p>' : ""}${issue ? `<p class="account-error" role="alert">${esc(issue)}</p>` : ""}<div id="mcp-results">${resultRows()}</div></section>`;
+  return `${pageRefresh("mcp-list-refresh", "Actualiser les serveurs MCP", loading)}<section class="remote-mcp-section">${loading ? '<p role="status"><span class="spinner"></span> Chargement des serveurs…</p>' : ""}${issue ? `<p class="account-error" role="alert">${esc(issue)}</p>` : ""}<div id="mcp-results">${resultRows()}</div></section>`;
 }
 
 const choices = (value: string) =>

@@ -1,3 +1,4 @@
+import { pageRefresh } from "./page-toolbar.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
 import { frame, access } from "./components.js";
@@ -128,13 +129,13 @@ export function notificationsPage(meta: Screen) {
   const current = owner === account() ? items : null;
   return frame(
     meta,
-    `<div id="notification-toolbar" class="page-toolbar"><div class="segment"><button data-action="notification-all" class="${!filter ? "active" : ""}" aria-pressed="${!filter}">Tout</button><button data-action="notification-unread" class="${filter ? "active" : ""}" aria-pressed="${filter}">Non lues${unread ? " · " + (unread > 99 ? "99+" : unread) : ""}</button></div><button class="iconbutton" data-action="notification-settings" aria-label="Réglages des notifications">${icon("sliders", 20)}</button><button class="iconbutton" data-action="notification-refresh" aria-label="Actualiser les notifications">${icon("refresh", 18)}</button></div>${error ? `<p role="alert">${esc(error)}</p>` : ""}${
+    `<div id="notification-toolbar" class="page-toolbar"><div class="segment"><button data-action="notification-all" class="${!filter ? "active" : ""}" aria-pressed="${!filter}">Tout</button><button data-action="notification-unread" class="${filter ? "active" : ""}" aria-pressed="${filter}">Non lues${unread ? " · " + (unread > 99 ? "99+" : unread) : ""}</button></div><button class="iconbutton" data-action="notification-settings" aria-label="Réglages des notifications">${icon("sliders", 20)}</button><button type="button" class="button soft notification-bulk" aria-label="Tout marquer comme lu" title="Tout marquer comme lu" data-action="notification-read-all" ${loading || !current || !unread ? "disabled" : ""}>${icon("check", 18)}<span>Tout marquer comme lu</span></button>${pageRefresh("notification-refresh", "Actualiser les notifications", loading)}</div>${error ? `<p role="alert">${esc(error)}</p>` : ""}${
       loading && !current
         ? '<p role="status">Chargement…</p>'
         : error && !current
           ? ""
           : current?.filter((n) => !filter || !n.readAt).length
-            ? `<button class="button soft" data-action="notification-read-all">Tout marquer comme lu</button>${current
+            ? `${current
                 .filter((n) => !filter || !n.readAt)
                 .map(
                   (n) =>

@@ -405,16 +405,16 @@ try {
     .getByRole("button", { name: "Reconnecter", exact: true })
     .click();
   await page
-    .getByLabel("Mot de passe du compte MCP", { exact: true })
+    .getByLabel("Mot de passe du compte Nora", { exact: true })
     .fill("wrong");
   await page.locator('button[form="connection-form"]').click();
   await expect(page.getByRole("alert")).toContainText("incorrect");
   await expect(
-    page.getByLabel("Mot de passe du compte MCP", { exact: true }),
+    page.getByLabel("Mot de passe du compte Nora", { exact: true }),
   ).toHaveValue("");
   await capture("connections");
   await page
-    .getByLabel("Mot de passe du compte MCP", { exact: true })
+    .getByLabel("Mot de passe du compte Nora", { exact: true })
     .fill("synthetic-password-fixture");
   await page.locator('button[form="connection-form"]').click();
   await expect(

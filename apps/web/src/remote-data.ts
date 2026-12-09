@@ -1,3 +1,4 @@
+import { pageRefresh } from "./page-toolbar.js";
 import { connectionPage } from "./connections.js";
 import {
   conversations,
@@ -481,7 +482,7 @@ export function dataPage(meta: Screen) {
   const saved = pending();
   return frame(
     meta,
-    `${loading ? '<p role="status">Chargement des données MCP…</p>' : ""}${error && !editor && !connect && !["S008", "S012"].includes(meta.id) ? `<p role="alert" class="account-error">${esc(error)}</p>` : ""}${saved && !editor && !connect && !["S008", "S012"].includes(meta.id) ? note("Une création reste à vérifier. Réutiliser la même demande évite un doublon.") + button("data-retry-create", "Vérifier la création", true) : ""}${body}${button("data-refresh", "Actualiser")}`,
+    `${loading ? '<p role="status">Chargement des données MCP…</p>' : ""}${error && !editor && !connect && !["S008", "S012"].includes(meta.id) ? `<p role="alert" class="account-error">${esc(error)}</p>` : ""}${saved && !editor && !connect && !["S008", "S012"].includes(meta.id) ? note("Une création reste à vérifier. Réutiliser la même demande évite un doublon.") + button("data-retry-create", "Vérifier la création", true) : ""}${body}${meta.id === "S061" && state.account?.mcpConnections ? "" : pageRefresh("data-refresh", meta.id === "S061" ? "Actualiser les connexions" : meta.id === "S007" ? "Actualiser les projets" : "Actualiser le projet", loading || busy)}`,
     { title },
   );
 }

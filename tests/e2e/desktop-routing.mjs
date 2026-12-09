@@ -176,6 +176,19 @@ async function backend(r) {
       ],
     });
   if (p === "/ui/memories") return send({ items: [], nextCursor: null });
+  if (p === "/ui/notifications")
+    return send({ items: [], unread: 0, next: null, through: "0" });
+  if (p === "/ui/automations") return send([]);
+  if (p === "/ui/personas")
+    return send({
+      layers: [],
+      effective: {
+        name: "Nora",
+        source: "installation",
+        preferences: { language: "fr", tone: "direct", verbosity: "concise" },
+      },
+    });
+
   if (p === "/ui/mcp/policy") return send({ projectTools: false });
   if (p === "/ui/projects")
     return send({
@@ -325,8 +338,16 @@ try {
         const r = el.getBoundingClientRect();
         return { x: r.x, y: r.y, width: r.width, height: r.height };
       });
-      if (width < 1100) expect(geometry[key]).toEqual(baseline[key]);
-      else expect(geometry[key].height).toBeLessThan(baseline[key].height);
+      if (width < 1100) {
+        expect(geometry[key].x).toBe(baseline[key].x);
+        expect(geometry[key].y).toBe(baseline[key].y);
+        expect(geometry[key].width).toBe(baseline[key].width);
+        if (await page.locator(".page-refresh").count())
+          expect(geometry[key].height, key).toBeLessThanOrEqual(
+            baseline[key].height,
+          );
+        else expect(geometry[key]).toEqual(baseline[key]);
+      } else expect(geometry[key].height).toBeLessThan(baseline[key].height);
       expect(
         await page
           .locator(".app-head")
@@ -367,23 +388,23 @@ try {
     layoutFolder + "/geometry.json",
     JSON.stringify(geometry, null, 2),
   );
-  report.checks.mobileHeadersUnchangedAndDesktopCompacted = true;
+  report.checks.mobileHeadersBoundedAndDesktopCompacted = true;
   const controlGeometry = {};
   for (const width of [1100, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const target of ["/skills", "/agents"]) {
+    for (const target of ["/skills", "/agents", "/projets", "/memoire"]) {
       await page.goto(origin + target);
-      const selector =
-        target === "/skills"
-          ? "#skills-toolbar .capability-navigation, #skill-search, #skills-toolbar .segment"
-          : "#team-search, #team-toolbar .select-trigger";
-      await expect(
-        page.locator(
-          target === "/skills"
-            ? "#skill-search"
-            : "#team-toolbar .select-trigger",
-        ),
-      ).toBeVisible();
+      const selectors = {
+        "/skills":
+          "#skills-toolbar .capability-navigation, #skill-search, #skills-toolbar .segment",
+        "/agents": "#team-search, #team-toolbar .select-trigger",
+        "/projets":
+          "#data-search-form input, #data-search-form .select-trigger, #data-search-form > button",
+        "/memoire":
+          "#memory-search-form input, #memory-search-form .select-trigger, #memory-search-form > button",
+      };
+      const selector = selectors[target];
+      await expect(page.locator(selector).last()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const boxes = await page.locator(selector).evaluateAll((nodes) =>
         nodes.map((n) => {
@@ -392,7 +413,9 @@ try {
         }),
       );
       controlGeometry[width + target] = boxes;
-      expect(boxes.length).toBe(target === "/skills" ? 3 : 2);
+      expect(boxes.length).toBe(
+        { "/skills": 3, "/agents": 2, "/projets": 3, "/memoire": 4 }[target],
+      );
       for (const box of boxes) {
         expect(Math.abs(box.top - boxes[0].top)).toBeLessThan(1);
         expect(Math.abs(box.height - 36)).toBeLessThan(1);
@@ -408,6 +431,60 @@ try {
     JSON.stringify(controlGeometry, null, 2),
   );
   report.checks.skillsAndAgentsDesktopControlsAligned = true;
+  report.checks.projectsAndMemoryDesktopControlsAligned = true;
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const target of [
+      "/projets",
+      "/memoire",
+      "/skills",
+      "/outils",
+      "/connexions",
+      "/notifications",
+      "/taches",
+      "/reglages/personnalite?conversation=" + session,
+      "/reglages/moteur",
+    ]) {
+      await page.goto(origin + target);
+      await expect(
+        page.locator(".page-refresh"),
+        width + target + " at " + page.url(),
+      ).toHaveCount(1);
+      await expect(page.locator(".app-header .page-refresh")).toBeVisible();
+      await expect(page.locator(".content .page-refresh")).toHaveCount(0);
+      const box = await page.locator(".page-refresh").boundingBox();
+      expect(box.width).toBe(40);
+      expect(box.height).toBe(40);
+      expect(box.x).toBeGreaterThan(0);
+      expect(box.x + box.width).toBeLessThan(width);
+      const alignment = await page.locator(".app-header").evaluate((el) => {
+        const refresh = el
+          .querySelector(".page-refresh")
+          .getBoundingClientRect();
+        const bell = el
+          .querySelector(".notification-trigger")
+          .getBoundingClientRect();
+        return {
+          delta: Math.abs(refresh.y - bell.y),
+          before: refresh.right <= bell.left,
+        };
+      });
+      expect(alignment.delta).toBeLessThan(1);
+      expect(alignment.before).toBe(true);
+      if ([320, 1440].includes(width))
+        await page.screenshot({
+          path:
+            layoutFolder +
+            "/actions-" +
+            target.split("?")[0].replaceAll("/", "-") +
+            "-" +
+            width +
+            ".png",
+        });
+    }
+  }
+  report.checks.singleCommonHeaderRefreshAcrossPages = true;
+
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(origin + "/conversations/" + session);

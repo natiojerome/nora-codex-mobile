@@ -204,11 +204,19 @@ export function frame(
           ? "Espace personnel"
           : (workspace ?? "Conversation")
       : assistantLabel(subtitles[meta.id] ?? meta.domain));
-  let tools = "";
+  let tools = "",
+    headerActions = "";
   if (!locked) {
     const template = document.createElement("template");
     template.innerHTML = body;
+    for (const control of template.content.querySelectorAll(
+      "[data-page-refresh]",
+    )) {
+      headerActions += control.outerHTML;
+      control.remove();
+    }
     for (const selector of [
+      "#conversation-toolbar",
       "#notification-toolbar",
       "#automation-toolbar",
       "#persona-toolbar",
@@ -250,7 +258,7 @@ export function frame(
   const extra = chat
     ? `<div class="conversation-controls">${fileExplorerControl(true)}<button class="iconbutton execution-indicator" aria-haspopup="dialog" data-action="execution-conversation" aria-label="Mode d’exécution : ${esc(executionLabel())}" title="${esc(executionLabel())}">${executionIcon()}</button><button class="iconbutton rename-trigger" data-action="rename" aria-label="Renommer la conversation">${icon("pen", 20)}</button><button class="iconbutton" data-go="S116" aria-label="Réglages de la conversation">${icon("sliders", 20)}</button></div>${usageBadge()}${options.notice ?? ""}`
     : "";
-  return `<div class="runtime-shell">${desktopNavigation()}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${fab}</main>${chat && !locked ? desktopContext() : ""}</div>`;
+  return `<div class="runtime-shell">${desktopNavigation()}<main class="app actual ${chat ? "conversation" : ""} ${fab ? "has-fab" : ""}" data-screen="${meta.id}">${appHeader({ title, subtitle, tools, extra, actions: headerActions })}<section class="content" tabindex="-1">${locked ? access() : body}</section>${!locked && chat ? composer() : (options.footer ?? "")}${fab}</main>${chat && !locked ? desktopContext() : ""}</div>`;
 }
 export function input(
   name: string,

@@ -60,6 +60,14 @@ Les contrôles Skills et Agents sont alignés à 36 px en desktop ; filtres mobi
 conservés. Envoyer porte le fond vert, le micro reste une icône au repos et
 conserve son état d’écoute distinct. [Contrat](docs/specs/ALIGNEMENT-FILTRES-ET-ENVOI.md).
 
+## Barres et actions communes — 9 décembre 2026
+
+Projets et Mémoire utilisent les contrôles desktop alignés communs. Les pages
+raccordées disposant d’Actualiser partagent une même icône dans l’en-tête.
+Conversations utilise les filtres Actives / Archives / Corbeille ; la lecture
+globale des notifications rejoint leur barre. Aucun changement de stockage ou
+service. [Contrat](docs/specs/BARRES-FILTRES-ACTIONS-COMMUNES.md).
+
 ## Conventions communes
 
 Les exigences de cohérence des libellés, en-têtes, indicateurs et footers de messages sont consignées dans [les conventions UI](docs/CONVENTIONS-UI.md). Elles sont indépendantes de la validation du thème graphique.

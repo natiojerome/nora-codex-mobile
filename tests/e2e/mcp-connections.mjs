@@ -953,6 +953,20 @@ try {
     ).toHaveCount(0);
     expect((await current().list()).items).toHaveLength(0);
     report.checks.cancelAndDeleteWithoutAffectingBuiltins = true;
+    await expect(
+      page.locator(".app-header [data-action=mcp-list-refresh]"),
+    ).toHaveCount(1);
+    await page
+      .locator("#mcp-server-search")
+      .fill("aucun serveur correspondant");
+    await expect(page.locator(".page-refresh")).toHaveCount(1);
+    await expect(
+      page.locator(".content [data-action=mcp-list-refresh]"),
+    ).toHaveCount(0);
+    await page.locator("#mcp-server-search").fill("");
+    await expect(page.locator(".page-refresh")).toHaveCount(1);
+    report.checks.headerRefreshRemainsUniqueAfterLocalFiltering = true;
+
     offline = true;
     await page.locator("[data-action=mcp-list-refresh]").click();
     await expect(

@@ -1,3 +1,4 @@
+import { pageRefresh } from "./page-toolbar.js";
 import { request } from "./api.js";
 import { state } from "./state.js";
 import { href } from "./router.js";
@@ -128,7 +129,7 @@ export function selectWebhookTab() {
   closeEventRules();
 }
 export function eventTabs() {
-  return `<div id="automation-toolbar" class="page-toolbar"><div class="segment" aria-label="Automatisations"><button data-action="rule-tab-tasks" aria-pressed="${mode === "tasks"}" class="${mode === "tasks" ? "active" : ""}">Tâches</button><button data-action="rule-tab-rules" aria-pressed="${mode === "rules"}" class="${mode === "rules" ? "active" : ""}">Règles</button><button data-action="rule-tab-hooks" aria-pressed="${mode === "hooks"}" class="${mode === "hooks" ? "active" : ""}">Webhooks</button></div><button class="iconbutton" data-action="${mode === "rules" ? "rule-refresh" : mode === "hooks" ? "webhook-refresh" : "automation-refresh"}" aria-label="Actualiser les automatisations">${icon("refresh", 18)}</button></div>`;
+  return `<div id="automation-toolbar" class="page-toolbar"><div class="segment" aria-label="Automatisations"><button data-action="rule-tab-tasks" aria-pressed="${mode === "tasks"}" class="${mode === "tasks" ? "active" : ""}">Tâches</button><button data-action="rule-tab-rules" aria-pressed="${mode === "rules"}" class="${mode === "rules" ? "active" : ""}">Règles</button><button data-action="rule-tab-hooks" aria-pressed="${mode === "hooks"}" class="${mode === "hooks" ? "active" : ""}">Webhooks</button></div>${pageRefresh(mode === "rules" ? "rule-refresh" : mode === "hooks" ? "webhook-refresh" : "automation-refresh", "Actualiser les automatisations")}</div>`;
 }
 export function closeEventRules() {
   dialogEpoch++;
