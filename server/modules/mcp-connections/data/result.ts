@@ -21,7 +21,7 @@ export function dataResult(
               ? "DATA_GONE"
               : code === "NOT_FOUND"
                 ? "DATA_NOT_FOUND"
-                : code === "INVALID"
+                : code === "INVALID" || code === "LIMIT"
                   ? "DATA_INVALID"
                   : writes.has(method)
                     ? "DATA_OUTCOME_UNKNOWN"

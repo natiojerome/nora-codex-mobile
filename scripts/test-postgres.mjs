@@ -113,6 +113,20 @@ try {
       live.once("exit", (c) => r(c ?? 1));
     });
   }
+  if (process.exitCode === 0 && process.argv.includes("--library-restore")) {
+    const child = spawn(
+      process.execPath,
+      ["scripts/qualify-library-restore.mjs"],
+      {
+        stdio: "inherit",
+        env: { ...process.env, NORA_TEST_DATABASE_URL: postgresTestUrl },
+      },
+    );
+    process.exitCode = await new Promise((r) => {
+      child.once("error", () => r(1));
+      child.once("exit", (c) => r(c ?? 1));
+    });
+  }
 } catch {
   console.error(
     "PostgreSQL qualification failed; existing services were not targeted.",

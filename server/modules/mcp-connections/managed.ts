@@ -8,6 +8,7 @@ export const managedNames = {
   conversations: "Conversations",
   memory: "Mémoire",
   vault: "Coffre",
+  library: "Bibliothèque",
 } as const;
 export type ManagedSources = () => Promise<
   {

@@ -1,5 +1,8 @@
 import type { DataMethod } from "../../../contracts/remote-data.js";
 export const writes = new Set<DataMethod>([
+  "library_blob_put",
+  "library_commit",
+  "library_archive",
   "conversations_update",
   "conversations_create",
   "conversations_append",

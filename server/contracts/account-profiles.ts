@@ -1,5 +1,6 @@
 import type { AccountAccess, AccountIdentity } from "./account.js";
-export type McpService = "projects" | "memory" | "conversations" | "vault";
+export type McpService =
+  "projects" | "memory" | "conversations" | "vault" | "library";
 export interface AccountProfiles extends AccountAccess {
   run(accountId: string | undefined, next: () => void): Promise<void>;
   list(): Promise<{ active: string; items: AccountIdentity[] }>;

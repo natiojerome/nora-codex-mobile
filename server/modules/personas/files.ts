@@ -1,5 +1,14 @@
+import { constants } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, lstat, readFile, open, rename, unlink } from "node:fs/promises";
+import {
+  mkdir,
+  lstat,
+  readFile,
+  open,
+  rename,
+  unlink,
+  readdir,
+} from "node:fs/promises";
 import path from "node:path";
 import { parseDocument, stringify } from "yaml";
 import { z } from "zod";
@@ -34,6 +43,29 @@ const empty = (): PersonaDocument => ({
   preferences: {},
 });
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+export function parsePersonaMarkdown(raw: string) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/.exec(raw);
+  if (!match) throw Error();
+  const parsed = parseDocument(match[1]!, {
+    schema: "core",
+    uniqueKeys: true,
+  });
+  if (parsed.errors.length || parsed.warnings.length) throw Error();
+  const meta = z
+    .strictObject({
+      version: z.literal(1),
+      mode: z.enum(["inherit", "base", "custom"]),
+      name: z.string(),
+      preferences: z.unknown(),
+    })
+    .parse(parsed.toJS({ maxAliasCount: 0 }));
+  return personaDocumentSchema.parse({
+    mode: meta.mode,
+    name: meta.name,
+    preferences: meta.preferences,
+    instructions: match[2]!.trim(),
+  });
+}
 export class FilePersonas implements PersonaRepository {
   private tail: Promise<void> = Promise.resolve();
   constructor(
@@ -117,29 +149,7 @@ export class FilePersonas implements PersonaRepository {
           "CONFLICT",
           "Le profil a changé pendant sa lecture.",
         );
-      const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/.exec(
-        raw,
-      );
-      if (!match) throw Error();
-      const parsed = parseDocument(match[1]!, {
-        schema: "core",
-        uniqueKeys: true,
-      });
-      if (parsed.errors.length || parsed.warnings.length) throw Error();
-      const meta = z
-        .strictObject({
-          version: z.literal(1),
-          mode: z.enum(["inherit", "base", "custom"]),
-          name: z.string(),
-          preferences: z.unknown(),
-        })
-        .parse(parsed.toJS({ maxAliasCount: 0 }));
-      const document = personaDocumentSchema.parse({
-        mode: meta.mode,
-        name: meta.name,
-        preferences: meta.preferences,
-        instructions: match[2]!.trim(),
-      });
+      const document = parsePersonaMarkdown(raw);
       return {
         scope,
         document,
@@ -156,6 +166,128 @@ export class FilePersonas implements PersonaRepository {
         "Le profil est illisible ou invalide. Aucun profil de secours n’a été appliqué.",
       );
     }
+  }
+  private async raw(
+    context: PersonaContext,
+    scope: "installation" | "project",
+  ) {
+    const before = await this.layer(context, scope),
+      file = path.join(this.root, this.key(context, scope));
+    try {
+      const fd = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+      let raw: string;
+      try {
+        const stamp = await fd.stat();
+        if (!stamp.isFile() || stamp.nlink !== 1 || stamp.size > 65536)
+          throw Error();
+        raw = new TextDecoder("utf-8", { fatal: true }).decode(
+          await fd.readFile(),
+        );
+      } finally {
+        await fd.close();
+      }
+      if ((await this.layer(context, scope)).revision !== before.revision)
+        throw new DomainError("CONFLICT", "Le fichier a changé.");
+      parsePersonaMarkdown(raw);
+      return { raw, fingerprint: hash(raw) };
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT")
+        return { raw: null, fingerprint: hash("null") };
+      throw e;
+    }
+  }
+  async portableRead() {
+    return this.serial(async () => {
+      const result: {
+        scope: "installation" | "project";
+        workspace: string;
+        raw: string;
+        fingerprint: string;
+      }[] = [];
+      const installation = await this.raw(
+        { workspace: "demo", project: false },
+        "installation",
+      );
+      if (installation.raw !== null)
+        result.push({
+          scope: "installation",
+          workspace: "demo",
+          ...installation,
+          raw: installation.raw,
+        });
+      const folder = path.join(this.root, "projects");
+      let names: string[];
+      try {
+        await this.directory(folder);
+        names = await readdir(folder);
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code === "ENOENT") return result;
+        throw e;
+      }
+      if (names.length > 256)
+        throw new DomainError("UNSUPPORTED", "Trop de personnalités projet.");
+      for (const name of names.sort()) {
+        if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}\.md$/.test(name))
+          throw new DomainError("INVALID", "Nom de personnalité invalide.");
+        const workspace = name.slice(0, -3),
+          entry = await this.raw({ workspace, project: true }, "project");
+        if (entry.raw !== null)
+          result.push({
+            scope: "project",
+            workspace,
+            ...entry,
+            raw: entry.raw,
+          });
+      }
+      return result;
+    });
+  }
+  portableInspect(context: PersonaContext, scope: "installation" | "project") {
+    return this.serial(async () => ({
+      fingerprint: (await this.raw(context, scope)).fingerprint,
+    }));
+  }
+  async portableRestore(
+    context: PersonaContext,
+    scope: "installation" | "project",
+    raw: string,
+    expectedFingerprint: string,
+  ) {
+    return this.serial(async () => {
+      if (Buffer.byteLength(raw) > 65536)
+        throw new DomainError("INVALID", "Personnalité trop longue.");
+      parsePersonaMarkdown(raw);
+      const current = await this.raw(context, scope);
+      if (current.raw === raw) return;
+      if (current.fingerprint !== expectedFingerprint)
+        throw new DomainError(
+          "CONFLICT",
+          "La personnalité a changé depuis l’aperçu.",
+        );
+      await this.directory(this.root, true);
+      const file = path.join(this.root, this.key(context, scope)),
+        folder = path.dirname(file);
+      if (folder !== this.root) await this.directory(folder, true);
+      const temporary = file + "." + randomUUID(),
+        fd = await open(temporary, "wx", 0o600);
+      try {
+        await fd.writeFile(raw);
+        await fd.sync();
+      } finally {
+        await fd.close();
+      }
+      try {
+        await rename(temporary, file);
+        const parent = await open(folder, "r");
+        try {
+          await parent.sync();
+        } finally {
+          await parent.close();
+        }
+      } finally {
+        await unlink(temporary).catch(() => undefined);
+      }
+    });
   }
   async base() {
     const bytes = await readFile(this.baseFile);

@@ -37,7 +37,11 @@ export interface ProfileDocumentState {
 export type ProfileOperation =
   | { type: "prompt"; prompt: StoredPrompt; expectedRevision: number }
   | { type: "remove-prompt"; id: string; expectedRevision: number }
-  | { type: "preferences"; patch: UiPreferences }
+  | {
+      type: "preferences";
+      patch: UiPreferences;
+      expectedVersion?: number | undefined;
+    }
   | { type: "archive"; id: string; archived: boolean }
   | { type: "import"; data: ProfileDocument };
 export interface ProfilePreferences {

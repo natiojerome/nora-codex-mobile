@@ -1,3 +1,4 @@
+import { registerAccountLibrary } from "./account-library.js";
 import { registerAttachments, attachmentError } from "./attachments.js";
 import { AttachmentFailure } from "../../contracts/attachments.js";
 import { registerWorkspaceFiles } from "./workspace-files.js";
@@ -33,6 +34,7 @@ import type { AccountAccess } from "../../contracts/account.js";
 import { z } from "zod";
 import { BrowserAuth } from "./browser-auth.js";
 export function buildBrowser(options: {
+  library?: () => import("../../application/library.js").AccountLibrary;
   attachments?: import("../../application/attachments.js").Attachments;
   workspaceFiles?: import("../../application/workspace-files.js").WorkspaceFiles;
   mcpConnections?: () => import("../../contracts/mcp-connections.js").McpConnections;
@@ -208,6 +210,7 @@ export function buildBrowser(options: {
         },
       }),
   );
+  if (options.library) registerAccountLibrary(app, options.library);
   if (options.remoteData)
     void registerRemoteData(app, options.remoteData, options.connectHistory);
   if (options.mcpConnections && options.remoteData) {
@@ -470,7 +473,13 @@ export function buildBrowser(options: {
       }
       return result;
     });
-    const service = z.enum(["projects", "memory", "conversations", "vault"]);
+    const service = z.enum([
+      "projects",
+      "memory",
+      "conversations",
+      "vault",
+      "library",
+    ]);
     app.post("/ui/data/:service/disconnect", async (req, res) => {
       const name = z.object({ service }).parse(req.params).service;
       z.strictObject({ confirm: z.literal(true) }).parse(req.body);

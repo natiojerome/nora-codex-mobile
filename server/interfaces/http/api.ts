@@ -1,3 +1,4 @@
+import { registerPersonaArchive } from "./persona-archive.js";
 import { registerNotifications } from "./notifications.js";
 import { registerWebhooks, webhookCode } from "./webhooks.js";
 import { WebhookFailure } from "../../contracts/webhooks.js";
@@ -67,6 +68,7 @@ export function buildApi(
     >;
     imports?: import("../../contracts/conversation-import.js").ConversationImports;
     personas?: Personas;
+    personaArchive?: import("../../contracts/persona-archive.js").PersonaArchive;
     shared?: SharedConversations;
     synchronization?: ConversationSynchronization;
     lifecycle?: ConversationLifecycle;
@@ -200,6 +202,8 @@ export function buildApi(
     registerConversationImports(app, options.imports, options.profileScope);
   if (options.shared) registerSharedPublication(app, options.shared);
   if (options.personas) registerPersonas(app, options.personas);
+  if (options.personaArchive)
+    registerPersonaArchive(app, options.personaArchive);
   app.get("/health", async () => {
     await options.health();
     return { ok: true };

@@ -2521,3 +2521,12 @@ référence de source map. Aucun appel modèle ni écriture utilisateur ; creden
 Preuves : output/playwright/settings-direct et settings-direct-live.
 Contrat : specs/NAVIGATION-DIRECTE-SECTIONS-REGLAGES.md.
 Auto-revue : reviews/2026-12-09-navigation-directe-reglages.md.
+
+## Bibliothèque du compte — 9 décembre 2026
+
+[Contrat](specs/BIBLIOTHEQUE-COMPTE-SKILLS-AGENTS.md),
+[auto-revue](reviews/BIBLIOTHEQUE-COMPTE-SKILLS-AGENTS.md) et
+[preuves](qualification/library/clean-restore.json). Service MCP HTTPS et restauration
+complète depuis deux bases/homes temporaires, sans génération ; 34 contrôles SQL,
+141 tests ordinaires (140 + un opt-in), navigateur aux quatre formats. Publication
+et sauvegarde automatique de l’installation propriétaire encore à vérifier.

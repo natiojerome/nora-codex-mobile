@@ -1,3 +1,4 @@
+import { boundedMap } from "./bounded-map.js";
 import { isRequiredMcpService } from "../../contracts/mcp-services.js";
 import {
   DataFailure,
@@ -203,10 +204,9 @@ export class RemoteMcpConnections implements McpConnections {
   }
   async list(catalog = false) {
     await this.synchronize();
-    await Promise.all(
-      (await this.files.read()).items
-        .filter((r) => r.managedService)
-        .map((r) => this.ensureManaged(r.id)),
+    await boundedMap(
+      (await this.files.read()).items.filter((r) => r.managedService),
+      (r) => this.ensureManaged(r.id),
     );
     let total = 0,
       truncated = false;
@@ -471,7 +471,9 @@ export class RemoteMcpConnections implements McpConnections {
       work,
       onSent,
       signal,
-      application ? 4 * 1024 * 1024 : 2 * 1024 * 1024,
+      application
+        ? (r.managedService === "library" ? 6 : 4) * 1024 * 1024
+        : 2 * 1024 * 1024,
     );
   }
   async refresh(id: string, version: number, authorize = false) {
@@ -709,8 +711,8 @@ export class RemoteMcpConnections implements McpConnections {
     const records = (await this.files.read()).items.filter(
       (r) => r.managedService,
     );
-    await Promise.all(
-      records.map((r) => this.ensureManaged(r.id, true).catch(() => {})),
+    await boundedMap(records, (r) =>
+      this.ensureManaged(r.id, true).catch(() => undefined),
     );
     return {
       services: (await this.files.read()).items
@@ -742,11 +744,13 @@ export class RemoteMcpConnections implements McpConnections {
   }
   async dataCall(method: DataMethod, args: Record<string, unknown>) {
     if (!known.has(method)) throw new DataFailure("DATA_INVALID");
-    const service = method.startsWith("projects_")
-      ? "projects"
-      : method.startsWith("memory_")
-        ? "memory"
-        : "conversations";
+    const service = method.startsWith("library_")
+      ? "library"
+      : method.startsWith("projects_")
+        ? "projects"
+        : method.startsWith("memory_")
+          ? "memory"
+          : "conversations";
     const r = await this.raw(managedId(service));
     if (!r.enabled || !r.token)
       throw new DataFailure("DATA_CONNECTION_REQUIRED");
@@ -789,10 +793,9 @@ export class RemoteMcpConnections implements McpConnections {
   }
   async catalog(context: McpContext): Promise<McpRuntimeTool[]> {
     await this.synchronize();
-    await Promise.all(
-      (await this.files.read()).items
-        .filter((r) => r.managedService)
-        .map((r) => this.ensureManaged(r.id)),
+    await boundedMap(
+      (await this.files.read()).items.filter((r) => r.managedService),
+      (r) => this.ensureManaged(r.id),
     );
     const selected = (await this.files.read()).items
       .filter((r) => sameContext(r, context) && r.status === "connected")

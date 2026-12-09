@@ -12,6 +12,7 @@ async function main() {
     );
   const api = buildApi(data.missions, {
     personas: data.personas,
+    personaArchive: data.personaArchive,
     shared: data.shared,
     synchronization: data.synchronization,
     lifecycle: data.lifecycle,

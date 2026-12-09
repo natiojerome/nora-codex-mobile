@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "sameRemoteAccount": true,
+  "twoIndependentDatabases": true,
+  "modelCalls": 0,
+  "checks": {
+    "actualPublicMcp": true,
+    "actualNativeProtocol": true,
+    "cleanDatabaseAndHome": true,
+    "completeSourceEquality": true,
+    "archivedAgentMetadataAndAssociations": true,
+    "rawPersonaComments": true,
+    "identity": true,
+    "binaryAndExecutableBits": true,
+    "disabledNativeSkill": true,
+    "checkpointAndIdempotentRestore": true,
+    "noScriptExecution": true,
+    "noProviderRequest": true
+  },
+  "temporaryHomesAndDatabasesRemoved": true
+}

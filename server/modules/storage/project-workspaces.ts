@@ -24,6 +24,55 @@ export class LocalProjectWorkspaces implements ProjectWorkspaces {
     private readonly profileUid?: number,
     private readonly legacyUid?: number,
   ) {}
+  async owned(accountId: string) {
+    const root = await realpath(this.root),
+      info = await lstat(this.root);
+    if (info.isSymbolicLink() || !info.isDirectory() || info.mode & 0o022)
+      throw new DomainError("INVALID", "Racine workspace non sûre.");
+    const owned: { workspace: string; projectId: string }[] = [];
+    for (const workspace of await readdir(root)) {
+      if (!/^p-[a-f0-9]{64}$/.test(workspace)) continue;
+      const directory = path.join(root, workspace),
+        entry = await lstat(directory);
+      if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
+      const marker = path.join(directory, ".nora-project.json");
+      let saved: { id: string; accountId: string };
+      try {
+        const stamp = await lstat(marker);
+        if (
+          !stamp.isFile() ||
+          stamp.isSymbolicLink() ||
+          stamp.uid !== info.uid ||
+          stamp.mode & 0o022 ||
+          stamp.size > 4096
+        )
+          continue;
+        saved = JSON.parse(await readFile(marker, "utf8"));
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code === "ENOENT") continue;
+        throw e;
+      }
+      if (saved.accountId !== accountId) continue;
+      if (
+        !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(saved.id) ||
+        workspace !==
+          "p-" +
+            createHash("sha256")
+              .update(JSON.stringify({ accountId, id: saved.id }))
+              .digest("hex") ||
+        entry.mode & 0o022 ||
+        ![info.uid, this.profileUid ?? info.uid].includes(entry.uid)
+      )
+        throw new DomainError("INVALID", "Identité workspace non sûre.");
+      owned.push({ workspace, projectId: saved.id });
+      if (owned.length > 256)
+        throw new DomainError(
+          "UNSUPPORTED",
+          "Trop de workspaces à inventorier.",
+        );
+    }
+    return owned;
+  }
   async prepare(input: ProjectWorkspaceInput) {
     const root = await realpath(this.root),
       info = await lstat(this.root);

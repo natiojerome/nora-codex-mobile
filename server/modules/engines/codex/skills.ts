@@ -140,6 +140,57 @@ export class CodexSkills implements NativeSkills {
       return this.fail(error);
     }
   }
+  // Archive publication and activation share the same idle/admission gate.
+  async restorePackage(
+    workspace: string,
+    canonicalPath: string,
+    enabled: boolean,
+    publish: () => Promise<
+      import("../../../contracts/skill-archive.js").SkillArchivePublication
+    >,
+  ) {
+    try {
+      await this.mutate(async () => {
+        const before = await this.read(workspace);
+        const prior = before.records.find((r) => r.canonical === canonicalPath);
+        const publication = await publish();
+        try {
+          const after = await this.read(workspace),
+            record = after.records.find((r) => r.canonical === canonicalPath);
+          if (!record) throw new SkillFailure("NOT_FOUND");
+          if (record.item.enabled !== enabled)
+            await this.change(workspace, record, enabled);
+          await publication.commit();
+        } catch (e) {
+          await publication.rollback();
+          if (prior) await this.change(workspace, prior, prior.item.enabled);
+          throw e;
+        }
+      });
+    } catch (e) {
+      return this.fail(e);
+    }
+  }
+  private async change(
+    workspace: string,
+    record: { path: string; item: SkillItem },
+    enabled: boolean,
+  ) {
+    try {
+      await (
+        await this.native()
+      ).call("skills/config/write", { path: record.path, enabled });
+      const after = await this.read(workspace);
+      if (
+        after.records.find((r) => r.path === record.path)?.item.enabled !==
+        enabled
+      )
+        throw Error();
+      return after.catalog;
+    } catch {
+      throw new SkillFailure("OUTCOME_UNKNOWN");
+    }
+  }
   async set(input: {
     workspace: string;
     id: string;
@@ -156,28 +207,7 @@ export class CodexSkills implements NativeSkills {
         const record = before.records.find((item) => item.item.id === input.id);
         if (!record) throw new SkillFailure("NOT_FOUND");
         if (record.item.enabled === input.enabled) return before.catalog;
-        // A transport failure after this request may mean the native write already happened.
-        try {
-          await (
-            await this.native()
-          ).call("skills/config/write", {
-            path: record.path,
-            enabled: input.enabled,
-          });
-        } catch {
-          throw new SkillFailure("OUTCOME_UNKNOWN");
-        }
-        try {
-          const after = await this.read(input.workspace);
-          if (
-            after.catalog.items.find((item) => item.id === input.id)
-              ?.enabled !== input.enabled
-          )
-            throw Error();
-          return after.catalog;
-        } catch {
-          throw new SkillFailure("OUTCOME_UNKNOWN");
-        }
+        return this.change(input.workspace, record, input.enabled);
       });
     } catch (error) {
       return this.fail(error);

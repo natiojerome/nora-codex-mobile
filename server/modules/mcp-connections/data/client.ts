@@ -1,3 +1,4 @@
+import { boundedMap } from "../bounded-map.js";
 import { dataResult } from "./result.js";
 import type { Client } from "@modelcontextprotocol/client";
 import { withMcpSession } from "../session.js";
@@ -65,74 +66,75 @@ export class McpData implements RemoteData {
     }
   }
   async status(): ReturnType<RemoteData["status"]> {
-    const services = await Promise.all(
-      (["projects", "conversations", "memory", "vault"] as const).map(
-        async (id) => {
-          const configured = !!this.credentials(id);
-          if (!configured)
-            return { id, configured: false, connected: false, tools: 0 };
-          try {
-            return await this.use(id, async (c) => {
-              // Read the first page explicitly: the SDK otherwise aggregates up to64 pages.
-              let listed = await c.request({
-                method: "tools/list",
-                params: {},
-              });
-              const discovered = [...listed.tools],
-                cursors = new Set<string>();
-              let pages = 1;
-              while (
-                listed.nextCursor &&
-                discovered.length < 300 &&
-                pages < 10 &&
-                !cursors.has(listed.nextCursor)
-              ) {
-                cursors.add(listed.nextCursor);
-                listed = await c.listTools({ cursor: listed.nextCursor });
-                discovered.push(...listed.tools);
-                pages++;
-              }
-              const tools = [
-                ...new Map(discovered.map((t) => [t.name, t])).values(),
-              ].slice(0, 300);
-              const truncated = !!listed.nextCursor || discovered.length > 300;
-              return {
-                id,
-                configured,
-                connected: true,
-                tools: tools.length,
-                ...(truncated ? { truncated: true } : {}),
-                toolDetails: tools.map((t) => ({
-                  name: t.name,
-                  description: (t.description ?? "").slice(0, 1000),
-                  readOnly:
-                    typeof t.annotations?.readOnlyHint === "boolean"
-                      ? t.annotations.readOnlyHint
-                      : null,
-                })),
-              };
+    const services = await boundedMap(
+      ["projects", "conversations", "memory", "vault", "library"] as const,
+      async (id) => {
+        const configured = !!this.credentials(id);
+        if (!configured)
+          return { id, configured: false, connected: false, tools: 0 };
+        try {
+          return await this.use(id, async (c) => {
+            // Read the first page explicitly: the SDK otherwise aggregates up to64 pages.
+            let listed = await c.request({
+              method: "tools/list",
+              params: {},
             });
-          } catch (e) {
+            const discovered = [...listed.tools],
+              cursors = new Set<string>();
+            let pages = 1;
+            while (
+              listed.nextCursor &&
+              discovered.length < 300 &&
+              pages < 10 &&
+              !cursors.has(listed.nextCursor)
+            ) {
+              cursors.add(listed.nextCursor);
+              listed = await c.listTools({ cursor: listed.nextCursor });
+              discovered.push(...listed.tools);
+              pages++;
+            }
+            const tools = [
+              ...new Map(discovered.map((t) => [t.name, t])).values(),
+            ].slice(0, 300);
+            const truncated = !!listed.nextCursor || discovered.length > 300;
             return {
               id,
               configured,
-              connected: false,
-              tools: 0,
-              error: e instanceof DataFailure ? e.code : "DATA_UNAVAILABLE",
+              connected: true,
+              tools: tools.length,
+              ...(truncated ? { truncated: true } : {}),
+              toolDetails: tools.map((t) => ({
+                name: t.name,
+                description: (t.description ?? "").slice(0, 1000),
+                readOnly:
+                  typeof t.annotations?.readOnlyHint === "boolean"
+                    ? t.annotations.readOnlyHint
+                    : null,
+              })),
             };
-          }
-        },
-      ),
+          });
+        } catch (e) {
+          return {
+            id,
+            configured,
+            connected: false,
+            tools: 0,
+            error: e instanceof DataFailure ? e.code : "DATA_UNAVAILABLE",
+          };
+        }
+      },
     );
     return { services };
   }
   async call(method: DataMethod, args: Record<string, unknown>) {
     if (!known.has(method)) throw new DataFailure("DATA_INVALID");
-    const service = method.startsWith("projects_")
-      ? "projects"
-      : method.startsWith("memory_")
-        ? "memory"
-        : "conversations";
+    const service = method.startsWith("library_")
+      ? "library"
+      : method.startsWith("projects_")
+        ? "projects"
+        : method.startsWith("memory_")
+          ? "memory"
+          : "conversations";
     return this.use(
       service,
       async (client) => {

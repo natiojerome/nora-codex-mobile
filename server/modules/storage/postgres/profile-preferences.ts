@@ -61,6 +61,15 @@ export class PostgresProfilePreferences implements ProfilePreferences {
           );
         return state;
       }
+      if (
+        op.type === "preferences" &&
+        op.expectedVersion !== undefined &&
+        op.expectedVersion !== state.version
+      )
+        throw new DomainError(
+          "CONFLICT",
+          "Les préférences ont changé depuis l’aperçu.",
+        );
       if (state.version === 0)
         await db.query(
           "INSERT INTO nora_runtime.profile_ui(account_id,version,data) VALUES($1,1,$2) ON CONFLICT DO NOTHING",

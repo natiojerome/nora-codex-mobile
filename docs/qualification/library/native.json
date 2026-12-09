@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "isolatedHome": true,
+  "modelCalls": 0,
+  "checks": {
+    "actualNativeDiscovery": true,
+    "cleanInstallRestore": true,
+    "disabledStatePersisted": true,
+    "binaryAndExecutableBits": true,
+    "explicitReplacement": true,
+    "idleAdmission": true,
+    "replayReconciled": true,
+    "noScriptsExecuted": true,
+    "noProviderRequest": true
+  },
+  "sha256": "12e11da7cb084dbf6fc41d1e98decbfb46b3894eb4160461ca6f09d550051c69",
+  "temporaryHomeRemoved": true
+}

@@ -1,3 +1,9 @@
+import { AccountLibrary } from "../application/library.js";
+import { FileLibraryState } from "../modules/library/state.js";
+import { McpLibraryRemote } from "../modules/library/remote.js";
+import { NoraLibrarySources } from "../modules/library/source.js";
+import { LocalSkillArchiveClient } from "../modules/engine-setup/skill-archive-client.js";
+import { LibraryFailure } from "../contracts/library.js";
 import { Attachments } from "../application/attachments.js";
 import { LocalAttachmentsClient } from "../modules/engine-setup/attachments-client.js";
 import { WorkspaceFiles } from "../application/workspace-files.js";
@@ -88,7 +94,7 @@ async function main() {
             throw Error("Profile changed");
           const legacy = await policy().status();
           return (
-            ["projects", "conversations", "memory", "vault"] as const
+            ["projects", "conversations", "memory", "vault", "library"] as const
           ).map((service) => ({
             service,
             url: accounts.state().server + "/" + service,
@@ -113,6 +119,79 @@ async function main() {
       args: Record<string, unknown>,
     ) => connections().dataCall(method, args),
   };
+  const libraries = new Map<string, AccountLibrary>();
+  const library = () => {
+    const owner = currentProfile();
+    if (!owner) throw new LibraryFailure("CONNECTION_REQUIRED");
+    let value = libraries.get(owner);
+    if (!value) {
+      const assertOwner = () => {
+        if (currentProfile() !== owner)
+          throw new LibraryFailure("CONNECTION_REQUIRED");
+      };
+      const api = {
+        call: async <T>(endpoint: string, body?: unknown): Promise<T> => {
+          assertOwner();
+          const response = await fetch("http://127.0.0.1:8787" + endpoint, {
+            method: body === undefined ? "GET" : "POST",
+            headers: {
+              Authorization: "Bearer " + token,
+              "X-Nora-Profile": owner,
+              ...(body === undefined
+                ? {}
+                : { "Content-Type": "application/json" }),
+            },
+            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            redirect: "error",
+            signal: AbortSignal.timeout(30000),
+          });
+          if (!response.ok)
+            throw new LibraryFailure(
+              response.status === 409
+                ? "CONFLICT"
+                : response.status === 404
+                  ? "NOT_FOUND"
+                  : response.status === 400
+                    ? "INVALID"
+                    : "UNAVAILABLE",
+            );
+          return response.json() as Promise<T>;
+        },
+      };
+      value = new AccountLibrary(
+        new FileLibraryState(path.join(accounts.policyFolder(), "library")),
+        new NoraLibrarySources(
+          new LocalSkillArchiveClient(undefined, () => {
+            assertOwner();
+            return owner;
+          }),
+          api,
+        ),
+        new McpLibraryRemote(
+          {
+            call: (method, args) => {
+              assertOwner();
+              return connections().dataCall(method, args);
+            },
+          },
+          () => {
+            assertOwner();
+            return !!accounts.credential("library");
+          },
+        ),
+      );
+      libraries.set(owner, value);
+    }
+    return value;
+  };
+  const asOwner = <T>(owner: string, work: () => Promise<T>) =>
+    new Promise<T>((resolve, reject) => {
+      void accounts
+        .run(owner, () => {
+          void work().then(resolve, reject);
+        })
+        .catch(reject);
+    });
   const sessionAccess = {
     session: async (id: string) => {
       const profile = currentProfile();
@@ -138,6 +217,7 @@ async function main() {
   };
   const app = buildBrowser({
     origin,
+    library,
     workspaceFiles: new WorkspaceFiles(
       sessionAccess,
       new LocalWorkspaceFileClient(currentProfile),
@@ -176,9 +256,21 @@ async function main() {
   });
   const stopPush = new AbortController();
   let dispatcher = Promise.resolve();
+  let libraryCycle = Promise.resolve();
+  let libraryDirty = true;
+  app.addHook("onResponse", async (req, res) => {
+    if (
+      res.statusCode < 400 &&
+      req.method !== "GET" &&
+      /^\/ui\/(?:skills|team|personas|preferences|account)\b/.test(req.url)
+    )
+      libraryDirty = true;
+  });
   app.addHook("onClose", async () => {
     stopPush.abort();
     await dispatcher;
+    await libraryCycle;
+    await Promise.all([...libraries.values()].map((l) => l.close()));
   });
   await app.listen({ host: "127.0.0.1", port: 8788 });
   dispatcher = pushKeys
@@ -199,6 +291,33 @@ async function main() {
         }
       })()
     : Promise.resolve();
+
+  libraryCycle = (async () => {
+    let scanned = 0;
+    while (!stopPush.signal.aborted) {
+      if (libraryDirty || Date.now() - scanned >= 60000) {
+        libraryDirty = false;
+        scanned = Date.now();
+        const owners = await accounts.list().catch(() => ({ items: [] }));
+        for (const owner of owners.items) {
+          if (stopPush.signal.aborted) break;
+          await asOwner(owner.id, async () => {
+            const current = library();
+            const status = await current.status();
+            if (
+              status.job?.status === "queued" ||
+              status.job?.status === "running"
+            )
+              await current.resume();
+            else if (status.job?.status !== "failed") await current.sync();
+          }).catch(() => undefined);
+        }
+      }
+      await delay(5000, undefined, { signal: stopPush.signal }).catch(
+        () => undefined,
+      );
+    }
+  })();
 
   for (const signal of ["SIGTERM", "SIGINT"])
     process.once(signal, () => {

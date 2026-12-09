@@ -1,9 +1,18 @@
-export type DataService = "projects" | "conversations" | "memory" | "vault";
+export type DataService =
+  "projects" | "conversations" | "memory" | "vault" | "library";
 export interface ServiceCredential {
   url: string;
   token: string;
 }
 export type DataMethod =
+  | "library_blob_put"
+  | "library_blob_get"
+  | "library_commit"
+  | "library_list"
+  | "library_get"
+  | "library_export"
+  | "library_receipt"
+  | "library_archive"
   | "projects_search"
   | "projects_overview"
   | "projects_create"
@@ -67,6 +76,14 @@ export class DataFailure extends Error {
 }
 
 export const dataMethods = new Set<DataMethod>([
+  "library_blob_put",
+  "library_blob_get",
+  "library_commit",
+  "library_list",
+  "library_get",
+  "library_export",
+  "library_receipt",
+  "library_archive",
   "conversations_update",
   "conversations_create",
   "conversations_get",

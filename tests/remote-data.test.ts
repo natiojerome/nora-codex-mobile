@@ -127,6 +127,7 @@ test("MCP data: real SDK HTTP, account isolation, opaque pagination, safe errors
     assert.equal((left.received as { cursor: string }).cursor, "opaque_cursor");
     assert(!JSON.stringify(left).includes(tokenA));
     const status = await a.status();
+    assert.equal(status.services.length, 5);
     assert(status.services.every((s) => s.connected && s.tools === 1));
     catalogMode = "pages";
     const paged = await a.status();

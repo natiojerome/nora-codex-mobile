@@ -1,3 +1,4 @@
+import { qualifyLibraryAccount } from "./library-postgres.js";
 import { WorkspaceFiles } from "../server/application/workspace-files.js";
 import { LocalWorkspaceFiles } from "../server/modules/storage/workspace-files.js";
 import { qualifyTeamCatalog } from "./team-catalog-postgres.js";
@@ -111,6 +112,17 @@ test(
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Library account: agent archive, atomic restore, receipts, RLS and identity CAS",
+        async () => {
+          await reset();
+          try {
+            await qualifyLibraryAccount(pool, admin);
+          } finally {
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Team catalog: CRUD receipts, CAS, RLS and frozen delegation",
         async () => {

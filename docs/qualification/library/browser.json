@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "checks": {
+    "fourWidthsNoHorizontalOverflowAndExplicitConflicts": true,
+    "restoreSelectionReplacementAndCheckpoint": true,
+    "portableZipExactBinary": true,
+    "settingsTabsStillLocal": true
+  },
+  "errors": []
+}

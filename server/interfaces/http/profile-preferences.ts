@@ -46,7 +46,11 @@ const operation = z.discriminatedUnion("type", [
     id,
     expectedRevision: z.number().int().nonnegative(),
   }),
-  z.strictObject({ type: z.literal("preferences"), patch: preferences }),
+  z.strictObject({
+    type: z.literal("preferences"),
+    patch: preferences,
+    expectedVersion: z.number().int().nonnegative().optional(),
+  }),
   z.strictObject({ type: z.literal("archive"), id, archived: z.boolean() }),
   z.strictObject({ type: z.literal("import"), data: document }),
 ]);

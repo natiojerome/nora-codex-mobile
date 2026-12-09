@@ -6,6 +6,8 @@ import {
 } from "../../contracts/workspace-files.js";
 import { registerNativeVoice } from "./native-voice.js";
 import type { NativeVoice } from "../../contracts/native-voice.js";
+import { registerSkillArchive } from "./skill-archive.js";
+import type { SkillArchive } from "../../contracts/skill-archive.js";
 import type { SkillPackages } from "../../contracts/skill-packages.js";
 import type { ProjectWorkspaces } from "../../contracts/project-workspaces.js";
 import { DomainError } from "../../contracts/mission.js";
@@ -25,6 +27,7 @@ export function buildEngineSetup(
   voice?: NativeVoice,
   files?: WorkspaceFileReader,
   attachments?: AttachmentStorage,
+  archive?: SkillArchive,
 ) {
   const app = Fastify({ logger: false, bodyLimit: 16384 });
   app.addHook("onRequest", async (req, res) => {
@@ -54,6 +57,7 @@ export function buildEngineSetup(
         },
       }),
   );
+  if (archive) registerSkillArchive(app, archive);
   if (attachments) registerAttachmentBroker(app, attachments);
   if (files)
     app.post("/workspaces/files", async (req, res) => {

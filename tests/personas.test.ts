@@ -427,3 +427,65 @@ test("Personality API through owner-cookie gateway: scopes, strict fields, CAS a
     await rm(folder, { recursive: true, force: true });
   }
 });
+
+test("Persona library preserves raw Markdown/comments and detects stale restore without touching conversation layers", async () => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), "nora-persona-library-"));
+  try {
+    const root = path.join(folder, "personas"),
+      base = path.join(folder, "base.md");
+    await writeFile(base, "Base");
+    const repository = new FilePersonas(root, base),
+      context = { workspace: "demo", project: false };
+    const raw =
+      "---\nversion: 1\n# Commentaire conservé\nmode: custom\nname: Nora précise\npreferences: {}\n---\n\nInstructions exactes.\n\n<!-- détail portable -->\n";
+    assert.deepEqual(await repository.portableRead(), []);
+    const before = await repository.portableInspect(context, "installation");
+    await repository.portableRestore(
+      context,
+      "installation",
+      raw,
+      before.fingerprint,
+    );
+    assert.equal((await repository.portableRead())[0]!.raw, raw);
+    assert.equal(
+      await readFile(path.join(root, "installation.md"), "utf8"),
+      raw,
+    );
+    await repository.portableRestore(
+      context,
+      "installation",
+      raw,
+      before.fingerprint,
+    );
+    await assert.rejects(
+      repository.portableRestore(
+        context,
+        "installation",
+        raw + "Changement\n",
+        before.fingerprint,
+      ),
+      (e) => e instanceof DomainError && e.code === "CONFLICT",
+    );
+    const now = await repository.portableInspect(context, "installation");
+    await assert.rejects(
+      repository.portableRestore(
+        context,
+        "installation",
+        "INVALID",
+        now.fingerprint,
+      ),
+    );
+    assert.equal((await repository.portableRead())[0]!.raw, raw);
+    const clean = new FilePersonas(path.join(folder, "clean"), base),
+      empty = await clean.portableInspect(context, "installation");
+    await clean.portableRestore(
+      context,
+      "installation",
+      raw,
+      empty.fingerprint,
+    );
+    assert.equal((await clean.portableRead())[0]!.raw, raw);
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});

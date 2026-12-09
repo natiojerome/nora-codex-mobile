@@ -1,3 +1,4 @@
+import type { PortableAgent } from "../../core/agent-library.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AgentOverride, TeamOperation } from "../../contracts/team.js";
@@ -16,6 +17,13 @@ export function registerDevTeam(
     ): Promise<unknown>;
     apply?(owner: string, key: string, op: TeamOperation): Promise<unknown>;
     receipt?(owner: string, key: string): Promise<unknown>;
+    libraryRead?(owner: string): Promise<unknown>;
+    libraryRestore?(
+      owner: string,
+      key: string,
+      expectedFingerprint: string,
+      document: PortableAgent,
+    ): Promise<unknown>;
   },
   scope: ProfileScope,
 ) {
@@ -24,6 +32,34 @@ export function registerDevTeam(
     if (!id) throw new DomainError("INVALID", "Profil requis.");
     return id;
   };
+  if (team.libraryRead && team.libraryRestore) {
+    const document = z.strictObject({
+      schema: z.literal("nora-agent/v1"),
+      agentId: teamId,
+      custom: z.boolean(),
+      deleted: z.boolean(),
+      value: teamValue.refine((value) => !!value.definition),
+    });
+    app.get("/v1/library/agents", () => team.libraryRead!(owner()));
+    app.post("/v1/library/agents/validate", { bodyLimit: 65536 }, (req) => ({
+      document: document.parse(req.body),
+    }));
+    app.post("/v1/library/agents/restore", { bodyLimit: 65536 }, (req) => {
+      const input = z
+        .strictObject({
+          id: z.uuid(),
+          expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+          document,
+        })
+        .parse(req.body);
+      return team.libraryRestore!(
+        owner(),
+        input.id,
+        input.expectedFingerprint,
+        input.document,
+      );
+    });
+  }
   app.get("/v1/team", () => team.read(owner()));
   app.patch("/v1/team/:id", (req) => {
     const { id } = z.object({ id: teamId }).parse(req.params);

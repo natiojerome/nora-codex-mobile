@@ -1,3 +1,4 @@
+import { LocalSkillArchiveClient } from "../modules/engine-setup/skill-archive-client.js";
 import { chatPresentationInstructions } from "../core/chat-presentation.js";
 import { McpRuntimeClient } from "../modules/mcp-connections/runtime-client.js";
 import { PostgresNotifications } from "../modules/storage/postgres/notifications.js";
@@ -36,7 +37,10 @@ import { PostgresConversationSync } from "../modules/storage/postgres/conversati
 import { AutomaticProfileSync } from "../application/automatic-profile-sync.js";
 import { PostgresSharedConversations } from "../modules/storage/postgres/shared-conversations.js";
 import { SharedPublication } from "../application/shared-publication.js";
-import { FilePersonas } from "../modules/personas/files.js";
+import {
+  parsePersonaMarkdown,
+  FilePersonas,
+} from "../modules/personas/files.js";
 import { Personas } from "../application/personas.js";
 import { resolvePersona } from "../core/personas.js";
 import { DeviceAccount } from "../modules/accounts/device-account.js";
@@ -73,19 +77,86 @@ export function composeData(
     config.NORA_PERSONAS_ROOT,
     config.NORA_INSTRUCTIONS_FILE,
   );
+  const personaRepositories = new Map<string, FilePersonas>();
   const personaRepository = async (query: Pick<Pool, "query"> = pool) => {
     const id = profiles.current();
     if (!id) return rootPersonas;
     const legacy = await query.query(
       "SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton",
     );
-    return legacy.rows[0]?.account_id === id
-      ? rootPersonas
-      : new FilePersonas(
-          path.join(config.NORA_PERSONAS_ROOT, "profile-" + id),
-          config.NORA_INSTRUCTIONS_FILE,
-        );
+    if (legacy.rows[0]?.account_id === id) return rootPersonas;
+    let repository = personaRepositories.get(id);
+    if (!repository) {
+      repository = new FilePersonas(
+        path.join(config.NORA_PERSONAS_ROOT, "profile-" + id),
+        config.NORA_INSTRUCTIONS_FILE,
+      );
+      personaRepositories.set(id, repository);
+    }
+    return repository;
   };
+  const personaArchiveWorkspaces = () =>
+    new LocalSkillArchiveClient(undefined, () =>
+      profiles.current(),
+    ).workspaces();
+  const personaArchiveContext = async (target: {
+    scope: "installation" | "project";
+    projectId?: string | undefined;
+  }) => {
+    if (target.scope === "installation")
+      return { workspace: "demo", project: false };
+    const item = (await personaArchiveWorkspaces()).find(
+      (p) =>
+        p.projectId === target.projectId && p.projectId !== profiles.current(),
+    );
+    if (!item)
+      throw new DomainError(
+        "NOT_FOUND",
+        "Le projet doit être présent sur cette installation.",
+      );
+    return { workspace: item.workspace, project: true };
+  };
+  const personaArchive: import("../contracts/persona-archive.js").PersonaArchive =
+    {
+      validate: async (raw) => {
+        parsePersonaMarkdown(raw);
+      },
+      read: async () => {
+        const entries = await (await personaRepository()).portableRead(),
+          projects = entries.some((e) => e.scope === "project")
+            ? await personaArchiveWorkspaces()
+            : [];
+        return entries.map((e) => {
+          const projectId = projects.find(
+            (p) =>
+              p.workspace === e.workspace && p.projectId !== profiles.current(),
+          )?.projectId;
+          if (e.scope === "project" && !projectId)
+            throw new DomainError(
+              "CONFLICT",
+              "Une personnalité ne peut pas être reliée à son projet.",
+            );
+          return {
+            scope: e.scope,
+            ...(projectId ? { projectId } : {}),
+            raw: e.raw,
+            fingerprint: e.fingerprint,
+          };
+        });
+      },
+      inspect: async (input) =>
+        (await personaRepository()).portableInspect(
+          await personaArchiveContext(input),
+          input.scope,
+        ),
+      restore: async (input) =>
+        (await personaRepository()).portableRestore(
+          await personaArchiveContext(input),
+          input.scope,
+          input.raw,
+          input.expectedFingerprint,
+        ),
+    };
   const personaFiles = {
     base: () => rootPersonas.base(),
     read: async (context: import("../contracts/personas.js").PersonaContext) =>
@@ -130,6 +201,7 @@ export function composeData(
     workspaces,
     missions,
     personas: new Personas(personaFiles, store),
+    personaArchive,
     shared: new PostgresSharedConversations(pool),
     synchronization: new PostgresConversationSync(pool),
     lifecycle: new PostgresConversationLifecycle(pool),

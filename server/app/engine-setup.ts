@@ -14,6 +14,7 @@ import { DeviceAccount } from "../modules/accounts/device-account.js";
 import { LocalWorkspaces } from "../modules/storage/workspaces.js";
 import { LocalProjectWorkspaces } from "../modules/storage/project-workspaces.js";
 import { ProfileWorkspaces } from "../modules/storage/profile-workspaces.js";
+import { LocalSkillArchive } from "../modules/skills/archive.js";
 import { LocalSkillPackages } from "../modules/skills/packages.js";
 import { reserveVoice } from "../modules/storage/postgres/voice-lease.js";
 import { buildEngineSetup } from "../interfaces/http/engine-setup.js";
@@ -153,6 +154,23 @@ async function main() {
       voice,
       new LocalWorkspaceFiles(workspaces),
       new LocalAttachments(workspaces, layout.gid),
+      id
+        ? new LocalSkillArchive({
+            home: layout.home,
+            state: path.join(
+              path.dirname(layout.profileFile),
+              "skill-restorations",
+            ),
+            workspaces,
+            owned: () => projects.owned(id),
+            accountId: id,
+            catalog: skills,
+            uid: layout.uid,
+            gid: layout.gid,
+            publish: (workspace, canonical, enabled, change) =>
+              skills.restorePackage(workspace, canonical, enabled, change),
+          })
+        : undefined,
     );
     app.get("/profile/layout", async () => layout);
     await app.ready();

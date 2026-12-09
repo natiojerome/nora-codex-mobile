@@ -24,12 +24,12 @@ const service = z.strictObject({
   token: z.string().min(32).max(512),
 });
 const saved = z.strictObject({
-  version: z.literal(1),
+  version: z.union([z.literal(1), z.literal(2)]),
   installationId: z.string().uuid(),
   server: z.string().url(),
   account: identity.optional(),
   disconnected: z
-    .array(z.enum(["memory", "projects", "vault", "conversations"]))
+    .array(z.enum(["memory", "projects", "vault", "conversations", "library"]))
     .optional(),
   services: z
     .object({
@@ -37,6 +37,7 @@ const saved = z.strictObject({
       projects: service.optional(),
       vault: service.optional(),
       conversations: service.optional(),
+      library: service.optional(),
     })
     .optional(),
 });
@@ -109,7 +110,7 @@ export class DeviceAccount implements AccountAccess {
     }
   }
   async disconnectService(
-    name: "projects" | "memory" | "conversations" | "vault",
+    name: "projects" | "memory" | "conversations" | "vault" | "library",
   ) {
     if (isRequiredMcpService(name)) return { status: "required" };
     if (this.connecting || this.binding || !this.data.services)
@@ -131,7 +132,7 @@ export class DeviceAccount implements AccountAccess {
     }
   }
   async reconnectService(
-    name: "projects" | "memory" | "conversations" | "vault",
+    name: "projects" | "memory" | "conversations" | "vault" | "library",
     password: string,
   ) {
     if (
@@ -174,7 +175,7 @@ export class DeviceAccount implements AccountAccess {
   }
   static async service(
     folder: string,
-    name: "projects" | "conversations" | "memory",
+    name: "projects" | "conversations" | "memory" | "library",
   ) {
     return (await this.binding(folder, name))?.credential ?? null;
   }
@@ -245,7 +246,7 @@ export class DeviceAccount implements AccountAccess {
   }
   static async binding(
     folder: string,
-    name: "projects" | "conversations" | "memory",
+    name: "projects" | "conversations" | "memory" | "library",
     accountId?: string,
   ) {
     const selected = accountId
@@ -290,7 +291,12 @@ export class DeviceAccount implements AccountAccess {
     const temp = this.file() + "." + randomBytes(12).toString("hex");
     const f = await open(temp, "wx", 0o600);
     try {
-      await f.writeFile(JSON.stringify(data));
+      await f.writeFile(
+        JSON.stringify({
+          ...data,
+          version: data.services?.library ? 2 : data.version,
+        }),
+      );
       await f.sync();
     } finally {
       await f.close();
@@ -320,7 +326,9 @@ export class DeviceAccount implements AccountAccess {
         : {}),
     };
   }
-  credential(name: "projects" | "conversations" | "memory" | "vault") {
+  credential(
+    name: "projects" | "conversations" | "memory" | "library" | "vault",
+  ) {
     const value = this.data.services?.[name];
     return value ? { ...value } : null;
   }
@@ -426,9 +434,30 @@ export class DeviceAccount implements AccountAccess {
         services[name] = { url: this.server + "/" + name, token: key.token };
         repaired = true;
       }
+      // New first-party library grants are requested only while the user is
+      // authenticated to the portal. Older servers stay compatible.
+      if (
+        !services.library &&
+        !(this.data.disconnected ?? []).includes("library")
+      ) {
+        try {
+          const key = await portal.serviceKey(
+            "library",
+            this.data.installationId,
+          );
+          services.library = {
+            url: this.server + "/library",
+            token: key.token,
+          };
+          repaired = true;
+        } catch {
+          /* The core login remains usable while the optional service is unavailable. */
+        }
+      }
       if (repaired) {
         const next = {
           ...this.data,
+          version: services.library ? (2 as const) : this.data.version,
           services,
           disconnected: (this.data.disconnected ?? []).filter(
             (name) => !isRequiredMcpService(name),

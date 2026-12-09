@@ -1,3 +1,9 @@
+import {
+  portableAgents,
+  portableTeamSkills,
+  type PortableAgent,
+} from "../../../core/agent-library.js";
+import { libraryCanonical, libraryHash } from "../../../core/library.js";
 import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { DomainError } from "../../../contracts/mission.js";
@@ -19,6 +25,86 @@ export class PostgresDevTeam {
       agents: all.filter((a) => !a.deleted),
       archived: all.filter((a) => a.deleted),
     };
+  }
+  async libraryRead(owner: string) {
+    const { rows } = await this.pool.query(
+      "SELECT overrides FROM nora_runtime.dev_team_settings WHERE account_id=$1",
+      [owner],
+    );
+    return {
+      agents: portableAgents(rows[0]?.overrides),
+      skills: portableTeamSkills(),
+    };
+  }
+  async libraryRestore(
+    owner: string,
+    key: string,
+    expectedFingerprint: string,
+    document: PortableAgent,
+  ) {
+    const fingerprint = libraryHash(
+      libraryCanonical({ type: "library", expectedFingerprint, document }),
+    );
+    await transaction(this.pool, async (db) => {
+      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+        "team:" + owner,
+      ]);
+      const prior = await db.query(
+        "SELECT fingerprint FROM nora_runtime.dev_team_operations WHERE account_id=$1 AND key=$2",
+        [owner, key],
+      );
+      if (prior.rows[0]) {
+        if (prior.rows[0].fingerprint !== fingerprint)
+          throw new DomainError("CONFLICT", "Opération différente.");
+        return;
+      }
+      const { rows } = await db.query(
+        "SELECT version,overrides FROM nora_runtime.dev_team_settings WHERE account_id=$1 FOR UPDATE",
+        [owner],
+      );
+      const raw = { ...rows[0]?.overrides } as Record<string, AgentOverride>;
+      const before = portableAgents(raw),
+        current = before.find((a) => a.document.agentId === document.agentId);
+      if ((current?.fingerprint ?? libraryHash("null")) !== expectedFingerprint)
+        throw new DomainError(
+          "CONFLICT",
+          "Ce profil a changé depuis l’aperçu.",
+        );
+      if (
+        (!current && !document.custom) ||
+        (current && current.document.custom !== document.custom) ||
+        (document.custom && !/^a-[a-f0-9-]{36}$/.test(document.agentId))
+      )
+        throw new DomainError("INVALID", "Identité de spécialiste invalide.");
+      if (
+        document.value.skills.some(
+          (name) => !teamSkills.some((s) => s.name === name),
+        )
+      )
+        throw new DomainError("INVALID", "Skill d’équipe inconnu.");
+      // Account backups carry instructions, never resurrect execution permissions.
+      raw[document.agentId] = {
+        ...document.value,
+        deleted: document.deleted,
+        executionPolicy: current?.document.value.executionPolicy ?? "inherit",
+      };
+      const next = portableAgents(raw);
+      if (
+        next.filter((a) => a.document.custom).length > 64 ||
+        next.filter((a) => !a.document.deleted).length > 32
+      )
+        throw new DomainError("UNSUPPORTED", "Le catalogue est plein.");
+      const version = (rows[0]?.version ?? 0) + 1;
+      await db.query(
+        "INSERT INTO nora_runtime.dev_team_settings(account_id,version,overrides) VALUES($1,$2,$3) ON CONFLICT(account_id) DO UPDATE SET version=EXCLUDED.version,overrides=EXCLUDED.overrides",
+        [owner, version, JSON.stringify(raw)],
+      );
+      await db.query(
+        "INSERT INTO nora_runtime.dev_team_operations(account_id,key,fingerprint,version) VALUES($1,$2,$3,$4)",
+        [owner, key, fingerprint, version],
+      );
+    });
+    return { key: "agent:" + document.agentId };
   }
   async receipt(owner: string, key: string) {
     const { rows } = await this.pool.query(

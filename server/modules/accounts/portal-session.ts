@@ -83,7 +83,7 @@ export class PortalSession {
     return this.serviceKey("conversations", installationId);
   }
   async serviceKey(
-    name: "projects" | "memory" | "vault" | "conversations",
+    name: "projects" | "memory" | "vault" | "conversations" | "library",
     installationId: string,
   ) {
     const listed = await this.call("/api/services", "GET");
@@ -104,6 +104,48 @@ export class PortalSession {
       (v) => v.slug === name && v.route === "/" + name && v.status === "active",
     );
     if (!service) throw Error("Conversations unavailable");
+    if (name === "library") {
+      // A lost key-creation reply cannot be recovered as plaintext. Reconcile
+      // only this installation's orphan grants before creating a replacement.
+      let before: string | null = null;
+      const cursors = new Set<string>(),
+        orphanIds: string[] = [];
+      do {
+        const listedKeys = await this.call(
+          "/api/keys" + (before ? "?before=" + encodeURIComponent(before) : ""),
+          "GET",
+        );
+        if (!listedKeys.res.ok) throw Error("Key reconciliation unavailable");
+        const page = z
+          .object({
+            items: z.array(
+              z.object({
+                id: z.uuid(),
+                mcp_id: z.uuid(),
+                label: z.string(),
+                revoked_at: z.unknown().nullable(),
+              }),
+            ),
+            next: z.uuid().nullable(),
+          })
+          .parse(listedKeys.value);
+        for (const key of page.items)
+          if (
+            key.mcp_id === service.id &&
+            key.label === "Nora library " + installationId &&
+            !key.revoked_at
+          )
+            orphanIds.push(key.id);
+        before = page.next;
+        if (before && (cursors.has(before) || cursors.size >= 20))
+          throw Error("Key catalog incomplete");
+        if (before) cursors.add(before);
+      } while (before);
+      for (const id of orphanIds) {
+        const revoked = await this.call("/api/keys/" + id, "DELETE", {});
+        if (!revoked.res.ok) throw Error("Orphan key could not be revoked");
+      }
+    }
     const issued = await this.call("/api/keys", "POST", {
       serviceId: service.id,
       label: "Nora " + name + " " + installationId,
