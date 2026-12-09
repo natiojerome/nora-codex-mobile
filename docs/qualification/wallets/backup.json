@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "beforeAndAfterEncryptedArchivesVerifiedOffMachine": true,
+  "accountAndInstallationUnchanged": true,
+  "existingCredentialsUnchanged": true,
+  "onlyWalletsCredentialAdded": true,
+  "nativeRecoveryCredentialNotUsed": true,
+  "afterArchiveSha256": "6a1aeebe2108743943c1feef6dc722943b8dd19230680a5b56fd2a8bea49340b"
+}

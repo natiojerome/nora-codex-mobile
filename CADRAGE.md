@@ -916,3 +916,8 @@ clé privée, signature distante ou fausse valorisation. Contrat et critères da
 [Wallets dans Nora](docs/specs/WALLETS-DANS-NORA.md). Le service/admin seuls ne
 constituent pas la livraison de cet écran ; publication et accès réels sont
 vérifiés séparément dans la qualification.
+
+La page Wallets est publiée dans l’app Nora : catalogue réel des 13 wallets du
+compte actif vérifié en HTTPS, détails et sauvegardes lisibles dans l’app. Signature
+et restauration des clés restent locales. Les autres accès et préférences sont
+conservés ; aucune nouvelle permission modèle activée implicitement.

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "deployed": true,
+  "fixtureOnly": false,
+  "modelCalls": 0,
+  "checks": {
+    "catalogueVisible": true,
+    "fourViewportsWithoutOverflow": true,
+    "walletAndBackupDetails": true,
+    "coldOpenAndReload": true
+  },
+  "errors": [],
+  "blockedWrites": 0,
+  "qaSessionRevoked": true
+}

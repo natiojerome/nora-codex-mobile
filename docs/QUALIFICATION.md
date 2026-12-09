@@ -2542,3 +2542,12 @@ formats sur nora-dev, MCP unifié et onglets Réglages passants, sans LLM ni éc
 métier. [Auto-revue](reviews/WALLETS-DANS-NORA.md). Sauvegarde privée chiffrée
 vérifiée hors machine avant publication. Le constat HTTPS après déploiement reste
 une preuve distincte des données interceptées du navigateur de test.
+
+Publication Wallets vérifiée : passerelle/worker/statique/Caddy déployés et services
+actifs, sans migration SQL ni remplacement de l'API. Une clé Wallets ordinaire a
+été liée à l'installation et au compte existants vérifiés, sans changement des
+cinq autres accès. Sauvegardes privées chiffrées avant/après vérifiées hors machine.
+HTTPS réel aux quatre formats : 13 wallets, détails et sauvegarde, accès direct et
+reload, aucune erreur JS/écriture métier/LLM ; session QA révoquée. Preuves
+[HTTPS](qualification/wallets/browser-live.json) et
+[sauvegarde](qualification/wallets/backup.json).
