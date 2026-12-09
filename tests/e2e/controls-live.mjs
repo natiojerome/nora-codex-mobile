@@ -109,7 +109,9 @@ try {
 
     if (process.argv.includes("--select-scroll")) {
       await page.evaluate(async () => {
-        const { showOverlay } = await import("/assets/overlays.js");
+        const { showOverlay } = await import(
+          document.scripts[0].src.replace("/main.js", "/overlays.js")
+        );
         showOverlay(
           "select-scroll-qa",
           "Contrôle synthétique",

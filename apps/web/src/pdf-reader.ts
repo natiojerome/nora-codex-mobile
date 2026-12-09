@@ -159,10 +159,12 @@ export function mountPdfReader(
       const pdfjs = await import("./vendor/pdfjs/pdf.mjs");
       if (disposed) return;
       Layer = pdfjs.TextLayer;
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+      const workerUrl = new URL(
         "./vendor/pdfjs/pdf.worker.mjs",
         import.meta.url,
-      ).href;
+      );
+      workerUrl.search = new URL(import.meta.url).search;
+      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl.href;
       const resources = new URL("./vendor/pdfjs/", import.meta.url).href;
       loading = pdfjs.getDocument({
         data: bytes.slice(),

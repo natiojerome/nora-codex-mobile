@@ -572,8 +572,12 @@ try {
   expect(new URL(page.url()).hash).toBe("");
   expect(puts.length).toBe(0);
   const mapping = await page.evaluate(async () => {
-    const routing = await import("/assets/router.js"),
-      catalog = await import("/assets/catalog.js");
+    const routing = await import(
+        document.scripts[0].src.replace("/main.js", "/router.js")
+      ),
+      catalog = await import(
+        document.scripts[0].src.replace("/main.js", "/catalog.js")
+      );
     const original = location.href,
       results = [];
     try {

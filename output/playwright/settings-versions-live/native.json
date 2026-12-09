@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "https": true,
+  "version": "8c395d84a2ddf3bbd544",
+  "userWrites": 0,
+  "modelCalls": 0,
+  "profileReadsDuringSwitch": 0,
+  "contexts": [
+    {
+      "width": 1440,
+      "input": "mouse",
+      "steps": [
+        {
+          "name": "Notifications",
+          "selected": true
+        },
+        {
+          "name": "Système",
+          "selected": true
+        },
+        {
+          "name": "Général",
+          "selected": true
+        }
+      ],
+      "moduleGraphVersionMatchesBuild": true
+    },
+    {
+      "width": 390,
+      "input": "touch",
+      "steps": [
+        {
+          "name": "Notifications",
+          "selected": true
+        },
+        {
+          "name": "Système",
+          "selected": true
+        },
+        {
+          "name": "Général",
+          "selected": true
+        }
+      ],
+      "moduleGraphVersionMatchesBuild": true
+    }
+  ],
+  "errors": []
+}

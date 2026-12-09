@@ -317,8 +317,10 @@ try {
   await page.locator('[data-action="conversation-more"]').click();
   await expect(page.locator(".bubble")).toHaveCount(6);
   await page.evaluate(async () => {
-    await (await import("/assets/actions.js")).refresh();
-    (await import("/assets/main.js")).render();
+    await (
+      await import(document.scripts[0].src.replace("/main.js", "/actions.js"))
+    ).refresh();
+    (await import(document.scripts[0].src)).render();
   });
   await expect(page.locator(".bubble")).toHaveCount(6);
   await expect(page.locator('[data-action="conversation-more"]')).toHaveCount(
@@ -328,8 +330,10 @@ try {
   // A transient current-thread error must not be hidden by a successful global list.
   failHistory = true;
   await page.evaluate(async () => {
-    await (await import("/assets/actions.js")).refresh();
-    (await import("/assets/main.js")).render();
+    await (
+      await import(document.scripts[0].src.replace("/main.js", "/actions.js"))
+    ).refresh();
+    (await import(document.scripts[0].src)).render();
   });
   await expect(page.locator(".bubble")).toHaveCount(6);
   await expect(page.locator(".conversation-read-status")).toBeInViewport();
@@ -342,8 +346,12 @@ try {
 
   // Two event readers started together share one request, and ignore repeated sequences.
   await page.evaluate(async () => {
-    const m = await import("/assets/conversations.js"),
-      { state } = await import("/assets/state.js");
+    const m = await import(
+        document.scripts[0].src.replace("/main.js", "/conversations.js")
+      ),
+      { state } = await import(
+        document.scripts[0].src.replace("/main.js", "/state.js")
+      );
     m.progress.clear();
     state.missions.slice(0, -1).forEach((item) =>
       m.progress.set(item.id, {
@@ -359,26 +367,36 @@ try {
   holdEvents = true;
   const before = eventReads;
   await page.evaluate(() => {
-    window.readingA = import("/assets/conversations.js").then((m) =>
-      m.loadProgress(),
-    );
-    window.readingB = import("/assets/conversations.js").then((m) =>
-      m.loadProgress(),
-    );
+    window.readingA = import(
+      document.scripts[0].src.replace("/main.js", "/conversations.js")
+    ).then((m) => m.loadProgress());
+    window.readingB = import(
+      document.scripts[0].src.replace("/main.js", "/conversations.js")
+    ).then((m) => m.loadProgress());
   });
   await expect.poll(() => typeof releaseEvents).toBe("function");
   releaseEvents();
   await page.evaluate(async () => {
     await Promise.all([window.readingA, window.readingB]);
-    await (await import("/assets/conversations.js")).loadProgress();
+    await (
+      await import(
+        document.scripts[0].src.replace("/main.js", "/conversations.js")
+      )
+    ).loadProgress();
   });
   expect(eventReads - before).toBe(2);
   expect(maxEvents).toBe(1);
   expect(
     await page.evaluate(async () =>
-      [...(await import("/assets/conversations.js")).progress.values()].map(
-        (p) => p.text,
-      ),
+      [
+        ...(
+          await import(
+            "/assets/conversations.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        ).progress.values(),
+      ].map((p) => p.text),
     ),
   ).toContain("Texte récent");
   report.checks.eventsCoalesceAndNeverRegressOnDuplicateSequence = true;
@@ -386,14 +404,16 @@ try {
   // A pending detail response cannot replace a model saved in the meantime.
   holdDetail = true;
   await page.evaluate((id) => {
-    window.detailRead = import("/assets/conversations.js").then((m) =>
-      m.readSession(id),
-    );
+    window.detailRead = import(
+      document.scripts[0].src.replace("/main.js", "/conversations.js")
+    ).then((m) => m.readSession(id));
   }, first);
   await expect.poll(() => typeof releaseDetail).toBe("function");
   await page.evaluate(async () => {
     await (
-      await import("/assets/conversations.js")
+      await import(
+        document.scripts[0].src.replace("/main.js", "/conversations.js")
+      )
     ).saveSelection({
       provider: "chatgpt",
       model: "new-model",
@@ -404,15 +424,26 @@ try {
   await page.evaluate(() => window.detailRead);
   expect(
     await page.evaluate(
-      async () => (await import("/assets/conversations.js")).selection().model,
+      async () =>
+        (
+          await import(
+            "/assets/conversations.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        ).selection().model,
     ),
   ).toBe("new-model");
   report.checks.oldDetailCannotRestoreOldModel = true;
 
   // Keep the most recent mission even if a stale page arrives later.
   await page.evaluate(async (id) => {
-    const { merge } = await import("/assets/conversations.js"),
-      { state } = await import("/assets/state.js");
+    const { merge } = await import(
+        document.scripts[0].src.replace("/main.js", "/conversations.js")
+      ),
+      { state } = await import(
+        document.scripts[0].src.replace("/main.js", "/state.js")
+      );
     const m = state.missions.find((m) => m.id === id);
     merge([
       {
@@ -436,9 +467,13 @@ try {
   expect(
     await page.evaluate(
       async (id) =>
-        (await import("/assets/state.js")).state.missions.find(
-          (m) => m.id === id,
-        ).result,
+        (
+          await import(
+            "/assets/state.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        ).state.missions.find((m) => m.id === id).result,
       items[2].id,
     ),
   ).toBe("Dernier résultat");
@@ -449,10 +484,12 @@ try {
   eventMode = "normal";
   failEvents = true;
   await page.evaluate(async () => {
-    const m = await import("/assets/conversations.js");
+    const m = await import(
+      document.scripts[0].src.replace("/main.js", "/conversations.js")
+    );
     for (const p of m.progress.values()) p.done = false;
     await m.loadProgress();
-    (await import("/assets/main.js")).render();
+    (await import(document.scripts[0].src)).render();
   });
   await expect(page.locator(".conversation-read-status")).toBeInViewport();
   await expect(page.locator(".bubble")).toHaveCount(6);
@@ -467,7 +504,11 @@ try {
   });
   const hiddenReads = eventReads;
   await page.evaluate(async () => {
-    await (await import("/assets/conversations.js")).loadProgress();
+    await (
+      await import(
+        document.scripts[0].src.replace("/main.js", "/conversations.js")
+      )
+    ).loadProgress();
   });
   await page.waitForTimeout(2300);
   expect(eventReads).toBe(hiddenReads);
@@ -482,13 +523,24 @@ try {
   // A transient engine outage must not turn a configured profile into onboarding.
   failEngine = true;
   await page.evaluate(async () => {
-    await (await import("/assets/engine-setup.js")).loadEngine();
-    (await import("/assets/main.js")).render();
+    await (
+      await import(
+        document.scripts[0].src.replace("/main.js", "/engine-setup.js")
+      )
+    ).loadEngine();
+    (await import(document.scripts[0].src)).render();
   });
   await expect(page.locator("#prompt")).toHaveValue("Brouillon Alpha");
   expect(
     await page.evaluate(
-      async () => (await import("/assets/state.js")).state.engine.required,
+      async () =>
+        (
+          await import(
+            "/assets/state.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        ).state.engine.required,
     ),
   ).toBe(false);
   failEngine = false;
@@ -507,8 +559,10 @@ try {
       updatedAt: "2026-12-03T13:00:00Z",
     });
   await page.evaluate(async () => {
-    await (await import("/assets/actions.js")).refresh();
-    (await import("/assets/main.js")).render();
+    await (
+      await import(document.scripts[0].src.replace("/main.js", "/actions.js"))
+    ).refresh();
+    (await import(document.scripts[0].src)).render();
   });
   await expect(page.locator(".bubble")).toHaveCount(80);
   const content = page.locator(".content");
@@ -521,20 +575,27 @@ try {
     .toBeGreaterThan(0);
   const readingTop = await content.evaluate((el) => el.scrollTop);
   await page.evaluate(async () => {
-    const { state } = await import("/assets/state.js");
+    const { state } = await import(
+      document.scripts[0].src.replace("/main.js", "/state.js")
+    );
     state.attachments = [
       {
-        id: "fixture",
+        id: "40000000-0000-4000-8000-000000000001",
         name: "note.txt",
-        text: "texte privé synthétique",
-        bytes: 25,
+        size: 25,
+        offset: 25,
+        ready: true,
+        path: "note.txt",
+        mime: "text/plain",
       },
     ];
   });
   holdDetail = true;
   releaseDetail = undefined;
   await page.evaluate(async (id) => {
-    (await import("/assets/router.js")).go("S021", { session: id });
+    (
+      await import(document.scripts[0].src.replace("/main.js", "/router.js"))
+    ).go("S021", { session: id });
   }, second);
   await expect.poll(() => typeof releaseDetail).toBe("function");
   await expect(page.locator(".bubble")).toHaveCount(0);
@@ -544,11 +605,20 @@ try {
   await page.locator("#prompt").fill("Brouillon Bravo");
   expect(
     await page.evaluate(
-      async () => (await import("/assets/state.js")).state.attachments,
+      async () =>
+        (
+          await import(
+            "/assets/state.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        ).state.attachments,
     ),
   ).toEqual([]);
   await page.evaluate(async (id) => {
-    (await import("/assets/router.js")).go("S021", { session: id });
+    (
+      await import(document.scripts[0].src.replace("/main.js", "/router.js"))
+    ).go("S021", { session: id });
   }, first);
   await expect(page.locator("#prompt")).toHaveValue("Brouillon Alpha");
   await expect(page.locator(".bubble")).toHaveCount(80);
@@ -557,12 +627,21 @@ try {
   ).toBeLessThan(3);
   expect(
     await page.evaluate(
-      async () => (await import("/assets/conversations.js")).selection().model,
+      async () =>
+        (
+          await import(
+            "/assets/conversations.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        ).selection().model,
     ),
   ).toBe("new-model");
   expect(
     await page.evaluate(async () =>
-      (await import("/assets/state.js")).state.attachments.map((x) => x.name),
+      (
+        await import(document.scripts[0].src.replace("/main.js", "/state.js"))
+      ).state.attachments.map((x) => x.name),
     ),
   ).toEqual(["note.txt"]);
   report.checks.fastNavigationKeepsDraftModelAttachmentsAndReadingPoint = true;
@@ -584,8 +663,12 @@ try {
   networkDown = true;
   await page.evaluate(async () => {
     window.dispatchEvent(new Event("offline"));
-    await (await import("/assets/actions.js")).refresh().catch(() => {});
-    (await import("/assets/main.js")).render();
+    await (
+      await import(document.scripts[0].src.replace("/main.js", "/actions.js"))
+    )
+      .refresh()
+      .catch(() => {});
+    (await import(document.scripts[0].src)).render();
   });
   await expect(page.locator(".conversation-read-status")).toBeInViewport();
   await expect(page.locator(".bubble")).toHaveCount(80);
@@ -618,7 +701,9 @@ try {
   holdEvents = true;
   releaseEvents = undefined;
   await page.evaluate(async (m) => {
-    const mod = await import("/assets/conversations.js");
+    const mod = await import(
+      document.scripts[0].src.replace("/main.js", "/conversations.js")
+    );
     mod.merge([m]);
     for (const p of mod.progress.values()) p.done = true;
     mod.progress.delete(m.id);
@@ -628,7 +713,12 @@ try {
   finalMission.status = "succeeded";
   finalMission.version = 3;
   await page.evaluate(
-    async (m) => (await import("/assets/conversations.js")).merge([m]),
+    async (m) =>
+      (
+        await import(
+          document.scripts[0].src.replace("/main.js", "/conversations.js")
+        )
+      ).merge([m]),
     finalMission,
   );
   releaseEvents();
@@ -636,17 +726,33 @@ try {
   expect(
     await page.evaluate(
       async (id) =>
-        (await import("/assets/conversations.js")).progress.get(id).done,
+        (
+          await import(
+            "/assets/conversations.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        ).progress.get(id).done,
       finalMission.id,
     ),
   ).toBe(false);
   await page.evaluate(async () => {
-    await (await import("/assets/conversations.js")).loadProgress();
+    await (
+      await import(
+        document.scripts[0].src.replace("/main.js", "/conversations.js")
+      )
+    ).loadProgress();
   });
   expect(
     await page.evaluate(
       async (id) =>
-        (await import("/assets/conversations.js")).progress.get(id).text,
+        (
+          await import(
+            "/assets/conversations.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        ).progress.get(id).text,
       finalMission.id,
     ),
   ).toBe("Texte final");
@@ -667,8 +773,10 @@ try {
     });
   headSize = 10;
   await page.evaluate(async () => {
-    await (await import("/assets/actions.js")).refresh();
-    (await import("/assets/main.js")).render();
+    await (
+      await import(document.scripts[0].src.replace("/main.js", "/actions.js"))
+    ).refresh();
+    (await import(document.scripts[0].src)).render();
   });
   await expect(page.locator(".bubble")).toHaveCount(190);
   await expect(page.locator('[data-action="conversation-more"]')).toHaveCount(
@@ -682,12 +790,16 @@ try {
   await expect.poll(() => typeof releaseSend).toBe("function");
   await page.evaluate(
     async (id) =>
-      (await import("/assets/router.js")).go("S021", { session: id }),
+      (
+        await import(document.scripts[0].src.replace("/main.js", "/router.js"))
+      ).go("S021", { session: id }),
     second,
   );
   await expect(page.locator("#prompt")).toHaveValue("Brouillon Bravo");
   await page.evaluate(async () => {
-    (await import("/assets/overlays.js")).showOverlay(
+    (
+      await import(document.scripts[0].src.replace("/main.js", "/overlays.js"))
+    ).showOverlay(
       "draft-test",
       "Réglage ouvert après envoi",
       '<label class="field"><span>Texte non enregistré</span><input id="unsaved-setting" value="Modification conservée"></label>',
@@ -703,13 +815,22 @@ try {
   await page.locator('#settings [data-action="close-panel"]').click();
   await page.evaluate(
     async (id) =>
-      (await import("/assets/router.js")).go("S021", { session: id }),
+      (
+        await import(document.scripts[0].src.replace("/main.js", "/router.js"))
+      ).go("S021", { session: id }),
     first,
   );
   await expect(page.locator("#prompt")).toHaveValue("");
   expect(
     await page.evaluate(
-      async () => (await import("/assets/state.js")).state.attachments,
+      async () =>
+        (
+          await import(
+            "/assets/state.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        ).state.attachments,
     ),
   ).toEqual([]);
   expect(posted.length).toBe(1);
@@ -727,13 +848,17 @@ try {
   await page.evaluate(() => {
     window.expired = 0;
     document.addEventListener("nora-auth-expired", () => window.expired++);
-    window.probe = import("/assets/api.js")
+    window.probe = import(
+      document.scripts[0].src.replace("/main.js", "/api.js")
+    )
       .then((m) => m.request("/recovery-probe"))
       .catch((e) => e.code);
   });
   await expect.poll(() => typeof releaseProbe).toBe("function");
   await page.evaluate(async (id) => {
-    const m = await import("/assets/api.js");
+    const m = await import(
+      document.scripts[0].src.replace("/main.js", "/api.js")
+    );
     m.bindRequestProfile("foreign");
     m.bindRequestProfile(id);
   }, owner);
@@ -758,10 +883,14 @@ try {
   holdEvents = true;
   releaseEvents = undefined;
   await page.evaluate((id) => {
-    window.historyRead = import("/assets/conversations.js")
+    window.historyRead = import(
+      document.scripts[0].src.replace("/main.js", "/conversations.js")
+    )
       .then((m) => m.loadHistory(id))
       .catch(() => {});
-    window.eventsRead = import("/assets/conversations.js").then(async (m) => {
+    window.eventsRead = import(
+      document.scripts[0].src.replace("/main.js", "/conversations.js")
+    ).then(async (m) => {
       m.progress.clear();
       await m.loadProgress();
     });
@@ -772,7 +901,9 @@ try {
   releaseDetail = undefined;
   await page.evaluate(
     async (id) =>
-      (await import("/assets/router.js")).go("S021", { session: id }),
+      (
+        await import(document.scripts[0].src.replace("/main.js", "/router.js"))
+      ).go("S021", { session: id }),
     second,
   );
   await expect.poll(() => typeof releaseDetail).toBe("function");
@@ -788,8 +919,12 @@ try {
   await page.waitForTimeout(200);
   expect(
     await page.evaluate(async () => {
-      const m = await import("/assets/conversations.js"),
-        { state } = await import("/assets/state.js");
+      const m = await import(
+          document.scripts[0].src.replace("/main.js", "/conversations.js")
+        ),
+        { state } = await import(
+          document.scripts[0].src.replace("/main.js", "/state.js")
+        );
       return [
         state.missions.length,
         m.details.size,

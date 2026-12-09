@@ -393,7 +393,7 @@ try {
   page.on("request", (r) => {
     if (
       r.url().includes("/vendor/pdfjs/") ||
-      r.url().endsWith("/pdf-reader.js")
+      new URL(r.url()).pathname.endsWith("/pdf-reader.js")
     )
       pdfRequests.push(r.url());
   });
@@ -463,15 +463,21 @@ try {
   await expect(page.locator('.chat-rich a[href^="/projects"]')).toHaveCount(0);
   const readonly = await page.evaluate(
     async (block) =>
-      (await import("/assets/chat-content.js")).renderChatContent(block),
+      (
+        await import(
+          document.scripts[0].src.replace("/main.js", "/chat-content.js")
+        )
+      ).renderChatContent(block),
     block(form),
   );
   expect(readonly).toContain("lecture seule");
   expect(readonly).not.toContain("data-chat-form");
   const checklist = await page.evaluate(async () =>
-    (await import("/assets/chat-content.js")).renderChatContent(
-      "- [x] Fait\n- [ ] À faire",
-    ),
+    (
+      await import(
+        document.scripts[0].src.replace("/main.js", "/chat-content.js")
+      )
+    ).renderChatContent("- [x] Fait\n- [ ] À faire"),
   );
   expect(checklist).toContain("☑");
   expect(checklist).toContain("☐");
@@ -573,7 +579,9 @@ try {
     await page.keyboard.press("Escape");
     expect(new URL(page.url()).pathname).toContain(session);
     const nested = await page.evaluate(async () => {
-      const { renderChatContent } = await import("/assets/chat-content.js");
+      const { renderChatContent } = await import(
+        document.scripts[0].src.replace("/main.js", "/chat-content.js")
+      );
       const t = document.createElement("template");
       t.innerHTML = renderChatContent(
         "[![lié](/assets/logo.png)](https://example.test)",
@@ -596,7 +604,13 @@ try {
     ).toBeHidden();
     expect(
       await page.evaluate(async () => {
-        return (await import("/assets/chat-content.js"))
+        return (
+          await import(
+            "/assets/chat-content.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          )
+        )
           .renderChatContent("![Logo](/assets/logo.png)")
           .includes("markdown-image-shell collapsed");
       }),
@@ -720,7 +734,9 @@ try {
         });
       }
       expect(
-        page.workers().some((w) => w.url().endsWith("/pdf.worker.mjs")),
+        page
+          .workers()
+          .some((w) => new URL(w.url()).pathname.endsWith("/pdf.worker.mjs")),
       ).toBe(true);
       expect(pdfCspErrors).toEqual([]);
       report.checks.realPdfPagesCanvasZoomResizeAndDeferredWorker = true;
@@ -745,7 +761,9 @@ try {
       target.dataset.session = session;
       target.dataset.path = "slow";
       window.__filePending = (
-        await import("/assets/chat-media.js")
+        await import(
+          document.scripts[0].src.replace("/main.js", "/chat-media.js")
+        )
       ).chatMediaAction("chat-file-open", target);
     }, session);
     await expect(page.locator("#settings [role=status]")).toContainText(
@@ -811,7 +829,9 @@ try {
       .locator(`[data-action=voice-read][data-mission="${source.id}"]`)
       .click();
     const projection = await page.evaluate(async () => {
-      const { chatSpeechText } = await import("/assets/chat-content.js");
+      const { chatSpeechText } = await import(
+        document.scripts[0].src.replace("/main.js", "/chat-content.js")
+      );
       return chatSpeechText(
         "# Titre\n\n**Bonjour** [ami](https://example.test/secret)\n\n```sh\nrm -rf example\n```\n\n```nora-ui\n" +
           JSON.stringify({
@@ -850,7 +870,11 @@ try {
           target.dataset.session = session;
           target.dataset.path = path;
           await (
-            await import("/assets/chat-media.js")
+            await import(
+              "/assets/chat-media.js" +
+                new URL(document.querySelector('script[type="module"]').src)
+                  .search
+            )
           ).chatMediaAction("chat-file-open", target);
         },
         { session, path },
@@ -865,7 +889,9 @@ try {
       target.dataset.session = session;
       target.dataset.path = "picture.png";
       await (
-        await import("/assets/chat-media.js")
+        await import(
+          document.scripts[0].src.replace("/main.js", "/chat-media.js")
+        )
       ).chatMediaAction("chat-file-open", target);
     }, session);
     await expect(
@@ -903,7 +929,11 @@ try {
           button.dataset.session = session;
           button.dataset.path = path;
           await (
-            await import("/assets/chat-media.js")
+            await import(
+              "/assets/chat-media.js" +
+                new URL(document.querySelector('script[type="module"]').src)
+                  .search
+            )
           ).chatMediaAction("chat-file-open", button);
         },
         { session, path },
@@ -934,8 +964,11 @@ try {
       await expect
         .poll(
           () =>
-            page.workers().filter((w) => w.url().endsWith("/pdf.worker.mjs"))
-              .length,
+            page
+              .workers()
+              .filter((w) =>
+                new URL(w.url()).pathname.endsWith("/pdf.worker.mjs"),
+              ).length,
         )
         .toBe(0);
     }
@@ -958,8 +991,15 @@ try {
     expect(oldWorkerResponses).toBeGreaterThan(0);
     const actualWorker = compatibility
       .workers()
-      .find((w) => w.url().endsWith("/pdf.worker.mjs"));
+      .find((w) => new URL(w.url()).pathname.endsWith("/pdf.worker.mjs"));
     expect(actualWorker).toBeTruthy();
+    const { version: buildVersion } = JSON.parse(
+      await readFile("apps/web/dist/build.json", "utf8"),
+    );
+    expect(new URL(actualWorker.url()).searchParams.get("v")).toBe(
+      buildVersion,
+    );
+    report.checks.pdfWorkerMatchesBuildVersion = true;
     expect(
       await actualWorker.evaluate(() => typeof Promise.withResolvers),
     ).toBe("function");
@@ -970,7 +1010,10 @@ try {
     for (const resource of ["pdf.mjs", "pdf.worker.mjs"]) {
       const failed = await context.newPage();
       failed.on("pageerror", (e) => report.errors.push(e.message));
-      await failed.route("**/vendor/pdfjs/" + resource, (r) => r.abort());
+      await failed.route(
+        (url) => url.pathname.endsWith("/vendor/pdfjs/" + resource),
+        (r) => r.abort(),
+      );
       await failed.goto(origin + "/conversations/" + session);
       await expect(failed.locator(".chat-rich h1")).toBeVisible();
       await open(failed, "rapport.pdf");
@@ -992,8 +1035,11 @@ try {
     await expect
       .poll(
         () =>
-          page.workers().filter((w) => w.url().endsWith("/pdf.worker.mjs"))
-            .length,
+          page
+            .workers()
+            .filter((w) =>
+              new URL(w.url()).pathname.endsWith("/pdf.worker.mjs"),
+            ).length,
       )
       .toBe(0);
     await expect(page.locator("#prompt")).toBeVisible();
@@ -1094,7 +1140,9 @@ try {
   await page.locator("#prompt").fill("Mon brouillon à conserver");
   // Seed the already-attached fixture state; native file picker qualification is separate.
   await page.evaluate(async () => {
-    const { state } = await import("/assets/state.js");
+    const { state } = await import(
+      document.scripts[0].src.replace("/main.js", "/state.js")
+    );
     state.attachments = [
       {
         id: "fixture-attachment",

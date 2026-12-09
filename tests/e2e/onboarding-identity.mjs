@@ -593,7 +593,9 @@ try {
   await guarded.locator('[data-action="agent-primary-execution"]').click();
   await guarded.locator('[name="policy"][value="yolo"]').check();
   const savingMode = guarded.evaluate(async () => {
-    const execution = await import("/assets/execution.js");
+    const execution = await import(
+      document.scripts[0].src.replace("/main.js", "/execution.js")
+    );
     await execution.submitExecution(
       document.querySelector("#execution-form"),
       () => {},
@@ -602,8 +604,12 @@ try {
   });
   await modeStarted;
   await guarded.evaluate(async () => {
-    const { state } = await import("/assets/state.js"),
-      execution = await import("/assets/execution.js");
+    const { state } = await import(
+        document.scripts[0].src.replace("/main.js", "/state.js")
+      ),
+      execution = await import(
+        document.scripts[0].src.replace("/main.js", "/execution.js")
+      );
     execution.resetExecution();
     state.account.account.id = "00000000-0000-4000-8000-000000000099";
   });
@@ -740,7 +746,11 @@ try {
           JSON.stringify({ screen: meta.id, width, header }),
         ).toBe(true);
         const invalidLinks = await cleanPage.evaluate(async () => {
-          const { matchPath } = await import("/assets/route-paths.js");
+          const { matchPath } = await import(
+            "/assets/route-paths.js" +
+              new URL(document.querySelector('script[type="module"]').src)
+                .search
+          );
           return [...document.querySelectorAll("a[href]")]
             .map((a) => new URL(a.href))
             .filter(

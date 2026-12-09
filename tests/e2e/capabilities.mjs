@@ -392,11 +392,15 @@ try {
     "La gestion des serveurs MCP est indisponible",
   );
   await page.evaluate(async () => {
-    const data = await import("/assets/remote-data.js");
+    const data = await import(
+      document.scripts[0].src.replace("/main.js", "/remote-data.js")
+    );
     data.resetData();
     await data.prepareDataRoute(
-      (await import("/assets/router.js")).route(),
-      (await import("/assets/main.js")).render,
+      (
+        await import(document.scripts[0].src.replace("/main.js", "/router.js"))
+      ).route(),
+      (await import(document.scripts[0].src)).render,
     );
   });
   await expect(page.getByRole("alert")).toContainText(

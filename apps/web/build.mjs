@@ -1,3 +1,4 @@
+import { versionAssets } from "./version-assets.mjs";
 import { createHash } from "node:crypto";
 import { cp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { paths } from "./dist/assets/route-paths.js";
@@ -157,3 +158,5 @@ for (const folder of ["cmaps", "standard_fonts", "iccs", "wasm"])
     recursive: true,
   });
 await cp(new URL("LICENSE", pdfSource), new URL("LICENSE", pdfTarget));
+
+await versionAssets(new URL("./dist/", import.meta.url));

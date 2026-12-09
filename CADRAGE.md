@@ -871,3 +871,13 @@ Promise.withResolvers est désormais partagé et exécuté avant le moteur dans 
 des contextes. Test négatif puis positif, contrôle du vrai worker et vérification
 sur le site avec l’API retirée dans les deux contextes. Le test antérieur ne couvrait
 que Window. Contrat : docs/specs/PDF-COMPATIBILITE-WORKER.md.
+
+
+## Renouvellement du frontend — 9 décembre 2026
+
+Le build attribue une empreinte commune à l’entrée, aux modules JavaScript et aux
+styles pour renouveler les ressources au rechargement. Les imports PDF différés
+et leur worker reprennent cette version. La simulation d’un ancien gestionnaire
+reproduit les onglets visibles mais inactifs ; une recharge du nouveau build les
+rétablit. La cause exacte dans le navigateur signalé reste non confirmée.
+[Contrat et limites](docs/specs/FRONTEND-VERSIONS-COHERENTES.md).

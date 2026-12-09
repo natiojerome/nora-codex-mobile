@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checks": {
+    "mobileHeadersBoundedAndDesktopCompacted": true,
+    "skillsAndAgentsDesktopControlsAligned": true,
+    "projectsAndMemoryDesktopControlsAligned": true,
+    "singleCommonHeaderRefreshAcrossPages": true,
+    "greenSendPlainMicrophoneAndSendGuards": true,
+    "filesInPersonalSpace": true,
+    "directPromptPagesPreserveSessionWithoutStorage": true,
+    "allRoutePatternsAndMalformedPaths": true,
+    "desktopFourWidths": true,
+    "semanticPathsAndDirectRefresh": true,
+    "legacyBookmarksPreserveIdentity": true,
+    "historyBackForwardWithoutReload": true,
+    "overlayUrlsRetainConversation": true,
+    "mobileUnchanged": true
+  },
+  "errors": []
+}

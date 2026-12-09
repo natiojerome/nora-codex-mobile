@@ -118,14 +118,18 @@ try {
     await page.locator('[data-action="conversation-more"]').click();
     await expect(page.locator(".bubble")).toHaveCount(6);
     await page.evaluate(async () => {
-      await (await import("/assets/actions.js")).refresh();
-      (await import("/assets/main.js")).render();
+      await (
+        await import(document.scripts[0].src.replace("/main.js", "/actions.js"))
+      ).refresh();
+      (await import(document.scripts[0].src)).render();
     });
     await expect(page.locator(".bubble")).toHaveCount(6);
     fail = true;
     await page.evaluate(async () => {
-      await (await import("/assets/actions.js")).refresh();
-      (await import("/assets/main.js")).render();
+      await (
+        await import(document.scripts[0].src.replace("/main.js", "/actions.js"))
+      ).refresh();
+      (await import(document.scripts[0].src)).render();
     });
     await expect(page.locator(".conversation-read-status")).toBeVisible();
     await expect(page.locator(".bubble")).toHaveCount(6);

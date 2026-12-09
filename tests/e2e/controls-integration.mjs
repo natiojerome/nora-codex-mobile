@@ -390,7 +390,9 @@ try {
 
   // The shared pager must target the specialist catalogue, not the conversation picker.
   await page.evaluate(async () => {
-    const { openTeamModel } = await import("/assets/team-model.js");
+    const { openTeamModel } = await import(
+      document.scripts[0].src.replace("/main.js", "/team-model.js")
+    );
     await openTeamModel({ mode: "inherit" }, () => {});
   });
   await expect(page.locator(".model-card")).toHaveCount(60);
@@ -477,7 +479,9 @@ try {
     await page.setViewportSize({ width, height });
     await page.evaluate(
       async ({ count }) => {
-        const { showOverlay } = await import("/assets/overlays.js");
+        const { showOverlay } = await import(
+          document.scripts[0].src.replace("/main.js", "/overlays.js")
+        );
         const options = Array.from(
           { length: count },
           (_, i) => '<option value="v' + i + '">Option ' + i + "</option>",

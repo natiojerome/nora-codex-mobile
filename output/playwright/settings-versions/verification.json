@@ -1,0 +1,41 @@
+{
+  "passedTargeted": true,
+  "fullUiComplete": false,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "unitTests": {
+    "passed": 128,
+    "failed": 0,
+    "skippedOptIn": 1
+  },
+  "buildVersionTest": true,
+  "initialExtendedSuitesPassed": [
+    "mcp-connections",
+    "unified-mcp",
+    "capabilities"
+  ],
+  "resumedSuitesPassed": [
+    "conversation-recovery",
+    "controls-integration",
+    "profile-startup",
+    "navigation-races",
+    "notifications",
+    "webhooks",
+    "event-rules",
+    "automations",
+    "onboarding",
+    "onboarding-identity",
+    "engine-setup"
+  ],
+  "separateSuitesPassed": [
+    "settings-tabs",
+    "pdf-reader",
+    "desktop-routing"
+  ],
+  "knownExtendedFailure": {
+    "suite": "remote-data",
+    "sameOnPreviousRelease": true,
+    "baselineRelease": "20261209T050931972268",
+    "assertion": "Conversation du compte heading expected; list heading rendered"
+  }
+}

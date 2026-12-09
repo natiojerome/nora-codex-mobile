@@ -10,5 +10,8 @@
     "dompurify": "3.5.1",
     "marked": "18.4.1",
     "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "es-module-lexer": "3.0.5"
   }
 }

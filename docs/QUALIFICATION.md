@@ -2428,3 +2428,33 @@ aucun appel modèle et aucune écriture de mission. La version HTTPS publiée es
 contrôlée avec panne profil injectée après ouverture et mutations API bloquées.
 Preuves : output/playwright/settings-switch et settings-switch-live.
 Auto-revue : reviews/2026-12-09-correction-onglets-reglages.md.
+
+
+## Renouvellement des modules frontend — 9 décembre 2026
+
+Livré : URLs portant une empreinte commune pour l’entrée, les imports ESM statiques
+et différés, et les CSS ; worker PDF aligné. Une simulation d’ancien gestionnaire
+reproduit les onglets visibles mais inactifs, puis vérifie leur fonctionnement après
+recharge et la version unique du graphe chargé. La cause exacte dans le navigateur
+privé de l’utilisateur n’est pas confirmée.
+
+check : 677 frontières ; format:check conforme ; build : 40 routes ; tests backend :
+128 succès, 1 essai opt-in ignoré, aucun échec. Test de construction déterministe,
+suites Réglages, notifications et PDF passantes, avec captures synthétiques aux
+quatre formats. Les injections internes de tests reprennent la version de l’entrée.
+
+Campagne UI étendue partielle : suites réussies répertoriées dans verification.json.
+Arrêt sur remote-data, qui attend encore le titre historique « Conversation du
+compte » dans l’aperçu. Même échec reproduit sur les assets de la release précédente
+20261209T050931972268, dans un répertoire temporaire isolé. Aucune réussite globale
+de test:ui revendiquée ; ce test ancien reste à réaligner dans un autre lot.
+
+Publication HTTPS contrôlée avec session native : les trois onglets sélectionnés,
+notifications chargées, souris 1440 px et toucher 390 px, graphe versionné conforme.
+78 modules initiaux, aucun source map annoncé, assets identiques au build.
+Aucun appel modèle ni écriture utilisateur dans cette vérification ; credential
+éphémère révoqué à la fin. Aucun changement backend/API/stockage.
+
+Preuves : output/playwright/settings-versions et settings-versions-live.
+Contrat : specs/FRONTEND-VERSIONS-COHERENTES.md.
+Auto-revue : reviews/2026-12-09-versions-frontend.md.

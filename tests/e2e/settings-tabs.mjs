@@ -8,6 +8,8 @@ import { sessionFixture } from "./session-fixture.mjs";
 const folder =
   process.env.NORA_SETTINGS_OUTPUT ?? "output/playwright/settings-tabs";
 await mkdir(folder, { recursive: true });
+let legacyEntry = true,
+  staleEntryLoads = 0;
 const server = createServer(async (req, res) => {
   try {
     const file = path.resolve(
@@ -27,7 +29,26 @@ const server = createServer(async (req, res) => {
         ".ttf": "font/ttf",
       }[path.extname(file)] ?? "application/octet-stream",
     );
-    res.end(await readFile(file));
+    let body = await readFile(file);
+    if (file.endsWith("/index.html") && legacyEntry)
+      body = Buffer.from(
+        body.toString().replace(/(assets\/main\.js)\?v=[a-f0-9]+/, "$1"),
+      );
+    if (
+      file.endsWith("/assets/main.js") &&
+      !new URL(req.url, "http://fixture").search
+    ) {
+      const current = body.toString();
+      const stale = current.replace(
+        /if \(name === "settings-tab"\) \{[^}]*\}/,
+        'if (name === "settings-tab") { return; }',
+      );
+      if (stale === current)
+        throw Error("Missing settings action in test entrypoint");
+      body = Buffer.from(stale);
+      staleEntryLoads++;
+    }
+    res.end(body);
   } catch {
     res.writeHead(404).end();
   }
@@ -253,10 +274,41 @@ try {
     return send({ error: { code: "UNKNOWN_FIXTURE" } }, 404);
   });
   const page = await context.newPage();
+  const loadedVersions = new Set();
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (
+      !legacyEntry &&
+      url.pathname.startsWith("/assets/") &&
+      /\.(?:js|mjs)$/.test(url.pathname)
+    )
+      loadedVersions.add(url.searchParams.get("v"));
+  });
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(origin + "/reglages?conversation=" + session);
   await expect(page.locator("#preferences-form")).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(3);
+  // Reproduce the reported symptom with the older entrypoint: visible tabs,
+  // click ignored, unchanged URL. A new HTML document must bypass that old URL.
+  const beforeClick = page.url();
+  await page.getByRole("tab", { name: "Notifications", exact: true }).click();
+  await page.waitForTimeout(100);
+  expect(page.url()).toBe(beforeClick);
+  await expect(
+    page.getByRole("tab", { name: "Général", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  expect(staleEntryLoads).toBe(1);
+  legacyEntry = false;
+  await page.reload();
+  await expect(page.locator("#preferences-form")).toBeVisible();
+  expect(staleEntryLoads).toBe(1);
+  const { version: buildVersion } = JSON.parse(
+    await readFile("apps/web/dist/build.json", "utf8"),
+  );
+  expect([...loadedVersions]).toEqual([buildVersion]);
+  report.checks.reloadBypassesOldClickHandler = true;
+  report.checks.loadedModuleGraphHasOneVersion = true;
+
   failProfileReads = true;
   await page.getByRole("tab", { name: "Notifications", exact: true }).click();
   await expect(
@@ -381,6 +433,7 @@ try {
   await expect
     .poll(() => profileData.preferences.name)
     .toBe("Prénom conservé entre les onglets");
+  await expect(page.locator("#notice")).toHaveText("Préférences enregistrées.");
   await page.reload();
   await expect(page.getByLabel("Prénom", { exact: true })).toHaveValue(
     profileData.preferences.name,
