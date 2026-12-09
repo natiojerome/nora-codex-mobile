@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "realOwnerGrant": true,
+  "automaticStartupBackupConfirmed": true,
+  "pending": false,
+  "artifactCount": 15,
+  "uniqueResourcesVerified": 15,
+  "allBlobDigestsVerified": true,
+  "modelCalls": 0
+}

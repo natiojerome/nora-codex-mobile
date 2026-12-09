@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "actualHttps": true,
+  "modelCalls": 0,
+  "userContentWrites": 0,
+  "checks": {
+    "savedStatusUsesServerAcknowledgment": true,
+    "actualSnapshotListAndReadOnlyPreview": true,
+    "mobileDesktopNoOverflow": true,
+    "settingsTabsNoDocumentNavigation": true,
+    "oneAssetVersion": true,
+    "noJavascriptErrors": true
+  },
+  "assetVersion": "e5fa63ea82c20d04b2e8",
+  "temporaryBrowserCredentialRevoked": true
+}

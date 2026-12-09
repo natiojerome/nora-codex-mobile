@@ -904,6 +904,6 @@ Skills natifs et ressources, agents actifs/archivés, associations, identité et
 personnalités installation/projet sont sauvegardables dans le MCP privé /library.
 File persistante, versions immuables, aperçu, conflits, point de retour, reprise
 et ZIP portable. Service MCP publié ; restauration qualifiée entre deux bases et
-deux homes Codex temporaires du même compte, sans génération. Publication du client
-Nora et sauvegarde de l’installation propriétaire en cours de vérification.
+deux homes Codex temporaires du même compte, sans génération. Client Nora publié ; première sauvegarde automatique du compte propriétaire
+confirmée, liste/aperçu et onglets contrôlés en HTTPS sur mobile et desktop.
 [Contrat](docs/specs/BIBLIOTHEQUE-COMPTE-SKILLS-AGENTS.md).

@@ -35,8 +35,7 @@ fichier local. Le cache local peut être reconstruit depuis le compte ; seuls le
 aperçus/travaux récents et les blobs utiles restent dans le cache applicatif.
 
 Revue effectuée par l’agent d’implémentation, pas de revue indépendante revendiquée.
-La publication de Nora et la sauvegarde automatique du compte propriétaire restent
-à vérifier après déploiement ; ne pas confondre ces essais isolés et ce contrôle.
+Nora publié après sauvegarde chiffrée hors machine et contrôles décrits ci-dessous.
 
 Complément de revue : la preuve de possession d’un projet est résolue par le
 collecteur web via le courtier natif ; l’API conserve les personnalités dans le
@@ -46,3 +45,27 @@ restauration inclut un skill et une personnalité de projet. Le navigateur conse
 l’ID d’envoi après une réponse perdue, permet de retrouver le dernier point de retour
 et refuse un ZIP dont le téléchargement aboutit après déconnexion. Un reçu de
 travail annulé ne peut pas relancer une ancienne restauration.
+
+## Publication vérifiée
+
+API, worker, courtier natif et passerelle web publiés ; Caddy sert le frontend via
+son lien distinct /var/www/neo-nora, changé atomiquement après préparation du build.
+Graphe de dépendances runtime réutilisé après comparaison des versions/intégrités ;
+les changements du lockfile concernent une déclaration fflate déjà installée et un
+outil de build, sans changement runtime. Aucun profil AppArmor/seccomp ni service
+existant supprimé. Données /etc/nora, /var/lib/nora et volumes préservés.
+
+La clé library a été liée uniquement à l’installation et au propriétaire actif
+vérifiés, sans afficher de credential ni réactiver une connexion volontairement
+coupée. Première sauvegarde automatique acquittée : 15 éléments et 15 ressources
+uniques vérifiées par empreinte sur le vrai MCP. Contrôle HTTPS du navigateur à
+390/1440 px : liste et aperçu, aucun débordement/erreur JS, une version de modules,
+onglets sans rechargement du document, aucune écriture de contenu. Credential
+navigateur temporaire révoqué. Version frontend : e5fa63ea82c20d04b2e8.
+
+Le rollback conserve les anciens releases et la liaison de compte préalable dans
+l’archive chiffrée d’exploitation. Un ancien parser ne lit pas la liaison version 2 :
+restaurer ensemble release compatible et liaison précédente si un rollback devient
+nécessaire. Cette archive d’exploitation n’est jamais proposée comme export de
+bibliothèque au navigateur. Les reçus privés temporaires et SQL en clair sur tmpfs
+ont été retirés après vérification de la copie chiffrée hors machine.

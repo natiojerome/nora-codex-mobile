@@ -2528,14 +2528,6 @@ Auto-revue : reviews/2026-12-09-navigation-directe-reglages.md.
 [auto-revue](reviews/BIBLIOTHEQUE-COMPTE-SKILLS-AGENTS.md) et
 [preuves](qualification/library/clean-restore.json). Service MCP HTTPS et restauration
 complète depuis deux bases/homes temporaires, sans génération ; 34 contrôles SQL,
-142 tests ordinaires (141 + un opt-in), navigateur aux quatre formats. Publication
-et sauvegarde automatique de l’installation propriétaire encore à vérifier.
-
-## Bibliothèque du compte — 9 décembre 2026
-
-[Contrat](specs/BIBLIOTHEQUE-COMPTE-SKILLS-AGENTS.md),
-[auto-revue](reviews/BIBLIOTHEQUE-COMPTE-SKILLS-AGENTS.md) et
-[preuves](qualification/library/clean-restore.json). Service MCP HTTPS et restauration
-complète depuis deux bases/homes temporaires, sans génération ; 34 contrôles SQL,
-142 tests ordinaires (141 + un opt-in), navigateur aux quatre formats. Publication
-et sauvegarde automatique de l’installation propriétaire encore à vérifier.
+142 tests ordinaires (141 + un opt-in), navigateur aux quatre formats. Publié en HTTPS ; première sauvegarde propriétaire de 15 éléments acquittée,
+chaque ressource vérifiée. Liste/aperçu réels et onglets contrôlés à 390/1440 px,
+sans écriture de contenu et sans erreur JS. Credential navigateur éphémère révoqué.
