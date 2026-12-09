@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "realProfilesAndSkillsPersist": true,
+    "conflictPreservesDraftAndRequiresReread": true,
+    "unknownResponseReconciledWithoutRepeatedPatch": true,
+    "principalAndSevenSpecialistsFourFormats": true,
+    "unavailableDistinctFromNoProfiles": true,
+    "specialistModelAndFreeRoutePersistWithoutChangingDefaults": true,
+    "sourceQuotasAndUnavailableState": true,
+    "apiBudgetPreservesDraftAndReconcilesLostResponse": true,
+    "routingFourFormats": true
+  },
+  "errors": []
+}

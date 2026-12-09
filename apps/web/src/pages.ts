@@ -166,7 +166,7 @@ export function actual(meta: Screen): string | null {
         body += `<div class="home-resume">${link("S021", "Reprendre la conversation", "book")}</div>`;
       break;
     case "S004":
-      body = `<label class="field"><span>Rechercher dans les demandes chargées</span><input id="mission-search" type="search"></label><div id="mission-list">${missionRows(state.missions)}</div>`;
+      body = `<label class="field"><span>Rechercher dans les demandes chargées</span><input id="mission-search" type="search" value="${esc(state.missionQuery?.owner === state.account?.account?.id ? state.missionQuery?.value : "")}"></label><div id="mission-list">${missionRows(state.missions)}</div>`;
       break;
     case "S037":
       pageTitle = "Activité";
@@ -195,9 +195,7 @@ export function actual(meta: Screen): string | null {
               : !archived().includes(id)),
         );
       body =
-        (conversations.trash
-          ? '<h2>Corbeille</h2><p class="hint">Les copies sur ton compte sont archivées. Restaurer réactive la sauvegarde.</p>'
-          : conversationSyncSummary()) +
+        (conversations.trash ? "" : conversationSyncSummary()) +
         `<div id="conversation-toolbar"><div class="segment" aria-label="Filtrer les conversations">${[
           ["active", "Actives"],
           ["archived", "Archives"],
@@ -342,6 +340,17 @@ export function actual(meta: Screen): string | null {
     default:
       return null;
   }
+  const listActions: Record<string, [string, string]> = {
+    S003: ["refresh", "Actualiser les demandes récentes"],
+    S004: ["refresh", "Actualiser les demandes"],
+    S037: ["refresh", "Actualiser l’activité"],
+    S019: ["conversations-refresh", "Actualiser les conversations"],
+    S040: ["journal-refresh", "Actualiser le journal"],
+    S109: ["prompts-refresh", "Actualiser les prompts"],
+    S113: ["prompts-refresh", "Actualiser les prompts"],
+  };
+  if (state.authenticated && listActions[meta.id])
+    body += pageRefresh(...listActions[meta.id]!);
   if (["S115", "S116", "S128"].includes(meta.id)) {
     body = conversation();
     chat = true;

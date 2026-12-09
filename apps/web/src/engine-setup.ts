@@ -1,3 +1,4 @@
+import { pageRefresh } from "./page-toolbar.js";
 import {
   setupProgress,
   setupContent,
@@ -72,7 +73,7 @@ const providerName = (p?: string) =>
       : p === "openrouter"
         ? "OpenRouter"
         : "Non choisi";
-export async function loadEngine() {
+export async function loadEngine(strict = false) {
   if (!state.authenticated || !state.account?.accountRequired) return;
   const owner = state.account?.account?.id;
   const snapshot = state.engine;
@@ -115,7 +116,9 @@ export async function loadEngine() {
       selected = "chatgpt";
       stage = "auth";
     }
-  } catch {
+  } catch (e) {
+    if (strict && state.authenticated && owner === state.account?.account?.id)
+      throw e;
     if (
       !state.authenticated ||
       owner !== state.account?.account?.id ||
@@ -174,7 +177,7 @@ export function renderProviderOverlay() {
 }
 function manager() {
   const e = state.engine;
-  return `<h2 class="section-title">Connexions fournisseurs</h2><div class="provider-connections">${e?.providers.map((p) => `<div class="provider-connection"><span><strong>${esc(providerName(p.id))}</strong><small>${p.id === "chatgpt" ? "Abonnement ChatGPT" : "Clé API"} · ${p.connected ? "connecté" : "à connecter"}</small></span><button class="button soft" data-action="engine-connect" data-provider="${p.id}">${p.connected ? "Gérer" : "Connecter"}</button></div>`).join("") ?? ""}</div>`;
+  return `${pageRefresh("engine-refresh", "Actualiser les fournisseurs", busy)}${error && !providerAuth ? `<p class="account-error" role="alert">${esc(error)}</p>` : ""}<div class="provider-connections">${e?.providers.map((p) => `<div class="provider-connection"><span><strong>${esc(providerName(p.id))}</strong><small>${p.id === "chatgpt" ? "Abonnement ChatGPT" : "Clé API"} · ${p.connected ? "connecté" : "à connecter"}</small></span><button class="button soft" data-action="engine-connect" data-provider="${p.id}">${p.connected ? "Gérer" : "Connecter"}</button></div>`).join("") ?? ""}</div>`;
 }
 function button(action: string, label: string, primary = false) {
   return `<button class="button ${primary ? "primary" : "soft"}" data-action="${action}" ${busy ? "disabled" : ""}>${label}</button>`;
@@ -312,7 +315,7 @@ export async function engineAction(
   busy = true;
   render();
   try {
-    if (action === "engine-refresh") await loadEngine();
+    if (action === "engine-refresh") await loadEngine(true);
     if (action === "engine-provider") {
       const p = target.dataset.provider;
       if (!["chatgpt", "openai-api", "openrouter"].includes(p ?? "")) return;

@@ -43,6 +43,8 @@ export const state = {
   selectedMission: undefined as string | undefined,
   session: undefined as string | undefined,
   draft: sessionStorage.getItem("nora-draft") ?? "",
+  missionQuery: undefined as
+    { owner: string | undefined; value: string } | undefined,
   pending: false,
   submitKey: undefined as string | undefined,
   attachments: [] as Attachment[],

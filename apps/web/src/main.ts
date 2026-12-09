@@ -386,6 +386,9 @@ function renderPage() {
 export function render() {
   renderPage();
   applyPromptFilter();
+  document
+    .querySelector("#mission-search")
+    ?.dispatchEvent(new Event("input", { bubbles: true }));
   if (overlayKind() === "conversation-project" && state.authenticated) {
     syncNavigation();
     syncComposer();
@@ -896,6 +899,8 @@ document.addEventListener("input", (event) => {
     syncComposer();
     return;
   }
+  if (el.id === "mission-search")
+    state.missionQuery = { owner: state.account?.account?.id, value: el.value };
   const query = el.value.toLocaleLowerCase("fr-FR");
   const selector =
     el.id === "catalog-search"
@@ -1431,6 +1436,7 @@ document.addEventListener("nora-auth-expired", () => {
   readingPositions.clear();
   state.missions = [];
   state.events = [];
+  state.missionQuery = undefined;
   state.capabilities = null;
   resetRemoteMcp();
   resetData();

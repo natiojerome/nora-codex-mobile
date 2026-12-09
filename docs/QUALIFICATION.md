@@ -2359,3 +2359,29 @@ lecture globale, filtres et restauration, CRUD/erreurs/reprises existants. Sourc
 et résultats dans output/playwright/common-toolbar ; auto-revue dans
 reviews/2026-12-09-barres-actions-communes.md. Aucun changement API ou stockage,
 aucun nouvel essai modèle ou PostgreSQL réel revendiqué par ce lot.
+
+
+## Listes actualisables et textes utiles — 9 décembre 2026
+
+Livré : Actualiser raccordé sur Agents, Prompts (bibliothèque/actifs), Conversations,
+Activité, Recherche, Journal, Fournisseurs et l’accueil. Les autres listes métier
+et l’explorateur disposent déjà de leur action. Même slot/icône, occupé et erreurs
+liés à la vue/profil, doubles clics bornés. Les prompts sont relus sans migration
+ni rejeu d’opération en attente ; recherche, onglet, fil et brouillon conservés.
+Les notices normales de sauvegarde/profil, titres et explications redondantes sont
+retirés ; attentes, erreurs, états vides et contenu des items restent visibles.
+
+check : 677 frontières ; build : 40 routes ; format:check conforme ; tests :
+128 succès, 1 PostgreSQL opt-in ignoré, aucun échec. La suite list-refresh vérifie
+les neuf nouvelles vues en 320/390/768/1440, des changements côté services,
+lecture seule avec opération en attente, double clic, panne/reprise sans perdre
+les lignes, erreur tardive après navigation et retour, états de sauvegarde utiles.
+Suites Onde, desktop-routing, dev-team et engine-setup passées également.
+Une erreur de connexion reste dans son dialog, sans doublon dans la page.
+Captures remplies relues : Prompts desktop et Conversations 320 px.
+
+Services de qualification, aucun modèle réel ni écriture de mission. Aucun
+changement API/stockage serveur ; pas de nouvel essai PostgreSQL réel revendiqué.
+Preuves : output/playwright/list-refresh. Auto-revue :
+reviews/2026-12-09-listes-textes-utiles.md. Inventaire des pages :
+specs/LISTES-ACTUALISABLES-ET-TEXTES-UTILES.md.

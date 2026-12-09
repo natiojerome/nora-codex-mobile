@@ -1,3 +1,4 @@
+import { pageRefresh } from "./page-toolbar.js";
 import { agentCard } from "./agent-profile-view.js";
 import { assistantAvatar, assistantName } from "./assistant.js";
 import { characters } from "./avatars.js";
@@ -168,6 +169,7 @@ function rows() {
 
 export function teamGallery() {
   return (
+    pageRefresh("team-refresh", "Actualiser les agents", loading) +
     '<div id="team-toolbar"><label class="field"><span class="sr-only">Rechercher un agent</span><input id="team-search" type="search" placeholder="Rechercher un agent…" value="' +
     esc(search) +
     '"></label><label class="field team-filter"><span class="sr-only">Disponibilité</span><select id="team-filter"><option value="all" ' +
@@ -194,8 +196,7 @@ export function teamGallery() {
       ? '<button class="creation-fab" data-action="team-new" aria-label="Ajouter un agent">' +
         icon("plus", 24) +
         "</button>"
-      : "") +
-    '<p class="character-note">Les rôles, skills et modèles s’appliquent aux prochaines délégations.</p>'
+      : "")
   );
 }
 export function filterDevTeam(value: string) {
@@ -220,7 +221,6 @@ async function load(render: () => void) {
     if (ticket === generation && current === profile()) settings = v;
   } catch (e) {
     if (ticket === generation && current === profile()) {
-      settings = null;
       error = e instanceof Error ? e.message : "L’équipe n’est pas disponible.";
     }
   } finally {
@@ -424,6 +424,7 @@ export async function devTeamAction(
   render: () => void,
 ) {
   if (action === "team-refresh") {
+    if (loading) return;
     await load(render);
     return;
   }

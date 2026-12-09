@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "readOnlyPromptReloadPreservesSearchAndPendingOperationsAndDeduplicates": true,
+    "errorKeepsItemsAndRetryClearsFeedback": true,
+    "sessionsReloadAndOnlyActionableBackupStates": true,
+    "searchAndJournalReloadOwnSources": true,
+    "providersReadFailurePreservesRowsAndRetryReadsSource": true,
+    "lateFailureNeverAppearsOnAnotherPage": true,
+    "everyAddedListHasOneHeaderRefreshAndFitsFourFormats": true
+  },
+  "errors": []
+}

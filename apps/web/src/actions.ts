@@ -1,3 +1,4 @@
+import { refreshPage } from "./page-toolbar.js";
 import {
   chooseAttachments,
   removeAttachment,
@@ -8,6 +9,7 @@ import {
   pendingProfileChanges,
   forgetPendingChange,
   hydrateStore,
+  reloadProfileLists,
 } from "./store.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { stopVoice, voice } from "./voice.js";
@@ -23,7 +25,7 @@ import {
   confirmBackgroundDraft,
   readSession,
 } from "./conversations.js";
-import { resetData } from "./remote-data.js";
+import { resetData, prepareDataRoute } from "./remote-data.js";
 import { isNewSession, bindNewSession } from "./store.js";
 import { loadEngine, resetEngine } from "./engine-setup.js";
 import { resetAccountFlow, sessionState } from "./account.js";
@@ -450,9 +452,26 @@ export async function perform(
       );
       return;
     case "refresh":
-      await refresh();
-      notify("État actualisé.");
-      render();
+      await refreshPage(name, refresh, render);
+      return;
+    case "prompts-refresh":
+      await refreshPage(name, reloadProfileLists, render);
+      return;
+    case "journal-refresh":
+      await refreshPage(name, journal, render);
+      return;
+    case "conversations-refresh":
+      await refreshPage(
+        name,
+        async () => {
+          const current = route();
+          await Promise.all([
+            loadSessions(false, current.trash),
+            prepareDataRoute(current, render, true),
+          ]);
+        },
+        render,
+      );
       return;
     case "conversation-more":
       if (state.session) {

@@ -403,3 +403,16 @@ export function forgetPendingChange(id: string) {
 export async function refreshStore() {
   if (serverEnabled) await hydrateStore(true);
 }
+
+/** Refresh list data without migrations or replaying pending profile operations. */
+export async function reloadProfileLists() {
+  if (!serverEnabled) return;
+  const target = prefix;
+  const run = serial.then(async () => {
+    if (prefix !== target) return;
+    const value = await request<Stored>("/preferences");
+    if (prefix === target) cache(value, target);
+  });
+  serial = run.catch(() => {});
+  await run;
+}

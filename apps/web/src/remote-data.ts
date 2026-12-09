@@ -112,7 +112,20 @@ export function conversationSyncSummary() {
   const connected = services.some(
     (s) => s.id === "conversations" && s.configured,
   );
-  return `<p class="conversation-sync-status" role="status">${icon(connected ? "check" : "clock", 16)}<span>${!connected ? "Sauvegarde automatique dès connexion du compte Conversations." : syncError ? "État de sauvegarde indisponible. Tes messages restent sur Nora." : syncStatus?.errors ? `${syncStatus.errors} conversation${syncStatus.errors > 1 ? "s" : ""} à vérifier · sauvegarde en attente` : syncStatus?.pending ? `Sauvegarde automatique · ${syncStatus.pending} en attente` : "Sauvegarde automatique sur ton compte"}</span><a href="${href("S061")}" aria-label="Vérifier la connexion Conversations">${icon("chevron", 16)}</a></p>`;
+  const message = !connected
+    ? "Sauvegarde indisponible : connexion Conversations requise."
+    : error
+      ? "Historique du compte indisponible."
+      : syncError
+        ? "État de sauvegarde indisponible."
+        : syncStatus?.errors
+          ? `${syncStatus.errors} conversation${syncStatus.errors > 1 ? "s" : ""} à vérifier`
+          : syncStatus?.pending
+            ? `Sauvegarde en attente · ${syncStatus.pending}`
+            : "";
+  return message
+    ? `<p class="conversation-sync-status" role="status">${icon("clock", 16)}<span>${esc(message)}</span><a href="${href("S061")}" aria-label="Vérifier la connexion Conversations">${icon("chevron", 16)}</a></p>`
+    : "";
 }
 export function remoteConversationRows() {
   if (state.showArchived || conversations.trash) return "";
@@ -263,7 +276,11 @@ export function resetData() {
   threadsAfter = null;
   threadsError = "";
 }
-export async function prepareDataRoute(r: Route, render: () => void) {
+export async function prepareDataRoute(
+  r: Route,
+  render: () => void,
+  force = false,
+) {
   if (
     !state.authenticated ||
     r.design ||
@@ -329,7 +346,7 @@ export async function prepareDataRoute(r: Route, render: () => void) {
     }
     if (r.id === "S061" || r.id === "S019") {
       const p =
-        servicesAt > Date.now() - 30000
+        !force && servicesAt > Date.now() - 30000
           ? { services }
           : await request<{ services: Service[] }>("/data/status");
       servicesAt = Date.now();
@@ -491,7 +508,7 @@ export function sharedHistory() {
   if (!services.some((s) => s.id === "conversations" && s.connected)) return "";
   const id = route().shared;
   if (!id) return "";
-  return `<section class="card"><h2>Conversation du compte</h2><p>Consulte cet historique ou poursuis la conversation dans Nora.</p>${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement…</p>' : ""}<button class="button primary" data-action="resume-open">Poursuivre dans Nora</button>${id ? `${link("S019", "Revenir à la liste", "back")}${messages.map((m) => `<article class="data-history-message"><header><strong>${m.role === "assistant" ? "Nora" : m.role === "user" ? "Toi" : esc(m.role)}</strong><time datetime="${esc(m.createdAt)}" title="${esc(stamp(m.createdAt))}">${esc(messageDate(m.createdAt))}</time><button class="iconbutton" data-action="data-copy-message" data-message="${esc(m.id)}" aria-label="Copier le message">${icon("copy", 14)}</button></header><p class="preserve-lines">${esc(m.content)}</p></article>`).join("")}${messageNext !== null ? button("data-more-messages", "Messages suivants") : ""}` : `${threads.length ? threads.map((t) => link("S019", t.title, "book", { shared: t.id })).join("") : empty("Aucune conversation partagée", "Les nouvelles conversations sont sauvegardées automatiquement.")}${sharedNext ? button("data-more-threads", "Charger la suite") : ""}`}</section>`;
+  return `<section class="card">${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement…</p>' : ""}<button class="button primary" data-action="resume-open">Poursuivre dans Nora</button>${id ? `${link("S019", "Revenir à la liste", "back")}${messages.map((m) => `<article class="data-history-message"><header><strong>${m.role === "assistant" ? "Nora" : m.role === "user" ? "Toi" : esc(m.role)}</strong><time datetime="${esc(m.createdAt)}" title="${esc(stamp(m.createdAt))}">${esc(messageDate(m.createdAt))}</time><button class="iconbutton" data-action="data-copy-message" data-message="${esc(m.id)}" aria-label="Copier le message">${icon("copy", 14)}</button></header><p class="preserve-lines">${esc(m.content)}</p></article>`).join("")}${messageNext !== null ? button("data-more-messages", "Messages suivants") : ""}` : `${threads.length ? threads.map((t) => link("S019", t.title, "book", { shared: t.id })).join("") : empty("Aucune conversation partagée", "Les nouvelles conversations sont sauvegardées automatiquement.")}${sharedNext ? button("data-more-threads", "Charger la suite") : ""}`}</section>`;
 }
 async function create(path: string, body: Record<string, unknown>) {
   let saved = pending();

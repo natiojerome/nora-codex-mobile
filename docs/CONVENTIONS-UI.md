@@ -116,3 +116,25 @@ les mêmes segments et états aria-pressed que les autres listes. Les actions
 collectives telles que Tout marquer comme lu sont dans la barre des filtres,
 pas entre les résultats ; nom accessible conservé quand leur texte est masqué
 sur petit écran. Contrat : specs/BARRES-FILTRES-ACTIONS-COMMUNES.md.
+
+
+## Listes actualisables et sobriété — 9 décembre 2026
+
+Toute page de liste métier, même vide, dispose d’Actualiser dans le slot commun,
+raccordé à sa vraie source. Cela inclut Agents, Prompts, Conversations, Activité,
+Recherche, Journal, Fournisseurs et les demandes récentes de l’accueil. Les
+formulaires, liens de navigation et sélecteurs ne justifient pas un faux bouton.
+Les dialogs et l’explorateur gardent leurs actions contextuelles.
+
+Un rafraîchissement ne rejoue pas une écriture en attente et ne lance pas un
+modèle. Préserver la recherche, la sélection, la conversation et le brouillon.
+Les nouveaux lecteurs partagent `refreshPage` : état occupé, dédoublonnage et
+retour d’erreur liés au profil et à l’URL, effacés en quittant la vue. Les éléments
+chargés restent visibles après un échec. Les contrôleurs existants gardent leurs
+gardes et erreurs locales.
+
+Supprimer les notices permanentes de stockage ou de succès et les titres ou
+descriptions qui répètent l’en-tête. Garder les vrais titres d’items, sous-sections
+distinctes, états vides, chargements, attentes, erreurs et informations nécessaires
+à une décision. Corriger explicitement les vues, sans heuristique supprimant le
+contenu utilisateur. Contrat : specs/LISTES-ACTUALISABLES-ET-TEXTES-UTILES.md.

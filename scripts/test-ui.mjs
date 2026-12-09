@@ -29,6 +29,7 @@ const suites = [
   "voice-capture",
   "onde",
   "desktop-routing",
+  "list-refresh",
   "skills",
   "personas",
   "skill-packages",
