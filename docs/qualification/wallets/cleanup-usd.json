@@ -1,0 +1,13 @@
+{
+  "completedAt": "2026-12-09T16:38:48.155Z",
+  "archiveOnly": true,
+  "keysDeleted": false,
+  "backupsUntouched": true,
+  "activeCount": 5,
+  "archivedCount": 8,
+  "allObservedBalancesZeroForArchived": true,
+  "checkedWalletCount": 8,
+  "coverage": "Actifs contrôlés, pas de preuve universelle d’absence de positions.",
+  "retainedSolanaAndKeepers": true,
+  "fundedAndUnavailableRetained": true
+}

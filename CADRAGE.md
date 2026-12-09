@@ -928,3 +928,13 @@ Vue compacte nom/adresse/réseaux regroupés ; Voir détails ouvre une page d'ac
 et montants filtrables par réseau. Pannes séparées des soldes nuls, aucune fausse
 valorisation. Lecture via le MCP, sans signature ou clé dans le navigateur.
 [Contrat](docs/specs/WALLETS-ACTIFS.md).
+
+### Wallets visuels et USD —9décembre2026
+
+Livré : valeurs USD estimées en complément des quantités exactes, liste à badges
+réseau/adresse abrégée copiable, détails de couverture repliés et filtres immédiats.
+Cinq wallets actifs après archivage réversible de huit identités aux soldes
+contrôlés nuls ; aucun effacement de clé/sauvegarde, aucune transaction. Un Solana
+et Keepers conservés, deux comptes financés et AIOZ illisible maintenus. Prix
+non universels : actifs sans cours marqués inconnus et totaux partiels. HTTPS
+réel mobile/desktop et tests documentés dans QUALIFICATION.

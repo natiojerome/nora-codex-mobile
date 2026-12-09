@@ -287,7 +287,12 @@ try {
   }
   report.checks.compactNameAddressAndNamedNetworks = true;
   report.checks.groupedAddressAndCopy = !live;
-  const link = page.getByRole("link", { name: /Voir détails/ }).first();
+  const link = live
+    ? page
+        .locator(".wallet-visual-row")
+        .filter({ hasText: "Anciens keepers" })
+        .getByRole("link", { name: /Voir détails/ })
+    : page.getByRole("link", { name: /Voir détails/ }).first();
   const detailUrl = await link.getAttribute("href");
   await link.click();
   await expect(page.locator("#wallets-assets-filter")).toBeVisible();
@@ -349,6 +354,13 @@ try {
   report.checks.assetAmountsNetworkFilterAndColdDetail = true;
   await expect(page.locator(".wallet-overview-value")).toBeVisible();
   report.checks.usdVisualHierarchy = true;
+  if (live) {
+    await expect(page.locator(".wallet-overview-value")).toContainText("$US", {
+      timeout: 35000,
+    });
+    report.checks.realUsdVisible = true;
+  }
+
   if (!live) {
     pricingUnavailable = true;
     await page.locator('[name="zero"]').uncheck();
@@ -375,6 +387,12 @@ try {
   await expect(page.locator("#settings .wallet-detail").first()).toBeVisible();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   report.checks.backupsStillAccessible = true;
+  await page.locator('[data-action="wallets-tab"]').click();
+  await page.locator('[name="walletArchived"]').selectOption("true");
+  await expect(page.locator(".wallet-visual-row")).toHaveCount(live ? 8 : 1);
+  if (!live) expect(queries.at(-1).archived).toBe("true");
+  report.checks.archivedWalletsAccessible = true;
+
   expect(report.errors).toEqual([]);
   expect(report.blockedWrites).toBe(0);
   report.passed = true;

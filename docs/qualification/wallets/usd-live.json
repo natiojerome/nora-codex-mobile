@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "deployed": true,
+  "fixtureOnly": false,
+  "modelCalls": 0,
+  "checks": {
+    "compactNameAddressAndNamedNetworks": true,
+    "groupedAddressAndCopy": false,
+    "realAssetsVisible": true,
+    "assetAmountsNetworkFilterAndColdDetail": true,
+    "usdVisualHierarchy": true,
+    "realUsdVisible": true,
+    "backupsStillAccessible": true,
+    "archivedWalletsAccessible": true
+  },
+  "errors": [],
+  "blockedWrites": 0,
+  "qaSessionRevoked": true
+}

@@ -2567,3 +2567,17 @@ visibles, filtres et reload du détail, sauvegardes accessibles, aucune erreur
 JavaScript ni écriture métier. Session QA révoquée. Preuves :
 [UI contrôlée](qualification/wallets/assets-fixture.json),
 [HTTPS réel](qualification/wallets/assets-live.json).
+
+## Wallets visuels, USD et archivage individuel —9décembre
+
+Publié et vérifié en HTTPS : cinq wallets actifs, huit archives réversibles, un
+Solana et anciens Keepers conservés. Fonds XRP/XPR conservés et AIOZ en erreur
+conservé ; zéro clé supprimée. Valeurs USD réelles DefiLlama, inconnues distinctes
+du zéro et somme partielle ; quantités crypto exactes. UI quatre formats,
+USD manquant/quantité>2^53/copie/filtres/reload/sauvegardes/archives passent.
+145tests (144pass+1opt-in ignoré),34PG temporaires,753frontières/format/build42routes.
+MCP :10tests RPC/prix,329frontières et RLS/rejeu/CAS/archivage sur base temporaire.
+Preuves [fixture](qualification/wallets/usd-fixture.json),
+[HTTPS](qualification/wallets/usd-live.json),
+[nettoyage](qualification/wallets/cleanup-usd.json) ;
+[auto-revue](reviews/WALLETS-VISUELS-USD.md).
