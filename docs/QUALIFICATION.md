@@ -2696,3 +2696,9 @@ observations nora-trader et du dossier sui-entretien-remunere sur nora-tests.
 Collecteur arrêté/désactivé, usages contrôlés avant suppression : environ 16 Gio
 récupérés, disque à 48,7 %, 17,5 Gio libres. Alerte de capacité résolue sans achat.
 Preuve : output/qualification/disk-mail-2026-12-10/removal-approved.json.
+
+WhatsApp, 10 décembre : MCP personnel existant raccordé au compte, dix outils
+activés sur douze, secret référencé dans le coffre existant. Statut WORKING vérifié
+par le worker/broker/HTTPS ; séparation read-only/workspace-write et autres
+connexions préservées. Aucun message lu/envoyé ni nouvel appairage. Voir
+[auto-revue](reviews/WHATSAPP-2026-12-10.md) et preuve dédiée.

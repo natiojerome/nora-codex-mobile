@@ -1,0 +1,85 @@
+{
+  "checkedAt": "2026-12-10T10:12:00.006Z",
+  "connected": true,
+  "connectionId": "0f77fbd5-ce12-4fa2-ac7c-04980feca7ce",
+  "name": "WhatsApp personnel",
+  "url": "https://whatsapp.natio.re/mcp",
+  "tools": 12,
+  "allowedTools": 10,
+  "enabled": true,
+  "grants": [
+    {
+      "name": "whatsapp_prepare_session",
+      "access": null,
+      "readOnly": false
+    },
+    {
+      "name": "whatsapp_status",
+      "access": "read",
+      "readOnly": true
+    },
+    {
+      "name": "whatsapp_pairing_qr",
+      "access": null,
+      "readOnly": true
+    },
+    {
+      "name": "whatsapp_list_chats",
+      "access": "read",
+      "readOnly": true
+    },
+    {
+      "name": "whatsapp_read_messages",
+      "access": "read",
+      "readOnly": true
+    },
+    {
+      "name": "whatsapp_get_media",
+      "access": "read",
+      "readOnly": true
+    },
+    {
+      "name": "whatsapp_export_conversation",
+      "access": "read",
+      "readOnly": true
+    },
+    {
+      "name": "whatsapp_list_imported_conversations",
+      "access": "read",
+      "readOnly": true
+    },
+    {
+      "name": "whatsapp_search_imported_messages",
+      "access": "read",
+      "readOnly": true
+    },
+    {
+      "name": "whatsapp_get_imported_media",
+      "access": "read",
+      "readOnly": true
+    },
+    {
+      "name": "whatsapp_send_text",
+      "access": "write",
+      "readOnly": false
+    },
+    {
+      "name": "whatsapp_send_media",
+      "access": "write",
+      "readOnly": false
+    }
+  ],
+  "privateVaultReference": true,
+  "credentialExposed": false,
+  "newPairing": false,
+  "messagesRead": 0,
+  "messagesSent": 0,
+  "otherConnectionsPreserved": true,
+  "scope": "existing-owner-account",
+  "workerBrokerStatusVerified": true,
+  "readOnlyPolicyExcludesSend": true,
+  "writePolicyIncludesSend": true,
+  "pairingToolsExcluded": true,
+  "sessionStatus": "WORKING",
+  "credentialStoredAsReferenceVerified": true
+}

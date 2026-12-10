@@ -988,3 +988,8 @@ isolés et aller-retour Nora→Nora vérifiés. OCR PDF scanné corrigé lorsque
 qualifié hors réseau ; aucun OCR implicite d’image autonome ajouté.
 Maintenance disque sans données supprimées ; extension proposée en attente d’accord.
 [Rapport](docs/reviews/DISQUE-MAIL-2026-12-10.md).
+
+WhatsApp, 10 décembre : réutilisation du MCP personnel existant dans le registre du
+compte, avec secret conservé dans le coffre existant. Outils de lecture/envoi
+raccordés ; statut réel contrôlé sans lire/envoyer de message. Pas de nouvel écran
+WhatsApp ni qualification multi-utilisateur. Voir docs/reviews/WHATSAPP-2026-12-10.md.
