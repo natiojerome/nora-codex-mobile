@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "actualHttps": true,
+  "privateVaultConfigured": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "userContentWrites": 0,
+  "widths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "errors": []
+}

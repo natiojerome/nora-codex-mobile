@@ -8,6 +8,7 @@ import {
 } from "./route-paths.js";
 export interface Route {
   wallet: string | undefined;
+  privateRequest: string | undefined;
   settingsTab?: "general" | "notifications" | "system" | undefined;
   agent?: string | undefined;
   notification: string | undefined;
@@ -27,6 +28,7 @@ const uuid = (value: string | null | undefined) =>
     : undefined;
 const queryNames: Record<string, string> = {
   wallet: "wallet",
+  privateRequest: "prive",
   settingsTab: "onglet",
   agent: "agent",
   notification: "notification",
@@ -47,6 +49,7 @@ export function route(): Route {
   const section = matched?.params.settingsTab ?? q.get("onglet");
   return {
     wallet: uuid(get("wallet")),
+    privateRequest: uuid(matched?.params.private ?? get("privateRequest")),
     settingsTab: ["general", "notifications", "system"].includes(section ?? "")
       ? (section as "general" | "notifications" | "system")
       : undefined,
@@ -76,6 +79,8 @@ export function href(
   const values = { ...params };
   if (
     [
+      "S159",
+      "S160",
       "S156",
       "S061",
       "S152",
@@ -120,6 +125,7 @@ export function normalizeLocation() {
   const r = route(),
     url = href(r.id, {
       wallet: r.wallet,
+      private: r.privateRequest,
       settingsTab: r.settingsTab,
       agent: r.agent,
       notification: r.notification,

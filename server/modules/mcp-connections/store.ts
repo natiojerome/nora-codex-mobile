@@ -45,6 +45,7 @@ export const recordSchema = z.object({
     )
     .max(32),
   token: z.string().max(8192).optional(),
+  secretRef: z.uuid().optional(),
   clientId: z.string().max(500).optional(),
   oauth: oauth.optional(),
   creationHash: z.string(),

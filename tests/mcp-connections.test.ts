@@ -381,3 +381,70 @@ test("OAuth refusal, issuer mismatch and expired callback are consumed without t
     await f.close();
   }
 });
+test("Private vault references resolve only for transport and never persist or leak through MCP results", async () => {
+  const f = await fixture();
+  try {
+    const { RemoteMcpConnections } =
+      await import("../server/modules/mcp-connections/service.js");
+    let reads = 0;
+    const base = f.manager();
+    const original = await base.create({
+      operationId: randomUUID(),
+      name: "Private bearer",
+      url: "https://mcp.example.test/bearer",
+      auth: "none",
+    });
+    // Reuse the fixture transport with a credential-aware manager at the same store.
+    const manager = new RemoteMcpConnections(
+        path.join(f.folder, "one"),
+        "https://nora.test",
+        (base as any).fetcher,
+        async () => {},
+        undefined,
+        async (ref, target) => {
+          assert.equal(ref, reference);
+          assert.equal(target, original.id);
+          reads++;
+          return "fixture-bearer-secret";
+        },
+      ),
+      reference = randomUUID();
+    await manager.bindSecret(original.id, original.version, reference, null);
+    await manager.bindSecret(original.id, original.version, reference, null);
+    const connected = await manager.refresh(
+      original.id,
+      (await manager.read(original.id)).version,
+    );
+    assert.equal(connected.status, "connected");
+    assert.ok(reads > 0);
+    const tool = connected.toolDetails[0]!;
+    const granted = await manager.edit(connected.id, {
+      expectedVersion: connected.version,
+      grants: [{ name: tool.name, digest: tool.digest, access: "read" }],
+    });
+    const reflected = await manager.call({
+      connectionId: granted.id,
+      remoteName: tool.name,
+      digest: tool.digest,
+      version: granted.version,
+      arguments: { text: "fixture-bearer-secret" },
+      context: readonly,
+      callId: "private-reference-read",
+    });
+    assert.ok(!JSON.stringify(reflected).includes("fixture-bearer-secret"));
+    assert.ok(JSON.stringify(reflected).includes("secret masqué"));
+    const saved = await readFile(
+      path.join(f.folder, "one", "connections.json"),
+      "utf8",
+    );
+    assert.ok(saved.includes(reference));
+    assert.ok(!saved.includes("fixture-bearer-secret"));
+    assert.ok(
+      !JSON.stringify(await manager.list(true)).includes(
+        "fixture-bearer-secret",
+      ),
+    );
+  } finally {
+    await f.close();
+  }
+});

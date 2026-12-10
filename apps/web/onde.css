@@ -3498,3 +3498,131 @@ svg {
     flex: none;
   }
 }
+
+.private-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+.private-toolbar .field {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.private-toolbar .iconbutton {
+  flex: none;
+}
+.private-list {
+  display: grid;
+  gap: 0;
+}
+.private-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border, #d6e4e0);
+}
+.private-row strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.private-row small {
+  display: block;
+  color: var(--muted, #57716b);
+  font-size: 0.75rem;
+  margin-top: 5px;
+}
+.private-mark {
+  color: #38766d;
+}
+.private-row .button {
+  font-size: 0.78rem;
+}
+.private-assurance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted, #57716b);
+  font-size: 0.85rem;
+}
+.private-hint {
+  font-size: 0.8rem;
+  color: var(--muted, #57716b);
+  line-height: 1.5;
+}
+.private-form-error {
+  font-size: 0.85rem;
+  color: #a33c3c;
+}
+.private-value-field {
+  margin: 12px 0;
+}
+.private-value-field > .field {
+  margin-bottom: 0;
+}
+.private-value-field > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.private-pending {
+  margin-top: 24px;
+}
+.private-pending h3 {
+  font-size: 0.9rem;
+}
+.private-pending a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+}
+.private-connect {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.private-connect p {
+  font-size: 0.85rem;
+  margin: 0;
+}
+.private-request {
+  margin: 12px 0;
+}
+.private-request p {
+  font-size: 0.85rem;
+  color: var(--muted, #57716b);
+}
+@media (max-width: 600px) {
+  .private-toolbar {
+    gap: 4px;
+  }
+  .private-toolbar .field input,
+  .private-toolbar .field select {
+    padding-inline: 8px;
+  }
+  .private-row {
+    gap: 7px;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+  }
+  .private-row .button {
+    padding-inline: 6px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .private-toolbar {
+    margin-top: 0;
+    gap: 8px;
+  }
+  .private-toolbar .field input,
+  .private-toolbar .field select,
+  .private-toolbar .iconbutton {
+    min-height: 36px;
+    height: 36px;
+  }
+}

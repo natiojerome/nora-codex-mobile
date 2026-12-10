@@ -3,6 +3,21 @@
  */
 export const noraTools = [
   {
+    name: "nora_private_form",
+    description:
+      "Demander un formulaire privé multi-champs pour une note privée ou clé bearer d’une connexion MCP existante. Ne jamais fournir de valeur initiale, URL de destination ou secret. Retourner à l’utilisateur le lien Remplir en privé ; les valeurs restent hors chat/modèle. UUID stable pour reprise. Portée/conservation choisies par l’utilisateur.",
+    readOnly: false,
+    origin: "local",
+  },
+  {
+    name: "nora_private_status",
+    description:
+      "Lire uniquement le statut et la référence d’un formulaire privé de cette conversation, sans aucune valeur.",
+    readOnly: true,
+    origin: "local",
+  },
+
+  {
     name: "nora_automation_list",
     description: "Lister les tâches du profil, échéances et résultats non lus.",
     readOnly: true,

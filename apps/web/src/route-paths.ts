@@ -1,6 +1,8 @@
 export const promptRouteIds = new Set(["S109", "S110", "S111", "S112", "S113"]);
 // Stable public paths; internal screen codes remain an implementation detail.
 export const paths: Record<string, string> = {
+  S159: "/prive",
+  S160: "/prive/:private",
   S157: "/wallets",
   S158: "/wallets/:wallet",
   S156: "/outils",

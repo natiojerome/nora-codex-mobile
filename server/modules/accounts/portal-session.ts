@@ -79,6 +79,21 @@ export class PortalSession {
     });
     if (!res.ok) throw Error("Account authorization failed");
   }
+  async enrollPrivateVault(token: string) {
+    const response = await this.transport(
+      this.origin + "/vault/private/enroll",
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "X-Nora-Portal-Session": this.cookie.split("=").slice(1).join("="),
+        },
+        redirect: "error",
+        signal: AbortSignal.timeout(15000),
+      },
+    );
+    if (!response.ok) throw Error("Private vault enrollment rejected");
+  }
   conversationsKey(installationId: string) {
     return this.serviceKey("conversations", installationId);
   }
@@ -86,6 +101,7 @@ export class PortalSession {
     name:
       "projects" | "memory" | "vault" | "conversations" | "library" | "wallets",
     installationId: string,
+    purpose: "default" | "private" = "default",
   ) {
     const listed = await this.call("/api/services", "GET");
     const catalog = z
@@ -105,7 +121,13 @@ export class PortalSession {
       (v) => v.slug === name && v.route === "/" + name && v.status === "active",
     );
     if (!service) throw Error("Conversations unavailable");
-    if (name === "library" || name === "wallets") {
+    const label =
+      "Nora " +
+      name +
+      " " +
+      installationId +
+      (purpose === "private" ? " private" : "");
+    if (name === "library" || name === "wallets" || purpose === "private") {
       // A lost key-creation reply cannot be recovered as plaintext. Reconcile
       // only this installation's orphan grants before creating a replacement.
       let before: string | null = null;
@@ -133,7 +155,7 @@ export class PortalSession {
         for (const key of page.items)
           if (
             key.mcp_id === service.id &&
-            key.label === "Nora " + name + " " + installationId &&
+            key.label === label &&
             !key.revoked_at
           )
             orphanIds.push(key.id);
@@ -149,7 +171,7 @@ export class PortalSession {
     }
     const issued = await this.call("/api/keys", "POST", {
       serviceId: service.id,
-      label: "Nora " + name + " " + installationId,
+      label,
     });
     if (!issued.res.ok) throw Error("Service authorization failed");
     return z

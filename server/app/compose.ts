@@ -1,5 +1,8 @@
 import { libraryHash } from "../core/library.js";
-import { chatPresentationInstructions } from "../core/chat-presentation.js";
+import {
+  privateInputInstructions,
+  chatPresentationInstructions,
+} from "../core/chat-presentation.js";
 import { McpRuntimeClient } from "../modules/mcp-connections/runtime-client.js";
 import { PostgresNotifications } from "../modules/storage/postgres/notifications.js";
 import { webhookReadTools } from "../application/webhook-tools.js";
@@ -338,6 +341,17 @@ export async function composeWorker(config: Config) {
         },
       };
       const tools = [
+        ...(accountId && !mission.automationRunId && !delegated.parentId
+          ? new McpRuntimeClient(
+              await readPrivate(config.NORA_WEB_TOKEN_FILE),
+            ).privateTools(
+              accountId,
+              mission.sessionId,
+              typeof owner.rows[0]?.project_id === "string"
+                ? owner.rows[0].project_id
+                : null,
+            )
+          : []),
         ...(accountId ? webhookReadTools(data.webhooks, accountId) : []),
         ...(accountId
           ? eventRuleTools(
@@ -378,6 +392,9 @@ export async function composeWorker(config: Config) {
         ...options,
         instructions:
           options.instructions +
+          "\n" +
+          privateInputInstructions +
+          "\n" +
           (delegated.parentId ? "" : coordinatorInstructions) +
           (!delegated.parentId && !mission.automationRunId
             ? chatPresentationInstructions

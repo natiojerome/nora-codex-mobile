@@ -1,3 +1,4 @@
+import { noraTools } from "../../contracts/nora-tools.js";
 import { writes } from "./data/methods.js";
 import { DataFailure, type RemoteData } from "../../contracts/remote-data.js";
 import type { AgentTool } from "../../contracts/agent-tool.js";
@@ -45,6 +46,67 @@ export class McpRuntimeClient {
     const value = JSON.parse(text) as T & { error?: { code?: string } };
     if (!response.ok) throw Error(value.error?.code ?? "MCP_UNAVAILABLE");
     return value;
+  }
+  privateTools(
+    owner: string,
+    sessionId: string,
+    projectId: string | null,
+  ): AgentTool[] {
+    return [
+      {
+        name: "nora_private_form",
+        description: noraTools.find((t) => t.name === "nora_private_form")!
+          .description,
+        readOnly: false,
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string", format: "uuid" },
+            title: { type: "string" },
+            targetId: { type: ["string", "null"], format: "uuid" },
+            fields: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  id: { type: "string" },
+                  label: { type: "string" },
+                  type: { enum: ["text", "secret"] },
+                  required: { type: "boolean" },
+                },
+                required: ["id", "label", "type", "required"],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ["id", "title", "fields"],
+          additionalProperties: false,
+        },
+        call: async (raw: unknown) =>
+          this.request(owner, "private/request", {
+            ...(raw as object),
+            sessionId,
+            projectId,
+          }),
+      },
+      {
+        name: "nora_private_status",
+        description: noraTools.find((t) => t.name === "nora_private_status")!
+          .description,
+        readOnly: true,
+        inputSchema: {
+          type: "object",
+          properties: { id: { type: "string", format: "uuid" } },
+          required: ["id"],
+          additionalProperties: false,
+        },
+        call: async (raw: unknown) =>
+          this.request(owner, "private/status", {
+            ...(raw as object),
+            sessionId,
+          }),
+      },
+    ];
   }
   data(owner: string): RemoteData {
     const execute = async <T>(

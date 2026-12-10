@@ -58,8 +58,44 @@ export class RemoteMcpConnections implements McpConnections {
       u: string | URL,
     ) => Promise<unknown> = assertPublicUrl,
     private readonly sources?: ManagedSources,
+    private readonly privateToken?: (
+      ref: string,
+      target: string,
+      projects: string[] | null,
+    ) => Promise<string>,
   ) {
     this.files = new ConnectionFiles(folder);
+  }
+  async bindSecret(
+    id: string,
+    expectedVersion: number,
+    reference: string,
+    projectId: string | null,
+  ) {
+    await this.files.update((items) => {
+      const r = items.find((r) => r.id === id);
+      if (!r) throw new McpConnectionFailure("NOT_FOUND");
+      if (
+        r.secretRef === reference &&
+        r.version > expectedVersion &&
+        JSON.stringify(r.projectIds) ===
+          JSON.stringify(projectId ? [projectId] : null)
+      )
+        return;
+      if (r.managedService || r.version !== expectedVersion)
+        throw new McpConnectionFailure("CONFLICT");
+      r.auth = "bearer";
+      r.secretRef = reference;
+      delete r.token;
+      delete r.oauth;
+      r.projectIds = projectId ? [projectId] : null;
+      r.version++;
+      r.authVersion++;
+      r.grants = [];
+      r.tools = [];
+      r.status = "disconnected";
+      r.checkedAt = null;
+    });
   }
   private serial<T>(id: string, work: () => Promise<T>): Promise<T> {
     const prior = this.running.get(id) ?? Promise.resolve(),
@@ -306,6 +342,7 @@ export class RemoteMcpConnections implements McpConnections {
         r.error = null;
         delete r.oauth;
         delete r.token;
+        delete r.secretRef;
         delete r.clientId;
         if (input.clientId) r.clientId = input.clientId;
       }
@@ -317,6 +354,7 @@ export class RemoteMcpConnections implements McpConnections {
       if (input.token !== undefined) {
         if (r.auth !== "bearer" || !input.token.trim())
           throw new McpConnectionFailure("INVALID");
+        delete r.secretRef;
         r.token = input.token;
         r.authVersion++;
         r.grants = [];
@@ -368,8 +406,20 @@ export class RemoteMcpConnections implements McpConnections {
         .map(([, v]) => v),
       r.oauth?.client?.client_secret,
     ].filter((s): s is string => typeof s === "string" && s.length > 0);
+    const representations = [
+      ...new Set(
+        secrets.flatMap((s) => [
+          s,
+          JSON.stringify(s).slice(1, -1),
+          encodeURIComponent(s),
+        ]),
+      ),
+    ];
     const text = (value: string) =>
-      secrets.reduce((v, s) => v.split(s).join("[secret masqué]"), value);
+      representations.reduce(
+        (v, s) => v.split(s).join("[secret masqué]"),
+        value,
+      );
     const walk = (value: unknown, depth = 0): unknown => {
       if (depth > 40) throw new McpConnectionFailure("LIMIT");
       if (typeof value === "string") return text(value);
@@ -460,6 +510,19 @@ export class RemoteMcpConnections implements McpConnections {
     signal?: AbortSignal,
     application = false,
   ): Promise<T> {
+    if (r.secretRef) {
+      if (!this.privateToken) throw new McpConnectionFailure("AUTH_REQUIRED");
+      try {
+        r = {
+          ...r,
+          token: await this.privateToken(r.secretRef, r.id, r.projectIds),
+        };
+      } catch {
+        throw new McpConnectionFailure("AUTH_REQUIRED");
+      }
+      const original = work;
+      work = async (client) => this.redact(r, await original(client)) as T;
+    }
     if (r.managedService && !r.token)
       throw new McpConnectionFailure("AUTH_REQUIRED");
     return withMcpSession(

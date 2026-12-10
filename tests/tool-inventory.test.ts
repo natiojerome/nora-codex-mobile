@@ -1,3 +1,4 @@
+import { McpRuntimeClient } from "../server/modules/mcp-connections/runtime-client.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -24,6 +25,7 @@ test("Tool inventory shares names/descriptions with every executable factory, ne
     },
   );
   const tools = [
+    ...new McpRuntimeClient("not-used").privateTools("owner", "session", null),
     ...automationTools(
       forbidden as Parameters<typeof automationTools>[0],
       "owner",
@@ -45,12 +47,12 @@ test("Tool inventory shares names/descriptions with every executable factory, ne
     ...projectReadTools(forbidden as Parameters<typeof projectReadTools>[0]),
     ...memoryReadTools(forbidden as Parameters<typeof memoryReadTools>[0]),
   ];
-  assert.equal(new Set(tools.map((t) => t.name)).size, 16);
+  assert.equal(new Set(tools.map((t) => t.name)).size, 18);
   assert.deepEqual(
     tools.map(({ name, description }) => ({ name, description })),
     noraTools.map(({ name, description }) => ({ name, description })),
   );
-  assert.equal(noraTools.filter((t) => t.origin === "local").length, 12);
+  assert.equal(noraTools.filter((t) => t.origin === "local").length, 14);
   assert.equal(noraTools.filter((t) => t.origin === "mcp").length, 4);
   assert(noraTools.filter((t) => t.origin === "mcp").every((t) => t.readOnly));
   const readOnly = [

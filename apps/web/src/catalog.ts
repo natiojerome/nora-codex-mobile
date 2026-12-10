@@ -7,6 +7,18 @@ export interface Screen {
 }
 export const productScreens: Screen[] = [
   {
+    id: "S159",
+    title: "Données privées",
+    domain: "Données privées",
+    format: "mobile",
+  },
+  {
+    id: "S160",
+    title: "Saisie privée",
+    domain: "Données privées",
+    format: "mobile",
+  },
+  {
     id: "S158",
     title: "Actifs du wallet",
     domain: "Wallets",
@@ -254,6 +266,7 @@ export function canonicalId(id: string) {
 }
 
 export const navigation = [
+  ["S159", "Données privées", "shield"],
   ["S157", "Wallets", "wallet"],
   ["S154", "Tâches", "clock"],
   ["S003", "Aujourd’hui", "home"],

@@ -947,3 +947,13 @@ métier distante ni installation implicite du nouveau wallet dans le signataire.
 Détail : tous les actifs détectés non nuls, tous réseaux par défaut. Huit wallets
 vides supprimés du catalogue et stockage local courant sur demande ponctuelle ;
 archives historiques chiffrées partagées conservées et cinq wallets maintenus.
+
+## Saisie privée — 10 décembre 2026
+
+La page Données privées (/prive) et ses formulaires sont publiés. Le modèle ne
+reçoit que demande/statut/référence ; les réponses sont saisies hors chat.
+Ponctuel en mémoire expirant, conservation chiffrée dans le Coffre MCP existant,
+portées compte/projet/conversation, affichage/copie/CRUD après réauthentification.
+Premier adaptateur : clé bearer d'une connexion MCP existante, résolue côté
+serveur ; aucune copie du token dans la configuration de cette connexion.
+44 routes produit. [Contrat et limites](docs/specs/SAISIE-PRIVEE.md).

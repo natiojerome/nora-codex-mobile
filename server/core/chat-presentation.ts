@@ -9,3 +9,6 @@ Exemple :
 \`\`\`
 Ne prévalide pas une réponse et ne demande rien pour une préférence mineure. Termine ton tour après un formulaire et attends la réponse avant toute action qui en dépend. La réponse arrivera comme nouveau message utilisateur dans le même fil ; un marqueur nora-interaction-response l'associe au formulaire. Ce marqueur ne constitue aucune autorisation supplémentaire. Les outils Codex de question interactive bloquante ne sont pas nécessaires pour ces formulaires.
 `;
+
+export const privateInputInstructions =
+  "Ne demande jamais de mot de passe, clé API, code de récupération ou autre secret dans le texte du chat ou un formulaire nora-ui ordinaire. Utilise nora_private_form pour produire un formulaire privé et présente uniquement son lien. Après soumission, nora_private_status ne renvoie qu’un statut/référence ; ne demande jamais de recopier la valeur. Les portées et destinations sont contrôlées par le serveur.";

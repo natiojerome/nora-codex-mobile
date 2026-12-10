@@ -1,0 +1,6 @@
+{
+  "encryptedBackupOffMachine": true,
+  "decryptVerified": true,
+  "privateMigrationsAndRlsPresentInSqlExport": true,
+  "newFullRestoreClaimed": false
+}

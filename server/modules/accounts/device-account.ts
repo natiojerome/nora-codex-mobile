@@ -142,6 +142,50 @@ export class DeviceAccount implements AccountAccess {
       this.connecting = false;
     }
   }
+  async verifyPassword(password: string) {
+    if (!this.data.account) return false;
+    const portal = new PortalSession(this.server, this.transport);
+    try {
+      if (
+        await portal.authenticate({
+          intent: "login",
+          email: this.data.account.email,
+          password,
+        })
+      )
+        return false;
+      return (await portal.identity()).id === this.data.account.id;
+    } finally {
+      await portal.close();
+    }
+  }
+  async privateVaultConnection(password: string) {
+    if (this.connecting || !this.data.account) throw Error("Account required");
+    this.connecting = true;
+    const portal = new PortalSession(this.server, this.transport);
+    try {
+      if (
+        await portal.authenticate({
+          intent: "login",
+          email: this.data.account.email,
+          password,
+        })
+      )
+        throw Error("Authentication rejected");
+      if ((await portal.identity()).id !== this.data.account.id)
+        throw Error("Wrong account");
+      const key = await portal.serviceKey(
+        "vault",
+        this.data.installationId,
+        "private",
+      );
+      await portal.enrollPrivateVault(key.token);
+      return { url: this.server + "/vault", token: key.token };
+    } finally {
+      await portal.close();
+      this.connecting = false;
+    }
+  }
   async reconnectService(
     name:
       "projects" | "memory" | "conversations" | "vault" | "library" | "wallets",

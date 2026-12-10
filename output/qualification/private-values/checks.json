@@ -1,0 +1,20 @@
+{
+  "check": true,
+  "dependencyBoundaries": 770,
+  "formatCheck": true,
+  "build": true,
+  "productRoutes": 44,
+  "backendTests": {
+    "passed": 150,
+    "skippedOptionalPostgres": 1,
+    "failed": 0
+  },
+  "postgresTests": {
+    "passed": 34,
+    "isolatedTemporaryContainerRemoved": true
+  },
+  "privateTargetedTests": 5,
+  "modelCalls": 0,
+  "installersRun": false,
+  "githubCiAdded": false
+}

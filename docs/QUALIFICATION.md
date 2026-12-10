@@ -2600,3 +2600,28 @@ XRP, XPR Network—et zéro archivé. Principal conserve ses cinq réseaux.
 AIOZ vérifié nul (EVM et Cosmos/staking) puis supprimé du stockage courant ;
 les quatre autres clés/adresses sont inchangées et sauvegardes verified.
 [Contrôle navigateur](qualification/wallets/renamed-live.json).
+
+## Saisie privée — 10 décembre 2026
+
+Types/770 frontières, format et build44routes passent.151tests applicatifs :
+150succès,1suite PostgreSQL optionnelle ignorée ; les34contrôles PostgreSQL sont
+ensuite exécutés dans leur conteneur temporaire dédié et réussissent.5tests
+privés ciblés couvrent mémoire/expiration/restart, coffre/portée/références,
+auth/origine/réauth, broker fil/projet/profil, inscription et réponse perdue.
+Nouvelles assertions de restauration depuis des métadonnées locales vierges.
+MCP : vrais PostgreSQL/OpenBao synthétiques, clés distinctes et restaurées même
+compte, RLS/accès croisés/MCP ordinaire/rejeux/CAS/suppression interrompue ;
+essai HTTPS chiffré synthétique supprimé.336frontières serveur et audit npm0.
+
+Navigateur avec vrai gateway/domaine et coffre fixture :320/390/768/1440,
+formulaires remplis/noms longs, mot de passe faux/correct, copier/éditer/supprimer,
+reprise de suppression après réauth, aucun secret en stockage navigateur ni
+métadonnées locales. Inspection visuelle mobile/desktop effectuée. HTTPS réel
+sur les4formats : accès privé configuré, formulaire ouvert sans envoi,
+no-store, aucun débordement/erreurJS/écriture métier. Sessions QA révoquées.
+Gateway/worker/statique/Caddy publiés, horloge rétablie ; aucune migration de
+l'API Nora, aucune modification du moteur/voix. Sauvegardes chiffrées avant/après
+copiées et déchiffrées hors machine ; migrations/RLS présentes dans l'export SQL.
+Pas de nouvelle restauration complète OpenBao/OS revendiquée, ni essai LLM réel,
+ni installateur/CI. [Preuves](../output/qualification/private-values/checks.json),
+[auto-revue](reviews/SAISIE-PRIVEE.md).

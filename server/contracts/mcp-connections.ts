@@ -64,6 +64,12 @@ export interface McpRuntimeTool {
   managedService?: import("./remote-data.js").DataService;
 }
 export interface McpConnections {
+  bindSecret?(
+    id: string,
+    expectedVersion: number,
+    reference: string,
+    projectId: string | null,
+  ): Promise<void>;
   list(catalog?: boolean): Promise<{
     items: (McpConnectionView | McpConnectionDetail)[];
     truncated: boolean;

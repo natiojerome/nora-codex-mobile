@@ -8,6 +8,12 @@ export function backDestination(): { url: string; label: string } | undefined {
     params: Record<string, string | undefined> = {},
   ) => ({ url: href(id, params), label });
   if (["S003", "S001", "S125"].includes(r.id)) return;
+  if (r.id === "S160")
+    return target("S159", "Revenir aux données privées", {
+      session: r.session,
+    });
+  if (r.id === "S159" && r.session)
+    return target("S021", "Revenir à la conversation", { session: r.session });
   if (r.id === "S158") return target("S157", "Revenir aux wallets");
   if (r.id === "S079" && r.session)
     return target("S021", "Revenir à la conversation", { session: r.session });

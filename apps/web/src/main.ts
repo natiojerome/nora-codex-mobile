@@ -1,4 +1,10 @@
 import {
+  preparePrivateValues,
+  resetPrivateValues,
+  privateValuesAction,
+  privateValuesSubmit,
+} from "./private-values.js";
+import {
   prepareWallets,
   resetWallets,
   walletsAction,
@@ -294,6 +300,7 @@ const viewKey = () => {
     r.session,
     r.project,
     r.wallet,
+    r.privateRequest,
   ].join(":");
 };
 function applyHtml(markup: string) {
@@ -332,6 +339,7 @@ function renderPage() {
     resetPersonas();
     resetMemory();
     resetWallets();
+    resetPrivateValues();
   }
   const r = route();
   const pref = preferences();
@@ -605,6 +613,10 @@ document.addEventListener("click", (event) => {
     void sharedPublicationAction(name, render).catch(error);
     return;
   }
+  if (name.startsWith("private-")) {
+    void privateValuesAction(name, target, render).catch(error);
+    return;
+  }
   if (name.startsWith("wallets-")) {
     void walletsAction(name, target, render).catch(error);
     return;
@@ -784,6 +796,10 @@ document.addEventListener("submit", (event) => {
   }
   if (form.id === "conversation-model-form") {
     void saveConversationModel(form, render).catch(error);
+    return;
+  }
+  if (form.id.startsWith("private-")) {
+    void privateValuesSubmit(form, render);
     return;
   }
   if (["wallets-search-form", "wallets-assets-filter"].includes(form.id)) {
@@ -1198,6 +1214,7 @@ async function navigate() {
   await prepareSkills(r.id, render);
   if (!current()) return;
   await prepareWallets(r.id, render);
+  await preparePrivateValues(r.id, render);
   if (!current()) return;
   await prepareMemory(r.id, render);
   if (!current()) return;

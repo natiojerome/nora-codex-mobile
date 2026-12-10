@@ -1,3 +1,6 @@
+import { PrivateValues } from "../application/private-values.js";
+import { PrivateFiles } from "../modules/private-values/files/index.js";
+import { PrivateVaultClient } from "../modules/private-values/vault/index.js";
 import { AccountLibrary } from "../application/library.js";
 import { FileLibraryState } from "../modules/library/state.js";
 import { McpLibraryRemote } from "../modules/library/remote.js";
@@ -78,6 +81,28 @@ async function main() {
     }
     return p;
   };
+  const privateServices = new Map<string, PrivateValues>();
+  const privateValues = () => {
+    const folder = accounts.policyFolder();
+    let v = privateServices.get(folder);
+    if (!v) {
+      const files = new PrivateFiles(path.join(folder, "private-values"));
+      v = new PrivateValues(
+        files,
+        new PrivateVaultClient(
+          () => files.credential(),
+          (c) => files.saveCredential(c),
+        ),
+        () => {
+          if (accounts.policyFolder() !== folder)
+            throw Error("Profile changed");
+          return connections();
+        },
+      );
+      privateServices.set(folder, v);
+    }
+    return v;
+  };
   const mcpConnections = new Map<string, RemoteMcpConnections>();
   const currentProfile = () => accounts.state().account?.id;
   const connections = () => {
@@ -113,6 +138,11 @@ async function main() {
                   ? ["memory_search", "memory_get"]
                   : [],
           }));
+        },
+        (ref, target, projects) => {
+          if (accounts.policyFolder() !== folder)
+            throw Error("Profile changed");
+          return privateValues().resolve(ref, target, projects);
         },
       );
       mcpConnections.set(folder, manager);
@@ -234,6 +264,7 @@ async function main() {
       new LocalAttachmentsClient(currentProfile),
     ),
     mcpConnections: connections,
+    privateValues,
     ...(pushKeys ? { pushPublicKey: pushKeys.publicKey } : {}),
     auth,
     accounts,

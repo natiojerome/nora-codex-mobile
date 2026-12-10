@@ -58,6 +58,12 @@ export class LocalAccountProfiles implements AccountProfiles {
   legacyAccount() {
     return this.primary.state().account?.id;
   }
+  verifyPassword(password: string) {
+    return this.current().verifyPassword(password);
+  }
+  privateVaultConnection(password: string) {
+    return this.current().privateVaultConnection(password);
+  }
   state() {
     return this.current().state();
   }

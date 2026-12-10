@@ -21,6 +21,11 @@ export type LoginResult =
   | { status: "connected"; account: AccountIdentity }
   | { status: "expired" | "denied" | "wrong_account" | "unavailable" };
 export interface AccountAccess {
+  verifyPassword?(password: string): Promise<boolean>;
+  privateVaultConnection?(
+    password: string,
+  ): Promise<{ url: string; token: string }>;
+
   state(): AccountState;
   connect(input: AccountCredentials): Promise<DirectLoginResult>;
   cancel(browser: string): void;

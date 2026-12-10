@@ -1,0 +1,24 @@
+{
+  "worker": {
+    "release": "/opt/nora/worker-releases/20261210T052103383937",
+    "previous": "/opt/nora/worker-releases/20261209T121417629444",
+    "workerActive": true,
+    "brokersChanged": false
+  },
+  "gateway": {
+    "release": "/opt/nora/web-releases/20261210T052105356089",
+    "previous": "/opt/nora/web-releases/20261209T164116000530",
+    "accountRequired": true
+  },
+  "web": {
+    "deployed": "/var/www/nora-ui-releases/20261210T052106749822",
+    "previous": "/var/www/nora-ui-releases/20261210T035426390615",
+    "screens": 44
+  },
+  "routes": {
+    "passed": true,
+    "changed": true,
+    "onlyProductRoutes": true,
+    "privateBackup": true
+  }
+}

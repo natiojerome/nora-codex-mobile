@@ -1,3 +1,5 @@
+import { registerPrivateValues } from "./private-values.js";
+import { PrivateFailure } from "../../contracts/private-values.js";
 import { registerAccountLibrary } from "./account-library.js";
 import { registerAttachments, attachmentError } from "./attachments.js";
 import { AttachmentFailure } from "../../contracts/attachments.js";
@@ -34,6 +36,7 @@ import type { AccountAccess } from "../../contracts/account.js";
 import { z } from "zod";
 import { BrowserAuth } from "./browser-auth.js";
 export function buildBrowser(options: {
+  privateValues?: () => import("../../application/private-values.js").PrivateValues;
   library?: () => import("../../application/library.js").AccountLibrary;
   attachments?: import("../../application/attachments.js").Attachments;
   workspaceFiles?: import("../../application/workspace-files.js").WorkspaceFiles;
@@ -84,6 +87,8 @@ export function buildBrowser(options: {
       !options.mcpConnections ||
       req.method !== "POST" ||
       ![
+        "/internal/mcp/private/request",
+        "/internal/mcp/private/status",
         "/internal/mcp/catalog",
         "/internal/mcp/call",
         "/internal/mcp/data/status",
@@ -169,44 +174,58 @@ export function buildBrowser(options: {
   app.setErrorHandler((error, _req, res) =>
     res
       .code(
-        error instanceof ImportFailure
-          ? 409
-          : error instanceof WorkspaceFailure
-            ? error.code === "WORKSPACE_CONFLICT"
-              ? 409
-              : 503
-            : error instanceof DataFailure
-              ? error.code === "DATA_NOT_FOUND"
-                ? 404
-                : error.code === "DATA_CONFLICT"
-                  ? 409
-                  : error.code === "DATA_CONNECTION_REQUIRED" ||
-                      error.code === "DATA_AUTH_REQUIRED"
-                    ? 412
-                    : 503
-              : error instanceof z.ZodError
-                ? 400
-                : error instanceof SetupFailure && error.code === "BUSY_RUNS"
-                  ? 409
-                  : error instanceof SetupFailure &&
-                      error.code === "LOGIN_REQUIRED"
-                    ? 401
-                    : 503,
+        error instanceof PrivateFailure
+          ? {
+              INVALID: 400,
+              NOT_FOUND: 404,
+              EXPIRED: 410,
+              CONFLICT: 409,
+              REAUTH_REQUIRED: 428,
+              AUTH_FAILED: 403,
+              CONNECTION_REQUIRED: 412,
+              DENIED: 403,
+              UNAVAILABLE: 503,
+            }[error.code]
+          : error instanceof ImportFailure
+            ? 409
+            : error instanceof WorkspaceFailure
+              ? error.code === "WORKSPACE_CONFLICT"
+                ? 409
+                : 503
+              : error instanceof DataFailure
+                ? error.code === "DATA_NOT_FOUND"
+                  ? 404
+                  : error.code === "DATA_CONFLICT"
+                    ? 409
+                    : error.code === "DATA_CONNECTION_REQUIRED" ||
+                        error.code === "DATA_AUTH_REQUIRED"
+                      ? 412
+                      : 503
+                : error instanceof z.ZodError
+                  ? 400
+                  : error instanceof SetupFailure && error.code === "BUSY_RUNS"
+                    ? 409
+                    : error instanceof SetupFailure &&
+                        error.code === "LOGIN_REQUIRED"
+                      ? 401
+                      : 503,
       )
       .send({
         error: {
           code:
-            error instanceof ImportFailure
+            error instanceof PrivateFailure
               ? error.code
-              : error instanceof WorkspaceFailure
+              : error instanceof ImportFailure
                 ? error.code
-                : error instanceof DataFailure
+                : error instanceof WorkspaceFailure
                   ? error.code
-                  : error instanceof SetupFailure
+                  : error instanceof DataFailure
                     ? error.code
-                    : error instanceof z.ZodError
-                      ? "INVALID"
-                      : "UNAVAILABLE",
+                    : error instanceof SetupFailure
+                      ? error.code
+                      : error instanceof z.ZodError
+                        ? "INVALID"
+                        : "UNAVAILABLE",
         },
       }),
   );
@@ -555,6 +574,50 @@ export function buildBrowser(options: {
     res.code(response.status);
     return response.json() as Promise<unknown>;
   }
+  if (options.privateValues)
+    registerPrivateValues(app, {
+      current: options.privateValues,
+      binding: async (cookie) => {
+        const b = await options.auth.binding(options.auth.token(cookie));
+        if (!b) throw new PrivateFailure("DENIED");
+        return b.hash;
+      },
+      verify: (password) =>
+        accounts?.verifyPassword?.(password) ?? Promise.resolve(false),
+      connect: (password) => {
+        if (!accounts?.privateVaultConnection)
+          throw new PrivateFailure("UNAVAILABLE");
+        return accounts.privateVaultConnection(password);
+      },
+      validate: async (sessionId, projectId) => {
+        if (!sessionId) {
+          if (projectId) throw new PrivateFailure("INVALID");
+          return null;
+        }
+        let status = 200;
+        const s = (await upstream(
+          "GET",
+          "/v1/sessions/" + sessionId,
+          undefined,
+          undefined,
+          {
+            code: (n) => {
+              status = n;
+            },
+          },
+        )) as {
+          id?: string;
+          projectId?: string | null;
+          project?: { id: string } | null;
+        };
+        if (status !== 200 || s.id !== sessionId)
+          throw new PrivateFailure("NOT_FOUND");
+        const actual = s.projectId ?? s.project?.id ?? null;
+        if (projectId && projectId !== actual)
+          throw new PrivateFailure("DENIED");
+        return actual;
+      },
+    });
   const resumeGuard =
     options.profiles && options.remoteData
       ? registerResumeConversations(app, {
