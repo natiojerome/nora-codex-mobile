@@ -1,0 +1,49 @@
+{
+  "agents": 10,
+  "skills": 14,
+  "identityAndScopesUnchanged": true,
+  "eachSelectedBodyOnce": true,
+  "legacySelectionPreserved": true,
+  "perAgentCharacters": [
+    {
+      "id": "atlas",
+      "characters": 3092
+    },
+    {
+      "id": "iris",
+      "characters": 3097
+    },
+    {
+      "id": "lin",
+      "characters": 3245
+    },
+    {
+      "id": "milo",
+      "characters": 3252
+    },
+    {
+      "id": "lea",
+      "characters": 3259
+    },
+    {
+      "id": "oscar",
+      "characters": 3178
+    },
+    {
+      "id": "sacha",
+      "characters": 3510
+    },
+    {
+      "id": "comptabilite",
+      "characters": 12608
+    },
+    {
+      "id": "messagerie",
+      "characters": 3650
+    },
+    {
+      "id": "infrastructure",
+      "characters": 3427
+    }
+  ]
+}

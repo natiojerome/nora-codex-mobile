@@ -115,7 +115,11 @@
       "role": "Comptabilité",
       "personality": "agents/comptabilite/AGENTS.md",
       "skills": [
-        "ops-comptabilite"
+        "ops-comptabilite",
+        "ops-devis",
+        "ops-facture",
+        "ops-avoir",
+        "ops-echeancier"
       ],
       "avatar": "alma",
       "toolServices": [

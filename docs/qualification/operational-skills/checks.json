@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-10",
+  "agents": 10,
+  "skills": 14,
+  "allMarkdownValid": true,
+  "generatedCatalogueMatches": true,
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "tests": {
+    "total": 165,
+    "passed": 164,
+    "failed": 0,
+    "skipped": 1
+  },
+  "postgres": "Not rerun: definitions/default selection only; no storage, queue, API or schema changes.",
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "mcpConfigurationUpdated": "Billing catalogue and grants reconciled with previous authorized capabilities.",
+  "language": "French; no bilingual model benchmark.",
+  "release": "operational-skills-20261210",
+  "components": [
+    "api",
+    "worker"
+  ],
+  "qaSessionRevoked": true
+}

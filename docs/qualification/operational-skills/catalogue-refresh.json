@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "cachedTools": 52,
+  "actualTools": 49,
+  "selectedTools": 49,
+  "sameBusinessScope": true,
+  "replacements": {
+    "billing_company_get": "billing_issuer_get",
+    "billing_company_save": "billing_issuer_save"
+  },
+  "credentialsChanged": false,
+  "otherConnectionsTouched": false,
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "configurationUpdate": true
+}

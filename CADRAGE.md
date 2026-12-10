@@ -1,3 +1,11 @@
+## Livraison du 10 décembre 2026 — procédures métier détaillées
+
+Dix agents et quatorze skills. Alma dispose d’un cadre commun et de quatre
+workflows : devis, facture, avoir complet et échéancier de facturation. Méthodes
+en français, contrats d’outils dans leur orthographe native. Catalogue Billing
+réconcilié avec les 49 contrats actuels ; autres connexions préservées. Structure,
+affichage et copies qualifiés, pas de comparatif de modèles ou de langues.
+
 ## Livraison du 10 décembre 2026 — instructions consultables
 
 Les fiches Skills et Agents affichent leurs instructions complètes et permettent

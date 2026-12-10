@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "realAccount": true,
+  "agents": 10,
+  "skills": 14,
+  "almaSkills": [
+    "ops-comptabilite",
+    "ops-devis",
+    "ops-facture",
+    "ops-avoir",
+    "ops-echeancier"
+  ],
+  "allFourteenContentsAndCopies": true,
+  "scopeUnchanged": true,
+  "widths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "pageErrors": [],
+  "checked": [
+    {
+      "name": "dev-architecture",
+      "characters": 1869
+    },
+    {
+      "name": "dev-product-design",
+      "characters": 1880
+    },
+    {
+      "name": "dev-frontend",
+      "characters": 2022
+    },
+    {
+      "name": "dev-backend",
+      "characters": 2026
+    },
+    {
+      "name": "dev-quality",
+      "characters": 2028
+    },
+    {
+      "name": "dev-review",
+      "characters": 1922
+    },
+    {
+      "name": "dev-operations",
+      "characters": 2253
+    },
+    {
+      "name": "ops-comptabilite",
+      "characters": 2562
+    },
+    {
+      "name": "ops-devis",
+      "characters": 2195
+    },
+    {
+      "name": "ops-facture",
+      "characters": 2287
+    },
+    {
+      "name": "ops-avoir",
+      "characters": 1820
+    },
+    {
+      "name": "ops-echeancier",
+      "characters": 2288
+    },
+    {
+      "name": "ops-messagerie",
+      "characters": 2327
+    },
+    {
+      "name": "ops-infrastructure",
+      "characters": 2125
+    }
+  ],
+  "modelCalls": 0,
+  "businessWrites": 0
+}

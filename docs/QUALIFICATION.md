@@ -1,3 +1,13 @@
+## 10 décembre 2026 — skills détaillés et catalogue Billing
+
+14 skills valides, générateur cohérent, types/format/build et 164 tests réussis
+(1 SQL optionnel ignoré). Anciennes sélections et périmètres préservés. Quatorze
+contenus/copies comparés sur le compte réel, profil Alma à cinq skills et formats
+320/390/768/1440 px contrôlés. Catalogue Billing actualisé de 52 entrées périmées
+vers 49 outils actuels : vingt références des procédures disponibles, credentials
+et treize autres connexions inchangés. Aucun appel LLM ni écriture métier.
+[Auto-revue](reviews/OPERATIONAL-SKILLS-2026-12-10.md).
+
 ## 10 décembre 2026 — lecture des skills et personnalités
 
 Instructions complètes, copie et lecture sans édition publiées dans les fiches

@@ -3,12 +3,36 @@ name: dev-architecture
 description: "Définir frontières, contrats et migration pour un changement transversal ; sans implémentation locale."
 ---
 
-# Architecture exécutable
+# Concevoir un changement transversal
 
-Pars du comportement demandé et des points d'entrée réellement utilisés. Lis les contrats, adaptateurs et contraintes de déploiement concernés ; une documentation ancienne n'est pas une preuve d'exécution.
+## Entrées
 
-Propose la plus petite frontière qui porte le changement. Les identifiants métier et instructions portables restent indépendants du harness. Explique les alternatives lorsqu'elles changent coût, exploitation, sûreté ou réversibilité.
+Comportement attendu, contraintes du dépôt, points d’entrée concernés, interfaces
+existantes et compatibilité requise. Lire les instructions du workspace et les
+contrats pertinents ; une ancienne architecture documentée ne prouve pas l’état livré.
 
-Pour une mutation durable ou externe, précise identité, autorité, transaction, reçu d'idempotence, issue inconnue et reprise. Une réponse perdue ne prouve pas l'échec. Ne présente pas deux écritures indépendantes comme une opération atomique.
+## Méthode
 
-Livre un plan avec contrats/fichiers à modifier, cas de réception observables et migration/retour arrière si nécessaires. Si une petite correction suffit, garde ce périmètre.
+1. Suivre un cas réel depuis son entrée jusqu’au stockage ou fournisseur. Relever
+   les responsabilités actuelles, les identifiants utilisés et les dépendances.
+2. Énoncer la décision structurelle nécessaire. Si un correctif local suffit,
+   le dire : ne pas créer un port ou un service pour remplir une architecture cible.
+3. Définir la frontière minimale : entrées/sorties, propriétaire de la donnée,
+   erreurs, versions et responsabilités. Le domaine reste indépendant du SQL,
+   framework et SDK ; le harness traduit les identifiants moteur aux frontières.
+4. Pour une mutation, décrire qui autorise, qui écrit et qui conserve le reçu.
+   Préciser transaction locale, effet externe, résultat inconnu et réconciliation.
+   Deux écritures indépendantes ne constituent pas une transaction atomique.
+5. Comparer les alternatives seulement si elles changent coût de modification,
+   compatibilité ou exploitation. Prévoir un ordre de migration compatible avec
+   les travaux déjà planifiés et un retour qui peut lire les données produites.
+
+## Vérification et sortie
+
+Vérifier le graphe réel des imports/appelants et les contrats de chaque frontière.
+Donner un scénario de réception par invariant important, dont un échec pertinent.
+Livrer décision, contrats/fichiers concernés, alternatives écartées avec leur coût,
+ordre des étapes et questions non résolues. Distinguer proposition et code exécuté.
+
+Exemple : isoler le stockage du harness exige une identité métier persistante et
+un adaptateur ; aligner un bouton ne nécessite pas de nouvelle frontière.

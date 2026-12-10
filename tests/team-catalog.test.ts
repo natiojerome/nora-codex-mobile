@@ -13,7 +13,23 @@ import { registerDevTeam } from "../server/interfaces/http/dev-team.js";
 test("Agent profiles distinguish roles, compile portable instructions and preserve defaults under deletion and custom definitions", () => {
   const agents = resolveDevTeam({});
   assert.equal(agents.length, 10);
-  assert.equal(teamSkills.length, 10);
+  assert.equal(teamSkills.length, 14);
+  assert.deepEqual(
+    agents.find((a) => a.id === "comptabilite")!.selectedSkills,
+    [
+      "ops-comptabilite",
+      "ops-devis",
+      "ops-facture",
+      "ops-avoir",
+      "ops-echeancier",
+    ],
+  );
+  assert.deepEqual(
+    resolveDevTeam({ comptabilite: { skills: ["ops-comptabilite"] } }).find(
+      (a) => a.id === "comptabilite",
+    )!.selectedSkills,
+    ["ops-comptabilite"],
+  );
   for (const a of agents) {
     assert(
       a.guide.mission &&

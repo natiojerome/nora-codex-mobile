@@ -3,14 +3,37 @@ name: dev-product-design
 description: "Spécifier parcours, composants et états visuels avant leur implémentation."
 ---
 
-# Design qui peut être livré
+# Spécifier un parcours réalisable
 
-Identifie la direction visuelle approuvée, les composants réutilisables et les écrans contraints. Une nouvelle mission ne vaut pas autorisation de changer l'univers graphique du produit.
+## Entrées
 
-Précise le but de chaque vue et son action principale. Prévois chargement, absence de données, erreur récupérable, écriture en cours et réponse perdue. Une action d'ajout ou de modification doit rester visible après son déclenchement ; réutilise le système de dialogs du produit lorsqu'il existe.
+But utilisateur, écrans existants, direction validée, composants disponibles,
+contenus réellement raccordés et formats visés. Identifier ce qui peut changer
+avant de proposer une nouvelle composition ; conserver la direction déjà approuvée.
 
-Définis espacements, alignements, typographie, cibles tactiles et textes longs. Évalue les zones fixes avec le clavier et la hauteur disponible. Un textarea ne doit pas recouvrir ses commandes ; respecte le contrat du composeur existant.
+## Procédure
 
-N'invente pas de métrique, contenu utilisateur ou fonctionnalité pour remplir l'écran. Les avatars transparents peuvent recevoir leur fond via CSS. Garde des icônes de signification constante et les mêmes libellés entre vues.
+1. Décrire le chemin utile : point d’entrée, action principale, confirmation ou
+   résultat visible et retour. Toute commande affichée doit correspondre à un
+   effet local ou service réel ; ne pas inventer de contenu métier pour la remplir.
+2. Pour chaque vue touchée, définir chargement, vide, contenu rempli, validation,
+   erreur récupérable et écriture en cours. Une réponse perdue doit avoir un état
+   de vérification distinct d’un échec certain.
+3. Définir hiérarchie, espacements, typographie, icônes et cibles tactiles avec les
+   composants/tokens existants. Préciser libellés, focus initial, parcours clavier
+   et retour du focus après fermeture d’un dialog.
+4. Contraindre la composition avec petit écran, clavier ouvert, texte long et
+   contenu abondant. Vérifier les zones fixes : entête, composeur, actions et
+   scroll ne doivent pas se recouvrir. Réutiliser le parcours d’overlay du produit.
+5. Transmettre à Lin les états, interactions et critères visuels ; signaler une
+   donnée ou capacité absente plutôt que dessiner un contrôle sans service.
 
-Livre états/composants et critères au développeur. Pour une revue, examine des captures réellement rendues, avec données remplies sur petit mobile et desktop ; une maquette seule ne qualifie ni la géométrie ni l'accessibilité.
+## Réception
+
+Examiner le rendu navigateur aux formats demandés, avec données remplies et erreur
+visible. Contrôler géométrie, alignements, débordements, lisibilité et cohérence des
+mêmes actions entre pages. Un aperçu statique seul ne qualifie pas les interactions.
+
+Retourner composition et états, règles de disposition, composants réutilisés,
+critères vérifiables et limites techniques. Distinguer design proposé, prototype
+et interface réellement inspectée ; un choix de finalité produit revient à Nora.
