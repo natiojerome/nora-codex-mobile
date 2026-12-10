@@ -1,3 +1,11 @@
+## Livraison du 10 décembre 2026 — instructions consultables
+
+Les fiches Skills et Agents affichent leurs instructions complètes et permettent
+leur copie sans ouvrir l’édition. Lecture des SKILL.md installés raccordée par le
+broker natif avec isolation et limite de 256 Kio. Les personnalités personnalisées
+respectent leur héritage ; le socle technique reste privé. Consultation publiée
+et vérifiée sur le compte réel, sans nouvelle validation de la qualité des skills.
+
 ## Révision du 10 décembre 2026 — définitions des spécialistes
 
 Dix rôles et dix skills revus : frontières explicites, personnalités distinctes et

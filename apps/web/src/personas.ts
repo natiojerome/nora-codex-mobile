@@ -1,3 +1,4 @@
+import { instructionDocument } from "./instruction-document.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { assistantName } from "./assistant.js";
 import { details } from "./conversations.js";
@@ -20,7 +21,7 @@ interface Layer {
   revision: string;
   document: Document;
 }
-interface Settings {
+export interface Settings {
   layers: Layer[];
   effective: {
     name: string;
@@ -28,6 +29,14 @@ interface Settings {
     source: string;
     preferences: { language: string; tone: string; verbosity: string };
   };
+}
+export function personaInstructions(value: Settings) {
+  const active = value.layers.find(
+    (layer) => layer.scope === value.effective.source,
+  )?.document;
+  return active?.mode === "custom"
+    ? active.instructions
+    : "Style de base actif, sans instruction de personnalité personnalisée.";
 }
 const scopeNames: Record<string, string> = {
   installation: "Profil",
@@ -139,7 +148,7 @@ export function personasPage(meta: Screen) {
       : `<button class="button primary" data-action="persona-edit" ${loading ? "disabled" : ""}>Modifier</button>`;
   return frame(
     meta,
-    `<div id="persona-toolbar"><div class="segment" aria-label="Portée de la personnalité">${settings?.layers.map((l) => `<button data-action="persona-scope" data-scope="${l.scope}" aria-pressed="${l.scope === scope}" class="${l.scope === scope ? "selected" : ""}">${scopeNames[l.scope]}</button>`).join("") ?? ""}</div></div>${error ? `<p role="alert" class="account-error">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement des préférences…</p>' : ""}${settings ? `<section class="card"><small>Style effectif · ${esc(scopeNames[settings.effective.source] ?? settings.effective.source)}</small><h2>${esc(settings.effective.name)}</h2><p>${esc(languages[p!.language] ?? p!.language)} · ${esc(tones[p!.tone] ?? p!.tone)} · ${esc(lengths[p!.verbosity] ?? p!.verbosity)}</p></section>` : ""}${selected ? `<section class="card"><small>${scopeNames[scope]}</small><h2>${esc(summary(selected.document))}</h2>${selected.document.instructions ? `<p class="preserve-lines">${esc(selected.document.instructions)}</p>` : '<p class="hint">Aucun prompt supplémentaire à cette portée.</p>'}<div class="actions">${edit}<button class="button soft" data-action="persona-export">Exporter le Markdown</button></div></section>` : ""}<p class="hint">Appliqué au prochain envoi. Les demandes déjà envoyées gardent leur version et leurs permissions.</p>${pageRefresh("persona-refresh", "Actualiser la personnalité", loading)}`,
+    `<div id="persona-toolbar"><div class="segment" aria-label="Portée de la personnalité">${settings?.layers.map((l) => `<button data-action="persona-scope" data-scope="${l.scope}" aria-pressed="${l.scope === scope}" class="${l.scope === scope ? "selected" : ""}">${scopeNames[l.scope]}</button>`).join("") ?? ""}</div></div>${error ? `<p role="alert" class="account-error">${esc(error)}</p>` : ""}${loading ? '<p role="status">Chargement des préférences…</p>' : ""}${settings ? `<section class="card"><small>Style effectif · ${esc(scopeNames[settings.effective.source] ?? settings.effective.source)}</small><h2>${esc(settings.effective.name)}</h2><p>${esc(languages[p!.language] ?? p!.language)} · ${esc(tones[p!.tone] ?? p!.tone)} · ${esc(lengths[p!.verbosity] ?? p!.verbosity)}</p><details class="agent-instructions"><summary>Lire la personnalité effective</summary>${instructionDocument(personaInstructions(settings))}</details></section>` : ""}${selected ? `<section class="card"><small>${scopeNames[scope]}</small><h2>${esc(summary(selected.document))}</h2>${selected.document.instructions ? `<p class="preserve-lines">${esc(selected.document.instructions)}</p>` : '<p class="hint">Aucun prompt supplémentaire à cette portée.</p>'}<div class="actions">${edit}<button class="button soft" data-action="persona-export">Exporter le Markdown</button></div></section>` : ""}<p class="hint">Appliqué au prochain envoi. Les demandes déjà envoyées gardent leur version et leurs permissions.</p>${pageRefresh("persona-refresh", "Actualiser la personnalité", loading)}`,
     {
       title: "Personnalité de " + assistantName(),
       subtitle: route().session

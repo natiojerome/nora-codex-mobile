@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { realpath, stat } from "node:fs/promises";
+import { constants } from "node:fs";
+import { open, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { DomainError } from "../../../contracts/mission.js";
@@ -136,6 +137,69 @@ export class CodexSkills implements NativeSkills {
   async list(workspace: string) {
     try {
       return (await this.read(workspace)).catalog;
+    } catch (error) {
+      return this.fail(error);
+    }
+  }
+  async content(workspace: string, id: string) {
+    try {
+      const { records, catalog } = await this.read(workspace);
+      const record = records.find(
+        (r) => r.item.id === id && catalog.items.some((i) => i.id === id),
+      );
+      if (!record) throw new SkillFailure("NOT_FOUND");
+      const cwd = await realpath(await this.workspaces.resolve(workspace));
+      const roots = (
+        await Promise.all(this.roots.map((root) => realpath(root)))
+      ).map((root) => (cwd === root || inside(cwd, root) ? cwd : root));
+      if (!roots.some((root) => inside(record.canonical, root)))
+        throw new SkillFailure("NOT_FOUND");
+      const fd = await open(
+        record.canonical,
+        constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+      );
+      try {
+        const before = await fd.stat({ bigint: true });
+        if (
+          !before.isFile() ||
+          before.nlink !== 1n ||
+          (await realpath("/proc/self/fd/" + fd.fd)) !== record.canonical
+        )
+          throw new SkillFailure("NOT_FOUND");
+        const max = 256 * 1024;
+        if (before.size > BigInt(max)) throw new SkillFailure("UNSUPPORTED");
+        const buffer = Buffer.alloc(max + 1);
+        let length = 0;
+        while (length < buffer.length) {
+          const part = await fd.read(
+            buffer,
+            length,
+            buffer.length - length,
+            length,
+          );
+          if (!part.bytesRead) break;
+          length += part.bytesRead;
+        }
+        const after = await fd.stat({ bigint: true });
+        if (
+          before.size !== after.size ||
+          before.mtimeNs !== after.mtimeNs ||
+          before.ctimeNs !== after.ctimeNs
+        )
+          throw new SkillFailure("CONFLICT");
+        if (length > max) throw new SkillFailure("UNSUPPORTED");
+        let markdown: string;
+        try {
+          markdown = new TextDecoder("utf-8", { fatal: true }).decode(
+            buffer.subarray(0, length),
+          );
+        } catch {
+          throw new SkillFailure("UNSUPPORTED");
+        }
+        return { item: record.item, markdown };
+      } finally {
+        await fd.close();
+      }
     } catch (error) {
       return this.fail(error);
     }

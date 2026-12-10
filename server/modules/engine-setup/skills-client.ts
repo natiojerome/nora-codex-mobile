@@ -9,6 +9,7 @@ import {
   SkillFailure,
   type NativeSkills,
   type SkillCatalog,
+  type SkillContent,
   type SkillErrorCode,
 } from "../../contracts/skills.js";
 const codes = new Set([
@@ -48,6 +49,14 @@ export class LocalSkills implements NativeSkills, SkillPackages {
   list(workspace: string) {
     return this.call<SkillCatalog>(
       "/skills?workspace=" + encodeURIComponent(workspace),
+    );
+  }
+  content(workspace: string, id: string) {
+    return this.call<SkillContent>(
+      "/skills/content?workspace=" +
+        encodeURIComponent(workspace) +
+        "&id=" +
+        encodeURIComponent(id),
     );
   }
   set(input: Parameters<NativeSkills["set"]>[0]) {

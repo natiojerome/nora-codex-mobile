@@ -1,3 +1,12 @@
+## 10 décembre 2026 — lecture des skills et personnalités
+
+Instructions complètes, copie et lecture sans édition publiées dans les fiches
+Skills et Agents. Lecture native confinée, erreurs/réessai et réponses tardives
+contrôlés. 164 tests réussis, 1 SQL optionnel ignoré ; 35 tests PostgreSQL sur base
+temporaire dédiée supprimée. Compte réel vérifié à 320/390/768/1440 px, copies
+comparées au texte complet, aucun appel LLM ni écriture métier.
+[Auto-revue](reviews/INSTRUCTION-VIEWER-2026-12-10.md).
+
 ## 10 décembre 2026 — définitions des agents et skills
 
 Dix profils et dix skills corrigés et publiés sur dev.natio.re. Types, frontières,

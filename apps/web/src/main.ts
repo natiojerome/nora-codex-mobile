@@ -1,3 +1,4 @@
+import { copyInstruction } from "./instruction-document.js";
 import {
   preparePrivateValues,
   resetPrivateValues,
@@ -473,6 +474,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   const name = target.dataset.action!;
+  if (name === "instruction-copy") {
+    void copyInstruction(target);
+    return;
+  }
   if (name.startsWith("library-")) {
     void libraryAction(name, target, render).catch(error);
     return;

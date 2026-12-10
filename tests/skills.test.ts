@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   mkdtemp,
@@ -7,6 +8,7 @@ import {
   readFile,
   rm,
   symlink,
+  link,
 } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -51,6 +53,7 @@ const file=process.env.NORA_SKILLS_STATE,good=${JSON.stringify(good)},escape=${J
 rl.on('line',line=>{const m=JSON.parse(line);if(m.id===undefined)return;const state=JSON.parse(fs.readFileSync(file));state.calls.push(m.method);let result={};
 if(m.method==='initialize')result={userAgent:'fixture/0.167.0'};
 if(m.method==='skills/list')result={data:[{cwd:m.params.cwds[0],skills:[{name:'check',description:'Verify a project result.',path:good,scope:'user',enabled:state.enabled},{name:'escape',description:'PRIVATE_TOKEN_NEVER_SERIALIZED',path:escape,scope:'user',enabled:true}],errors:[{path:'/private-path',message:'PRIVATE_TOKEN_NEVER_SERIALIZED'}]}]};
+if(m.method==='skills/list'&&state.cross)result.data[0].skills.push({name:'other',description:'other workspace',path:state.cross,scope:'repo',enabled:true});
 if(m.method==='skills/config/write'){if(m.params.path!==good)throw Error('path not discovered');state.enabled=m.params.enabled;fs.writeFileSync(path.join(process.env.CODEX_HOME,'config.toml'),'enabled='+state.enabled);}
 fs.writeFileSync(file,JSON.stringify(state));if(m.method==='skills/config/write'&&state.lost){process.stdout.write(JSON.stringify({id:m.id,error:{code:-1,message:'synthetic lost acknowledgment'}})+'\\n');return;}
 process.stdout.write(JSON.stringify({id:m.id,result})+'\\n');});`,
@@ -139,6 +142,50 @@ test("Native skills: real RPC boundary, opaque discovery, confined paths, revisi
       state.calls.filter((s: string) => s === "skills/config/write").length,
       1,
     );
+  } finally {
+    await f.close();
+  }
+});
+test("Skill content: bounded exact UTF-8 read, discovered IDs only, no links or external effects", async () => {
+  const f = await fixture();
+  try {
+    const catalog = await f.skills.list("demo"),
+      id = catalog.items[0]!.id;
+    assert.deepEqual(await f.skills.content("demo", id), {
+      item: catalog.items[0],
+      markdown: f.body,
+    });
+    const rejects = (key: string, code: string) =>
+      assert.rejects(
+        () => f.skills.content("demo", key),
+        (e) => e instanceof SkillFailure && e.code === code,
+      );
+    await rejects("0".repeat(64), "NOT_FOUND");
+    const other = path.join(f.folder, "workspaces/other/SKILL.md");
+    await mkdir(path.dirname(other), { recursive: true });
+    await writeFile(other, "Other workspace private instructions");
+    const cross = JSON.parse(await readFile(f.stateFile, "utf8"));
+    cross.cross = other;
+    await writeFile(f.stateFile, JSON.stringify(cross));
+    await rejects(
+      createHash("sha256").update(other).digest("hex"),
+      "NOT_FOUND",
+    );
+    const escape = path.join(f.home, "skills/escape/SKILL.md");
+    await rejects(
+      createHash("sha256").update(escape).digest("hex"),
+      "NOT_FOUND",
+    );
+    await writeFile(f.good, Buffer.alloc(256 * 1024 + 1));
+    await rejects(id, "UNSUPPORTED");
+    await writeFile(f.good, Buffer.from([0xff]));
+    await rejects(id, "UNSUPPORTED");
+    await writeFile(f.good, f.body);
+    await link(f.good, path.join(f.folder, "hard-link"));
+    await rejects(id, "NOT_FOUND");
+    const state = JSON.parse(await readFile(f.stateFile, "utf8"));
+    assert(!state.calls.includes("turn/start"));
+    assert(!state.calls.includes("skills/config/write"));
   } finally {
     await f.close();
   }
@@ -259,6 +306,27 @@ test("Skills HTTP: Unix client, owner cookie, origin, strict bodies and typed er
     });
     assert.equal(response.statusCode, 200);
     const catalog = response.json();
+    const contentUrl =
+      "/ui/skills/content?workspace=demo&id=" + catalog.items[0].id;
+    for (const [h, status] of [
+      [{}, 401],
+      [{ cookie: auth.cookie(wrong) }, 401],
+      [{ ...headers, origin: "https://evil.test" }, 403],
+    ] as const) {
+      assert.equal(
+        (await app.inject({ url: contentUrl, headers: h })).statusCode,
+        status,
+      );
+    }
+    const content = await app.inject({ url: contentUrl, headers });
+    assert.equal(content.statusCode, 200);
+    assert.equal(content.json().markdown, f.body);
+    assert(!content.body.includes(f.folder));
+    assert.equal(
+      (await app.inject({ url: contentUrl + "&path=/etc/passwd", headers }))
+        .statusCode,
+      400,
+    );
     const input = {
       workspace: "demo",
       id: catalog.items[0].id,

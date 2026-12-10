@@ -1,3 +1,4 @@
+import { instructionDocument } from "./instruction-document.js";
 import { state } from "./state.js";
 import { route, href } from "./router.js";
 import { assistantName, assistantAvatar } from "./assistant.js";
@@ -13,7 +14,11 @@ import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { agentProfileHero, agentSection } from "./agent-profile-view.js";
 import { openModels } from "./models.js";
 import { loadExecution, openExecution, executionSummary } from "./execution.js";
-import { openAgentPersona } from "./personas.js";
+import {
+  personaInstructions,
+  type Settings as PersonaSettings,
+  openAgentPersona,
+} from "./personas.js";
 import { esc, notify } from "./ui.js";
 type Child = "model" | "execution" | "persona";
 interface Editor {
@@ -25,6 +30,7 @@ interface Editor {
   portrait: string;
   child?: Child | undefined;
   persona: string;
+  personaInstructions?: string | undefined;
 }
 let editor: Editor | null = null;
 const owner = () => state.account?.account?.id;
@@ -50,14 +56,21 @@ export function resumePrimaryAgent() {
   e.child = undefined;
   e.edit = false;
   if (child === "persona")
-    void request<{ effective: { name: string } }>("/personas")
+    void request<PersonaSettings>("/personas")
       .then((value) => {
         if (current(e)) {
           e.persona = value.effective.name;
+          e.personaInstructions = personaInstructions(value);
           renderPrimaryAgent();
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (current(e)) {
+          e.personaInstructions = undefined;
+          e.error = "La personnalité n’a pas pu être relue.";
+          renderPrimaryAgent();
+        }
+      });
 
   renderPrimaryAgent();
   return true;
@@ -79,7 +92,7 @@ export async function openPrimaryAgent(render: () => void) {
   const results = await Promise.allSettled([
     refreshStore(),
     loadExecution(true),
-    request<{ effective: { name: string } }>("/personas"),
+    request<PersonaSettings>("/personas"),
   ]);
   if (!current(e)) return;
   e.name = preferences().assistantName;
@@ -89,6 +102,10 @@ export async function openPrimaryAgent(render: () => void) {
     persona.status === "fulfilled"
       ? persona.value.effective.name
       : "À vérifier";
+  e.personaInstructions =
+    persona.status === "fulfilled"
+      ? personaInstructions(persona.value)
+      : undefined;
   e.error = results.some((r) => r.status === "rejected")
     ? "Certains réglages n’ont pas pu être relus. Tu peux réessayer leur ouverture."
     : "";
@@ -131,7 +148,7 @@ export function renderPrimaryAgent() {
       (e.error
         ? `<p role="alert" class="account-error">${esc(e.error)}</p>`
         : "") +
-      `<div class="agent-profile-sections">${agentSection("agent-primary-persona", "Personnalité", "persona", e.persona, "", e.busy)}<details class="agent-profile-capabilities"><summary>Outils et skills</summary><p class="hint">Accès du profil, configurés dans leurs écrans dédiés.</p><a class="route-row" href="${href("S156", { session: "" })}">Outils accessibles</a><a class="route-row" href="${href("S151", { session: "" })}">Skills</a><a class="route-row" href="${href("S061", { session: "" })}">MCP</a></details>${agentSection("agent-primary-model", "Modèle par défaut", "cpu", state.engine?.profile?.model ?? "À choisir", "", e.busy)}${agentSection("agent-primary-execution", "Mode par défaut", "shield", executionSummary(), "", e.busy)}</div><p class="hint">Chaque conversation peut garder son propre modèle, son mode et sa personnalité.</p>`;
+      `<div class="agent-profile-sections">${agentSection("agent-primary-persona", "Personnalité", "persona", e.persona, "", e.busy)}<details class="agent-profile-capabilities"><summary>Outils et skills</summary><p class="hint">Accès du profil, configurés dans leurs écrans dédiés.</p><a class="route-row" href="${href("S156", { session: "" })}">Outils accessibles</a><a class="route-row" href="${href("S151", { session: "" })}">Skills</a><a class="route-row" href="${href("S061", { session: "" })}">MCP</a></details>${agentSection("agent-primary-model", "Modèle par défaut", "cpu", state.engine?.profile?.model ?? "À choisir", "", e.busy)}${agentSection("agent-primary-execution", "Mode par défaut", "shield", executionSummary(), "", e.busy)}</div>${e.personaInstructions !== undefined ? `<details class="agent-instructions"><summary>Lire la personnalité complète</summary>${instructionDocument(e.personaInstructions)}</details>` : ""}<p class="hint">Chaque conversation peut garder son propre modèle, son mode et sa personnalité.</p>`;
   showOverlay("agent-primary", assistantName(), body, {
     footer: e.edit
       ? ""

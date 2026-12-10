@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-10T21:42:01.240Z",
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "installationPersistsOnServer": true,
+    "inheritedPrincipalManagedOnlyFromAgentProfile": true,
+    "scopeInheritanceAndBaseReset": true,
+    "conflictRequiresReviewAndPreservesDraft": true,
+    "unknownWriteConfirmedWithoutReplay": true,
+    "portableMarkdownExport": true,
+    "cleanBrowserAndConversationDraftPreserved": true,
+    "mobileDesktopOverlay": true
+  },
+  "errors": []
+}

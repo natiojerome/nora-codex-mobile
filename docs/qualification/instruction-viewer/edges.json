@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "publicAccessDenied": true,
+  "foreignOriginDenied": true,
+  "arbitraryPathDenied": true,
+  "leadingWhitespacePreserved": true,
+  "clipboardExact": true,
+  "longNameAndWordNoOverflow": true,
+  "personaInheritance": true,
+  "faultInjectionOnlyForWhitespace": true
+}

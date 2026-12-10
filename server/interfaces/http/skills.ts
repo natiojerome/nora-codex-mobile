@@ -83,6 +83,13 @@ export function registerSkills(
       return skills.list(query.workspace);
     }, res),
   );
+  app.get(prefix + "/content", (req, res) =>
+    execute(() => {
+      const query = z.strictObject({ workspace, id: opaque }).parse(req.query);
+      if (!skills.content) throw new SkillFailure("UNSUPPORTED");
+      return skills.content(query.workspace, query.id);
+    }, res),
+  );
   app.post(prefix + "/config", { bodyLimit: 4096 }, (req, res) =>
     execute(
       () =>

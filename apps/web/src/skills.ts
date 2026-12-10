@@ -1,3 +1,4 @@
+import { instructionDocument } from "./instruction-document.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { capabilityNavigation } from "./capability-navigation.js";
 import { href } from "./router.js";
@@ -31,6 +32,7 @@ interface Catalog {
 interface TeamSkill {
   name: string;
   description: string;
+  instructions: string;
 }
 interface TeamAgent {
   id: string;
@@ -55,7 +57,8 @@ let catalog: Catalog | null = null,
   error = "",
   query = "",
   filter = "all",
-  generation = 0;
+  generation = 0,
+  detailGeneration = 0;
 const workspace = () =>
   state.session ? (details.get(state.session)?.workspace ?? "demo") : "demo";
 const message = (e: unknown) => {
@@ -82,9 +85,11 @@ export function resetSkills() {
   busy = false;
   error = "";
   generation++;
+  detailGeneration++;
 }
 export async function prepareSkills(id: string, render: () => void) {
   if (id !== "S151") {
+    detailGeneration++;
     resetSkillEditor();
     if (overlayKind() === "skill-details") closeOverlay();
     return;
@@ -93,6 +98,8 @@ export async function prepareSkills(id: string, render: () => void) {
   await loadSkills(render);
 }
 async function loadSkills(render: () => void) {
+  detailGeneration++;
+  if (overlayKind() === "skill-details") closeOverlay();
   if (state.session && !details.has(state.session)) {
     catalog = null;
     loading = false;
@@ -218,7 +225,7 @@ export async function skillsAction(
       showOverlay(
         "skill-details",
         skill.name,
-        `<p class="overlay-caption">${esc(agent.name)} · ${esc(agent.role)}</p><p>${esc(skill.description)}</p><p class="hint">Méthode portée par le spécialiste. Sa sélection se gère dans le profil de cet agent ; elle ne donne aucun droit sur ses outils.</p><a class="button soft" href="${href("S150")}">Configurer l’équipe</a>`,
+        `<p class="overlay-caption">${esc(agent.name)} · ${esc(agent.role)}</p><p>${esc(skill.description)}</p>${instructionDocument(skill.instructions)}<a class="button soft" href="${href("S150")}">Configurer l’équipe</a>`,
       );
     return;
   }
@@ -247,12 +254,45 @@ export async function skillsAction(
   }
   const item = catalog?.items.find((s) => s.id === target.dataset.skill);
   if (!item || !catalog) return;
-  if (action === "skills-detail") {
+  if (action === "skills-detail" || action === "skills-detail-retry") {
+    const read = ++detailGeneration,
+      ticket = generation,
+      context = catalog.workspace,
+      account = state.account?.account?.id;
     showOverlay(
       "skill-details",
       item.name,
-      `<p class="overlay-caption">${esc(scopes[item.scope] ?? scopes.unknown)} · ${item.enabled ? "Activé" : "Désactivé"}</p><p>${esc(item.description)}</p><p class="hint">Un skill fournit des instructions. L’activer ne lance aucun script et ne donne aucun droit supplémentaire. Ses outils et dépendances doivent être disponibles. Leur disponibilité n’est pas vérifiée par ce catalogue.</p><a class="button soft" href="${href("S156")}">Consulter les outils</a>`,
+      `<p class="overlay-caption">${esc(scopes[item.scope] ?? scopes.unknown)}</p><p>${esc(item.description)}</p><p role="status" data-native-skill="${esc(item.id)}">Chargement du SKILL.md…</p>`,
     );
+    const current = () =>
+      read === detailGeneration &&
+      ticket === generation &&
+      state.authenticated &&
+      account === state.account?.account?.id &&
+      route().id === "S151" &&
+      overlayKind() === "skill-details" &&
+      !!document.querySelector('[data-native-skill="' + item.id + '"]');
+    try {
+      const value = await request<{ item: Skill; markdown: string }>(
+        "/skills/content?workspace=" +
+          encodeURIComponent(context) +
+          "&id=" +
+          encodeURIComponent(item.id),
+      );
+      if (current())
+        showOverlay(
+          "skill-details",
+          value.item.name,
+          `<p class="overlay-caption">${esc(scopes[value.item.scope] ?? scopes.unknown)}</p><p>${esc(value.item.description)}</p>${instructionDocument(value.markdown, "SKILL.md")}`,
+        );
+    } catch (e) {
+      if (current())
+        showOverlay(
+          "skill-details",
+          item.name,
+          `<p role="alert">${esc(e instanceof ApiError && e.code === "UNSUPPORTED" ? "Ce fichier ne peut pas être affiché : format non pris en charge ou taille supérieure à 256 Kio." : message(e))}</p><button type="button" class="button soft" data-action="skills-detail-retry" data-skill="${esc(item.id)}">Réessayer</button>`,
+        );
+    }
     return;
   }
   if (action !== "skills-toggle" || busy || loading || error) return;

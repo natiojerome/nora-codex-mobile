@@ -1,3 +1,4 @@
+import { instructionDocument } from "./instruction-document.js";
 import { policyLabels } from "./execution.js";
 import { agentProfileHero, agentSection } from "./agent-profile-view.js";
 import { icon } from "./design-kit.js";
@@ -93,7 +94,7 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
           "team-tab",
           "Personnalité",
           "persona",
-          d.personality.slice(0, 100),
+          "Style et posture",
           "style",
         ) +
         agentSection(
@@ -119,7 +120,31 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
               : policyLabels[d.executionPolicy]),
           "execution",
         ) +
-        "</div>",
+        "</div>" +
+        instructionDocument(d.personality, "Personnalité complète") +
+        '<details class="agent-instructions"><summary>Rôle complet</summary>' +
+        Object.entries(guideLabels)
+          .map(([key, label]) =>
+            instructionDocument(
+              d.guide[key as keyof typeof guideLabels],
+              label,
+            ),
+          )
+          .join("") +
+        "</details>" +
+        skills
+          .filter((s) => d.skills.includes(s.name))
+          .map(
+            (s) =>
+              '<details class="agent-instructions"><summary>' +
+              esc(s.name) +
+              "</summary><p>" +
+              esc(s.description) +
+              "</p>" +
+              instructionDocument(s.instructions) +
+              "</details>",
+          )
+          .join(""),
       footer:
         '<button class="button primary" data-action="team-edit">Modifier le profil</button>',
     };

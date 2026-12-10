@@ -12,7 +12,12 @@ export interface SkillCatalog {
   warnings: number;
   truncated: boolean;
 }
+export interface SkillContent {
+  item: SkillItem;
+  markdown: string;
+}
 export interface NativeSkills {
+  content?(workspace: string, id: string): Promise<SkillContent>;
   list(workspace: string): Promise<SkillCatalog>;
   set(input: {
     workspace: string;

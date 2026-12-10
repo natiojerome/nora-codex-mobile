@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "realAccount": true,
+  "widths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "fullTeamSkill": true,
+  "fullPersonality": true,
+  "fullRole": true,
+  "clipboardVerified": true,
+  "primaryPersonaVerified": true,
+  "nativeSkillCount": 5,
+  "nativeVerified": true,
+  "retryVerified": true,
+  "staleVerified": true,
+  "xssVerified": true,
+  "pageErrors": [],
+  "businessWrites": 0,
+  "modelCalls": 0,
+  "screens": [
+    "skill-320.png",
+    "profile-320.png",
+    "skill-390.png",
+    "profile-390.png",
+    "skill-768.png",
+    "profile-768.png",
+    "skill-1440.png",
+    "profile-1440.png"
+  ],
+  "expectedConsoleError": "One injected HTTP 503 for retry validation; no JavaScript page errors."
+}

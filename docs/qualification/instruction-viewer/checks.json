@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-10",
+  "developmentHost": "nora-dev",
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "unitTests": {
+    "total": 165,
+    "passed": 164,
+    "failed": 0,
+    "skipped": 1
+  },
+  "isolatedPostgres": {
+    "host": "nora-tests",
+    "command": "npm run test:postgres -- --no-build",
+    "passed": 35,
+    "failed": 0,
+    "temporaryDatabaseRemoved": true
+  },
+  "nativeContentSecurity": [
+    "opaque discovered identifier",
+    "authorized workspace and profile roots",
+    "outside root and foreign workspace denied",
+    "hard links denied",
+    "bounded 256 KiB read",
+    "strict UTF-8",
+    "no model turn or native configuration write"
+  ],
+  "privateBasePersonaStillHidden": true,
+  "finalWhitespaceFix": "web rebuilt; live browser verified exact leading whitespace and clipboard",
+  "deployment": {
+    "release": "instruction-viewer-20261210",
+    "components": [
+      "web",
+      "engine",
+      "static UI"
+    ],
+    "queueAndVoiceAdmissionLockHeld": true,
+    "databaseMigration": false,
+    "fourServicesHealthy": true
+  },
+  "backup": "Encrypted account archive and PostgreSQL dump readable; full restore not rerun.",
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "qaSessionRevoked": true
+}
