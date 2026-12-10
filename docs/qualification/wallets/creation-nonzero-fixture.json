@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "deployed": false,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "compactNameAddressAndNamedNetworks": true,
+    "groupedAddressAndCopy": true,
+    "assetAmountsNetworkFilterAndColdDetail": true,
+    "nonzeroAssetsOnly": true,
+    "usdVisualHierarchy": true,
+    "unpricedAssetsStayUnknown": true,
+    "backupsStillAccessible": true,
+    "archivedWalletsAccessible": true
+  },
+  "errors": [],
+  "blockedWrites": 0
+}

@@ -1,0 +1,7 @@
+# Auto-revue : détail Wallets non vide
+
+Les actifs affichés sont tous les actifs détectés dont la quantité brute est non nulle, sur tous les réseaux par défaut ; quantités très faibles et négatives conservées. Suppression du choix de réaffichage des zéros. Recherche et filtre réseau ne modifient pas les montants, USD inconnu reste distinct du zéro, couverture et erreurs réseau restent consultables. Aucun nouveau contrôle de création visible : la demande concerne le MCP.
+
+Types753frontières/format/build42routes et145tests (144pass+1opt-in ignoré) passent. UI remplie320/390/768/1440, filtres/reload/adresses copiables, exactitude>2^53 et USD manquant passent. Frontend statique publié, aucun redémarrage du worker ni changement de credentials app. HTTPS réel confirme les actifs non nuls, cinq wallets actifs et zéro archivé, USD, détails et sauvegardes ; QA révoquée.
+
+MCP :10outils dont création EVM/Solana, sauvegarde vérifiée avant succès ; PostgreSQL/HTTP/MCP et OpenBao isolés qualifiés, deux archives générées réellement restaurées par le client natif en espace temporaire supprimé. Création idempotente et clés absentes du modèle. Huit wallets auparavant archivés supprimés du catalogue et stockage local courant après lectures fraîches ; les cinq conservés ont leurs clés inchangées. Archives historiques chiffrées partagées conservées : aucune promesse de purge de toutes les copies. Auto-revue de l'auteur, aucune revue indépendante revendiquée.

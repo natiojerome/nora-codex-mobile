@@ -6,7 +6,8 @@ import { randomUUID } from "node:crypto";
 import { fixturePath } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
 const live = process.argv.includes("--https");
-const liveCount = Number(process.env.WALLETS_LIVE_COUNT ?? 13);
+const liveCount = Number(process.env.WALLETS_LIVE_COUNT ?? 5);
+const archivedCount = Number(process.env.WALLETS_ARCHIVED_COUNT ?? 0);
 let secret;
 if (live) {
   let input = "";
@@ -322,11 +323,9 @@ try {
     await expect(
       page.getByText("Aucun actif dans ce filtre", { exact: true }),
     ).toBeVisible();
-    await page.locator('[name="zero"]').check();
     await page
       .getByRole("button", { name: "Filtrer les actifs", exact: true })
       .click();
-    await expect(page.locator(".wallet-amount")).toHaveText("0");
     await page
       .locator('select[name="network"]')
       .selectOption("", { force: true });
@@ -334,7 +333,6 @@ try {
       .getByRole("button", { name: "Filtrer les actifs", exact: true })
       .click();
   } else {
-    await page.locator('[name="zero"]').check();
     await page
       .getByRole("button", { name: "Filtrer les actifs", exact: true })
       .click();
@@ -344,6 +342,7 @@ try {
       })
       .toBeGreaterThan(0);
     report.checks.realAssetsVisible = true;
+    expect(await page.locator('[name="zero"]').count()).toBe(0);
   }
   for (const [width, height] of [
     [320, 568],
@@ -361,6 +360,10 @@ try {
   await expect(page.locator("#wallets-assets-filter")).toBeVisible();
   expect(new URL(page.url()).pathname).toBe(detailUrl);
   report.checks.assetAmountsNetworkFilterAndColdDetail = true;
+  expect(await page.locator(".wallet-amount").allTextContents()).not.toContain(
+    "0",
+  );
+  report.checks.nonzeroAssetsOnly = true;
   await expect(page.locator(".wallet-overview-value")).toBeVisible();
   report.checks.usdVisualHierarchy = true;
   if (live) {
@@ -372,7 +375,6 @@ try {
 
   if (!live) {
     pricingUnavailable = true;
-    await page.locator('[name="zero"]').uncheck();
     await page.locator('[data-action="wallets-assets-refresh"]').click();
     await expect(page.locator(".wallet-usd").first()).toHaveText("—");
     await expect(page.locator(".wallet-overview-value")).toHaveText("—");
@@ -398,7 +400,9 @@ try {
   report.checks.backupsStillAccessible = true;
   await page.locator('[data-action="wallets-tab"]').click();
   await page.locator('[name="walletArchived"]').selectOption("true");
-  await expect(page.locator(".wallet-visual-row")).toHaveCount(live ? 8 : 1);
+  await expect(page.locator(".wallet-visual-row")).toHaveCount(
+    live ? archivedCount : 1,
+  );
   if (!live) expect(queries.at(-1).archived).toBe("true");
   report.checks.archivedWalletsAccessible = true;
 

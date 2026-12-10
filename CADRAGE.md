@@ -938,3 +938,12 @@ contrôlés nuls ; aucun effacement de clé/sauvegarde, aucune transaction. Un S
 et Keepers conservés, deux comptes financés et AIOZ illisible maintenus. Prix
 non universels : actifs sans cours marqués inconnus et totaux partiels. HTTPS
 réel mobile/desktop et tests documentés dans QUALIFICATION.
+
+### Création Wallets et actifs non nuls —10décembre2026
+
+Livré : création EVM multi-réseaux/Solana via MCP, idempotente, clés chiffrées et
+sauvegarde relue avant succès, restauration native qualifiée. Pas de signature
+métier distante ni installation implicite du nouveau wallet dans le signataire.
+Détail : tous les actifs détectés non nuls, tous réseaux par défaut. Huit wallets
+vides supprimés du catalogue et stockage local courant sur demande ponctuelle ;
+archives historiques chiffrées partagées conservées et cinq wallets maintenus.

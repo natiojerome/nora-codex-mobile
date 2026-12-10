@@ -2581,3 +2581,16 @@ Preuves [fixture](qualification/wallets/usd-fixture.json),
 [HTTPS](qualification/wallets/usd-live.json),
 [nettoyage](qualification/wallets/cleanup-usd.json) ;
 [auto-revue](reviews/WALLETS-VISUELS-USD.md).
+
+## Création MCP et actifs non nuls —10décembre2026
+
+Création EVM/Solana par MCP, sauvegarde chiffrée relue et contrôle de clé avant
+succès ;10outils HTTPS, réseaux publics et paramètres inconnus refusés. Douze
+tests RPC/prix/génération, SQL/HTTP/MCP/OpenBao isolés, reprise CAS et restaurations
+natives des deux familles qualifiés. Huit wallets vides supprimés du stockage
+local courant et catalogue, cinq clés conservées inchangées ; historiques
+chiffrés conservés. App : tous actifs détectés non nuls, tous réseaux par défaut.
+Types/format/build42routes/145tests (144pass+1opt-in ignoré) et UI4formats passent ;
+[HTTPS](qualification/wallets/creation-nonzero-live.json),
+[fixture](qualification/wallets/creation-nonzero-fixture.json),
+[auto-revue](reviews/WALLETS-CREATION-NONVIDES.md). Aucun LLM réel, aucun transfert.
