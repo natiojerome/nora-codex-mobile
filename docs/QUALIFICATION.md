@@ -2690,3 +2690,9 @@ verificationStatus était absent. Correction basée sur isPrimary attesté par G
 alias secondaires toujours validés ; unité rouge/verte et contrôle réel final passent,
 sans envoi Gmail. OCR également passé hors réseau sur ARM64 de production sous
 plafond mémoire/CPU, sans activation globale de l’OCR ni changement de configuration.
+
+Le 10 décembre, après refus de l’extension, suppression expressément demandée des
+observations nora-trader et du dossier sui-entretien-remunere sur nora-tests.
+Collecteur arrêté/désactivé, usages contrôlés avant suppression : environ 16 Gio
+récupérés, disque à 48,7 %, 17,5 Gio libres. Alerte de capacité résolue sans achat.
+Preuve : output/qualification/disk-mail-2026-12-10/removal-approved.json.

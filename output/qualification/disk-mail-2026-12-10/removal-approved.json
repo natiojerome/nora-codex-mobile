@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-10T10:04:23.177816+00:00",
+  "deletedPaths": [
+    "/var/lib/nora-trader/observations",
+    "/projects/sui-entretien-remunere"
+  ],
+  "observerStoppedAndDisabled": true,
+  "pathsAbsent": true,
+  "freeBeforeBytes": 1674354688,
+  "freeAfterBytes": 18834821120,
+  "recoveredBytes": 17160466432,
+  "totalBytes": 39956590592,
+  "usedPercent": 48.7,
+  "otherTradingServicesPreserved": true
+}

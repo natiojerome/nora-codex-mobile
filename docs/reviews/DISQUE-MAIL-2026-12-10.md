@@ -2,9 +2,9 @@
 
 ## État
 
-Mail qualifié ; correctifs OCR et Gmail publiés. Capacité disque améliorée, mais résolution
-durable en attente de l’accord pour une extension. Aucun achat ni déplacement
-d’archives effectué. Auto-revue, aucune modification visuelle ou refonte.
+Mail qualifié ; correctifs OCR et Gmail publiés. Capacité disque rétablie après
+suppression explicitement demandée des deux premiers éléments de l’inventaire.
+Extension refusée ; aucun achat ni déplacement d’archives effectué. Auto-revue, aucune modification visuelle ou refonte.
 
 ## Disque : actions réalisées sans perte de données
 
@@ -119,3 +119,19 @@ signature ou consentement Google. Aucun message envoyé via Gmail pour ce contr�
 
 Le test OCR a également passé sur l’architecture ARM 64 du serveur MCP, hors réseau,
 sous plafond mémoire 768 Mio/CPU 1 cœur, sans changer l’activation OCR du service.
+
+## Décision et suppression du 10 décembre
+
+Après refus du volume supplémentaire, Jérôme a demandé de supprimer entièrement
+les deux premiers éléments du tableau : `/var/lib/nora-trader/observations` et
+`/projects/sui-entretien-remunere`. Suppression définitive réalisée après contrôle
+des tâches, conteneurs, montages et fichiers ouverts. Le collecteur
+`nora-trader-observer.service` a été arrêté et désactivé avant suppression.
+Les autres services de trading ont été conservés ; la tâche Nora liée au bot de
+compétition était déjà en pause et n’a pas été réactivée.
+
+17 160 466 432 octets récupérés, soit environ 16 Gio. Disque à 48,7 % utilisés,
+17,5 Gio libres. Les deux chemins sont absents ; aucune extension achetée.
+La mention d’attente d’extension dans les sections précédentes décrit l’état
+avant cette décision. L’alerte de capacité est désormais résolue.
+Preuve : `output/qualification/disk-mail-2026-12-10/removal-approved.json`.
