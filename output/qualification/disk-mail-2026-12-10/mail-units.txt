@@ -1,0 +1,11 @@
+✔ MIME preserves Unicode, text/HTML, threading and binary PJ without fetching remote URLs (73.546603ms)
+✔ Gmail OAuth uses PKCE, offline access, refresh caching and verified identities (5.841964ms)
+✔ PDF and DOCX attachments yield text; image MIME stays native and unknown binary remains downloadable (336.685943ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 891.157639

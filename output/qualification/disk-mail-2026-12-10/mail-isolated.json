@@ -1,0 +1,37 @@
+{
+  "mailQualificationPassed": true,
+  "isolatedCases": [
+    {
+      "mailIntegrationPassed": true,
+      "realPostgres": true,
+      "case": "mail",
+      "realOpenBao": true,
+      "realImapsSmtps": true,
+      "greenmailImageDigest": "sha256:309ba544ea482e5d4265d09921cdab07c8dad2cc4481d715c9b8ff5d3f0a149f",
+      "syntheticRecipientsOnly": true,
+      "temporaryServicesAndCredentialsRemoved": true
+    },
+    {
+      "mailIntegrationPassed": true,
+      "realPostgres": true,
+      "case": "setup",
+      "realOpenBao": false,
+      "realImapsSmtps": false,
+      "greenmailImageDigest": "sha256:309ba544ea482e5d4265d09921cdab07c8dad2cc4481d715c9b8ff5d3f0a149f",
+      "syntheticRecipientsOnly": true,
+      "temporaryServicesAndCredentialsRemoved": true
+    },
+    {
+      "mailIntegrationPassed": true,
+      "realPostgres": true,
+      "case": "import",
+      "realOpenBao": false,
+      "realImapsSmtps": false,
+      "greenmailImageDigest": "sha256:309ba544ea482e5d4265d09921cdab07c8dad2cc4481d715c9b8ff5d3f0a149f",
+      "syntheticRecipientsOnly": true,
+      "temporaryServicesAndCredentialsRemoved": true
+    }
+  ],
+  "mimeOAuthUnitsPassed": true,
+  "allTemporaryServicesAndCredentialsRemoved": true
+}

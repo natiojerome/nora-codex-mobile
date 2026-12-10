@@ -1,0 +1,13 @@
+{
+  "afterFreeBytes": 1691136000,
+  "totalBytes": 39956590592,
+  "usedPercent": 96,
+  "capacityRiskStillOpen": true,
+  "regenerableBinaryAptCachesDisabled": true,
+  "securityUpdatesPreserved": true,
+  "mailFixturesAndImageRemoved": true,
+  "volumePurchaseStatus": "pending_user_decision",
+  "volumeGb": 20,
+  "monthlyCeilingEur": 1.5,
+  "archivesMoved": false
+}

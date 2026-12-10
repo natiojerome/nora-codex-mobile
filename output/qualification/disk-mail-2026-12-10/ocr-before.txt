@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /FACTURE\s+NORA/i. Input:
+
+'[Image: pdf_image_p1_1.jpg]'
+
+    at file:///run/nora-mail-qa/qualify-ocr.mjs:15:238 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '[Image: pdf_image_p1_1.jpg]',
+  expected: /FACTURE\s+NORA/i,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

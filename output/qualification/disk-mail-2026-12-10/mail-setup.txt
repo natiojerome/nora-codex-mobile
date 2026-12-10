@@ -1,0 +1,10 @@
+{"mailSetupTestPassed":true,"realPostgres":true,"crossUserDenied":true,"noCredentialsAccessed":true,"noProviderContacted":true,"idempotent":true,"pendingIsNotConnected":true}
+✔ staged mail setup is private, idempotent and never reports a connected account without credentials (41.39047ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 549.1099

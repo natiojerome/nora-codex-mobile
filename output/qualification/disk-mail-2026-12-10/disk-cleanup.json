@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-10T08:43:19.245003+00:00",
+  "selectedImages": 108,
+  "removedUnusedImages": 108,
+  "keptNowReferencedOrProtected": 0,
+  "beforeFreeBytes": 522846208,
+  "afterFreeBytes": 1579634688,
+  "offHostEncryptedArchiveVerified": true,
+  "actualRestoreSampleVerified": true,
+  "namedImagesPreserved": true,
+  "containersAndVolumesPreserved": true,
+  "projectDataRemoved": false
+}

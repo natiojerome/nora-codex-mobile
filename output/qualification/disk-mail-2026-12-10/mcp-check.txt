@@ -1,0 +1,11 @@
+
+> @nora-mcps/mail@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/mail@0.1.0 build
+> tsc
+
+found 0 vulnerabilities
+336 MCP dependency boundaries verified.
+{"checkedAt":"2026-12-10T09:06:41.853Z","standardMcpOverHttps":true,"actualProviderSmtpAccepted":true,"actualProviderImapReceiptVerified":true,"recipientAndSender":"nora@natio.re","externalRecipients":0,"sentMessages":1,"receivedMessages":1,"stableSendOperation":true,"uncertainOutcomeNeverResent":true,"onlyOwnSyntheticMessageRead":true,"existingIdentityAndSignaturePreserved":true}

@@ -1,0 +1,15 @@
+{
+  "clientIdConfigured": true,
+  "clientSecretFileConfigured": true,
+  "oauthRefreshVerified": true,
+  "sendAsHttpStatus": 200,
+  "profileEmailMatchesAccount": true,
+  "exactAliasMatches": 1,
+  "canonicalAliasMatches": 1,
+  "matchingAliasStatuses": [
+    {
+      "primary": true,
+      "verificationStatus": "absent"
+    }
+  ]
+}

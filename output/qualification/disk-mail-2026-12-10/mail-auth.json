@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-10T08:46:04.498Z",
+  "readOnly": true,
+  "credentialsExposed": false,
+  "messagesRead": 0,
+  "messagesSent": 0,
+  "accounts": [
+    {
+      "provider": "imap",
+      "authenticationVerified": true,
+      "folderCount": 5,
+      "oauthRefreshExercised": false,
+      "isNoraAccount": true
+    },
+    {
+      "provider": "imap",
+      "authenticationVerified": true,
+      "folderCount": 5,
+      "oauthRefreshExercised": false,
+      "isNoraAccount": false
+    },
+    {
+      "provider": "imap",
+      "authenticationVerified": true,
+      "folderCount": 5,
+      "oauthRefreshExercised": false,
+      "isNoraAccount": false
+    },
+    {
+      "provider": "gmail",
+      "authenticationVerified": true,
+      "folderCount": 29,
+      "oauthRefreshExercised": true,
+      "isNoraAccount": false
+    }
+  ]
+}

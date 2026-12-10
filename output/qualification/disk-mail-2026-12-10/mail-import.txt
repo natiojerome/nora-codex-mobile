@@ -1,0 +1,10 @@
+{"sqlHttpImportPassed":true,"crossUserDenied":true,"oneWriteAfterReplay":true,"noSecretInResponse":true,"rejectedCredentialsNotActivated":true,"labelPreserved":true,"gmailUuidAndSignaturePreserved":true,"realMailProvider":false}
+✔ real SQL and HTTP mailbox import scopes, idempotent receipt and Gmail prepared-account continuity (246.256767ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 801.356294

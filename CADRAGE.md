@@ -982,3 +982,9 @@ formulaires privés ; tests SQL des trois MCP et du portail complétés. Limites
 compatibilité et capacité du serveur de tests documentées dans
 [la suite technique](docs/reviews/SUITES-TECHNIQUES-2026-12-10.md).
 Les propositions de refonte/factorisation sont différées : priorité à la fiabilité.
+
+Qualification Mail réelle : comptes IMAP/SMTP et refresh Gmail,58contrôles métier
+isolés et aller-retour Nora→Nora vérifiés. OCR PDF scanné corrigé lorsque configuré,
+qualifié hors réseau ; aucun OCR implicite d’image autonome ajouté.
+Maintenance disque sans données supprimées ; extension proposée en attente d’accord.
+[Rapport](docs/reviews/DISQUE-MAIL-2026-12-10.md).

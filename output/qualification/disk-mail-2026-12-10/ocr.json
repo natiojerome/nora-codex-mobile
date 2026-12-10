@@ -1,0 +1,17 @@
+{
+  "actualLocalImageOcrPassed": true,
+  "scannedPdfViaMailReaderPassed": true,
+  "pdfWithoutOcrHasNoMarker": true,
+  "nativeImageStillReturnedAsImage": true,
+  "noImplicitStandaloneImageOcr": true,
+  "expectedMarkers": [
+    "FACTURE NORA",
+    "7319"
+  ],
+  "language": "eng",
+  "noLlm": true,
+  "noImageSentToRemoteService": true,
+  "networkNamespaceDisabled": true,
+  "cancellationChecked": true,
+  "trainedDataSha256": "f1c22599ed6fd3eb821d87fdb43e09f98b61179a4abe38c43cfca2cdcb9f5ec2"
+}

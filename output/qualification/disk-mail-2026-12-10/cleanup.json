@@ -1,0 +1,9 @@
+{
+  "mailContainersRemoved": true,
+  "temporaryEncryptionBackendStopped": true,
+  "qaTmpfsAndCredentialsRemoved": true,
+  "pulledGreenmailImageRemoved": true,
+  "existingContainerStillRunning": "kraken-stablecoin-bot",
+  "existingContainersRestarted": 0,
+  "thirdPartyRecipients": 0
+}

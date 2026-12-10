@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-12-10T09:15:51.194Z",
+  "standardMcpOverHttps": true,
+  "actualProviderSmtpAccepted": true,
+  "actualProviderImapReceiptVerified": true,
+  "recipientAndSender": "nora@natio.re",
+  "externalRecipients": 0,
+  "sentMessages": 1,
+  "receivedMessages": 1,
+  "stableSendOperation": true,
+  "uncertainOutcomeNeverResent": true,
+  "onlyOwnSyntheticMessageRead": true,
+  "existingIdentityAndSignaturePreserved": true
+}

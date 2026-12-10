@@ -2670,3 +2670,23 @@ portail121contrôlesHTTP/SQL et BFF, Mail3unités. Types/format/build/frontière
 Caches APT nettoyés sans toucher aux données :317Mo récupérés, risque disque98%
 maintenu. Pas de refonte/factorisation/performance spéculative/design.
 [Revue et limites](reviews/SUITES-TECHNIQUES-2026-12-10.md).
+
+## Disque et Mail réels —10décembre2026
+
+Mail :58contrôles PostgreSQL/OpenBao/IMAPS/SMTPS isolés, suites setup/import et3unités
+passent. Trois comptes IMAP/SMTP réels et refresh Gmail réel vérifiés ; un seul
+Nora→Nora envoyé/reçu via SDK MCP HTTPS, rejeu sans duplication. OCR local hors
+réseau passé sur PNG et PDF scanné ; rendu OCR PDF corrigé quand l’option est active,
+images MCP natives inchangées. Types/build/audit0/frontières336 et post-publication
+passent. Pas de nouvelle matrice UI complète revendiquée.
+Disque : archive chiffrée hors hôte de108images inutilisées,331blobs vérifiés et
+restauration réelle d’un échantillon avant retrait ; données/conteneurs/volumes
+conservés. Caches APT binaires désactivés sans couper les mises à jour de sécurité.
+Environ1,6Gio libres/96% : extension20Go sous plafond1,50€/mois en attente d’accord.
+[Revue et limites](reviews/DISQUE-MAIL-2026-12-10.md).
+
+Complément : préflight Gmail réel a reproduit une adresse principale refusée lorsque
+verificationStatus était absent. Correction basée sur isPrimary attesté par Google,
+alias secondaires toujours validés ; unité rouge/verte et contrôle réel final passent,
+sans envoi Gmail. OCR également passé hors réseau sur ARM64 de production sous
+plafond mémoire/CPU, sans activation globale de l’OCR ni changement de configuration.
