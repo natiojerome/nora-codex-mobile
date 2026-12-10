@@ -1,0 +1,49 @@
+{
+  "accountVerified": true,
+  "configuredServices": 12,
+  "newConnections": [
+    {
+      "service": "github",
+      "connectionId": "0dec9f8f-b5b8-471f-8e72-e91419fd9463",
+      "tools": 11,
+      "status": "connected",
+      "selectedTools": 0
+    },
+    {
+      "service": "hetzner",
+      "connectionId": "c031945f-2774-4707-a7e5-a4f5bb116476",
+      "tools": 11,
+      "status": "connected",
+      "selectedTools": 0
+    },
+    {
+      "service": "ovhcloud",
+      "connectionId": "5d6008b8-ead9-4810-a0b0-91c488fcd2a6",
+      "tools": 10,
+      "status": "connected",
+      "selectedTools": 0
+    },
+    {
+      "service": "mail",
+      "connectionId": "91a27cc6-7b0a-431a-8fcf-b4a7ab2ddad6",
+      "tools": 19,
+      "status": "connected",
+      "selectedTools": 0
+    },
+    {
+      "service": "search",
+      "connectionId": "87c51d16-46c0-4953-a3a0-91861436e6dd",
+      "tools": 4,
+      "status": "connected",
+      "selectedTools": 0
+    }
+  ],
+  "whatsAppUnchanged": true,
+  "existingCredentialsAndGrantsUnchanged": true,
+  "providerConnections": {
+    "github": "connected",
+    "hetzner": "not_configured",
+    "ovhcloud": "not_configured"
+  },
+  "runtimeToolLimit": 32
+}

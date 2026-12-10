@@ -1,0 +1,15 @@
+{
+  "accountVerified": true,
+  "renamedExistingKeys": 16,
+  "existingKeysRetained": 17,
+  "newNamedClientKeys": 5,
+  "whatsAppKeyUnchanged": true,
+  "existingKeyMetadataPreserved": true,
+  "connections": {
+    "github": "connected",
+    "hetzner": "not_connected",
+    "ovhcloud": "not_connected",
+    "whatsapp": "unknown",
+    "mail": "connected"
+  }
+}
