@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { fixturePath } from "./routing-fixture.mjs";
 import { sessionFixture } from "./session-fixture.mjs";
 const live = process.argv.includes("--https");
-const liveCount = Number(process.env.WALLETS_LIVE_COUNT ?? 5);
+const liveCount = Number(process.env.WALLETS_LIVE_COUNT ?? 4);
 const archivedCount = Number(process.env.WALLETS_ARCHIVED_COUNT ?? 0);
 let secret;
 if (live) {
@@ -278,7 +278,7 @@ try {
     await expect(
       page
         .locator(".wallet-visual-row")
-        .filter({ hasText: "XRPL Batch" })
+        .filter({ hasText: "XRP" })
         .locator(".wallet-value"),
     ).toContainText("$US", { timeout: 35000 });
     report.checks.realListUsdVisible = true;
@@ -300,7 +300,7 @@ try {
   const link = live
     ? page
         .locator(".wallet-visual-row")
-        .filter({ hasText: "Anciens keepers" })
+        .filter({ hasText: "Principal" })
         .getByRole("link", { name: /Voir détails/ })
     : page.getByRole("link", { name: /Voir détails/ }).first();
   const detailUrl = await link.getAttribute("href");

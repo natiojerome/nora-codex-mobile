@@ -2594,3 +2594,9 @@ Types/format/build42routes/145tests (144pass+1opt-in ignoré) et UI4formats pass
 [HTTPS](qualification/wallets/creation-nonzero-live.json),
 [fixture](qualification/wallets/creation-nonzero-fixture.json),
 [auto-revue](reviews/WALLETS-CREATION-NONVIDES.md). Aucun LLM réel, aucun transfert.
+
+Wallets,10décembre après AIOZ : quatre noms vérifiés en HTTPS —Principal, Solana,
+XRP, XPR Network—et zéro archivé. Principal conserve ses cinq réseaux.
+AIOZ vérifié nul (EVM et Cosmos/staking) puis supprimé du stockage courant ;
+les quatre autres clés/adresses sont inchangées et sauvegardes verified.
+[Contrôle navigateur](qualification/wallets/renamed-live.json).
