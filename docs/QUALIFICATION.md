@@ -1,3 +1,14 @@
+## 10 décembre 2026 — définitions des agents et skills
+
+Dix profils et dix skills corrigés et publiés sur dev.natio.re. Types, frontières,
+formatage, build et tests contrôlés : 163 réussites, 1 SQL optionnel ignoré.
+Validation des dix SKILL.md et génération reproductible ; missions et personnalités
+distinctes, identifiants/services inchangés. Édition qualifiée sur fixtures à
+320/390/768/1440 px ; profils Alma/Jules/Adam vérifiés sur le compte réel aux quatre
+largeurs, sans débordement. Aucun appel de modèle ni écriture métier.
+[Auto-revue](reviews/AGENT-DEFINITIONS-2026-12-10.md) et
+[preuves](qualification/agent-definitions/checks.json).
+
 ## Spécialistes et catalogue — 10 décembre 2026
 
 Catalogue commun rechercher/contrat/lire/exécuter, sélection MCP par spécialiste,

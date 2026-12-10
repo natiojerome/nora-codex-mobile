@@ -1,6 +1,6 @@
 ---
 name: dev-review
-description: "Relire un diff pour trouver les défauts actionnables de logique, régression, sécurité ou exploitation, avec preuve et localisation."
+description: "Examiner un diff et ses appelants pour identifier des défauts actionnables."
 ---
 
 # Revue fondée sur les défauts

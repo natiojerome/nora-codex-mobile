@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "realAccount": true,
+  "agents": 10,
+  "checks": [
+    {
+      "name": "Alma",
+      "width": 320,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Jules",
+      "width": 320,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Adam",
+      "width": 320,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Alma",
+      "width": 390,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Jules",
+      "width": 390,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Adam",
+      "width": 390,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Alma",
+      "width": 768,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Jules",
+      "width": 768,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Adam",
+      "width": 768,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Alma",
+      "width": 1440,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Jules",
+      "width": 1440,
+      "missionVisible": true,
+      "overflow": false
+    },
+    {
+      "name": "Adam",
+      "width": 1440,
+      "missionVisible": true,
+      "overflow": false
+    }
+  ],
+  "pageErrors": [],
+  "modelCalls": 0,
+  "businessWrites": 0
+}

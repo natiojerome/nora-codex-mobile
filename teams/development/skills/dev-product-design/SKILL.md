@@ -1,6 +1,6 @@
 ---
 name: dev-product-design
-description: "Concevoir ou corriger un parcours et ses composants web/mobile, avec hiérarchie, états, navigation et critères visuels vérifiables."
+description: "Spécifier parcours, composants et états visuels avant leur implémentation."
 ---
 
 # Design qui peut être livré

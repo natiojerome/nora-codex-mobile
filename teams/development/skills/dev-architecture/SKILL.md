@@ -1,6 +1,6 @@
 ---
 name: dev-architecture
-description: "Cadrer une modification technique et ses contrats avant implémentation ; utile pour changements transversaux, migrations et choix de frontières."
+description: "Définir frontières, contrats et migration pour un changement transversal ; sans implémentation locale."
 ---
 
 # Architecture exécutable

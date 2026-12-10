@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-10",
+  "host": "nora-dev",
+  "initialFullChecks": {
+    "npm run check": true,
+    "npm run format:check": true,
+    "npm run build": true,
+    "npm test": {
+      "passed": 163,
+      "skipped": 1,
+      "failed": 0
+    }
+  },
+  "finalEditorialCorrections": {
+    "npm run build:backend": true,
+    "npm test": {
+      "passed": 163,
+      "skipped": 1,
+      "failed": 0
+    },
+    "generatedCatalogueMatchesSources": true,
+    "allTenSkillFilesValid": true
+  },
+  "postgresTests": "Not rerun: no storage, queue, API or schema changes. Optional SQL unit test remains skipped.",
+  "fixtureBrowserWidths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "realAccountSourcesMatchAllTenProfiles": true,
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "release": "agent-definitions-20261210",
+  "releaseComponents": [
+    "api",
+    "worker"
+  ],
+  "catalogueSha256": "e1ef578d8de468e5028557d44d231b34c2d3a99bcefed18b1f483fbed540316d"
+}

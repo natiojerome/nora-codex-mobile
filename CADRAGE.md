@@ -1,3 +1,10 @@
+## Révision du 10 décembre 2026 — définitions des spécialistes
+
+Dix rôles et dix skills revus : frontières explicites, personnalités distinctes et
+procédures métier ciblées. Définitions par défaut publiées ; personnalisations et
+permissions conservées. Qualification technique et interface réalisée, sans appel
+LLM réel. [Auto-revue](docs/reviews/AGENT-DEFINITIONS-2026-12-10.md).
+
 ## Décision du 10 décembre 2026 — spécialistes et capacités à la demande
 
 Nora coordonne les spécialistes et utilise un catalogue commun plutôt que tous

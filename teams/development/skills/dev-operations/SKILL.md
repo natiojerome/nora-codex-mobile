@@ -1,6 +1,6 @@
 ---
 name: dev-operations
-description: "Préparer ou effectuer une livraison autorisée avec vérification d'inactivité, sauvegarde privée, santé des services et compatibilité de retour arrière."
+description: "Installer et livrer une application sur des ressources existantes, avec reprise et contrôle de santé."
 ---
 
 # Livraison avec état préservé

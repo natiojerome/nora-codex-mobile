@@ -1,6 +1,6 @@
 ---
 name: dev-backend
-description: "Implémenter contrats, API, persistance et intégrations avec isolation de compte, idempotence et reprise après coupure."
+description: "Implémenter API, persistance et adaptateurs avec isolation, idempotence et reprise."
 ---
 
 # Backend durable

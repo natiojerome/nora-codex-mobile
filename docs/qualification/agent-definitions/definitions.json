@@ -1,0 +1,65 @@
+{
+  "agents": 10,
+  "skills": 10,
+  "distinctMissions": true,
+  "distinctPersonalities": true,
+  "identifiersAndGrantsUnchanged": true,
+  "routingFieldsNotTruncated": true,
+  "commonFrameOnce": true,
+  "customOverridePreserved": true,
+  "assembledCharactersBefore": 26494,
+  "assembledCharactersAfter": 22182,
+  "reductionPercent": 16.3,
+  "profiles": [
+    {
+      "id": "atlas",
+      "before": 2549,
+      "after": 2110
+    },
+    {
+      "id": "iris",
+      "before": 2928,
+      "after": 2425
+    },
+    {
+      "id": "lin",
+      "before": 2815,
+      "after": 2336
+    },
+    {
+      "id": "milo",
+      "before": 2828,
+      "after": 2412
+    },
+    {
+      "id": "lea",
+      "before": 2873,
+      "after": 2413
+    },
+    {
+      "id": "oscar",
+      "before": 2697,
+      "after": 2244
+    },
+    {
+      "id": "sacha",
+      "before": 2988,
+      "after": 2498
+    },
+    {
+      "id": "comptabilite",
+      "before": 2426,
+      "after": 1858
+    },
+    {
+      "id": "messagerie",
+      "before": 2155,
+      "after": 1946
+    },
+    {
+      "id": "infrastructure",
+      "before": 2235,
+      "after": 1940
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: dev-frontend
-description: "Implémenter ou réparer une interface existante, ses états asynchrones et sa navigation sans perdre l'identité de conversation ou les brouillons."
+description: "Implémenter les interactions navigateur, la navigation et les états asynchrones."
 ---
 
 # Frontend à état fiable

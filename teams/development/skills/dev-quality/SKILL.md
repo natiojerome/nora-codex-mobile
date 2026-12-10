@@ -1,6 +1,6 @@
 ---
 name: dev-quality
-description: "Construire et exécuter une qualification ciblée d'un changement, notamment reprise, concurrence, isolation et parcours mobile."
+description: "Qualifier un comportement par exécution de tests et parcours ciblés."
 ---
 
 # Qualification par comportement
