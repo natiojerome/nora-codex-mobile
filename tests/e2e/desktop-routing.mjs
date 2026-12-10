@@ -92,6 +92,8 @@ async function backend(r) {
     u = new URL(request.url()),
     p = u.pathname,
     method = request.method();
+  if (p === "/ui/library/status")
+    return r.fulfill({ json: { state: "not_connected" } });
   if (p === "/ui/team")
     return r.fulfill({
       json: {
@@ -311,7 +313,8 @@ try {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => report.errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error") report.errors.push(m.text());
+    if (m.type() === "error")
+      report.errors.push(m.text() + " " + m.location().url);
   });
   const layoutFolder =
     process.env.NORA_LAYOUT_OUTPUT ??

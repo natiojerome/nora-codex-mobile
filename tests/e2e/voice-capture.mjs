@@ -5,12 +5,13 @@ import { nativeVoiceFixture } from "./native-voice-fixture.mjs";
 const stops = [],
   stoppedProfiles = [];
 const server = createServer(async (req, res) => {
-  if (req.url === "/capture.js" || req.url === "/api.js") {
+  const pathname = new URL(req.url, "http://fixture").pathname;
+  if (pathname === "/capture.js" || pathname === "/api.js") {
     res.setHeader("Content-Type", "text/javascript");
     res.end(
       await readFile(
         "apps/web/dist/assets/" +
-          (req.url === "/capture.js" ? "native-dictation.js" : "api.js"),
+          (pathname === "/capture.js" ? "native-dictation.js" : "api.js"),
       ),
     );
     return;
@@ -48,7 +49,11 @@ try {
   await page.goto("http://127.0.0.1:" + server.address().port);
   const checks = await page.evaluate(async () => {
     const { NativeDictation } = await import("/capture.js");
-    const { bindRequestProfile } = await import("/api.js");
+    const captureSource = await (await fetch("/capture.js")).text();
+    const apiPath = captureSource.match(/from "(\.\/api\.js[^"]*)"/)[1];
+    const { bindRequestProfile } = await import(
+      new URL(apiPath, location.href).href
+    );
     bindRequestProfile("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
     const pending = [];
     let stopped = 0,

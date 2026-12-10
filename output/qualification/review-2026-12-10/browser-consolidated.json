@@ -1,0 +1,279 @@
+{
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "suites": [
+    {
+      "suite": "web-build-versions.test",
+      "passed": true,
+      "code": 0,
+      "evidence": "browser-web-build-versions.test.txt"
+    },
+    {
+      "suite": "mcp-connections",
+      "passed": true,
+      "code": 0,
+      "evidence": "browser-mcp-connections.txt"
+    },
+    {
+      "suite": "unified-mcp",
+      "passed": true,
+      "code": 0,
+      "evidence": "browser-unified-mcp.txt"
+    },
+    {
+      "suite": "capabilities",
+      "passed": true,
+      "code": 0,
+      "seconds": 4.7
+    },
+    {
+      "suite": "conversation-recovery",
+      "passed": true,
+      "code": 0,
+      "seconds": 7.5
+    },
+    {
+      "suite": "controls-integration",
+      "passed": true,
+      "code": 0,
+      "seconds": 14.2
+    },
+    {
+      "suite": "profile-startup",
+      "passed": true,
+      "code": 0,
+      "seconds": 7.1
+    },
+    {
+      "suite": "navigation-races",
+      "passed": true,
+      "code": 0,
+      "seconds": 16.7
+    },
+    {
+      "suite": "notifications",
+      "passed": true,
+      "code": 0,
+      "seconds": 14.1
+    },
+    {
+      "suite": "webhooks",
+      "passed": true,
+      "code": 0,
+      "seconds": 6.6
+    },
+    {
+      "suite": "event-rules",
+      "passed": true,
+      "code": 0,
+      "seconds": 7.2
+    },
+    {
+      "suite": "automations",
+      "passed": true,
+      "code": 0,
+      "seconds": 6.7
+    },
+    {
+      "suite": "onboarding",
+      "passed": true,
+      "code": 0,
+      "seconds": 4.7
+    },
+    {
+      "suite": "onboarding-identity",
+      "passed": true,
+      "code": 0,
+      "seconds": 27.1
+    },
+    {
+      "suite": "engine-setup",
+      "passed": true,
+      "code": 0,
+      "seconds": 8.9
+    },
+    {
+      "suite": "remote-data",
+      "passed": true,
+      "code": 0,
+      "seconds": 24.7
+    },
+    {
+      "suite": "memory",
+      "passed": true,
+      "code": 0,
+      "seconds": 10.7
+    },
+    {
+      "suite": "wallets",
+      "passed": true,
+      "code": 0,
+      "seconds": 3.1
+    },
+    {
+      "suite": "shared-publication",
+      "passed": true,
+      "code": 0,
+      "seconds": 7.5
+    },
+    {
+      "suite": "continuity",
+      "passed": true,
+      "code": 0,
+      "seconds": 15.0
+    },
+    {
+      "suite": "conversations",
+      "passed": true,
+      "code": 0,
+      "seconds": 17.3
+    },
+    {
+      "suite": "rich-chat",
+      "passed": true,
+      "code": 0,
+      "seconds": 5.4
+    },
+    {
+      "suite": "attachments",
+      "passed": true,
+      "code": 0,
+      "seconds": 44.8
+    },
+    {
+      "suite": "chat-copy",
+      "passed": true,
+      "code": 0,
+      "seconds": 8.1
+    },
+    {
+      "suite": "chat-media",
+      "passed": true,
+      "code": 0,
+      "seconds": 13.2
+    },
+    {
+      "suite": "chat-previews",
+      "passed": true,
+      "code": 0,
+      "seconds": 21.3
+    },
+    {
+      "suite": "chat-faithful",
+      "passed": true,
+      "code": 0,
+      "seconds": 26.0
+    },
+    {
+      "suite": "pdf-reader",
+      "passed": true,
+      "code": 0,
+      "retested": true
+    },
+    {
+      "suite": "voice-capture",
+      "passed": true,
+      "code": 0,
+      "seconds": 5.0
+    },
+    {
+      "suite": "onde",
+      "passed": true,
+      "code": 0,
+      "retested": true
+    },
+    {
+      "suite": "desktop-routing",
+      "passed": true,
+      "code": 0,
+      "retested": true
+    },
+    {
+      "suite": "list-refresh",
+      "passed": true,
+      "code": 0,
+      "seconds": 52.8
+    },
+    {
+      "suite": "settings-tabs",
+      "passed": true,
+      "code": 0,
+      "seconds": 37.2
+    },
+    {
+      "suite": "library",
+      "passed": true,
+      "code": 0,
+      "seconds": 7.9
+    },
+    {
+      "suite": "skills",
+      "passed": true,
+      "code": 0,
+      "seconds": 9.8
+    },
+    {
+      "suite": "personas",
+      "passed": true,
+      "code": 0,
+      "seconds": 12.6
+    },
+    {
+      "suite": "skill-packages",
+      "passed": true,
+      "code": 0,
+      "seconds": 17.4
+    },
+    {
+      "suite": "project-workspaces",
+      "passed": true,
+      "code": 0,
+      "seconds": 23.8
+    },
+    {
+      "suite": "conversation-trash",
+      "passed": true,
+      "code": 0,
+      "seconds": 8.0
+    },
+    {
+      "suite": "connections-profiles",
+      "passed": true,
+      "code": 0,
+      "seconds": 45.1
+    },
+    {
+      "suite": "full-profile-isolation",
+      "passed": true,
+      "code": 0,
+      "seconds": 25.4
+    },
+    {
+      "suite": "conversation-import",
+      "passed": true,
+      "code": 0,
+      "seconds": 15.1
+    },
+    {
+      "suite": "dev-team",
+      "passed": true,
+      "code": 0,
+      "seconds": 20.4
+    },
+    {
+      "suite": "team-catalog",
+      "passed": true,
+      "code": 0,
+      "seconds": 17.8
+    },
+    {
+      "suite": "delegation",
+      "passed": true,
+      "code": 0,
+      "seconds": 11.2
+    }
+  ],
+  "initialFailuresRetained": "browser-initial.json",
+  "suiteCount": 45,
+  "passed": true
+}

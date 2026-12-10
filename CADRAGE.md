@@ -967,3 +967,12 @@ sans suppression ni archivage de la copie distante ; corbeille distincte.
 Titres, menus et actions des44routes revus : Activité/demandes, Réglages,
 Fournisseurs, Pièces jointes, export limité au contexte annoncé, états et actions
 inverses harmonisés. [Contrat](docs/specs/COHERENCE-LIBELLES-ARCHIVES.md).
+
+## Revue de maintenance — 10 décembre 2026
+
+Revue technique de l’app et des dix packages du serveur MCP : corrections ciblées
+et tests synthétiques isolés, sans nouvel installateur ni appel de modèle réel.
+Les corrections, preuves et limites restent dans
+[la revue technique](docs/reviews/TECHNIQUE-2026-12-10.md).
+[La revue design/UX](docs/reviews/DESIGN-UX-2026-12-10.md) est une proposition
+priorisée, sans modification visuelle et sans présumer une validation utilisateur.

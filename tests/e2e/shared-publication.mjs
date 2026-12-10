@@ -216,9 +216,7 @@ try {
   await page.goto(origin + "/conversations");
   await expect(page.locator(".conversation-entry")).toHaveCount(1);
   await expect(page.locator(".remote-conversation")).toHaveCount(0);
-  await expect(page.locator(".conversation-sync-status")).toContainText(
-    "Sauvegarde automatique",
-  );
+  await expect(page.locator(".conversation-sync-status")).toHaveCount(0);
   await page.goto(origin + "/conversations?partage=" + current.remoteId);
   await expect(page).toHaveURL(new RegExp("/conversations/" + sessionId));
   report.checks.automaticWithoutPerThreadConsentAndExactDeduplication = true;

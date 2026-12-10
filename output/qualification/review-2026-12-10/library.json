@@ -1,0 +1,9 @@
+{
+  "libraryChecksPassed": 70,
+  "toolsExercised": 9,
+  "realMcpProtocol": true,
+  "isolatedPostgres": true,
+  "sqlRestoreVerified": true,
+  "modelCalls": 0,
+  "temporaryDatabaseContainerAndCredentialsRemoved": true
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "service": "billing",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typesDiagnostic": null
+  },
+  {
+    "service": "conversations",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typesDiagnostic": null
+  },
+  {
+    "service": "dashboard",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 1,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 1
+    },
+    "typesDiagnostic": null
+  },
+  {
+    "service": "library",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typesDiagnostic": null
+  },
+  {
+    "service": "mail",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typesDiagnostic": null
+  },
+  {
+    "service": "memory",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typesDiagnostic": null
+  },
+  {
+    "service": "projects",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typesDiagnostic": null
+  },
+  {
+    "service": "search",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typesDiagnostic": null
+  },
+  {
+    "service": "vault",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typesDiagnostic": null
+  },
+  {
+    "service": "wallets",
+    "types": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typesDiagnostic": null
+  }
+]

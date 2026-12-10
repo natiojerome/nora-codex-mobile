@@ -439,10 +439,7 @@ try {
   ).toBeVisible();
   await capture("shared-history");
   await expect(
-    page.getByRole("heading", {
-      name: "Conversation du compte",
-      exact: true,
-    }),
+    page.getByRole("button", { name: "Poursuivre dans Nora", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".data-history-message time").first()).toHaveText(
     /^\d{2}\/\d{2} \d{2}:\d{2}$/,

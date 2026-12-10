@@ -276,12 +276,16 @@ await page.route("**/ui/team", (r) =>
 try {
   await mkdir(folder, { recursive: true });
   await page.goto(origin + "/outils");
-  await expect(page.locator(".capability-row")).toHaveCount(97);
+  await expect(page.locator(".capability-row")).toHaveCount(
+    85 + noraTools.filter((t) => t.origin === "local").length,
+  );
   await expect(
     page.locator(".capability-navigation [aria-current=page]"),
   ).toHaveText("Outils");
   await page.getByRole("button", { name: "Locaux", exact: true }).click();
-  await expect(page.locator(".capability-row")).toHaveCount(12);
+  await expect(page.locator(".capability-row")).toHaveCount(
+    noraTools.filter((t) => t.origin === "local").length,
+  );
   await page.getByRole("button", { name: "MCP", exact: true }).click();
   await expect(page.locator(".capability-row")).toHaveCount(85);
   await page.locator("#tool-search").fill("nora_projects_search");

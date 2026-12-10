@@ -370,7 +370,7 @@ try {
     .getByRole("button", { name: "Réglages de la conversation", exact: true })
     .click();
   await page
-    .getByRole("link", { name: "Personnalité de ce fil", exact: true })
+    .getByRole("link", { name: "Personnalité de la conversation", exact: true })
     .click();
   await expect(page).toHaveURL(
     new RegExp("/reglages/personnalite\\?conversation=" + session),

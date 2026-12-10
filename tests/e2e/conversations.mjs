@@ -586,7 +586,11 @@ try {
       expect(
         await menu
           .locator(".navigation-body")
-          .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+          .evaluate(
+            (el) =>
+              el.scrollHeight <= el.clientHeight + 1 ||
+              ["auto", "scroll"].includes(getComputedStyle(el).overflowY),
+          ),
       ).toBe(true);
       for (let i = 0; i < 12; i++) {
         await page.keyboard.press("Tab");

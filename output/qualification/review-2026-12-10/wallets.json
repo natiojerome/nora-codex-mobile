@@ -1,0 +1,13 @@
+{
+  "walletsChecksPassed": true,
+  "postgresRls": true,
+  "crossAccountIsolation": true,
+  "ordinaryKeyRecoveryDenied": true,
+  "concurrentRetry": true,
+  "lostSqlCommitReconciliation": true,
+  "archiveReplay": true,
+  "noSecretsInMcp": true,
+  "immutableRuntimePermissions": true,
+  "openBao": "not qualified by this suite",
+  "temporaryDatabaseContainerAndCredentialsRemoved": true
+}

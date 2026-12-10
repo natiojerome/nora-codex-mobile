@@ -1,0 +1,29 @@
+✔ Configuration : pools HTTP/worker distincts et paramètres invalides refusés (13.22132ms)
+✔ Configuration : port invalide détecté au démarrage (2.817373ms)
+✔ Réunion/métropole : B2B 20%, B2C 8.5%, pas autoliquidation domestique (1.69497ms)
+✔ Numérique B2C transfrontalier et statut inconnu ne deviennent pas TVA zéro (0.204532ms)
+✔ Entreprise UE et preuve professionnelle, pas déduction depuis forme juridique seule (0.173754ms)
+✔ Arrondis décimaux et grands montants sans flottants (1.136639ms)
+✔ Calendrier figé et passage année/bissextile (17.24323ms)
+✔ Variable inconnue et traduction manquante bloquent explicitement (0.537752ms)
+✔ Biens : lieux physiques distincts des services et preuve export requise (0.196336ms)
+✔ Décimaux invalides et conversions exactes entre unités monétaires (1.047763ms)
+✔ Calendrier : semaine ISO, bornes et variables sans exécution de code (0.794611ms)
+✔ Traductions : langue exacte, héritée, repli explicite et absence (0.490064ms)
+✔ TVA : cas couverts, preuves et régimes explicitement refusés (0.390818ms)
+✔ TVA déclarée : source figée, date/juridiction et ambiguïtés (0.265826ms)
+✔ no web call is never a successful search (1.367731ms)
+✔ source provenance is explicit and does not imply verification (0.486187ms)
+✔ unsafe and empty sources rejected (0.335925ms)
+✔ normalization is stable; another user cannot submit to personal backend (1.862963ms)
+✔ slow claim cannot start a second concurrent worker (0.340695ms)
+✔ backend process is subscription-only, isolated, and deduplicates search events (84.941261ms)
+✔ backend abort terminates the execution rather than returning a result (108.611035ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 469.657248

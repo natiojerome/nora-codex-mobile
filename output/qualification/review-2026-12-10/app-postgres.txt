@@ -1,0 +1,225 @@
+
+> nora-codex-mobile@0.1.0 test:postgres
+> node scripts/test-postgres.mjs --no-build
+
+TAP version 13
+# Subtest: Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth
+    # Subtest: Library account: agent archive, atomic restore, receipts, RLS and identity CAS
+    ok 1 - Library account: agent archive, atomic restore, receipts, RLS and identity CAS
+      ---
+      duration_ms: 244.030511
+      type: 'test'
+      ...
+    # Subtest: Team catalog: CRUD receipts, CAS, RLS and frozen delegation
+    ok 2 - Team catalog: CRUD receipts, CAS, RLS and frozen delegation
+      ---
+      duration_ms: 280.515032
+      type: 'test'
+      ...
+    # Subtest: Notifications: atomic emission, opt-in, RLS, leases, preferences and bounded retries
+    ok 3 - Notifications: atomic emission, opt-in, RLS, leases, preferences and bounded retries
+      ---
+      duration_ms: 597.755803
+      type: 'test'
+      ...
+    # Subtest: Webhooks: authenticated raw ingress, deduplication, rotation, RLS, budgets and script queue
+    ok 4 - Webhooks: authenticated raw ingress, deduplication, rotation, RLS, budgets and script queue
+      ---
+      duration_ms: 439.442666
+      type: 'test'
+      ...
+    # Subtest: Internal events: atomic completion, RLS, idempotency, retries, cycles, depth and causal budget
+    ok 5 - Internal events: atomic completion, RLS, idempotency, retries, cycles, depth and causal budget
+      ---
+      duration_ms: 1907.916411
+      type: 'test'
+      ...
+    # Subtest: Automations: calendars, durable outbox, RLS, shared capacity, scripts without LLM and API budget
+    ok 6 - Automations: calendars, durable outbox, RLS, shared capacity, scripts without LLM and API budget
+      ---
+      duration_ms: 1098.199773
+      type: 'test'
+      ...
+    # Subtest: Routing budgets: concurrent reservations, RLS, included subscription and provider cooldown
+    ok 7 - Routing budgets: concurrent reservations, RLS, included subscription and provider cooldown
+      ---
+      duration_ms: 625.004263
+      type: 'test'
+      ...
+    # Subtest: Development team: durable delegation, capacity1, isolation, snapshots and cancellation
+    ok 8 - Development team: durable delegation, capacity1, isolation, snapshots and cancellation
+      ---
+      duration_ms: 846.104606
+      type: 'test'
+      ...
+    # Subtest: Imported conversations: atomic same-source retry, RLS, visibility, no seed publication and lifecycle
+    ok 9 - Imported conversations: atomic same-source retry, RLS, visibility, no seed publication and lifecycle
+      ---
+      duration_ms: 150.679904
+      type: 'test'
+      ...
+    # Subtest: Persona snapshot reuses the submit transaction with a one-connection pool
+    ok 10 - Persona snapshot reuses the submit transaction with a one-connection pool
+      ---
+      duration_ms: 209.807717
+      type: 'test'
+      ...
+    # Subtest: Browser cache migration claims only the pre-existing original account
+    ok 11 - Browser cache migration claims only the pre-existing original account
+      ---
+      duration_ms: 20.743046
+      type: 'test'
+      ...
+    # Subtest: Conversation archives filter before pagination and isolate profiles, empty drafts and trash
+    ok 12 - Conversation archives filter before pagination and isolate profiles, empty drafts and trash
+      ---
+      duration_ms: 132.120828
+      type: 'test'
+      ...
+    # Subtest: Profile preferences: multi-device persistence, per-prompt CAS, receipt replay, isolated account and legacy import without overwrite
+    ok 13 - Profile preferences: multi-device persistence, per-prompt CAS, receipt replay, isolated account and legacy import without overwrite
+      ---
+      duration_ms: 120.974916
+      type: 'test'
+      ...
+    # Subtest: Profiles: RLS isolates history, direct IDs, trash, receipts, settings and automatic backup across concurrent pooled requests
+    ok 14 - Profiles: RLS isolates history, direct IDs, trash, receipts, settings and automatic backup across concurrent pooled requests
+      ---
+      duration_ms: 247.825866
+      type: 'test'
+      ...
+    # Subtest: Personal conversation association: idempotence, running guards, checkpoint recovery and immutable history
+    ok 15 - Personal conversation association: idempotence, running guards, checkpoint recovery and immutable history
+      ---
+      duration_ms: 171.5939
+      type: 'test'
+      ...
+    # Subtest: Execution policy: server defaults, conversation overrides, provider independence and idempotent snapshots
+    ok 16 - Execution policy: server defaults, conversation overrides, provider independence and idempotent snapshots
+      ---
+      duration_ms: 346.197507
+      type: 'test'
+      ...
+    # Subtest: YOLO queue: installation-wide exclusion and uncertain effects block later runs
+    ok 17 - YOLO queue: installation-wide exclusion and uncertain effects block later runs
+      ---
+      duration_ms: 246.869842
+      type: 'test'
+      ...
+    # Subtest: Native voice gate excludes worker claims and releases capacity
+    ok 18 - Native voice gate excludes worker claims and releases capacity
+      ---
+      duration_ms: 188.208491
+      type: 'test'
+      ...
+    # Subtest: Draft visibility, trash, offline archive receipts and a first message during empty-copy cleanup
+    ok 19 - Draft visibility, trash, offline archive receipts and a first message during empty-copy cleanup
+      ---
+      duration_ms: 565.73398
+      type: 'test'
+      ...
+    # Subtest: Automatic conversations: all local backfill, failed/in-flight prompts, durable replay and exact account mappings
+    ok 20 - Automatic conversations: all local backfill, failed/in-flight prompts, durable replay and exact account mappings
+      ---
+      duration_ms: 3015.851748
+      type: 'test'
+      ...
+    # Subtest: Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn
+    ok 21 - Shared publication outbox: durable receipts, owner, global capacity, fencing, pause and expired remote turn
+      ---
+      duration_ms: 388.955847
+      type: 'test'
+      ...
+    # Subtest: Project conversations are durable, immutable and paginated by project; worker uses bound directory
+    ok 22 - Project conversations are durable, immutable and paginated by project; worker uses bound directory
+      ---
+      duration_ms: 167.692447
+      type: 'test'
+      ...
+    # Subtest: Persona snapshots freeze after idempotence and remain unchanged across retries; browser never receives raw instructions
+    ok 23 - Persona snapshots freeze after idempotence and remain unchanged across retries; browser never receives raw instructions
+      ---
+      duration_ms: 250.507363
+      type: 'test'
+      ...
+    # Subtest: Runtime role has no migration, role or event update authority
+    ok 24 - Runtime role has no migration, role or event update authority
+      ---
+      duration_ms: 73.307614
+      type: 'test'
+      ...
+    # Subtest: Concurrent idempotent creation and session/workspace invariants
+    ok 25 - Concurrent idempotent creation and session/workspace invariants
+      ---
+      duration_ms: 104.50835
+      type: 'test'
+      ...
+    # Subtest: Conversation history is isolated, indexed independently and preserves immutable model snapshots
+    ok 26 - Conversation history is isolated, indexed independently and preserves immutable model snapshots
+      ---
+      duration_ms: 83.294346
+      type: 'test'
+      ...
+    # Subtest: Draft metadata persists without appearing in conversations; first message saves the same identity
+    ok 27 - Draft metadata persists without appearing in conversations; first message saves the same identity
+      ---
+      duration_ms: 67.031943
+      type: 'test'
+      ...
+    # Subtest: Global capacity and exclusive workspace survive multiple workers
+    ok 28 - Global capacity and exclusive workspace survive multiple workers
+      ---
+      duration_ms: 148.960188
+      type: 'test'
+      ...
+    # Subtest: Expired writer is fenced and requires explicit reconciliation
+    ok 29 - Expired writer is fenced and requires explicit reconciliation
+      ---
+      duration_ms: 102.642301
+      type: 'test'
+      ...
+    # Subtest: Unknown workspace effects block further writes until reconciliation
+    ok 30 - Unknown workspace effects block further writes until reconciliation
+      ---
+      duration_ms: 93.994419
+      type: 'test'
+      ...
+    # Subtest: Read-only retries stop at their limit and pending cancellation never executes
+    ok 31 - Read-only retries stop at their limit and pending cancellation never executes
+      ---
+      duration_ms: 161.74955
+      type: 'test'
+      ...
+    # Subtest: Events and checkpoints persist when a repository is recreated
+    ok 32 - Events and checkpoints persist when a repository is recreated
+      ---
+      duration_ms: 168.548385
+      type: 'test'
+      ...
+    # Subtest: Worker honors cancellation and does not publish an aborted answer
+    ok 33 - Worker honors cancellation and does not publish an aborted answer
+      ---
+      duration_ms: 75.559866
+      type: 'test'
+      ...
+    # Subtest: HTTP authentication, schema, idempotency and error redaction
+    ok 34 - HTTP authentication, schema, idempotency and error redaction
+      ---
+      duration_ms: 69.822373
+      type: 'test'
+      ...
+    1..34
+ok 1 - Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth
+  ---
+  duration_ms: 13985.641577
+  type: 'test'
+  ...
+1..1
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15300.008616

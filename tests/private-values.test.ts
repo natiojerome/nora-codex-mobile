@@ -574,3 +574,52 @@ test("Private enrollment uses a short same-owner portal session and reconciles o
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("Private transient budget applies to edits and concurrent admissions, and is reclaimed by expiry and deletion", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "nora-private-budget-"));
+  let clock = Date.now();
+  const budget = 100,
+    s = new PrivateValues(
+      new PrivateFiles(dir),
+      new MemoryVault(),
+      conn,
+      1000,
+      () => clock,
+      budget,
+    );
+  const make = async (value: string) => {
+    const id = randomUUID();
+    await s.request({
+      id,
+      title: "Budget",
+      fields,
+      sessionId: null,
+      projectId: null,
+    });
+    await s.submit(id, { password: value }, false, "account");
+    return id;
+  };
+  try {
+    const id = await make("small");
+    s.authorize("browser");
+    await assert.rejects(
+      s.edit(id, 1, { password: "x".repeat(200) }, "browser"),
+      (e) => e instanceof PrivateFailure && e.code === "UNAVAILABLE",
+    );
+    assert.equal((await s.reveal(id, "browser")).entry.version, 1);
+    assert.equal((await s.reveal(id, "browser")).values.password, "small");
+    await s.edit(id, 1, { password: "x".repeat(65) }, "browser");
+    await assert.rejects(make("y".repeat(65)));
+    await s.remove(id, 2, "browser");
+    const submissions = await Promise.allSettled([
+      make("a".repeat(65)),
+      make("b".repeat(65)),
+    ]);
+    assert.equal(submissions.filter((v) => v.status === "fulfilled").length, 1);
+    clock += 1001;
+    await make("z".repeat(65));
+    assert.equal((await s.list()).entries.length, 1);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

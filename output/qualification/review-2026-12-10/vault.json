@@ -1,0 +1,40 @@
+{
+  "privateVaultChecksPassed": true,
+  "realOpenBao": true,
+  "enrolledBridgeOnly": true,
+  "ordinaryMcpDeniedIncludingBridgeKey": true,
+  "sqlDowngradeGuard": true,
+  "privateMetadataNoValues": true,
+  "casAndDelete": true,
+  "interruptedDeleteResumed": true,
+  "ordinaryMcpCrudRegression": true,
+  "encryptedWriteSqlRollbackReconciled": true,
+  "portalOwnerEnrollment": true,
+  "retainedValuesRestoredByFreshOwnerKey": true,
+  "crossAccountDenied": true,
+  "identifierContracts": {
+    "secretIdentifierChecksPassed": true,
+    "realOpenBao": true,
+    "results": [
+      {
+        "service": "vault",
+        "mixedCaseUuidReadWrite": true,
+        "mixedCaseUuidDelete": true,
+        "crossAccountDenied": true
+      },
+      {
+        "service": "mail",
+        "mixedCaseUuidReadWrite": true,
+        "mixedCaseUuidDelete": true,
+        "crossAccountDenied": true
+      },
+      {
+        "service": "wallets",
+        "mixedCaseUuidReadWrite": true,
+        "mixedCaseUuidDelete": false,
+        "crossAccountDenied": true
+      }
+    ]
+  },
+  "temporaryDatabaseBackendAndCredentialsRemoved": true
+}

@@ -22,8 +22,14 @@ const canonical = (value: unknown) =>
 export class PrivateValues {
   private temporary = new Map<
     string,
-    { values: Record<string, string>; entry: PrivateEntry; expires: number }
+    {
+      values: Record<string, string>;
+      entry: PrivateEntry;
+      expires: number;
+      bytes: number;
+    }
   >();
+  private temporaryBytes = 0;
   private grants = new Map<string, number>();
   private locks = new Map<string, Promise<unknown>>();
   constructor(
@@ -49,9 +55,35 @@ export class PrivateValues {
   }
   private sweep() {
     for (const [id, v] of this.temporary)
-      if (v.expires <= this.now()) this.temporary.delete(id);
+      if (v.expires <= this.now()) this.dropTemporary(id);
     for (const [id, e] of this.grants)
       if (e <= this.now()) this.grants.delete(id);
+  }
+  private dropTemporary(id: string) {
+    const old = this.temporary.get(id);
+    if (old) {
+      this.temporaryBytes -= old.bytes;
+      this.temporary.delete(id);
+    }
+  }
+  private putTemporary(
+    id: string,
+    values: Record<string, string>,
+    entry: PrivateEntry,
+    expires: number,
+  ) {
+    const bytes = Buffer.byteLength(JSON.stringify(values)),
+      total =
+        this.temporaryBytes - (this.temporary.get(id)?.bytes ?? 0) + bytes;
+    if (total > this.temporaryBudgetBytes)
+      throw new PrivateFailure("UNAVAILABLE");
+    this.temporary.set(id, {
+      values: structuredClone(values),
+      entry,
+      expires,
+      bytes,
+    });
+    this.temporaryBytes = total;
   }
   authorize(binding: string) {
     this.sweep();
@@ -223,21 +255,12 @@ export class PrivateValues {
           );
         }
       } else {
-        const used = [...this.temporary.values()].reduce(
-          (n, v) => n + Buffer.byteLength(JSON.stringify(v.values)),
-          0,
-        );
-        if (
-          used + Buffer.byteLength(JSON.stringify(values)) >
-          this.temporaryBudgetBytes
-        )
-          throw new PrivateFailure("UNAVAILABLE");
         entryId = f.id;
         const expires = Date.parse(f.expiresAt);
-        this.temporary.set(f.id, {
-          values: structuredClone(values),
-          expires,
-          entry: {
+        this.putTemporary(
+          f.id,
+          values,
+          {
             id: f.id,
             label: f.title,
             version: 1,
@@ -245,7 +268,8 @@ export class PrivateValues {
             temporary: true,
             expiresAt: f.expiresAt,
           },
-        });
+          expires,
+        );
       }
       await this.metadata.update((d) => {
         const current = d.forms.find((v) => v.id === id)!;
@@ -296,8 +320,12 @@ export class PrivateValues {
         throw new PrivateFailure("INVALID");
       const t = this.temporary.get(id);
       if (t) {
-        t.values = { ...t.values, ...values };
-        t.entry.version++;
+        this.putTemporary(
+          id,
+          { ...t.values, ...values },
+          { ...t.entry, version: t.entry.version + 1 },
+          t.expires,
+        );
       } else await this.vault.update(id, version, values);
       return { updated: true };
     });
@@ -307,7 +335,7 @@ export class PrivateValues {
     return this.serial(id, async () => {
       const e = await this.entry(id);
       if (e.version !== version) throw new PrivateFailure("CONFLICT");
-      if (e.temporary) this.temporary.delete(id);
+      if (e.temporary) this.dropTemporary(id);
       else await this.vault.delete(id, version);
       return { deleted: true };
     });

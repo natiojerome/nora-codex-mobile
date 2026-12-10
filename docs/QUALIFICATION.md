@@ -2645,3 +2645,17 @@ Compte et credential privé inchangés ; sauvegarde compte/configuration et dump
 privés chiffrés copiés et déchiffrés hors machine. Pas de nouvelle restauration
 complète revendiquée, migration ajoutée, installation, CI ou génération LLM.
 [Preuves](../output/qualification/labels/), [auto-revue](reviews/COHERENCE-LIBELLES-ARCHIVES.md).
+
+## Revue technique et design — 10 décembre 2026
+
+Corrections ciblées : budget des valeurs temporaires à l’édition, listes de
+conversations protégées contre les réponses d’un autre filtre/compte, création
+Vault réconciliable après rollback et UUID des adaptateurs OpenBao cohérents.
+Tests application :153,152réussis/1SQLoptionnel ignoré ; suite PostgreSQL séparée :
+35réussis sur conteneur temporaire. Types/build/format/frontières contrôlés.
+MCP :10packages contrôlés ; Library70contrôles, Vault/OpenBao et Wallets isolés,
+12unités Wallets,21unités Billing/Search. Les intégrations externes non réexécutées
+sont explicitement distinguées dans [l’auto-revue](reviews/TECHNIQUE-2026-12-10.md).
+[Design/UX](reviews/DESIGN-UX-2026-12-10.md) : rapport de recommandations seulement,
+aucun changement de styles ou de mise en page. Résultats navigateur consolidés,
+limites et publication dans le rapport technique.

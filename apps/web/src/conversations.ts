@@ -202,8 +202,19 @@ export function merge(items: Mission[]) {
   );
 }
 let sessionListGeneration = 0;
+let sessionListMode = "";
+function listMode(trash: boolean) {
+  const view = route();
+  return JSON.stringify([
+    owner(),
+    trash,
+    view.id === "S019" && serverListsEnabled() ? !!view.archives : null,
+  ]);
+}
 export function selectConversationList(trash: boolean) {
-  if (conversations.trash !== trash) {
+  const mode = listMode(trash);
+  if (sessionListMode !== mode) {
+    sessionListMode = mode;
     ++sessionListGeneration;
     conversations.trash = trash;
     conversations.items = [];
@@ -211,6 +222,9 @@ export function selectConversationList(trash: boolean) {
   }
 }
 export async function loadSessions(more = false, trash = conversations.trash) {
+  selectConversationList(trash);
+  const mode = sessionListMode,
+    current = lease();
   const ticket = ++sessionListGeneration;
   const page = await request<{ items: Summary[]; nextAfter: string | null }>(
     "/sessions?" +
@@ -224,6 +238,8 @@ export async function loadSessions(more = false, trash = conversations.trash) {
       }),
   );
   if (
+    !current() ||
+    mode !== listMode(trash) ||
     ticket !== sessionListGeneration ||
     (route().id === "S019" && route().trash !== trash)
   )

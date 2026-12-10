@@ -1,0 +1,20 @@
+✔ RPC assets preserve exact balances, cache/coalesce requests and mark a failed refresh stale (44.081141ms)
+✔ Wrong EVM chain never produces a zero balance; configured network is required (1.860618ms)
+✔ Foreign wallet is rejected before touching any RPC reader (1.596616ms)
+✔ Solana balances remain decimal strings (2.385687ms)
+✔ Concurrent networks keep RPC concurrency bounded and preserve native balance if a token fails (67.934284ms)
+✔ XRP trust line pagination preserves tiny and negative issued balances (1.941058ms)
+✔ XPR contract balances retain configured precision beyond safe floating-point integers (1.589192ms)
+✔ EVM key=1 matches published address vector; Ed25519 matches RFC8032 public key (8.02561ms)
+✔ Created wallets retain keys only in portable encrypted backups and survive lost write acknowledgments (18.68495ms)
+✔ USD multiplication retains big integers, tiny values and signed decimals (1.315933ms)
+✔ USD identity, fresh confidence, cache and exact value; no symbol substitution (34.684054ms)
+✔ USD missing, old, low confidence and provider failure stay unknown (1.587679ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.421307

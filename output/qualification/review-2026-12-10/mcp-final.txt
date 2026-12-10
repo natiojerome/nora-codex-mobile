@@ -1,0 +1,41 @@
+
+> @nora-mcps/vault@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/vault@0.1.0 build
+> tsc
+
+
+> @nora-mcps/mail@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/mail@0.1.0 build
+> tsc
+
+
+> @nora-mcps/wallets@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/wallets@0.1.0 build
+> tsc
+
+
+added 98 packages, and audited 99 packages in 2s
+
+30 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> @nora-mcps/dashboard@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/dashboard@0.1.0 build
+> tsc
+
+found 0 vulnerabilities
+336 MCP dependency boundaries verified.
