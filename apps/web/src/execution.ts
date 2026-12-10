@@ -128,7 +128,7 @@ export function renderExecution() {
           [
             "inherit",
             `Suivre le mode de ${assistantName()} · ${policyLabels[preferences.defaultPolicy]}`,
-            "Suit le mode de l’agent principal tant que ce fil n’a pas de surcharge.",
+            "Suit le mode de l’agent principal tant que cette conversation n’a pas de réglage spécifique.",
           ] as [string, string, string],
         ]
       : []),

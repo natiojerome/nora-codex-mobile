@@ -23,8 +23,8 @@ export function renderConversationTrash() {
   }
   showOverlay(
     "conversation-delete",
-    "Supprimer la conversation",
-    `<form id="conversation-delete-form"><p><strong>${esc(p.title)}</strong></p><p>Ce fil sera déplacé dans la corbeille sur tous tes appareils. Si une copie existe sur le compte, elle sera archivée.</p><p class="hint">Tu pourras le restaurer. Aucun fichier du projet ne sera supprimé.</p>${p.error ? `<p role="alert" class="account-error">${esc(p.error)}</p>` : ""}<button class="button primary danger" ${p.busy ? "disabled" : ""}>${p.busy ? "Suppression…" : "Supprimer"}</button><button type="button" class="button text" data-action="delete-cancel" ${p.busy ? "disabled" : ""}>Annuler</button></form>`,
+    "Mettre à la corbeille",
+    `<form id="conversation-delete-form"><p><strong>${esc(p.title)}</strong></p><p>Ce fil sera déplacé dans la corbeille sur tous tes appareils. Si une copie existe sur le compte, elle sera archivée.</p><p class="hint">Tu pourras le restaurer. Aucun fichier du projet ne sera supprimé.</p>${p.error ? `<p role="alert" class="account-error">${esc(p.error)}</p>` : ""}<button class="button primary danger" ${p.busy ? "disabled" : ""}>${p.busy ? "Déplacement…" : "Mettre à la corbeille"}</button><button type="button" class="button text" data-action="delete-cancel" ${p.busy ? "disabled" : ""}>Annuler</button></form>`,
   );
 }
 export function openConversationTrash(id: string) {

@@ -1,0 +1,581 @@
+{
+  "sourceReview": true,
+  "browserCoverageSeparate": true,
+  "totalRoutes": 44,
+  "staticLinksChecked": 110,
+  "invalidLinks": [],
+  "routes": [
+    {
+      "id": "S159",
+      "path": "/prive",
+      "previousTitle": "Données privées",
+      "title": "Données privées",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S160",
+      "path": "/prive/:private",
+      "previousTitle": "Saisie privée",
+      "title": "Saisie privée",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S158",
+      "path": "/wallets/:wallet",
+      "previousTitle": "Actifs du wallet",
+      "title": "Actifs du wallet",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S157",
+      "path": "/wallets",
+      "previousTitle": "Wallets",
+      "title": "Wallets",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S156",
+      "path": "/outils",
+      "previousTitle": "Outils",
+      "title": "Outils",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S155",
+      "path": "/notifications",
+      "previousTitle": "Notifications",
+      "title": "Notifications",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S154",
+      "path": "/taches",
+      "previousTitle": "Tâches",
+      "title": "Tâches",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S153",
+      "path": "/memoire",
+      "previousTitle": "Mémoire",
+      "title": "Mémoire",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S152",
+      "path": "/reglages/personnalite",
+      "previousTitle": "Personnalité Nora",
+      "title": "Personnalité Nora",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S151",
+      "path": "/skills",
+      "previousTitle": "Skills",
+      "title": "Skills",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S150",
+      "path": "/agents",
+      "previousTitle": "Agents",
+      "title": "Agents",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S001",
+      "path": "/connexion",
+      "previousTitle": "Bienvenue",
+      "title": "Bienvenue",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S002",
+      "path": "/configuration",
+      "previousTitle": "Premier démarrage",
+      "title": "Premier démarrage",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S003",
+      "path": "/",
+      "previousTitle": "Aujourd’hui",
+      "title": "Aujourd’hui",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S004",
+      "path": "/recherche",
+      "previousTitle": "Recherche globale",
+      "title": "Rechercher des demandes",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S006",
+      "path": "/menu",
+      "previousTitle": "Menu du QG",
+      "title": "Menu",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S007",
+      "path": "/projets",
+      "previousTitle": "Projets",
+      "title": "Projets",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S008",
+      "path": "/projets/nouveau",
+      "previousTitle": "Nouveau projet",
+      "title": "Nouveau projet",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S009",
+      "path": "/projets/:project",
+      "previousTitle": "Vue du projet",
+      "title": "Vue du projet",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S010",
+      "path": "/projets/:project/objectifs",
+      "previousTitle": "Objectifs et jalons",
+      "title": "Objectifs et tâches",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S011",
+      "path": "/projets/:project/blocages",
+      "previousTitle": "Blocages",
+      "title": "Blocages",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S012",
+      "path": "/projets/:project/reglages",
+      "previousTitle": "Réglages du projet",
+      "title": "Réglages du projet",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S019",
+      "path": "/conversations",
+      "previousTitle": "Conversations",
+      "title": "Conversations",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S021",
+      "path": "/conversations/:session",
+      "previousTitle": "Refonte accueil",
+      "title": "Conversation",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S037",
+      "path": "/runs",
+      "previousTitle": "En cours et en file",
+      "title": "Activité",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S039",
+      "path": "/runs/:mission",
+      "previousTitle": "Détail d’un run",
+      "title": "Détail d’une demande",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S040",
+      "path": "/runs/:mission/journal",
+      "previousTitle": "Outils et journal",
+      "title": "Journal de la demande",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S055",
+      "path": "/reglages/fournisseurs",
+      "previousTitle": "Catalogue des modèles",
+      "title": "Fournisseurs",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S061",
+      "path": "/connexions",
+      "previousTitle": "MCP",
+      "title": "MCP",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S079",
+      "path": "/reglages",
+      "previousTitle": "Profil et horaires",
+      "title": "Réglages",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S083",
+      "path": "/reglages/session",
+      "previousTitle": "Appareils et sessions",
+      "title": "Réglages",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S085",
+      "path": "/reglages/moteur",
+      "previousTitle": "Capacités du moteur",
+      "title": "Réglages",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S089",
+      "path": "/reglages/export",
+      "previousTitle": "Export et changement",
+      "title": "Exporter les demandes chargées",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S109",
+      "path": "/prompts",
+      "previousTitle": "Prompts",
+      "title": "Prompts",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S110",
+      "path": "/prompts/nouveau",
+      "previousTitle": "Créer un prompt",
+      "title": "Créer un prompt",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S111",
+      "path": "/prompts/:prompt/modifier",
+      "previousTitle": "Modifier un prompt",
+      "title": "Modifier un prompt",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S112",
+      "path": "/prompts/:prompt/inserer",
+      "previousTitle": "Insérer un prompt",
+      "title": "Insérer un prompt",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S113",
+      "path": "/prompts/actifs",
+      "previousTitle": "Prompts actifs",
+      "title": "Prompts actifs",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S115",
+      "path": "/conversations/:session/pieces-jointes",
+      "previousTitle": "Ajouter du contenu",
+      "title": "Pièces jointes",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S116",
+      "path": "/conversations/:session/reglages",
+      "previousTitle": "Réglages de conversation",
+      "title": "Réglages de la conversation",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S121",
+      "path": "/conversations/:session/modele",
+      "previousTitle": "Choisir le modèle",
+      "title": "Choisir le modèle",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S122",
+      "path": "/nouvelle-conversation",
+      "previousTitle": "Conversation vide",
+      "title": "Nouvelle conversation",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S125",
+      "path": "/lien-expire",
+      "previousTitle": "Lien expiré",
+      "title": "Lien expiré",
+      "titleChanged": false,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    },
+    {
+      "id": "S128",
+      "path": "/conversations/:session/options",
+      "previousTitle": "Menu de conversation",
+      "title": "Réglages de la conversation",
+      "titleChanged": true,
+      "reviewed": [
+        "titre",
+        "menu",
+        "destination",
+        "actions"
+      ]
+    }
+  ]
+}

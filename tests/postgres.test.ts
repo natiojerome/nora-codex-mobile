@@ -1,3 +1,4 @@
+import { qualifyConversationArchives } from "./conversation-archives-postgres.js";
 import { qualifyLibraryAccount } from "./library-postgres.js";
 import { WorkspaceFiles } from "../server/application/workspace-files.js";
 import { LocalWorkspaceFiles } from "../server/modules/storage/workspace-files.js";
@@ -525,6 +526,10 @@ test(
             db.release();
           }
         },
+      );
+      await t.test(
+        "Conversation archives filter before pagination and isolate profiles, empty drafts and trash",
+        () => qualifyConversationArchives(admin, pool, workspaces),
       );
       await t.test(
         "Profile preferences: multi-device persistence, per-prompt CAS, receipt replay, isolated account and legacy import without overwrite",

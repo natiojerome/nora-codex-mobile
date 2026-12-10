@@ -328,6 +328,7 @@ export function buildApi(
         limit: positive.optional(),
         projectId: id.optional(),
         trash: z.enum(["true", "false"]).optional(),
+        archived: z.enum(["true", "false"]).optional(),
       })
       .parse(req.query);
     return missions.sessions(
@@ -335,6 +336,7 @@ export function buildApi(
       Math.min(q.limit ?? options.pageSize, options.pageSize),
       q.projectId,
       q.trash === "true",
+      q.archived === undefined ? undefined : q.archived === "true",
     );
   });
   app.get("/v1/missions/:id", async (req) =>

@@ -24,6 +24,7 @@ export interface Conversation {
   updatedAt: string;
 }
 export interface ConversationSummary {
+  archived?: boolean;
   workspace: string;
   project: ProjectContext | null;
   title: string;

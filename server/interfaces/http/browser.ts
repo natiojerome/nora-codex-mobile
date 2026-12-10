@@ -1274,6 +1274,7 @@ export function buildBrowser(options: {
         after: z.string().uuid().optional(),
         projectId: z.string().uuid().optional(),
         trash: z.enum(["true", "false"]).optional(),
+        archived: z.enum(["true", "false"]).optional(),
       })
       .parse(req.query);
     return upstream(

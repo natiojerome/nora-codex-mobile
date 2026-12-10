@@ -111,8 +111,9 @@ export class Missions {
     limit: number,
     projectId?: string,
     trash = false,
+    archived?: boolean,
   ) {
-    return this.store.sessions(after, limit, projectId, trash);
+    return this.store.sessions(after, limit, projectId, trash, archived);
   }
   async events(id: string, after: number, limit: number) {
     await this.get(id);

@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": [
+    {
+      "width": 320,
+      "settingsToggle": true,
+      "reload": true,
+      "archiveListUndo": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "settingsToggle": true,
+      "reload": true,
+      "archiveListUndo": true,
+      "noOverflow": true
+    }
+  ],
+  "networkFailureAndRetry": true,
+  "noConversationOrMessageMutation": true,
+  "errors": []
+}

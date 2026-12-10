@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "actualHttps": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "userWrites": 0,
+  "checks": [
+    {
+      "width": 320,
+      "serverArchiveFilter": true,
+      "persistentFilter": true,
+      "activityLabel": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "serverArchiveFilter": true,
+      "persistentFilter": true,
+      "activityLabel": true,
+      "noOverflow": true
+    }
+  ],
+  "errors": []
+}

@@ -12,7 +12,7 @@ export const statuses: Record<string, string> = {
   queued: "En attente",
   running: "En cours",
   succeeded: "Terminée",
-  failed: "Interrompue",
+  failed: "Échouée",
   cancelled: "Annulée",
   needs_reconciliation: "À vérifier",
 };

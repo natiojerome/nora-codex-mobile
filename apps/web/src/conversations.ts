@@ -1,13 +1,14 @@
 import { route } from "./router.js";
 import { state, type Attachment } from "./state.js";
 import { ApiError, request, type Mission, type Page } from "./api.js";
-import { isNewSession, bindNewSession } from "./store.js";
+import { serverListsEnabled, isNewSession, bindNewSession } from "./store.js";
 export interface Selection {
   provider: "chatgpt" | "openai-api" | "openrouter";
   model: string;
   effort: string | null;
 }
 export interface Summary {
+  archived?: boolean;
   deletedAt?: string | null;
   project?: { id: string; accountId: string; name: string } | null;
   workspace?: string;
@@ -214,7 +215,11 @@ export async function loadSessions(more = false, trash = conversations.trash) {
   const page = await request<{ items: Summary[]; nextAfter: string | null }>(
     "/sessions?" +
       new URLSearchParams({
-        ...(trash ? { trash: "true" } : {}),
+        ...(trash
+          ? { trash: "true" }
+          : route().id === "S019" && serverListsEnabled()
+            ? { archived: String(!!route().archives) }
+            : {}),
         ...(more && conversations.next ? { after: conversations.next } : {}),
       }),
   );

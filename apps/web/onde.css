@@ -3626,3 +3626,9 @@ svg {
     height: 36px;
   }
 }
+
+.conversation-unarchive-trigger {
+  flex: 0 0 auto;
+  padding-inline: 8px;
+  font-size: 0.75rem;
+}

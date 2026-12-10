@@ -31,7 +31,7 @@ import {
 import { type Screen } from "./catalog.js";
 import { state } from "./state.js";
 import { route, href, goBack } from "./router.js";
-import { prompts, preferences, archived } from "./store.js";
+import { prompts, preferences, archived, serverListsEnabled } from "./store.js";
 import { esc } from "./ui.js";
 import { icon } from "./design-kit.js";
 import {
@@ -49,6 +49,14 @@ import {
   stamp,
   busy,
 } from "./components.js";
+function conversationArchiveAction() {
+  const isArchived = !!state.session && archived().includes(state.session);
+  return action(
+    isArchived ? "unarchive" : "archive",
+    isArchived ? "Désarchiver la conversation" : "Archiver la conversation",
+    "folder",
+  );
+}
 function conversationNotice() {
   const problem = historyErrors.get(state.session ?? "");
   const history = state.missions.filter((m) => m.sessionId === state.session);
@@ -193,8 +201,14 @@ export function actual(meta: Screen): string | null {
           (id) =>
             conversations.trash ||
             (state.showArchived
-              ? archived().includes(id)
-              : !archived().includes(id)),
+              ? ((serverListsEnabled()
+                  ? conversations.items.find((s) => s.id === id)?.archived
+                  : undefined) ?? archived().includes(id))
+              : !(
+                  (serverListsEnabled()
+                    ? conversations.items.find((s) => s.id === id)?.archived
+                    : undefined) ?? archived().includes(id)
+                )),
         );
       body =
         (conversations.trash ? "" : conversationSyncSummary()) +
@@ -216,29 +230,29 @@ export function actual(meta: Screen): string | null {
           .join("")}</div></div>` +
         (ids.length
           ? ids
-              .map(
-                (id) =>
-                  (() => {
-                    const summary = conversations.items.find(
-                      (s) => s.id === id,
-                    );
-                    if (conversations.trash)
-                      return `<section class="card conversation-trash-item"><strong>${esc(summary?.title ?? "Conversation")}</strong><button class="button soft" data-action="conversation-restore" data-session="${id}">Restaurer</button></section>`;
-                    return `<div class="conversation-list-item"><a class="route-row conversation-entry" href="${href("S021", { session: id })}"><span class="rowicon">${icon("book", 18)}</span><span class="conversation-row-copy"><strong>${esc(sessionTitle(id))}</strong><small>${summary?.project ? esc(summary.project.name) + " · " : ""}${summary ? esc(stamp(summary.updatedAt)) : ""}${summary?.engine ? " · " + esc(summary.engine.model) : ""}</small></span>${icon("chevron", 16)}</a><button class="iconbutton conversation-delete-trigger" data-action="conversation-delete" data-session="${id}" aria-label="Supprimer la conversation ${esc(sessionTitle(id))}">${icon("trash", 20)}</button></div>`;
-                  })() +
-                  (state.showArchived
-                    ? `<button class="button text" data-action="restore-conversation" data-session="${id}">Restaurer sur cet appareil</button>`
-                    : ""),
+              .map((id) =>
+                (() => {
+                  const summary = conversations.items.find((s) => s.id === id);
+                  if (conversations.trash)
+                    return `<section class="card conversation-trash-item"><strong>${esc(summary?.title ?? "Conversation")}</strong><button class="button soft" data-action="conversation-restore" data-session="${id}">Restaurer</button></section>`;
+                  return `<div class="conversation-list-item"><a class="route-row conversation-entry" href="${href("S021", { session: id })}"><span class="rowicon">${icon("book", 18)}</span><span class="conversation-row-copy"><strong>${esc(sessionTitle(id))}</strong><small>${summary?.project ? esc(summary.project.name) + " · " : ""}${summary ? esc(stamp(summary.updatedAt)) : ""}${summary?.engine ? " · " + esc(summary.engine.model) : ""}</small></span>${icon("chevron", 16)}</a>${state.showArchived ? `<button class="button text conversation-unarchive-trigger" data-action="unarchive" data-session="${id}">Désarchiver</button>` : ""}<button class="iconbutton conversation-delete-trigger" data-action="conversation-delete" data-session="${id}" aria-label="Mettre à la corbeille la conversation ${esc(sessionTitle(id))}">${icon("trash", 20)}</button></div>`;
+                })(),
               )
               .join("")
           : empty(
-              conversations.trash ? "Corbeille vide" : "Aucune conversation",
+              conversations.trash
+                ? "Corbeille vide"
+                : state.showArchived
+                  ? "Aucune conversation archivée"
+                  : "Aucune conversation",
               conversations.trash
                 ? "Les conversations supprimées apparaîtront ici."
-                : "Commence un échange avec " + assistantName() + ".",
+                : state.showArchived
+                  ? "Les conversations archivées apparaîtront ici."
+                  : "Commence un échange avec " + assistantName() + ".",
             )) +
         (conversations.next
-          ? action("sessions-more", "Charger l’historique", "plus")
+          ? action("sessions-more", "Charger d’autres conversations", "plus")
           : "") +
         remoteConversationRows();
       break;
@@ -289,7 +303,7 @@ export function actual(meta: Screen): string | null {
       return settingsPage(meta);
     case "S116":
     case "S121":
-      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Le mode d’exécution et le modèle de ce fil peuvent être choisis séparément du défaut global.")}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts actifs", "file")}${link("S079", "Système", "server", { settingsTab: "system" })}${link("S128", "Options de cette conversation", "sliders")}`;
+      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Le mode d’exécution et le modèle de ce fil peuvent être choisis séparément du défaut global.")}${link("S152", "Personnalité de la conversation", "persona")}${link("S113", "Prompts actifs", "file")}${link("S079", "Système", "server", { settingsTab: "system" })}${link("S128", "Options de cette conversation", "sliders")}`;
       break;
     case "S085":
       return settingsPage(meta);
@@ -322,10 +336,14 @@ export function actual(meta: Screen): string | null {
     case "S128":
       body =
         action("rename", "Renommer cette conversation", "pen") +
-        link("S152", "Personnalité de ce fil", "persona") +
+        link("S152", "Personnalité de la conversation", "persona") +
         link("S113", "Prompts", "file") +
-        action("export", "Exporter les demandes chargées", "download") +
-        action("archive", "Masquer dans ce profil", "folder");
+        action(
+          "export-conversation",
+          "Exporter les messages chargés",
+          "download",
+        ) +
+        conversationArchiveAction();
       break;
     default:
       return null;
@@ -371,7 +389,7 @@ export function renderPageOverlay() {
     showOverlay(
       "conversation-settings",
       "Cette conversation",
-      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${!details.get(state.session ?? "")?.project ? action("conversation-project", "Associer à un projet", "folder") : ""}${link("S152", "Personnalité de ce fil", "persona")}${link("S113", "Prompts de ce fil", "file")}${action("shared-open", "Sauvegarde", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages", "download")}${action("archive", "Masquer dans ce profil", "folder")}${action("conversation-delete", "Supprimer la conversation", "trash")}`,
+      `<p class="overlay-caption">${esc(state.session ? sessionTitle(state.session) : "")}</p>${action("execution-conversation", "Mode d’exécution", "shield")}${action("model-open", "Fournisseur et modèle", "cpu")}${!details.get(state.session ?? "")?.project ? action("conversation-project", "Associer à un projet", "folder") : ""}${link("S152", "Personnalité de la conversation", "persona")}${link("S113", "Prompts actifs de la conversation", "file")}${action("shared-open", "Sauvegarde", "book")}${action("rename", "Renommer", "pen")}${action("export-conversation", "Exporter les messages chargés", "download")}${conversationArchiveAction()}${action("conversation-delete", "Mettre à la corbeille", "trash")}`,
     );
   } else if (
     ["attachments", "conversation-settings"].includes(overlayKind() ?? "")

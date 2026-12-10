@@ -174,6 +174,7 @@ export class PostgresSessions {
     limit: number,
     projectId?: string,
     trash = false,
+    archived?: boolean,
   ) {
     if (after && projectId) {
       const cursor = await this.get(after);
@@ -184,12 +185,13 @@ export class PostgresSessions {
         );
     }
     const { rows } = await this.pool.query(
-      `SELECT s.*,COALESCE(m.display_prompt,m.prompt,s.title) AS prompt FROM nora_runtime.sessions s LEFT JOIN LATERAL(SELECT id,display_prompt,prompt FROM nora_runtime.missions WHERE session_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1)m ON true WHERE NOT s.internal AND (($4::boolean AND s.deleted_at IS NOT NULL) OR (NOT $4::boolean AND s.deleted_at IS NULL AND (m.id IS NOT NULL OR EXISTS(SELECT 1 FROM nora_runtime.conversation_imports i WHERE i.session_id=s.id)))) AND ($3::uuid IS NULL OR s.project->>'id'=$3::text) AND ($1::uuid IS NULL OR (s.updated_at,s.id)<(SELECT updated_at,id FROM nora_runtime.sessions WHERE id=$1)) ORDER BY s.updated_at DESC,s.id DESC LIMIT $2`,
-      [after ?? null, limit + 1, projectId ?? null, trash],
+      `SELECT s.*,COALESCE(u.archived,false) AS archived,COALESCE(m.display_prompt,m.prompt,s.title) AS prompt FROM nora_runtime.sessions s LEFT JOIN LATERAL(SELECT id,display_prompt,prompt FROM nora_runtime.missions WHERE session_id=s.id ORDER BY created_at DESC,id DESC LIMIT 1)m ON true LEFT JOIN LATERAL(SELECT coalesce(data->'archived' ? s.id::text,false) AS archived FROM nora_runtime.profile_ui WHERE account_id=coalesce(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)))u ON true WHERE NOT s.internal AND (($4::boolean AND s.deleted_at IS NOT NULL) OR (NOT $4::boolean AND s.deleted_at IS NULL AND ($5::boolean IS NOT NULL OR coalesce(u.archived,false) OR m.id IS NOT NULL OR EXISTS(SELECT 1 FROM nora_runtime.conversation_imports i WHERE i.session_id=s.id)))) AND ($4::boolean OR $5::boolean IS NULL OR COALESCE(u.archived,false)=$5) AND ($3::uuid IS NULL OR s.project->>'id'=$3::text) AND ($1::uuid IS NULL OR (s.updated_at,s.id)<(SELECT updated_at,id FROM nora_runtime.sessions WHERE id=$1)) ORDER BY s.updated_at DESC,s.id DESC LIMIT $2`,
+      [after ?? null, limit + 1, projectId ?? null, trash, archived ?? null],
     );
     return {
       items: rows.slice(0, limit).map((r) => ({
         id: String(r.id),
+        archived: Boolean(r.archived),
         deletedAt: r.deleted_at ? new Date(r.deleted_at).toISOString() : null,
         workspace: String(r.workspace),
         project: (r.project ?? null) as Conversation["project"],

@@ -333,6 +333,9 @@ export function rename(session: string, value: string) {
     [session]: value.trim().slice(0, 120),
   });
 }
+export function serverListsEnabled() {
+  return serverEnabled;
+}
 export function archived(): string[] {
   const a = read<unknown>("archived", []);
   return Array.isArray(a)

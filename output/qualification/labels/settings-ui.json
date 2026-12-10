@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "missionWrites": 0,
+  "checks": {
+    "realSectionLinksPreserveConversation": true,
+    "coldSectionPathsRepeatedReloadsAndLegacyQueries": true,
+    "localSelectionKeepsDocument": true,
+    "nativeNavigationWithoutApplicationClickHandlers": true,
+    "directControllerWithoutWindowRelay": true,
+    "nativeFallbackWhenLocalRenderDoesNotRun": true,
+    "modifiedClickOpensIndependentSection": true,
+    "loadedModuleGraphHasOneVersion": true,
+    "tabsDoNotDependOnProfileService": true,
+    "inlineNotificationsDraftConflictLostReplyAndLatePermission": true,
+    "linksSupportSpaceAndEnter": true,
+    "tabsKeyboardAndDefaultsKeepExistingConversation": true,
+    "generalSaveReloadAndProfileDialog": true,
+    "legacyBookmarksResolveToOnePage": true,
+    "threeCompactSectionsFourFormats": true,
+    "settingsRemainAvailableWithoutEngine": true,
+    "directLogoutAndReloadNoPrivateForm": true
+  },
+  "errors": []
+}

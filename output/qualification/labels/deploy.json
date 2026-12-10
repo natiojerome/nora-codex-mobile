@@ -1,0 +1,17 @@
+{
+  "runtime": {
+    "release": "/opt/nora/api-releases/20261210T065923361563",
+    "previous": "/opt/nora/releases/20261209T0835-library",
+    "backup": "/var/backups/nora/20261210T065923361563/runtime.sql.gz"
+  },
+  "gateway": {
+    "release": "/opt/nora/web-releases/20261210T065926851903",
+    "previous": "/opt/nora/web-releases/20261210T052105356089",
+    "accountRequired": true
+  },
+  "web": {
+    "deployed": "/var/www/nora-ui-releases/20261210T065930374932",
+    "previous": "/var/www/nora-ui-releases/20261210T052106749822",
+    "screens": 44
+  }
+}

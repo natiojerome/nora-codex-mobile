@@ -1,0 +1,24 @@
+{
+  "types": true,
+  "boundaries": 770,
+  "format": true,
+  "buildRoutes": 44,
+  "backendPassed": 150,
+  "backendOptionalSkipped": 1,
+  "postgresPassed": 35,
+  "isolatedPostgresContainerRemoved": true,
+  "cliArchiveWidths": [
+    320,
+    1440
+  ],
+  "otherUiSuites": [
+    "conversation-trash",
+    "settings-tabs",
+    "automations",
+    "event-rules",
+    "webhooks"
+  ],
+  "modelCalls": 0,
+  "installersRun": false,
+  "githubCiAdded": false
+}

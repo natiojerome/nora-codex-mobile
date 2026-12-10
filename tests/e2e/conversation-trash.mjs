@@ -149,11 +149,15 @@ try {
   await page
     .getByRole("button", { name: "Créer la conversation", exact: true })
     .click();
-  await expect(page.locator("#prompt")).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: "Ta demande à Nora", exact: true }),
+  ).toBeVisible();
   const id = sessionInUrl(page.url());
   expect(id).toBeTruthy();
   await page.reload();
-  await expect(page.locator("#prompt")).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: "Ta demande à Nora", exact: true }),
+  ).toBeVisible();
   expect(sessionInUrl(page.url())).toBe(id);
   await page
     .getByRole("button", { name: "Réglages de la conversation", exact: true })
@@ -169,7 +173,9 @@ try {
   expect(missions).toHaveLength(0);
   report.checks.emptyDraftHiddenAndNotBackedUp = true;
   await page.goto(origin + "/conversations/" + id);
-  await page.locator("#prompt").fill("Premier message sauvegardé");
+  await page
+    .getByRole("textbox", { name: "Ta demande à Nora", exact: true })
+    .fill("Premier message sauvegardé");
   await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(page.locator(".bubble.nora")).toBeVisible();
   await page.goto(origin + "/conversations");
@@ -181,7 +187,7 @@ try {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: width < 768 ? 568 : 900 });
     await expect(
-      page.getByRole("button", { name: "Supprimer", exact: true }),
+      page.getByRole("button", { name: "Mettre à la corbeille", exact: true }),
     ).toBeVisible();
     expect(
       await page
@@ -198,13 +204,17 @@ try {
     .locator('[data-action="conversation-delete"][data-session="' + id + '"]')
     .click();
   conflict = true;
-  await page.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Mettre à la corbeille", exact: true })
+    .click();
   await expect(page.locator('#settings [role="alert"]')).toContainText(
     "Termine",
   );
   conflict = false;
   lose = true;
-  await page.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Mettre à la corbeille", exact: true })
+    .click();
   await expect(page.locator("#settings")).not.toBeVisible();
   await expect(page.locator(".conversation-entry")).toHaveCount(0);
   await page.getByRole("button", { name: "Corbeille", exact: true }).click();

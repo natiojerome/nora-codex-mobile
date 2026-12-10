@@ -301,6 +301,8 @@ const viewKey = () => {
     r.project,
     r.wallet,
     r.privateRequest,
+    r.archives,
+    r.trash,
   ].join(":");
 };
 function applyHtml(markup: string) {
@@ -562,9 +564,11 @@ document.addEventListener("click", (event) => {
     if (!["active", "archived", "trash"].includes(value ?? "")) return;
     state.showArchived = value === "archived";
     const trash = value === "trash";
-    if (trash !== route().trash)
-      go("S019", { session: "", trash: trash ? "true" : "" });
-    else render();
+    go("S019", {
+      session: "",
+      trash: trash ? "true" : "",
+      archives: value === "archived" ? "true" : "",
+    });
     return;
   }
   if (name === "conversation-trash") {
@@ -1248,6 +1252,7 @@ async function navigate() {
       render();
     }
   } else if (state.authenticated && r.id === "S019") {
+    state.showArchived = !!r.archives;
     try {
       await loadSessions(false, r.trash);
       if (current()) render();

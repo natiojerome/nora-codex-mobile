@@ -2625,3 +2625,23 @@ copiées et déchiffrées hors machine ; migrations/RLS présentes dans l'export
 Pas de nouvelle restauration complète OpenBao/OS revendiquée, ni essai LLM réel,
 ni installateur/CI. [Preuves](../output/qualification/private-values/checks.json),
 [auto-revue](reviews/SAISIE-PRIVEE.md).
+
+## Cohérence et archivage réversible — 10 décembre 2026
+
+Types770frontières, format et build44routes passent.151tests backend :150succès
+et1SQL optionnel ignoré ;35tests PostgreSQL exécutés séparément dans un conteneur
+éphémère dédié, tous réussis. Le nouveau contrôle vérifie60conversations récentes,
+archives anciennes/vides, pagination, désarchivage, corbeille, HTTP et isolation A/B.
+CLI Playwright : archive/désarchive dans les réglages et liste, reload/deep-link,
+nom long et réponse visible320/1440, erreur réseau/rejeu et aucune suppression
+ni envoi de message. Cinq suites existantes (corbeille, onglets Réglages, tâches,
+règles, webhooks) passent aux formats prévus par chacune. Source :44routes et
+110liens statiques contrôlés, aucune destination absente. La matrice ne prétend
+pas tester tous les parcours métiers des44routes en navigateur.
+
+Publication API/gateway/statique, horloge rétablie et services actifs. HTTPS réel
+Archives et menu Activité320/1440 vérifiés sans écriture utilisateur ; QA révoquée.
+Compte et credential privé inchangés ; sauvegarde compte/configuration et dumpSQL
+privés chiffrés copiés et déchiffrés hors machine. Pas de nouvelle restauration
+complète revendiquée, migration ajoutée, installation, CI ou génération LLM.
+[Preuves](../output/qualification/labels/), [auto-revue](reviews/COHERENCE-LIBELLES-ARCHIVES.md).

@@ -7,6 +7,7 @@ import {
   settingsPaths,
 } from "./route-paths.js";
 export interface Route {
+  archives?: boolean;
   wallet: string | undefined;
   privateRequest: string | undefined;
   settingsTab?: "general" | "notifications" | "system" | undefined;
@@ -38,6 +39,7 @@ const queryNames: Record<string, string> = {
   prompt: "prompt",
   shared: "partage",
   trash: "corbeille",
+  archives: "archives",
 };
 export function route(): Route {
   const legacy = /^#\/?S\d{3}(?:\?|$)/.test(location.hash);
@@ -67,6 +69,7 @@ export function route(): Route {
     prompt: uuid(get("prompt")),
     shared: uuid(get("shared")),
     trash: q.get("corbeille") === "true",
+    archives: q.get("archives") === "true" && q.get("corbeille") !== "true",
   };
 }
 export function href(
@@ -135,6 +138,7 @@ export function normalizeLocation() {
       prompt: r.prompt,
       shared: r.shared,
       trash: r.trash ? "true" : "",
+      archives: r.archives ? "true" : "",
     });
   if (location.pathname + location.search + location.hash !== url)
     history.replaceState(history.state, "", url);

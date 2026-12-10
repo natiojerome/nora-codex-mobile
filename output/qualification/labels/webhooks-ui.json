@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "lostCreateReconciledWithoutSecondSource": true,
+    "humanKeyRotationSameOperationAndExplicitActivation": true,
+    "fixedThreeTabsAndOverlayFourFormats": true,
+    "casDraftPreservedAndReread": true,
+    "namedWebhookInRuleEditorWithReceivedState": true,
+    "foreignProfileAndCancelNeverExposeKey": true,
+    "unavailableDistinctFromEmpty": true
+  },
+  "errors": []
+}

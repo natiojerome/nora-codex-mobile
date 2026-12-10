@@ -46,6 +46,7 @@ import {
 } from "./store.js";
 import { esc, notify } from "./ui.js";
 
+const archiveChanges = new Set<string>();
 function pendingText(op: Record<string, unknown>) {
   const prompt = op.prompt as { name?: unknown; body?: unknown } | undefined;
   if (prompt && typeof prompt.body === "string")
@@ -75,7 +76,7 @@ function pendingText(op: Record<string, unknown>) {
     title:
       op.type === "import"
         ? "Import depuis cet appareil"
-        : "Visibilité des conversations",
+        : "Archivage des conversations",
     text: "Modification conservée, en attente de vérification.",
   };
 }
@@ -467,6 +468,7 @@ export async function perform(
         async () => {
           const current = route();
           await Promise.all([
+            reloadProfileLists(),
             loadSessions(false, current.trash),
             prepareDataRoute(current, render, true),
           ]);
@@ -684,24 +686,32 @@ export async function perform(
       return;
     case "show-archives":
       state.showArchived = !state.showArchived;
-      render();
+      go("S019", { archives: state.showArchived ? "true" : "", trash: "" });
       return;
     case "restore-conversation":
-      if (el.dataset.session) {
-        await restore(el.dataset.session);
+    case "unarchive":
+    case "archive": {
+      const session = el.dataset.session ?? state.session,
+        owner = state.account?.account?.id,
+        key = owner + ":" + session;
+      if (!session || archiveChanges.has(key)) return;
+      archiveChanges.add(key);
+      try {
+        if (name === "archive") await archive(session);
+        else await restore(session);
+        if (owner !== state.account?.account?.id) return;
+        if (route().id === "S019") await loadSessions(false, route().trash);
         render();
-        notify("Conversation restaurée sur cet appareil.");
-      }
-      return;
-    case "archive":
-      if (state.session) {
-        await archive(state.session);
-        go("S019");
         notify(
-          "Conversation masquée dans ton profil. Les données serveur sont conservées.",
+          name === "archive"
+            ? "Conversation archivée. Tu peux la désarchiver ici ou dans Archives."
+            : "Conversation désarchivée.",
         );
+      } finally {
+        archiveChanges.delete(key);
       }
       return;
+    }
     case "export-conversation":
       if (state.session) download(state.session);
       return;

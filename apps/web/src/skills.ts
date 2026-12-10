@@ -61,7 +61,7 @@ const workspace = () =>
 const message = (e: unknown) => {
   const code = e instanceof ApiError ? e.code : "";
   return code === "BUSY_RUNS"
-    ? "Un run attend ou s’exécute. Réessaie une fois la file au repos."
+    ? "Une demande est en attente ou en cours. Réessaie une fois la file au repos."
     : code === "CONFLICT"
       ? "Le catalogue a changé ailleurs. Actualise avant de modifier ce réglage."
       : code === "OUTCOME_UNKNOWN"
@@ -97,7 +97,7 @@ async function loadSkills(render: () => void) {
     catalog = null;
     loading = false;
     error =
-      "Le contexte de cette conversation n’est pas disponible. Rouvre un fil existant.";
+      "Le contexte de cette conversation n’est pas disponible. Rouvre une conversation existante.";
     render();
     return;
   }

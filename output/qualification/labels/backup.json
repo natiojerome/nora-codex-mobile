@@ -1,0 +1,6 @@
+{
+  "accountConfigurationBackupEncryptedAndVerifiedOffMachine": true,
+  "preDeploymentSqlBackupEncryptedAndVerifiedOffMachine": true,
+  "accountAndBridgeCredentialUnchanged": true,
+  "fullRestoreClaimed": false
+}
