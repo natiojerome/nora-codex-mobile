@@ -2702,3 +2702,9 @@ activés sur douze, secret référencé dans le coffre existant. Statut WORKING 
 par le worker/broker/HTTPS ; séparation read-only/workspace-write et autres
 connexions préservées. Aucun message lu/envoyé ni nouvel appairage. Voir
 [auto-revue](reviews/WHATSAPP-2026-12-10.md) et preuve dédiée.
+
+WhatsApp dédié, 10 décembre : service indépendant publié sur nora-mcps (62a9c9d),
+admin QR/statut/reconnexion et huit outils. Nouveau raccordement Nora préparé via
+coffre privé, volontairement désactivé jusqu’au scan et à la vérification du
+nouveau moteur. Ancien pont préservé ; pas de lecture/envoi réel sur le nouveau.
+[État de la transition](reviews/WHATSAPP-DEDIE-2026-12-10.md).

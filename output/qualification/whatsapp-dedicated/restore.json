@@ -1,0 +1,16 @@
+{
+  "encryptedArchiveCopiedOffHost": true,
+  "sqlRestoredInNetworkIsolatedPostgres": true,
+  "ownerAccountRestored": true,
+  "whatsappMigrationRestored": true,
+  "forcedRlsPolicies": 2,
+  "runtimeNotSuperuserOrBypassRls": true,
+  "engineMetadataRecovered": true,
+  "engineFilesRead": 6,
+  "engineStateBytes": 463027,
+  "noLinkedEngineStartedFromBackup": true,
+  "pairingStillRequired": true,
+  "engineFilesRestoredAndHashesVerified": 6,
+  "sqliteIntegrityChecks": 2,
+  "privateRestorationFilesRemoved": true
+}

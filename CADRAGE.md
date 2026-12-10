@@ -993,3 +993,8 @@ WhatsApp, 10 décembre : réutilisation du MCP personnel existant dans le regist
 compte, avec secret conservé dans le coffre existant. Outils de lecture/envoi
 raccordés ; statut réel contrôlé sans lire/envoyer de message. Pas de nouvel écran
 WhatsApp ni qualification multi-utilisateur. Voir docs/reviews/WHATSAPP-2026-12-10.md.
+
+WhatsApp dédié, 10 décembre : le simple raccordement au pont historique est
+remplacé comme objectif par un véritable MCP administrable sur nora-mcps.
+Service publié ; transition en attente de l’appairage du nouveau moteur, ancien
+pont conservé. Voir docs/reviews/WHATSAPP-DEDIE-2026-12-10.md.

@@ -1,0 +1,11 @@
+{
+  "prepared": true,
+  "connectionId": "112319a7-678a-4c0e-a83b-570293f93561",
+  "url": "https://mcps.natio.re/whatsapp",
+  "tools": 8,
+  "allowedTools": 8,
+  "enabled": false,
+  "waitingForPhonePairing": true,
+  "previousBridgePreserved": true,
+  "credentialPrivateReference": true
+}

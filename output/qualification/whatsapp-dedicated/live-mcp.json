@@ -1,0 +1,17 @@
+{
+  "standardSdkOverHttps": true,
+  "tools": [
+    "whatsapp_status",
+    "whatsapp_chats",
+    "whatsapp_messages",
+    "whatsapp_media",
+    "whatsapp_send_text",
+    "whatsapp_send_media",
+    "whatsapp_receipt",
+    "whatsapp_help"
+  ],
+  "status": "DISCONNECTED",
+  "qrToolsExposedToAgent": false,
+  "messagesRead": 0,
+  "messagesSent": 0
+}
