@@ -1,3 +1,4 @@
+import type { ResolveToolGrants } from "../../../contracts/tool-capabilities.js";
 import { agentExecution } from "../../../core/agent-execution.js";
 import type { ResolveRoutingPlan } from "../../../contracts/routing.js";
 import { createHash, randomUUID } from "node:crypto";
@@ -63,6 +64,7 @@ export class PostgresDelegation implements Delegation {
   constructor(
     private readonly pool: Pool,
     private readonly resolve?: ResolveRoutingPlan,
+    private readonly resolveTools?: ResolveToolGrants,
   ) {}
   async plan(mission: Mission, input: DelegationStep[]) {
     const steps = normalize(input),
@@ -70,7 +72,7 @@ export class PostgresDelegation implements Delegation {
     const choices = await this.resolve?.(mission, steps);
     return transaction(this.pool, async (db) => {
       const { rows } = await db.query(
-        "SELECT m.*,COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS owner FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.id=$1 AND m.status='running' AND m.attempt=$2 AND m.lease_until>now() AND NOT m.cancel_requested AND s.deleted_at IS NULL FOR UPDATE OF m",
+        "SELECT m.*,COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS owner, s.project->>'id' AS project_id FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.id=$1 AND m.status='running' AND m.attempt=$2 AND m.lease_until>now() AND NOT m.cancel_requested AND s.deleted_at IS NULL FOR UPDATE OF m",
         [mission.id, mission.attempt],
       );
       const parent = rows[0];
@@ -113,6 +115,17 @@ export class PostgresDelegation implements Delegation {
           "L’équipe a changé pendant le choix du modèle.",
         );
       const team = resolveDevTeam(settings.rows[0]?.overrides ?? {});
+      const availableTools =
+        parent.owner && this.resolveTools
+          ? await this.resolveTools(
+              parent.owner,
+              {
+                policy: parent.policy,
+                projectId: parent.project_id ?? null,
+              },
+              !!parent.automation_run_id,
+            )
+          : [];
       const frozen: FrozenStep[] = steps.map((step, index) => {
         const agent = team.find((item) => item.id === step.agentId);
         if (!agent || !agent.enabled)
@@ -132,6 +145,11 @@ export class PostgresDelegation implements Delegation {
             role: agent.role,
             avatar: agent.avatar,
             instructions: specialistInstructions(agent),
+            toolGrantVersion: 1,
+            toolServices: [...agent.toolServices],
+            toolGrants: availableTools.filter((t) =>
+              agent.toolServices.includes(t.service),
+            ),
             ...(choices?.engines[index]?.requiresFree
               ? { freeRoute: true }
               : {}),
@@ -295,6 +313,14 @@ export class PostgresDelegation implements Delegation {
             id: snapshot.id,
             name: snapshot.name,
             role: snapshot.role,
+            toolServices: snapshot.toolServices ?? [],
+            ...(snapshot.toolGrantVersion === 1
+              ? { toolGrantVersion: 1 as const }
+              : {}),
+            toolGrants:
+              snapshot.toolGrantVersion === 1
+                ? (snapshot.toolGrants ?? [])
+                : [],
             ...(snapshot.avatar ? { avatar: snapshot.avatar } : {}),
             ...(snapshot.freeRoute ? { freeRoute: true } : {}),
           }

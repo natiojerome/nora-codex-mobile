@@ -17,6 +17,7 @@ export function delegationTools(
         enabled: boolean;
         guide?: { mission: string; activation: string; exclusions: string };
         selectedSkills?: readonly string[];
+        toolServices?: readonly string[];
         routing?: import("../contracts/routing.js").AgentRouting;
         skills: readonly { name: string; description: string }[];
       }[];
@@ -24,6 +25,7 @@ export function delegationTools(
   },
   owner: string | undefined,
   mission: Mission,
+  availableServices?: readonly string[],
 ): AgentTool[] {
   if (!owner) return [];
   return [
@@ -40,10 +42,27 @@ export function delegationTools(
           agents: (await team.read(owner)).agents
             .filter((a) => a.enabled)
             .map(
-              ({ id, name, role, skills, selectedSkills, routing, guide }) => ({
+              ({
                 id,
                 name,
                 role,
+                skills,
+                selectedSkills,
+                routing,
+                guide,
+                toolServices,
+              }) => ({
+                id,
+                name,
+                role,
+                toolServices: toolServices ?? [],
+                ...(availableServices
+                  ? {
+                      availableToolServices: (toolServices ?? []).filter((s) =>
+                        availableServices.includes(s),
+                      ),
+                    }
+                  : {}),
                 ...(guide
                   ? {
                       mission: guide.mission.slice(0, 350),

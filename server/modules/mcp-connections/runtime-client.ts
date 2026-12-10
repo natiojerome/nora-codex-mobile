@@ -168,6 +168,11 @@ export class McpRuntimeClient {
       )
       .map((tool) => ({
         name: tool.name,
+        service:
+          tool.service ??
+          tool.managedService ??
+          "connection:" + tool.connectionId,
+        revision: tool.digest,
         displayName: tool.remoteName,
         connectionId: tool.connectionId,
         readOnly: tool.access === "read",

@@ -34,6 +34,7 @@ export async function qualifyTeamCatalog(pool: Pool, admin: Pool) {
     value = {
       enabled: true,
       personality: "Profil créé",
+      toolServices: ["billing"],
       executionPolicy: "read-only" as const,
       skills: ["dev-architecture"],
       definition,
@@ -68,6 +69,9 @@ export async function qualifyTeamCatalog(pool: Pool, admin: Pool) {
     let current = await run(owner, () => team.apply(owner, key, op));
     assert.equal(current.version, 1);
     assert(current.agents.some((a) => a.id === id));
+    assert.deepEqual(current.agents.find((a) => a.id === id)!.toolServices, [
+      "billing",
+    ]);
     assert.equal(
       (await run(owner, () => team.apply(owner, key, op))).version,
       1,

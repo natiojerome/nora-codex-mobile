@@ -179,6 +179,17 @@ export class CodexEngine implements Engine {
     const handle = async (message: RpcMessage) => {
       if (message.id !== undefined) {
         if (message.method === "item/tool/call") {
+          if (++toolCalls > 64) {
+            await input.onEvent("engine.toolBudgetExceeded", { limit: 64 });
+            rejectDone(
+              new DomainError(
+                "UNSUPPORTED",
+                "Budget de64 appels d’outils atteint. Les actions déjà reçues restent à vérifier ; aucune répétition automatique.",
+              ),
+            );
+            void rpc.close();
+            return;
+          }
           const p = message.params as {
             tool?: string;
             arguments?: unknown;
@@ -186,8 +197,15 @@ export class CodexEngine implements Engine {
           };
           const tool = options.tools?.find((t) => t.name === p.tool);
           let externalWriteStarted = false;
+          const auditTarget = () =>
+            p.arguments &&
+            typeof p.arguments === "object" &&
+            !Array.isArray(p.arguments)
+              ? tool?.auditTarget?.(p.arguments as Record<string, unknown>)
+              : undefined;
           const trace = () => ({
             name: tool?.name ?? p.tool ?? "unknown",
+            ...auditTarget(),
             ...(tool?.connectionId
               ? {
                   connectionId: tool.connectionId,
@@ -200,7 +218,6 @@ export class CodexEngine implements Engine {
               !tool ||
               !threadId ||
               p.threadId !== threadId ||
-              ++toolCalls > 12 ||
               !p.arguments ||
               typeof p.arguments !== "object" ||
               Array.isArray(p.arguments)
@@ -208,9 +225,11 @@ export class CodexEngine implements Engine {
               throw Error("Tool denied");
             await input.onEvent("engine.toolStarted", trace());
             externalWriteStarted =
-              !!tool.connectionId && tool.readOnly === false;
-            const body = JSON.stringify(
-              await tool.call(p.arguments as Record<string, unknown>, {
+              tool.externalEffects === true ||
+              (!!tool.connectionId && tool.readOnly === false);
+            const result = await tool.call(
+              p.arguments as Record<string, unknown>,
+              {
                 callId:
                   mission.id +
                   ":" +
@@ -220,12 +239,16 @@ export class CodexEngine implements Engine {
                   ":" +
                   String(message.id),
                 signal,
-              }),
+              },
             );
+            const body = JSON.stringify(result);
             if (body.length > 100000) throw Error("Tool output too large");
-            await input.onEvent("engine.toolCompleted", trace());
+            await input.onEvent("engine.toolCompleted", {
+              ...trace(),
+              isError: result.isError === true,
+            });
             rpc.reply(message.id, {
-              success: true,
+              success: result.isError !== true,
               contentItems: [{ type: "inputText", text: options.redact(body) }],
             });
           } catch (error) {

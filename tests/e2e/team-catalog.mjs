@@ -309,7 +309,9 @@ try {
     validation: "Calculs reproductibles",
   }))
     await page.locator('[name="guide-' + field + '"]').fill(value);
-  await page.getByRole("button", { name: "Skills", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Outils et skills", exact: true })
+    .click();
   await page.locator('[name="team-skill"][value="dev-backend"]').check();
   await page
     .getByRole("button", { name: "Créer l’agent", exact: true })
@@ -356,7 +358,7 @@ try {
     .click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
-    for (const tab of ["Profil", "Style", "Skills", "Exécution"]) {
+    for (const tab of ["Profil", "Style", "Outils et skills", "Exécution"]) {
       await page.getByRole("button", { name: tab, exact: true }).click();
       expect(
         await page.evaluate(
@@ -371,6 +373,13 @@ try {
     }
   }
   report.checks.fourFormatsTabsAndNoOverflow = true;
+  report.checks.toolServicesEditable = true;
+  await page
+    .getByRole("button", { name: "Outils et skills", exact: true })
+    .click();
+  await page.locator('[name="team-tool-service"][value="billing"]').check();
+  await page.locator('[name="team-tool-service"][value="mail"]').check();
+  await page.getByRole("button", { name: "Exécution", exact: true }).click();
   await page.locator('[name="executionPolicy"]').selectOption("read-only");
   await page.getByRole("button", { name: "Profil", exact: true }).click();
   await page.locator('[name="name"]').fill("Alex précis");
@@ -400,6 +409,7 @@ try {
   report.checks.updateConflictShowsCompleteCurrentProfile = true;
   await expect(page.locator(".agent-profile-hero")).toBeVisible();
   expect(docs.get(A).overrides[id].executionPolicy).toBe("read-only");
+  expect(docs.get(A).overrides[id].toolServices).toEqual(["billing", "mail"]);
   await expect(page.locator(".agent-profile-sections")).toContainText(
     "Lecture seule",
   );

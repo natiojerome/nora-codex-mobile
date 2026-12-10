@@ -53,6 +53,7 @@ export interface McpContext {
   policy: ExecutionPolicy;
 }
 export interface McpRuntimeTool {
+  service?: string;
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;

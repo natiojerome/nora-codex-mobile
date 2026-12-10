@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { specialistServices } from "../../contracts/tool-capabilities.js";
 import { agentPortraits } from "../../contracts/team.js";
 export const teamId = z.string().regex(/^[a-z][a-z0-9-]{0,40}$/);
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -17,6 +18,11 @@ export const teamValue = z
       .enum(["inherit", "read-only", "workspace-write", "yolo"])
       .optional(),
     personality: text(5000),
+    toolServices: z
+      .array(z.enum(specialistServices))
+      .max(specialistServices.length)
+      .refine((a) => new Set(a).size === a.length)
+      .optional(),
     skills: z.array(z.string().max(64)).max(12),
     definition: z
       .strictObject({

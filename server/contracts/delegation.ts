@@ -5,6 +5,9 @@ export interface DelegationStep {
   context?: string | undefined;
 }
 export interface SpecialistIdentity {
+  toolGrantVersion?: 1;
+  toolGrants?: import("./tool-capabilities.js").ToolGrant[];
+  toolServices?: string[];
   avatar?: import("./team.js").AgentPortrait;
   freeRoute?: boolean;
   id: string;

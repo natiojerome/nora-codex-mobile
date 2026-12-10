@@ -1,3 +1,12 @@
+## Décision du 10 décembre 2026 — spécialistes et capacités à la demande
+
+Nora coordonne les spécialistes et utilise un catalogue commun plutôt que tous
+les contrats exposés d’emblée au modèle. Chaque spécialiste a un périmètre MCP,
+figé au plan et recontrôlé à l’appel, sans élargir les droits du compte/mission.
+Comptabilité, Messagerie et Infrastructure complètent le développement. Le rôle
+reste indépendant du fournisseur/modèle. Code et tests livrés ; publication et
+natif en cours de qualification, aucun modèle réel universellement certifié.
+
 ## Décision du 10 décembre 2026 — tous les outils MCP
 
 Jérôme autorise la suppression de la limite32 et l’activation de tous les outils

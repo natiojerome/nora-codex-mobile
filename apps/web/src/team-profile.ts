@@ -13,6 +13,7 @@ export interface Skill {
   instructions: string;
 }
 export interface TeamMember {
+  toolServices?: string[];
   id: string;
   name: string;
   role: string;
@@ -35,6 +36,7 @@ export interface TeamSettings {
   archived?: TeamMember[];
 }
 export interface Draft {
+  toolServices: string[];
   enabled: boolean;
   personality: string;
   skills: string[];
@@ -93,6 +95,7 @@ export const memberDraft = (m: TeamMember): Draft => ({
   enabled: m.enabled,
   personality: m.personality,
   skills: [...selected(m)],
+  toolServices: [...(m.toolServices ?? [])],
   routing: m.routing ?? { mode: "inherit" },
   executionPolicy: m.executionPolicy ?? "inherit",
   name: m.name,
@@ -122,6 +125,7 @@ export function payload(d: Editor) {
     enabled: d.draft.enabled,
     personality: d.draft.personality.trim(),
     skills: d.draft.skills,
+    toolServices: d.draft.toolServices,
     routing: d.draft.routing,
     executionPolicy: d.draft.executionPolicy,
     ...(!d.legacy

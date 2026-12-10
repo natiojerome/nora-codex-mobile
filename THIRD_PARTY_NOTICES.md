@@ -40,3 +40,7 @@ distribués localement avec leurs notices dans assets/vendor. Les versions exact
 sont épinglées dans le workspace web et le lockfile. Les comportements nora-ui et
 tableaux de l’ancienne Nora servent de référence ; aucun composant React runtime
 n’est importé depuis cette installation.
+
+Le catalogue d’outils valide les paramètres avec Ajv8.20.0 et ajv-formats3.0.1
+(MIT, licences conservées dans leurs distributions npm). Dépendances déjà présentes
+via Fastify, désormais déclarées directement ; aucune récupération de schéma distant.

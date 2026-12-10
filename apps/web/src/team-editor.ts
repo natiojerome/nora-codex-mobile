@@ -210,8 +210,35 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
       "</details>";
   else if (e.tab === "skills")
     fields =
-      skillsHtml +
-      '<p class="hint">Les outils sont hérités de la demande. Les connexions MCP ne sont pas transmises aux spécialistes.</p>';
+      '<fieldset class="team-skills"><legend>Services MCP autorisés</legend>' +
+      Object.entries({
+        billing: "Facturation",
+        mail: "Mail",
+        github: "GitHub",
+        hetzner: "Hetzner",
+        ovhcloud: "OVHcloud",
+        search: "Recherche",
+        memory: "Mémoire",
+        projects: "Projets",
+        library: "Bibliothèque",
+        wallets: "Wallets",
+        conversations: "Conversations",
+        vault: "Coffre-fort",
+        whatsapp: "WhatsApp",
+      })
+        .map(
+          ([id, label]) =>
+            '<label class="team-switch"><span>' +
+            label +
+            '</span><input type="checkbox" name="team-tool-service" value="' +
+            id +
+            '" ' +
+            (d.toolServices.includes(id) ? "checked" : "") +
+            "></label>",
+        )
+        .join("") +
+      '</fieldset><p class="hint">Seuls les outils déjà autorisés au compte et à la mission sont transmis. Une sélection ne connecte aucun service.</p>' +
+      skillsHtml;
   else
     fields =
       model +
@@ -240,7 +267,7 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
       Object.entries({
         profile: "Profil",
         style: "Style",
-        skills: "Skills",
+        skills: "Outils et skills",
         execution: "Exécution",
       })
         .map(

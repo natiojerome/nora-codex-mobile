@@ -1,3 +1,10 @@
+import {
+  catalogueInstructions,
+  toolCatalogue,
+  specialistTools,
+  toolGrantSnapshot,
+} from "../application/tool-catalogue.js";
+import { toolArgumentsValidator } from "../modules/tool-validation/ajv/index.js";
 import { libraryHash } from "../core/library.js";
 import {
   privateInputInstructions,
@@ -215,7 +222,14 @@ export async function composeWorker(config: Config) {
             () => id,
           ),
       ),
+      async (owner, context, historicalOnly) =>
+        toolGrantSnapshot(
+          await new McpRuntimeClient(
+            await readPrivate(config.NORA_WEB_TOKEN_FILE),
+          ).tools(owner, context, historicalOnly),
+        ),
     ),
+    validateToolArguments = toolArgumentsValidator(),
     engine = new CodexEngine(async (mission) => {
       const owner = await data.pool.query(
         "SELECT COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS id, s.project->>'id' AS project_id FROM nora_runtime.sessions s WHERE s.id=$1",
@@ -368,25 +382,26 @@ export async function composeWorker(config: Config) {
             )
           : []),
       ];
-      const externalTools =
-        accountId && !delegated.parentId
-          ? await new McpRuntimeClient(
-              await readPrivate(config.NORA_WEB_TOKEN_FILE),
-            ).tools(
-              accountId,
-              {
-                policy: mission.policy,
-                projectId:
-                  typeof owner.rows[0]?.project_id === "string"
-                    ? owner.rows[0].project_id
-                    : null,
-              },
-              !!mission.automationRunId,
-            )
-          : [];
+      const externalTools = accountId
+        ? await new McpRuntimeClient(
+            await readPrivate(config.NORA_WEB_TOKEN_FILE),
+          ).tools(
+            accountId,
+            {
+              policy: mission.policy,
+              projectId:
+                typeof owner.rows[0]?.project_id === "string"
+                  ? owner.rows[0].project_id
+                  : null,
+            },
+            !!mission.automationRunId,
+          )
+        : [];
       const teamwork =
         !delegated.parentId && delegated.phase !== "ready"
-          ? delegationTools(delegation, data.team, accountId, mission)
+          ? delegationTools(delegation, data.team, accountId, mission, [
+              ...new Set(externalTools.map((t) => t.service ?? "")),
+            ])
           : [];
       return {
         ...options,
@@ -394,6 +409,8 @@ export async function composeWorker(config: Config) {
           options.instructions +
           "\n" +
           privateInputInstructions +
+          "\n" +
+          catalogueInstructions +
           "\n" +
           (delegated.parentId ? "" : coordinatorInstructions) +
           (!delegated.parentId && !mission.automationRunId
@@ -406,8 +423,45 @@ export async function composeWorker(config: Config) {
             }
           : {}),
         tools: delegated.parentId
-          ? []
-          : [...tools, ...teamwork, ...externalTools],
+          ? toolCatalogue(
+              specialistTools(
+                externalTools,
+                delegated.specialist?.toolGrants,
+                async (service, readOnly) => {
+                  if (!accountId || !delegated.specialist) return false;
+                  const current = (await data.team.read(accountId)).agents.find(
+                    (a) => a.id === delegated.specialist!.id,
+                  );
+                  return (
+                    !!current?.enabled &&
+                    current.toolServices.includes(service) &&
+                    (readOnly || current.executionPolicy !== "read-only")
+                  );
+                },
+              ),
+              validateToolArguments,
+              mission.id,
+            )
+          : [
+              ...tools.filter(
+                (t) =>
+                  t.name === "nora_private_form" ||
+                  t.name === "nora_private_status",
+              ),
+              ...teamwork,
+              ...toolCatalogue(
+                [
+                  ...tools.filter(
+                    (t) =>
+                      t.name !== "nora_private_form" &&
+                      t.name !== "nora_private_status",
+                  ),
+                  ...externalTools,
+                ],
+                validateToolArguments,
+                mission.id,
+              ),
+            ],
       };
     });
   const worker = new Worker(

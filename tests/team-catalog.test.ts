@@ -12,8 +12,8 @@ import { agentMarkdown } from "../server/core/agent-profile.js";
 import { registerDevTeam } from "../server/interfaces/http/dev-team.js";
 test("Agent profiles distinguish roles, compile portable instructions and preserve defaults under deletion and custom definitions", () => {
   const agents = resolveDevTeam({});
-  assert.equal(agents.length, 7);
-  assert.equal(teamSkills.length, 7);
+  assert.equal(agents.length, 10);
+  assert.equal(teamSkills.length, 10);
   for (const a of agents) {
     assert(
       a.guide.mission &&
@@ -93,6 +93,7 @@ test("Team HTTP validates CRUD operations without accepting permissions or arbit
     value = {
       enabled: true,
       personality: "Fait et preuve.",
+      toolServices: ["billing"],
       skills: [],
       definition: {
         name: "Alex",
@@ -115,6 +116,8 @@ test("Team HTTP validates CRUD operations without accepting permissions or arbit
     );
     for (const v of [
       { ...value, permissions: "yolo" },
+      { ...value, toolServices: ["unregistered"] },
+      { ...value, toolServices: ["billing", "billing"] },
       { ...value, executionPolicy: "root" },
       {
         ...value,

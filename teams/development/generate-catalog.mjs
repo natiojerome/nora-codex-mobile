@@ -89,13 +89,14 @@ for (const profile of manifest.agents) {
     name: profile.name,
     role: profile.role,
     avatar: profile.avatar,
+    toolServices: profile.toolServices ?? [],
     guide,
     personality: section("Personnalité"),
     skills,
   });
 }
 const target = new URL("../../server/core/dev-team.ts", root);
-const source = `import type { AgentDefinition } from "../contracts/team.js";\nimport { agentMarkdown } from "./agent-profile.js";\n// Generated from teams/development/manifest.json and portable Markdown.\n// Run node teams/development/generate-catalog.mjs after changing those sources.\nexport interface DevSkill {\n  name: string;\n  description: string;\n  instructions: string;\n}\nexport interface DevAgent extends AgentDefinition {\n  id: string;\n  name: string;\n  role: string;\n  personality: string;\n  skills: readonly DevSkill[];\n}\nexport const devTeam: readonly DevAgent[] = ${JSON.stringify(agents, null, 2)};\nexport function findDevAgent(id: string): DevAgent | undefined {\n  return devTeam.find((agent) => agent.id === id);\n}\nexport function specialistInstructions(agent: DevAgent): string {\n  return [agentMarkdown({...agent, selectedSkills:agent.skills.map(s=>s.name)}), ...agent.skills.map((skill) => skill.instructions)].join("\\n\\n");\n}\n`;
+const source = `import type { AgentDefinition } from "../contracts/team.js";\nimport { agentMarkdown } from "./agent-profile.js";\n// Generated from teams/development/manifest.json and portable Markdown.\n// Run node teams/development/generate-catalog.mjs after changing those sources.\nexport interface DevSkill {\n  name: string;\n  description: string;\n  instructions: string;\n}\nexport interface DevAgent extends AgentDefinition {\n  id: string;\n  name: string;\n  role: string;\n  personality: string;\n  skills: readonly DevSkill[];\n  toolServices: readonly string[];\n}\nexport const devTeam: readonly DevAgent[] = ${JSON.stringify(agents, null, 2)};\nexport function findDevAgent(id: string): DevAgent | undefined {\n  return devTeam.find((agent) => agent.id === id);\n}\nexport function specialistInstructions(agent: DevAgent): string {\n  return [agentMarkdown({...agent, selectedSkills:agent.skills.map(s=>s.name)}), ...agent.skills.map((skill) => skill.instructions)].join("\\n\\n");\n}\n`;
 // Use the repository's formatter so verification matches normal format:check.
 const { format } = await import("prettier");
 const formatted = await format(source, { filepath: fileURLToPath(target) });

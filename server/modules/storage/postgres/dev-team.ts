@@ -87,6 +87,7 @@ export class PostgresDevTeam {
         ...document.value,
         deleted: document.deleted,
         executionPolicy: current?.document.value.executionPolicy ?? "inherit",
+        toolServices: raw[document.agentId]?.toolServices ?? [],
       };
       const next = portableAgents(raw);
       if (

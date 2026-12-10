@@ -28,7 +28,25 @@ export async function qualifyDelegation(pool: Pool, admin: Pool) {
     scoped = profilePool(pool, scope);
   const store = createStore(pool, 1),
     local = createStore(scoped, 1);
-  const repo = new PostgresDelegation(pool),
+  const frozenGrant = {
+    access: "read" as const,
+    name: "github_allowed",
+    revision: "a".repeat(64),
+    service: "github",
+  };
+  const available = [
+    frozenGrant,
+    {
+      access: "read" as const,
+      name: "billing_denied",
+      revision: "b".repeat(64),
+      service: "billing",
+    },
+  ];
+  const repo = new PostgresDelegation(pool, undefined, async (account) => {
+      assert.equal(account, owner);
+      return [...available];
+    }),
     scopedRepo = new PostgresDelegation(scoped);
   const run = <T>(account: string, fn: () => Promise<T>) =>
     new Promise<T>((resolve, reject) =>
@@ -75,6 +93,10 @@ export async function qualifyDelegation(pool: Pool, admin: Pool) {
         if (context.parentId) {
           childCalls++;
           assert(context.specialist);
+          assert.deepEqual(
+            context.specialist.toolGrants,
+            context.specialist.id === "oscar" ? [frozenGrant] : [],
+          );
           assert.equal(input.mission.policy, "read-only");
           assert.deepEqual(input.mission.engine, engine);
           const proof = "preuve:" + context.specialist.id;
@@ -94,6 +116,12 @@ export async function qualifyDelegation(pool: Pool, admin: Pool) {
             },
             { agentId: "oscar", objective: "Contrôler le contrat proposé" },
           ]);
+          available.push({
+            access: "read" as const,
+            name: "github_added_after_plan",
+            revision: "c".repeat(64),
+            service: "github",
+          });
           return "Lot confié, aucune réussite annoncée.";
         }
         assert.equal(context.phase, "ready");

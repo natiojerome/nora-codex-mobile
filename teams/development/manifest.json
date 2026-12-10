@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Équipe de développement",
+  "name": "Spécialistes Nora",
   "coordinator": "nora",
   "execution": {
     "provider": "inherit",
@@ -16,7 +16,12 @@
       "skills": [
         "dev-architecture"
       ],
-      "avatar": "atlas"
+      "avatar": "atlas",
+      "toolServices": [
+        "github",
+        "search",
+        "library"
+      ]
     },
     {
       "id": "iris",
@@ -26,7 +31,11 @@
       "skills": [
         "dev-product-design"
       ],
-      "avatar": "iris"
+      "avatar": "iris",
+      "toolServices": [
+        "search",
+        "library"
+      ]
     },
     {
       "id": "lin",
@@ -36,7 +45,11 @@
       "skills": [
         "dev-frontend"
       ],
-      "avatar": "lin"
+      "avatar": "lin",
+      "toolServices": [
+        "github",
+        "search"
+      ]
     },
     {
       "id": "milo",
@@ -46,7 +59,11 @@
       "skills": [
         "dev-backend"
       ],
-      "avatar": "milo"
+      "avatar": "milo",
+      "toolServices": [
+        "github",
+        "search"
+      ]
     },
     {
       "id": "lea",
@@ -56,7 +73,11 @@
       "skills": [
         "dev-quality"
       ],
-      "avatar": "lea"
+      "avatar": "lea",
+      "toolServices": [
+        "github",
+        "search"
+      ]
     },
     {
       "id": "oscar",
@@ -66,7 +87,11 @@
       "skills": [
         "dev-review"
       ],
-      "avatar": "oscar"
+      "avatar": "oscar",
+      "toolServices": [
+        "github",
+        "search"
+      ]
     },
     {
       "id": "sacha",
@@ -76,13 +101,62 @@
       "skills": [
         "dev-operations"
       ],
-      "avatar": "sacha"
+      "avatar": "sacha",
+      "toolServices": [
+        "github",
+        "hetzner",
+        "ovhcloud",
+        "search"
+      ]
+    },
+    {
+      "id": "comptabilite",
+      "name": "Alma",
+      "role": "Comptabilité",
+      "personality": "agents/comptabilite/AGENTS.md",
+      "skills": [
+        "ops-comptabilite"
+      ],
+      "avatar": "alma",
+      "toolServices": [
+        "billing",
+        "projects",
+        "library"
+      ]
+    },
+    {
+      "id": "messagerie",
+      "name": "Jules",
+      "role": "Messagerie",
+      "personality": "agents/messagerie/AGENTS.md",
+      "skills": [
+        "ops-messagerie"
+      ],
+      "avatar": "jules",
+      "toolServices": [
+        "mail",
+        "projects",
+        "library"
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "name": "Adam",
+      "role": "Infrastructure",
+      "personality": "agents/infrastructure/AGENTS.md",
+      "skills": [
+        "ops-infrastructure"
+      ],
+      "avatar": "adam",
+      "toolServices": [
+        "hetzner",
+        "ovhcloud",
+        "github",
+        "search"
+      ]
     }
   ],
   "unassigned": [
-    "alma",
-    "jules",
-    "zoe",
-    "adam"
+    "zoe"
   ]
 }

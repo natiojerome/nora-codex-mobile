@@ -39,6 +39,12 @@ export function resolveDevTeam(raw: unknown, includeDeleted = false) {
         enabled: !deleted && (custom?.enabled ?? true),
         personality: custom?.personality ?? agent.personality,
         selectedSkills,
+        toolServices: [
+          ...(custom?.toolServices ??
+            ("toolServices" in agent
+              ? (agent.toolServices as readonly string[])
+              : [])),
+        ],
         routing: custom?.routing ?? { mode: "inherit" as const },
         executionPolicy: custom?.executionPolicy ?? ("inherit" as const),
         skills: teamSkills.filter((s) => selectedSkills.includes(s.name)),

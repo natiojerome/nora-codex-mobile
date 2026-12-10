@@ -49,6 +49,7 @@ test("Delegation tool only exposes enabled specialists and refuses privilege/mod
       id: "iris",
       name: "Iris",
       role: "Design",
+      toolServices: [],
       skills: [],
       routing: { mode: "inherit" },
     },

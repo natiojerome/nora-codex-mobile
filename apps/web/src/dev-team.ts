@@ -257,6 +257,8 @@ function capture(e: Editor) {
     e.draft.executionPolicy = String(
       data.get("executionPolicy"),
     ) as typeof e.draft.executionPolicy;
+  if (f.querySelector('[name="team-tool-service"]'))
+    e.draft.toolServices = data.getAll("team-tool-service").map(String);
   if (f.querySelector('[name="team-skill"]'))
     e.draft.skills = data.getAll("team-skill").map(String);
 }
@@ -304,6 +306,8 @@ function open(m: TeamMember, intent: Editor["intent"] = "update") {
 }
 function same(m: TeamMember, e: Editor) {
   return (
+    JSON.stringify(m.toolServices ?? []) ===
+      JSON.stringify(e.draft.toolServices) &&
     JSON.stringify(m.routing ?? { mode: "inherit" }) ===
       JSON.stringify(e.draft.routing) &&
     m.enabled === e.draft.enabled &&
@@ -456,6 +460,7 @@ export async function devTeamAction(
         personality: "Précis, factuel et attentif au périmètre confié.",
         enabled: true,
         skills: [],
+        toolServices: [],
         selectedSkills: [],
         routing: { mode: "inherit" },
       },
@@ -503,6 +508,7 @@ export async function devTeamAction(
         personality: v?.personality ?? "",
         enabled: v?.enabled ?? true,
         skills: [],
+        toolServices: [],
         selectedSkills: v?.skills ?? [],
         routing: v?.routing ?? { mode: "inherit" },
       };

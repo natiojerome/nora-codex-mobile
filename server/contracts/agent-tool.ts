@@ -2,7 +2,13 @@ export interface AgentTool {
   name: string;
   displayName?: string;
   connectionId?: string;
+  service?: string;
+  revision?: string;
   readOnly?: boolean;
+  externalEffects?: boolean;
+  auditTarget?(
+    args: Record<string, unknown>,
+  ): { connectionId?: string; tool: string } | undefined;
   description: string;
   inputSchema: Record<string, unknown>;
   call(

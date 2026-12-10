@@ -290,7 +290,11 @@ send({id:m.id,result});});`,
       timeoutMs: 3000,
       maxFrameBytes: 200000,
       instructions: "Fixture",
-      tools: mutatingTools,
+      // Catalogue gateways have no single connectionId; their effect marker must still prevent replay.
+      tools: mutatingTools.map(({ connectionId: _connectionId, ...tool }) => ({
+        ...tool,
+        externalEffects: true,
+      })),
       redact: (t) => t,
     });
     await assert.rejects(

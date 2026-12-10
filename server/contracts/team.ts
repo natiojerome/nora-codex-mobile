@@ -29,6 +29,7 @@ export interface AgentDefinition {
 }
 export type AgentExecution = "inherit" | import("./mission.js").ExecutionPolicy;
 export interface AgentOverride {
+  toolServices?: string[] | undefined;
   executionPolicy?: AgentExecution | undefined;
   enabled: boolean;
   personality: string;
