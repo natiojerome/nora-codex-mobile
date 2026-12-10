@@ -1,0 +1,32 @@
+{
+  "https": true,
+  "realAccount": true,
+  "report": [
+    {
+      "width": 320,
+      "billingSelected": 52,
+      "visibleCheckboxesSelected": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "billingSelected": 52,
+      "visibleCheckboxesSelected": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "billingSelected": 52,
+      "visibleCheckboxesSelected": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "billingSelected": 52,
+      "visibleCheckboxesSelected": true,
+      "noOverflow": true
+    }
+  ],
+  "browserErrors": [],
+  "writes": 0
+}

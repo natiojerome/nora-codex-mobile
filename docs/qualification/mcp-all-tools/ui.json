@@ -1,0 +1,37 @@
+[
+  {
+    "passed": true,
+    "fixtureOnly": true,
+    "modelCalls": 0,
+    "checks": {
+      "bulkIncludesUnrenderedPagesAndPreservesUnfilteredChoices": true,
+      "realSdkDiscoveryAndExplicitSelection": true,
+      "searchedProjectScopeAndFourFormats": true,
+      "suspendReloadResumeRotateAndInventory": true,
+      "cancelAndDeleteWithoutAffectingBuiltins": true,
+      "headerRefreshRemainsUniqueAfterLocalFiltering": true,
+      "failureVisibleAndUnsafeUrlRejected": true,
+      "lostCreationReconciledWithoutRepeatingCredentialWrite": true,
+      "conflictPreservesDraftUntilExplicitReread": true
+    },
+    "errors": [],
+    "realMcpProtocol": true
+  },
+  {
+    "passed": true,
+    "fixtureOnly": true,
+    "modelCalls": 0,
+    "checks": {
+      "localCombinedFiltersSearchFocusAndNavigation": true,
+      "bulkSaveClearCancelAndIndividualSelection": true,
+      "sameOverlayAndHistoricalReadMigration": true,
+      "inventoryNoDuplicatesAndActionPolicy": true,
+      "accountInSettingsAndConsistentMcpNavigation": true,
+      "accountRotationDisconnectReconnectNoGrantResurrection": true,
+      "cancelNoWriteAndFailedRenewalPreservesAccess": true,
+      "separateProfiles": true
+    },
+    "errors": [],
+    "realMcpProtocol": true
+  }
+]

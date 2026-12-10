@@ -1,0 +1,18 @@
+{
+  "providerStates": {
+    "github": {
+      "configured": true,
+      "enabled": true
+    },
+    "hetzner": {
+      "configured": false,
+      "enabled": false
+    },
+    "ovhcloud": {
+      "configured": false,
+      "enabled": false
+    }
+  },
+  "providerWrites": 0,
+  "modelCalls": 0
+}

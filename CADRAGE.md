@@ -2,8 +2,8 @@
 
 Jérôme autorise la suppression de la limite32 et l’activation de tous les outils
 des services du compte, hors WhatsApp. Le catalogue reste borné à300 par serveur ;
-lecture seule, portées et validations restent appliquées. Code et tests livrés,
-activation en cours de qualification ; pas de génération modèle réelle.
+lecture seule, portées et validations restent appliquées. Code livré et170 outils activés sur les12 services du compte hors WhatsApp ;
+SDK/broker natif et UI qualifiés, pas de génération modèle réelle.
 Les jetons Hetzner et OVH seront saisis par Jérôme dans le portail privé.
 
 # Nora — cadrage fonctionnel

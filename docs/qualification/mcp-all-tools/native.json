@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "actualWorkerBroker": true,
+  "tools": 180,
+  "readOnlyTools": 110,
+  "nativeCodexAcceptsFullCatalogue": true,
+  "isolatedHome": true,
+  "modelCalls": 0,
+  "providerWrites": 0,
+  "workerUnchanged": true
+}

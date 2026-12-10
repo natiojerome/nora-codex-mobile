@@ -1,0 +1,70 @@
+{
+  "accountVerified": true,
+  "services": [
+    {
+      "service": "projects",
+      "tools": 13,
+      "selected": 13
+    },
+    {
+      "service": "memory",
+      "tools": 8,
+      "selected": 8
+    },
+    {
+      "service": "vault",
+      "tools": 9,
+      "selected": 9
+    },
+    {
+      "service": "conversations",
+      "tools": 14,
+      "selected": 14
+    },
+    {
+      "service": "library",
+      "tools": 9,
+      "selected": 9
+    },
+    {
+      "service": "wallets",
+      "tools": 10,
+      "selected": 10
+    },
+    {
+      "service": "billing",
+      "tools": 52,
+      "selected": 52
+    },
+    {
+      "service": "github",
+      "tools": 11,
+      "selected": 11
+    },
+    {
+      "service": "hetzner",
+      "tools": 11,
+      "selected": 11
+    },
+    {
+      "service": "ovhcloud",
+      "tools": 10,
+      "selected": 10
+    },
+    {
+      "service": "mail",
+      "tools": 19,
+      "selected": 19
+    },
+    {
+      "service": "search",
+      "tools": 4,
+      "selected": 4
+    }
+  ],
+  "totalSelectedExcludingWhatsApp": 170,
+  "whatsAppUnchanged": true,
+  "credentialsUnchanged": true,
+  "modelCalls": 0,
+  "providerWrites": 0
+}

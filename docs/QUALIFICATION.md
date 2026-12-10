@@ -4,7 +4,11 @@ Retrait du plafond global32 et sélection jusqu’au catalogue300 par serveur,
 validation PATCH/stockage cohérente.155 tests (154pass+1SQL optionnel ignoré),
 types/770 frontières/format/build passent.35 PostgreSQL dédiés passent dans un
 conteneur isolé supprimé sur nora-tests. Preuves docs/qualification/mcp-all-tools ;
-publication et activation réelle à consigner après contrôle.
+publication web réversible et activation réelle170 outils hors WhatsApp vérifiées.
+Broker worker180 outils (10 WhatsApp antérieurs conservés),110 en lecture seule ;
+Codex natif accepte le catalogue sans génération. Deux suites UI SDK et HTTPS réel
+aux quatre formats passent,52 outils Facturation cochés ; sessions QA révoquées,
+sauvegardes avant/après chiffrées relues. Hetzner/OVH restent à saisir au portail.
 
 # Vérification du socle
 

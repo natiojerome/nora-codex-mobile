@@ -15,6 +15,25 @@ Les politiques lecture seule restent restrictives même après sélection de tou
 Types/770 frontières, format, build44routes et suite155 tests (154 réussis,
 1 PostgreSQL optionnel ignoré) passent sur nora-dev. La suite PostgreSQL dédiée
 sur nora-tests passe35 tests ; conteneur temporaire sans réseau externe supprimé.
-Aucun modèle réel ni dépense. Vérification UI, publication et catalogue réel à
-consigner après qualification. Seul le processus web instancie ce registre : le
+Aucun modèle réel ni dépense. Deux suites UI SDK passent aux quatre formats ;
+sélections groupées/individuelles, pagination, filtres, erreurs et profils couverts.
+Le contrôle HTTPS initial lisait le compteur avant la fin du chargement ; attente
+explicite du compteur réel puis rejeu réussi aux quatre formats. Seul le processus web instancie ce registre : le
 worker utilise le broker et ne nécessite pas de modification ni redémarrage.
+
+
+Publié par nouvelle release web et échange des liens statiques, ancienne release
+conservée. Aucun changement de dépendance ni redémarrage du worker/API.
+170 outils sélectionnés sur les12 services du compte hors WhatsApp, y compris
+52 Facturation ; credentials inchangés et les deux connexions WhatsApp comparées
+identiques. Le worker réel récupère180 outils (dont10 WhatsApp déjà sélectionnés),
+110 en lecture seule. Codex natif accepte les180 schémas dans un HOME isolé et un
+thread éphémère, sans turn/start : aucune génération ni mutation fournisseur.
+Cela ne qualifie pas les limites éventuelles de chaque fournisseur de modèle.
+
+HTTPS réel320/390/768/1440 :52 outils Facturation cochés, aucune erreur JavaScript
+ou débordement ; image320 relue. Sessions techniques révoquées. Sauvegardes privées
+chiffrées avant/après hors nora-dev intégralement relues. PostgreSQL temporaire et
+artefacts dédiés de qualification supprimés. Statuts fournisseurs relus via broker :
+GitHub configuré/actif ; Hetzner et OVH non configurés en attente de saisie privée.
+Leurs outils sont sélectionnés mais leurs opérations restent refusées sans accès.

@@ -1,0 +1,204 @@
+
+> nora-codex-mobile@0.1.0 check
+> npm run build:modules && tsc --noEmit && node scripts/check-boundaries.mjs && tsc -p apps/web/tsconfig.json --noEmit
+
+
+> nora-codex-mobile@0.1.0 build:modules
+> tsc -b packages/admin-core mcps/firewall mcps/reverse-proxy mcps/automations
+
+770 dependency boundaries verified
+Workspace dependency boundaries verified
+
+> nora-codex-mobile@0.1.0 format:check
+> prettier --check server tests packages mcps apps 'scripts/*.{mjs,ts}' package.json tsconfig.json compose.yaml
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> nora-codex-mobile@0.1.0 build
+> npm run build:backend && npm run build:web
+
+
+> nora-codex-mobile@0.1.0 build:backend
+> npm run build:modules && tsc && node scripts/copy-assets.mjs
+
+
+> nora-codex-mobile@0.1.0 build:modules
+> tsc -b packages/admin-core mcps/firewall mcps/reverse-proxy mcps/automations
+
+
+> nora-codex-mobile@0.1.0 build:web
+> npm run build --workspace @nora/web
+
+
+> @nora/web@0.1.0 build
+> node clean.mjs && tsc -p tsconfig.json && node build.mjs
+
+Nora: 44 product routes; no preview bundle
+
+> nora-codex-mobile@0.1.0 test
+> node --test dist/tests/*.test.js
+
+✔ Direct MCP login: ephemeral portal session, inline signup, same owner, no secret persisted or returned (70.809822ms)
+✔ Direct gateway: CSRF and first installation permission, consent, session issuance and safe rejection (149.008133ms)
+✔ Profiles: private A/B/A persistence, credentials isolated, intentional disconnect survives login, failed renewal preserves access (269.535235ms)
+✔ MCP account: first bind, private persistence, reconnect without rotating keys, account and browser isolation (65.773472ms)
+✔ Account gateway: operator first bind, CSRF, browser binding, account sessions, cancellation and logout (100.175033ms)
+✔ Observers use fixed commands, distinguish inactive rules and redact Caddy config (7.621679ms)
+✔ Drafts are non-executable and reject injection, wildcards and unknown parameters (4.132698ms)
+✔ Command errors never expose credentials or raw diagnostics (14.004786ms)
+✔ Unix observers reject writes, unsafe socket ownership and existing sockets (35.17103ms)
+✔ Real SDK stdio legacy: firewall exposes only its own read and preview tools (269.257638ms)
+✔ Real SDK stdio legacy: reverse-proxy exposes only its own read and preview tools (248.752049ms)
+✔ Real SDK stdio modern: firewall exposes only its own read and preview tools (511.196032ms)
+✔ Real SDK stdio modern: reverse-proxy exposes only its own read and preview tools (436.787656ms)
+✔ Assistant identity is quoted in the mission snapshot without changing permissions or an existing snapshot (1.51529ms)
+✔ Profile identity validates names and fixed portraits, persists through the real preference contract, and rejects arbitrary URLs (99.037572ms)
+✔ Attachments: chunk replay, divergent data, immutable finalization, restart and large exact original (1159.262974ms)
+✔ Attachments: PDF and Office text extraction, bounded text, image signature and restrictive umask (902.660912ms)
+✔ Attachments: reservations serialize, forbid withdrawal and do not duplicate or mix submissions (83.927383ms)
+✔ Attachments: count and aggregate quotas, path confinement, symlink and hardlink denial (341.193034ms)
+✔ Attachment HTTP and Unix: cookie/origin/profile/session guard, exact streamed download, original bytes and reserved submission (348.637288ms)
+✔ Attachment authorization rejects a foreign session before accessing storage (0.3187ms)
+✔ Automatic sync: connection backfill, periodic discovery, credential recovery and disconnect without browser (3.381138ms)
+✔ Message outbox: user without assistant, versioned metadata and no overwrite of remote changes (2.710018ms)
+✔ Lifecycle: archive/restore CAS, idempotent status and refusal to archive a formerly empty remote with new messages (2.396346ms)
+✔ Multiple profiles retain independent reconnect clocks and do not reset another account on disconnection (4.872683ms)
+✔ Profile synchronization: one failed enrollment does not starve other accounts (0.299871ms)
+✔ Automation MCP stdio: owner fixed by configuration, strict tools, operation key and redacted errors (360.389173ms)
+✔ Calendar: explicit fields, DST gap skipped, fold once, monthly and fractional zones (46.013697ms)
+✔ Authorized script: bounded directory counters only, links not followed and cancellation honored (8.966183ms)
+✔ Monthly DST gap advances to the following month without stalling the clock (1.425456ms)
+✔ Browser access: one-use tickets, persistent sessions, logout and origin boundary (148.643505ms)
+✔ Browser state refuses shared permissions (2.501143ms)
+✔ Conversation import: stable bounded tail, no replay, project reference and message provenance (3.981332ms)
+✔ Conversation import: changed, busy, empty, unsupported project and malformed pages are rejected (1.762032ms)
+✔ Imported history remains data: system/tool/interrupted content is not elevated, context bounded with local exchanges (1.217261ms)
+✔ Conversation listing ignores responses from the previous archive mode and clears its cursor (44.983207ms)
+✔ Installation policy cannot be expanded by a mission (0.926104ms)
+✔ Workspace identifiers cannot escape through traversal or a symlink (9.078993ms)
+✔ Configuration rejects invalid timing, identity and partial credentials (5.471874ms)
+✔ Delegation tool only exposes enabled specialists and refuses privilege/model input (8.792211ms)
+✔ Specialist reports preserve failure and reconciliation as untrusted data for Nora (0.217748ms)
+✔ Provider status: independent checks run concurrently, identical checks are shared and a replaced key is verified (112.009124ms)
+✔ Engine setup: real RPC boundary, auth states, native model discovery, private settings and fresh worker config (124.988987ms)
+✔ Engine HTTP/Unix: fixed routes, private transport, authenticated browser and onboarding gate (126.111166ms)
+✔ Worker keeps protected profiles and restores legacy messages without resuming old permissions (442.642998ms)
+✔ YOLO permissions apply identically across providers and changing policy restores history in a new native thread (138.28075ms)
+✔ Execution recovery gateway requires explicit verification and preserves version/idempotence without starting another run (156.201619ms)
+✔ Event chains: cycles, depth, total root budget, cooldown and unavailable targets are deterministic (1.205825ms)
+✔ Automatic jobs only receive read commands for tasks and event rules (0.743038ms)
+✔ Only bounded internal event metadata is appended, never source content or provider secrets (0.419171ms)
+✔ Library outbox survives offline and lost acknowledgments, retaining operation and exact bytes (115.605766ms)
+✔ Concurrent captures serialize, preserve identity and save external edits without duplicate snapshots (51.500214ms)
+✔ Restore requires explicit replacements and detects modifications since preview (60.711345ms)
+✔ Clean restore preserves bytes, checkpoints first and resumes journal without applying twice (76.892156ms)
+✔ Tampered remote files fail preview before any local restore (21.57593ms)
+✔ Private state rejects symbolic links, unsafe permissions and corrupt blobs (7.564173ms)
+✔ Library browser routes enforce account cookies, origin, profile binding and closed restore inputs (111.908923ms)
+✔ A cancelled restore receipt cannot resurrect an abandoned operation (93.225255ms)
+✔ MCP gateway enforces account/origin/internal boundaries, and a dynamic Codex tool reaches the real SDK without exposing credentials (70445.687786ms)
+✔ An uncertain external tool always produces reconciliation instead of a replayable failed mission (7.181017ms)
+✔ Public MCP discovery, opt-in and project/policy isolation survive restart; catalog drift invalidates affected grants (188.736227ms)
+✔ Bearer credentials stay private, are redacted recursively, and key replacement clears grants (39.794799ms)
+✔ An interrupted external mutation is journalled and never automatically repeated, including after process restart (42.809165ms)
+✔ OAuth discovery/DCR/PKCE completes in Nora, is isolated by profile and cannot replay a callback (117.904559ms)
+✔ MCP public network refuses URL credentials, private/reserved IPs, IPv4 mapped IPv6 and loopback without contacting a server (0.959485ms)
+✔ Independent connections to the same endpoint have non-colliding stable aliases and independent grants (59.994958ms)
+✔ OAuth refusal, issuer mismatch and expired callback are consumed without token exchange (78.534529ms)
+✔ Private vault references resolve only for transport and never persist or leak through MCP results (60.002631ms)
+✔ All discovered tools remain selectable beyond32 across connections and after reload (103.315564ms)
+✔ Memory policy: legacy defaults off, independent serialized updates, private persisted state (36.361812ms)
+✔ Memory model tools: two read-only tools, bounded strict arguments, provenance preserved (5.731606ms)
+✔ Memory gateway: authenticated reads, strict operations, provenance, CAS and explicit forgetting (111.0275ms)
+✔ Memory transport: fixed service, SDK negotiation, GONE, unknown writes without retry (85.309074ms)
+✔ Project model tool translates its public projectId into the MCP id contract (2.802308ms)
+✔ Native voice service: bounded RPC, same-operation retry, cancellation, private Unix and browser auth (242.990716ms)
+✔ Native voice service: cancellation during account lookup cannot leak a late lease (0.554944ms)
+✔ Warm voice: one process, fresh isolated threads/models, queue released only after unload (103.201751ms)
+✔ Warm voice: normal / TTL 20 recovers cold without leaking reservation (202.568714ms)
+✔ Warm voice: no-close / TTL 10000 recovers cold without leaking reservation (317.822021ms)
+✔ Warm voice: crash-idle / TTL 10000 recovers cold without leaking reservation (210.154861ms)
+✔ Warm voice: invalidating credentials/skills destroys prepared process, close rejects further starts (120.222779ms)
+✔ Warm voice: lost SQL reservation destroys active process and next capture starts cold (105.077094ms)
+✔ Warm voice: cancel pending native negotiation releases the slot without retry (51.97577ms)
+✔ Warm voice: lease lost during retirement cannot leave a reused host (93.238147ms)
+✔ Native voice: accepted RPC followed by auth rejection never means ready (1.705788ms)
+✔ Native voice: WebRTC waits for both started and SDP, cancellation and timeout clean listeners (6.989929ms)
+✔ Push validates only trusted services; actual RFC8291 encryption/VAPID contains no private content (10.210416ms)
+✔ Push cycle checks browser and latest preference/lease before sending; unknown outcomes do not ack (0.561435ms)
+✔ Browser push binding never survives logout, expiry or another profile (34.581562ms)
+✔ Service worker shows generic tagged notifications and opens only a validated same-origin route (3.507169ms)
+✔ Persona inheritance is field-specific; base/custom switch never changes permissions or the original base (1.915673ms)
+✔ Markdown persona files are private, portable, CAS-protected and isolated by project/conversation (68.857597ms)
+✔ Persona service derives scopes from persisted sessions, not a caller workspace (3.029067ms)
+✔ New persona instructions start a fresh native thread, preserve business history and never extend sandbox policy (226.86039ms)
+✔ Personality API through owner-cookie gateway: scopes, strict fields, CAS and origin checks (192.736717ms)
+✔ Persona library preserves raw Markdown/comments and detects stale restore without touching conversation layers (77.951873ms)
+﹣ Real PostgreSQL and HTTP: durable queue, capacity, fencing, retries and owner auth (0.550229ms) # SKIP
+✔ Private requests: no values in metadata, transient expiry/restart, deterministic replies and authenticated reads (43.672755ms)
+✔ Durable values live only in Vault; target/project binding, CRUD versions and authorization are enforced (14.220781ms)
+✔ Private browser routes: authentication, origin, reauth, closed form payloads and no secret in public responses (116.506545ms)
+✔ Private tool broker derives the project and enforces session/profile boundaries without any value-read endpoint (99.107611ms)
+✔ Private enrollment uses a short same-owner portal session and reconciles only its own installation key after a lost reply (74.356983ms)
+✔ Private transient budget applies to edits and concurrent admissions, and is reclaimed by expiry and deletion (47.945014ms)
+✔ Private edit preserves the operation ID across a lost acknowledgment without bypassing browser authorization (10.131807ms)
+✔ Project workspaces: atomic concurrent prepare, portable instructions, confinement and foreign identities (46.764217ms)
+✔ Project browser through Unix broker: owner/origin checks, verified MCP identity, no arbitrary workspace or demo fallback (196.090885ms)
+✔ Publication cycle: discovery failure does not starve queued messages, errors remain reported (1.380347ms)
+✔ MCP data: real SDK HTTP, account isolation, opaque pagination, safe errors and no write retry (363.556389ms)
+✔ Conversations access: explicit same-owner reauthentication, distinct key, old credentials preserved (17.212354ms)
+✔ Data gateway: owner cookie and origin required, no arbitrary tool proxy, versions mandatory (108.707868ms)
+✔ MCP reply size is bounded before parsing an untrusted history response (6.530218ms)
+✔ Resume HTTP: strict client intent, source/project validation, canonical receipt after lost response and no seed replay (93.842237ms)
+✔ Quotas normalize real window durations and distinguish model limits without inventing a missing window (1.122689ms)
+✔ Free routing requires zero known prices, tool support and sufficient context; never falls back to a paid model (0.560663ms)
+✔ Paid routes require explicit authority and a positive finite attempt budget (1.331984ms)
+✔ NDJSON transport handles split frames, server requests and bounded errors without leaking diagnostics (1143.403486ms)
+✔ Publication: lost reply preserves the exact request, definitive lease expiry renews only the turn (2.102866ms)
+✔ Publication: wrong/missing account cannot emit; changed sequence blocks without overwriting (0.502908ms)
+✔ Conversations MCP: SDK sends fixed operations to dedicated service; lease and archive errors are explicit (48.428151ms)
+✔ Publication gateway derives owner, rejects spoofed consent/account and requires the Conversations grant (324.104067ms)
+✔ Oversized publication stops before sending without truncating the saved request (47.426303ms)
+✔ Skill archive restores binary resources and executable bits into a clean installation, without execution (58.989777ms)
+✔ Skill restoration rolls files back on activation failure and resumes the same operation (71.842117ms)
+✔ Native skill admission, stale previews, foreign projects and symlinks are enforced (18.922277ms)
+✔ Skill journal recovers a crash after moving the old directory but before publishing its replacement (42.889587ms)
+✔ Skill packages validate real YAML, preserve bytes and reject ambiguous/escaping/oversized manifests (29.100815ms)
+✔ Skill install is exclusive, idempotent, byte-preserving and reconciles partial/unknown outcomes without overwrites (56.836436ms)
+✔ Project skill destination requires a dedicated workspace; existing directories and symlinked parents stay untouched (14.641395ms)
+✔ Skill package HTTP through Unix: owner/origin, strict schemas, validation issues and idempotent installation (131.492078ms)
+✔ Native skills: real RPC boundary, opaque discovery, confined paths, revisions and persistence (80.426197ms)
+✔ Native skills: busy/concurrent guard, changed config and unknown outcome never replay a mutation (50.283093ms)
+✔ Skills HTTP: Unix client, owner cookie, origin, strict bodies and typed errors (146.873976ms)
+✔ Agent profiles distinguish roles, compile portable instructions and preserve defaults under deletion and custom definitions (1.569242ms)
+✔ Team HTTP validates CRUD operations without accepting permissions or arbitrary portraits (93.161082ms)
+✔ Specialist modes can restrict a delegation, never elevate the parent (0.341644ms)
+✔ Tool inventory shares names/descriptions with every executable factory, never calls a service (2.030116ms)
+✔ Tool inventory is private, origin checked, read only and contains no credentials or executable callbacks (111.489725ms)
+✔ Unified MCP migrates only historical reads once, retains account-owned credentials and separates application operations from model grants (580.797855ms)
+✔ Unified MCP rechecks grants and account rotation immediately before dispatch; application writes preserve conflict and unknown outcomes (100.606926ms)
+✔ Unified application broker rejects browser, origin, wrong token and unknown methods; worker calls use the same managed MCP without granting model tools (234.670424ms)
+✔ Core MCP policy rejects all three suspension/removal paths and preserves optional services (74.831287ms)
+✔ Local voice: bounded private Unix contract, validation, concurrency and no credential access (300.116827ms)
+✔ Decoded PCM signal gate rejects invalid audio, ignores metadata and keeps quiet signal (0.808527ms)
+✔ Wallets gateway exposes authenticated, bounded public reads only and strips recovery data (194.59877ms)
+✔ Wallets managed connection routes application reads without giving model tools or recovery rights (144.885614ms)
+✔ Wallets optional account credentials remain private, account-bound and independently disconnectable (11.078673ms)
+✔ Webhook HMAC: exact bytes, signed identity/time, isolated generations and strict payload (3.378183ms)
+✔ GitHub signatures: sha256 raw body, identifier-independent fingerprint and no sha1 fallback (0.548065ms)
+✔ Webhook model tools only read metadata; no key generation or reception command (0.655957ms)
+✔ Workspace files: bounded reads, directories, traversal, secrets, symlinks and hardlinks (66.333147ms)
+✔ File application authorizes the scoped session before touching any workspace (0.401785ms)
+✔ Files HTTP validates query and returns explicit bounded failure (64.187268ms)
+✔ File broker Unix transport: profile resolver blocks foreign workspace and carries files above 2 MiB (356.966834ms)
+✔ File reader bounds concurrent reads across profiles and releases failed slots (0.433773ms)
+✔ Raw image transport: profile binding, exact binary, original filename, attachment-only active formats (11.231111ms)
+ℹ tests 155
+ℹ suites 0
+ℹ pass 154
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 95236.789779
