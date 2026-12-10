@@ -1,0 +1,10 @@
+{
+  "encryptedBackupsFullyRead": true,
+  "accountCredentialsUnchanged": true,
+  "connectionIdsUnchanged": true,
+  "selectedPermissionsUnchanged": true,
+  "whatsAppConfigurationUnchanged": true,
+  "existingConnections": 14,
+  "newSchemaMigration": false,
+  "fullDatabaseRestoreRepeated": false
+}

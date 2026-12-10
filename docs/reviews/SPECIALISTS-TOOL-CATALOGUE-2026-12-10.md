@@ -52,7 +52,28 @@ contrat changé, hausse d’accès bloquée, budget64, sorties volumineuses et s
 PostgreSQL. La première attente de test d’équipe a été adaptée au nouveau champ
 explicite toolServices ; les vérifications de droits ont été renforcées en auto-revue.
 
-Publication, lecture réelle par catalogue et qualification native à consigner ensuite.
+Publication effectuée : nouvelles releases API/web/worker, liens et ancien statique
+conservés pour retour arrière ; aucune migration SQL, aucun profil natif modifié.
+Les credentials, IDs,14 connexions et sélections d’outils ont été comparés identiques
+avant/après, WhatsApp inclus. Backups SQL/état chiffrés avant/après hors nora-dev,
+flux intégralement déchiffrés/relus ; pas de nouvelle restauration SQL revendiquée.
+
+Qualification déployée sur le compte réel :10 spécialistes,180 capacités MCP
+(dont10 WhatsApp déjà sélectionnées),8 outils de pilotage pour Nora,4 pour Alma,
+74 capacités autorisées dans son périmètre Facturation/Projets/Bibliothèque.
+Tous les contrats réels compilent ; recherche naturelle de facture et lecture
+billing_help via le catalogue spécialisé réussies. Codex natif accepte les deux
+jeux de contrats dans un HOME isolé, sans turn/start : aucune génération réelle.
+JSON de description mesuré :171356 octets pour le catalogue MCP brut,3661 pour
+les8 contrats de pilotage ; ce n’est ni une mesure de tokens ni un benchmark LLM.
+Le contexte de compte asynchrone a été corrigé dans le script de qualification
+avant rejeu ; aucun défaut produit associé.
+
+HTTPS réel320/390/768/1440 : trois nouveaux profils visibles, services d’Alma
+correctement cochés et aucun débordement/erreur JavaScript. Image320 relue ; trois
+assets changés correspondent au build. Session technique révoquée et artefacts
+PG temporaires supprimés. Une révocation avant appel bloque l’envoi ; une opération
+déjà envoyée conserve son reçu et peut demander une réconciliation.
 Pas de promesse universelle par modèle ; aucune génération réelle, facture émise,
 e-mail envoyé, ressource fournisseur modifiée ou nouvelle dépense pour ces tests.
 Les connecteurs externes hors services reconnus restent consultables par Nora,

@@ -4,8 +4,11 @@ Catalogue commun rechercher/contrat/lire/exécuter, sélection MCP par spéciali
 snapshots de droits version1 et contrôles de révocation.10 profils/skills portables,
 dont Comptabilité, Messagerie et Infrastructure. npm ci/types/789 frontières/format/
 build44routes et164 tests (163 succès+1SQL opt-in ignoré) passent ;35 PostgreSQL
-isolés et deux suites UI SDK passent aux quatre formats. Publication et natif
-à consigner après contrôle. Preuves docs/qualification/specialists-catalogue.
+isolés et deux suites UI SDK passent aux quatre formats. Publication API/web/worker réversible ;10 profils,8 contrats de pilotage Nora et4
+pour le spécialiste. Lecture réelle Facturation via catalogue et enregistrement
+Codex natif réussis sans génération. HTTPS quatreformats, credentials/grants/WhatsApp
+inchangés, sauvegardes chiffrées relues et session technique révoquée.
+Preuves docs/qualification/specialists-catalogue.
 
 ## Tous les outils MCP — 10 décembre 2026
 

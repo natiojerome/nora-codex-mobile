@@ -1,0 +1,32 @@
+{
+  "https": true,
+  "realAccount": true,
+  "report": [
+    {
+      "width": 320,
+      "threeNewSpecialistsVisible": true,
+      "accountingServicesCorrect": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "threeNewSpecialistsVisible": true,
+      "accountingServicesCorrect": true,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "threeNewSpecialistsVisible": true,
+      "accountingServicesCorrect": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "threeNewSpecialistsVisible": true,
+      "accountingServicesCorrect": true,
+      "noOverflow": true
+    }
+  ],
+  "browserErrors": [],
+  "writes": 0
+}

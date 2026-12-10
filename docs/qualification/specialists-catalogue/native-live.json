@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "actualWorkerBroker": true,
+  "accountVerified": true,
+  "defaultSpecialists": 10,
+  "rawMcpTools": 180,
+  "coordinatorToolCount": 8,
+  "specialistToolCount": 4,
+  "specialistAuthorizedCapabilities": 74,
+  "allActualSchemasSupported": true,
+  "naturalSearchFindsInvoiceDraft": true,
+  "realBillingGuideReadThroughSpecialistCatalogue": true,
+  "nativeCodexAcceptsBothCatalogues": true,
+  "rawSchemaBytes": 171356,
+  "coordinatorSchemaBytes": 3661,
+  "isolatedHome": true,
+  "modelCalls": 0,
+  "businessWrites": 0
+}

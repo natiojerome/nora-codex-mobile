@@ -1,0 +1,17 @@
+[
+  {
+    "asset": "team-editor.js",
+    "sha256": "c00d8358ea121f004f0779491ece5a102747c757ba1081bf874e372577c5323f",
+    "matchesBuild": true
+  },
+  {
+    "asset": "team-profile.js",
+    "sha256": "adaad7f654d13708fdfc96f848f13002f26cd14daa58cf01ae59d5c16426622b",
+    "matchesBuild": true
+  },
+  {
+    "asset": "dev-team.js",
+    "sha256": "60baf499f67fa4349e0bded905a0d1acae3b296cff368abb1aec2e12efded805",
+    "matchesBuild": true
+  }
+]
