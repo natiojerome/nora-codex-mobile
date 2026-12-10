@@ -43,7 +43,7 @@ export const recordSchema = z.object({
         access: z.enum(["read", "write"]),
       }),
     )
-    .max(32),
+    .max(300),
   token: z.string().max(8192).optional(),
   secretRef: z.uuid().optional(),
   clientId: z.string().max(500).optional(),

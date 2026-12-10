@@ -73,7 +73,7 @@ export function registerMcpConnections(
     );
     scope.patch(
       "/ui/mcp/connections/:id",
-      { bodyLimit: 32768 },
+      { bodyLimit: 524288 },
       async (req) => {
         const body = z
           .strictObject({
@@ -92,7 +92,7 @@ export function registerMcpConnections(
                   access: z.enum(["read", "write"]),
                 }),
               )
-              .max(32)
+              .max(300)
               .optional(),
           })
           .parse(req.body);

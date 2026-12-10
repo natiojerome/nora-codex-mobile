@@ -448,3 +448,57 @@ test("Private vault references resolve only for transport and never persist or l
     await f.close();
   }
 });
+
+test("All discovered tools remain selectable beyond32 across connections and after reload", async () => {
+  const f = await fixture();
+  f.many = true;
+  try {
+    const manager = f.manager(),
+      ids = [
+        "11111111-1111-4111-8111-111111111121",
+        "11111111-1111-4111-8111-111111111122",
+      ];
+    for (const id of ids) {
+      let detail = await manager.create({
+        operationId: id,
+        name: "Large catalogue",
+        url: "https://mcp.example.test/public",
+        auth: "none",
+      });
+      detail = await manager.refresh(id, detail.version);
+      assert.equal(detail.tools, 123);
+      detail = await manager.edit(id, {
+        expectedVersion: detail.version,
+        grants: detail.toolDetails.map((t) => ({
+          name: t.name,
+          digest: t.digest,
+          access: t.readOnly === true ? ("read" as const) : ("write" as const),
+        })),
+      });
+      assert.equal(detail.allowedTools, 123);
+    }
+    const reloaded = f.manager();
+    const all = await reloaded.catalog({
+      projectId: null,
+      policy: "workspace-write",
+    });
+    assert.equal(all.length, 246);
+    assert.equal(new Set(all.map((t) => t.name)).size, 246);
+    const reads = await reloaded.catalog(readonly);
+    assert.equal(reads.length, 242);
+    const tool = reads.find((t) => t.remoteName === "read_note")!;
+    await reloaded.call({
+      connectionId: tool.connectionId,
+      remoteName: tool.remoteName,
+      digest: tool.digest,
+      version: tool.version,
+      arguments: { text: "large catalogue" },
+      context: readonly,
+      callId: "large-read",
+    });
+    assert.equal(f.reads, 1);
+    assert.equal(f.writes, 0);
+  } finally {
+    await f.close();
+  }
+});

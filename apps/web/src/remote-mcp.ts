@@ -91,7 +91,7 @@ const message = (e: unknown) =>
         MCP_DENIED:
           "Destination ou accès refusé. Utilise l’URL HTTPS publique directe du serveur MCP.",
         MCP_LIMIT:
-          "Limite atteinte :24 serveurs,32 outils autorisés par portée et300 outils découverts par serveur.",
+          "Limite atteinte :24 serveurs et300 outils découverts par serveur.",
         MCP_AUTH_REQUIRED:
           "L’accès doit être rétabli. Vérifie la clé ou reconnecte ton compte OAuth.",
         MCP_OAUTH_EXPIRED:

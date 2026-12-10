@@ -1,3 +1,11 @@
+## Décision du 10 décembre 2026 — tous les outils MCP
+
+Jérôme autorise la suppression de la limite32 et l’activation de tous les outils
+des services du compte, hors WhatsApp. Le catalogue reste borné à300 par serveur ;
+lecture seule, portées et validations restent appliquées. Code et tests livrés,
+activation en cours de qualification ; pas de génération modèle réelle.
+Les jetons Hetzner et OVH seront saisis par Jérôme dans le portail privé.
+
 # Nora — cadrage fonctionnel
 
 État courant (3 décembre 2026) : Onde publié, 40 routes produit, comptes/profils

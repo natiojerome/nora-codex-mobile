@@ -1,3 +1,11 @@
+## Tous les outils MCP — 10 décembre 2026
+
+Retrait du plafond global32 et sélection jusqu’au catalogue300 par serveur,
+validation PATCH/stockage cohérente.155 tests (154pass+1SQL optionnel ignoré),
+types/770 frontières/format/build passent.35 PostgreSQL dédiés passent dans un
+conteneur isolé supprimé sur nora-tests. Preuves docs/qualification/mcp-all-tools ;
+publication et activation réelle à consigner après contrôle.
+
 # Vérification du socle
 
 ## Politique active — 8 décembre 2026

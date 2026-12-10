@@ -893,7 +893,6 @@ export class RemoteMcpConnections implements McpConnections {
           ];
         }),
       );
-    if (selected.length > 32) throw new McpConnectionFailure("LIMIT");
     return selected;
   }
   async call(
