@@ -976,3 +976,9 @@ Les corrections, preuves et limites restent dans
 [la revue technique](docs/reviews/TECHNIQUE-2026-12-10.md).
 [La revue design/UX](docs/reviews/DESIGN-UX-2026-12-10.md) est une proposition
 priorisée, sans modification visuelle et sans présumer une validation utilisateur.
+
+Suite de revue : reprise d’édition Vault par UUID de tentative, transmis par les
+formulaires privés ; tests SQL des trois MCP et du portail complétés. Limites de
+compatibilité et capacité du serveur de tests documentées dans
+[la suite technique](docs/reviews/SUITES-TECHNIQUES-2026-12-10.md).
+Les propositions de refonte/factorisation sont différées : priorité à la fiabilité.

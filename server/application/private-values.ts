@@ -304,11 +304,16 @@ export class PrivateValues {
     version: number,
     values: Record<string, string>,
     binding: string,
+    operationId?: string,
   ) {
     this.authorized(binding);
     return this.serial(id, async () => {
       const e = await this.entry(id);
-      if (e.version !== version) throw new PrivateFailure("CONFLICT");
+      if (
+        e.version !== version &&
+        !(operationId && !e.temporary && e.version === version + 1)
+      )
+        throw new PrivateFailure("CONFLICT");
       if (
         Object.keys(values).some(
           (k) => !e.context.fields.some((f) => f.id === k),
@@ -326,7 +331,7 @@ export class PrivateValues {
           { ...t.entry, version: t.entry.version + 1 },
           t.expires,
         );
-      } else await this.vault.update(id, version, values);
+      } else await this.vault.update(id, version, values, operationId);
       return { updated: true };
     });
   }

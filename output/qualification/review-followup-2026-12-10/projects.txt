@@ -1,0 +1,10 @@
+{"projectsChecksPassed":107,"officialMcpClient":true,"realPostgres":true,"tenantIsolation":true,"concurrentVersions":true,"archiveRetainsData":true,"paginationAndExportVerified":true,"sqlRestoreVerified":true,"syntheticDataOnly":true}
+✔ Projects real MCP, PostgreSQL, versions, tenants, archive and restoration (2033.963352ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2317.197253

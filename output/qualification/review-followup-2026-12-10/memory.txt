@@ -1,0 +1,10 @@
+{"memoryChecksPassed":128,"officialMcpClient":true,"legacyProtocol20250326":true,"realPostgres":true,"syntheticDataOnly":true,"sqlRestorationVerified":true}
+✔ real MCP clients, PostgreSQL isolation, lifecycle, pagination and restoration (2507.085472ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2866.753948

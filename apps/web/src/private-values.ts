@@ -218,7 +218,7 @@ async function readEntry(id: string) {
     privateOverlay(
       "private-values",
       p.entry.label,
-      `<form id="private-edit-form" data-id="${esc(id)}" data-version="${p.entry.version}" autocomplete="off">${p.entry.context.fields.map((f) => `<div class="private-value-field">${fields([f], p.values)}<div><button class="button text" type="button" data-action="private-toggle">Afficher</button><button class="button text" type="button" data-action="private-copy">Copier</button></div></div>`).join("")}<p class="private-hint">Le presse-papiers de ton appareil peut conserver une copie.</p><p class="private-form-error" role="alert"></p><button class="button primary">Enregistrer</button><button type="button" class="button text danger" data-action="private-delete" data-id="${esc(id)}" data-version="${p.entry.version}" data-temporary="${!!p.entry.temporary}">Supprimer</button></form>`,
+      `<form id="private-edit-form" data-operation-id="${crypto.randomUUID()}" data-id="${esc(id)}" data-version="${p.entry.version}" autocomplete="off">${p.entry.context.fields.map((f) => `<div class="private-value-field">${fields([f], p.values)}<div><button class="button text" type="button" data-action="private-toggle">Afficher</button><button class="button text" type="button" data-action="private-copy">Copier</button></div></div>`).join("")}<p class="private-hint">Le presse-papiers de ton appareil peut conserver une copie.</p><p class="private-form-error" role="alert"></p><button class="button primary">Enregistrer</button><button type="button" class="button text danger" data-action="private-delete" data-id="${esc(id)}" data-version="${p.entry.version}" data-temporary="${!!p.entry.temporary}">Supprimer</button></form>`,
     );
   } catch (e) {
     if (e instanceof ApiError && e.code === "REAUTH_REQUIRED") {
@@ -378,8 +378,10 @@ export async function privateValuesSubmit(
       return;
     }
     if (form.id === "private-edit-form") {
+      form.dataset.operationId ??= crypto.randomUUID();
       await request("/private/entries/" + form.dataset.id + "/update", "POST", {
         version: Number(form.dataset.version),
+        operationId: form.dataset.operationId,
         values: Object.fromEntries(
           [...values].map(([k, v]) => [k.replace(/^value_/, ""), String(v)]),
         ),

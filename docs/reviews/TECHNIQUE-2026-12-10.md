@@ -1,5 +1,7 @@
 # Revue technique de Nora et du serveur MCP — 10 décembre 2026
 
+Suite ultérieure : [correctifs et qualifications complémentaires](SUITES-TECHNIQUES-2026-12-10.md). Les constats ci-dessous décrivent la première revue.
+
 ## Cadre
 
 Auto-revue de code, debug, logique de reprise, sécurité des accès, dépendances,

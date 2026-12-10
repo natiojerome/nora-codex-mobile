@@ -1,0 +1,25 @@
+
+> @nora-mcps/vault@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/memory@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/projects@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/conversations@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/dashboard@0.1.0 check
+> tsc --noEmit
+
+
+> @nora-mcps/vault@0.1.0 build
+> tsc
+
+336 MCP dependency boundaries verified.

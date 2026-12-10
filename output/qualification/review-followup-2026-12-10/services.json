@@ -1,0 +1,20 @@
+{
+  "services": [
+    {
+      "service": "memory",
+      "passed": true,
+      "realPostgresAndMcp": true
+    },
+    {
+      "service": "projects",
+      "passed": true,
+      "realPostgresAndMcp": true
+    },
+    {
+      "service": "conversations",
+      "passed": true,
+      "realPostgresAndMcp": true
+    }
+  ],
+  "temporaryContainersAndCredentialsRemoved": true
+}

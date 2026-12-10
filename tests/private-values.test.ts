@@ -623,3 +623,69 @@ test("Private transient budget applies to edits and concurrent admissions, and i
     await rm(dir, { recursive: true, force: true });
   }
 });
+test("Private edit preserves the operation ID across a lost acknowledgment without bypassing browser authorization", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "nora-private-replay-")),
+    vault = new MemoryVault(),
+    service = new PrivateValues(new PrivateFiles(dir), vault, conn),
+    id = randomUUID(),
+    op = randomUUID();
+  try {
+    await service.request({
+      id,
+      title: "Replay",
+      fields,
+      sessionId: null,
+      projectId: null,
+    });
+    await service.submit(id, { password: secret }, true, "account");
+    const entry = (await service.list()).entries[0]!;
+    const calls: string[] = [];
+    let first = true;
+    vault.update = async (
+      entryId: string,
+      version: number,
+      values: Record<string, string>,
+      operationId?: string,
+    ) => {
+      assert.equal(entryId, entry.id);
+      assert.equal(version, 1);
+      assert.deepEqual(values, { password: secret + "-edited" });
+      assert.equal(operationId, op);
+      calls.push(operationId!);
+      if (first) {
+        first = false;
+        vault.items.get(entryId)!.entry.version = 2;
+        throw new PrivateFailure("UNAVAILABLE");
+      }
+    };
+    service.authorize("browser");
+    await assert.rejects(
+      service.edit(
+        entry.id,
+        1,
+        { password: secret + "-edited" },
+        "browser",
+        op,
+      ),
+    );
+    await assert.rejects(
+      service.edit(
+        entry.id,
+        1,
+        { password: secret + "-edited" },
+        "other-browser",
+        op,
+      ),
+    );
+    await service.edit(
+      entry.id,
+      1,
+      { password: secret + "-edited" },
+      "browser",
+      op,
+    );
+    assert.deepEqual(calls, [op, op]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

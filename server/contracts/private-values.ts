@@ -61,6 +61,7 @@ export interface PrivateVault {
     id: string,
     version: number,
     values: Record<string, string>,
+    operationId?: string,
   ): Promise<void>;
   delete(id: string, version: number): Promise<void>;
 }

@@ -2659,3 +2659,14 @@ sont explicitement distinguées dans [l’auto-revue](reviews/TECHNIQUE-2026-12-
 [Design/UX](reviews/DESIGN-UX-2026-12-10.md) : rapport de recommandations seulement,
 aucun changement de styles ou de mise en page. Résultats navigateur consolidés,
 limites et publication dans le rapport technique.
+
+## Suites utiles de la revue —10 décembre2026
+
+Rejeu d’édition Vault qualifié avec UUID d’opération, transmis par le formulaire
+privé ; rollback SQL et acquittement perdu testés sur OpenBao réel isolé, sans
+nouvelle version au rejeu. App153réussites/1optionnelSQLignoré,35SQLdédiés,UIprivée
+quatreformats. Suites MCP SQL complétées : Memory128,Projects107,Conversations57 ;
+portail121contrôlesHTTP/SQL et BFF, Mail3unités. Types/format/build/frontières passent.
+Caches APT nettoyés sans toucher aux données :317Mo récupérés, risque disque98%
+maintenu. Pas de refonte/factorisation/performance spéculative/design.
+[Revue et limites](reviews/SUITES-TECHNIQUES-2026-12-10.md).

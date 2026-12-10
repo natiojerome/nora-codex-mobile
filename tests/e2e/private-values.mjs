@@ -8,6 +8,7 @@ import { fixturePath } from "./routing-fixture.mjs";
 import { buildBrowser } from "../../dist/server/interfaces/http/browser.js";
 import { BrowserAuth } from "../../dist/server/interfaces/http/browser-auth.js";
 import { PrivateValues } from "../../dist/server/application/private-values.js";
+import { PrivateFailure } from "../../dist/server/contracts/private-values.js";
 import { PrivateFiles } from "../../dist/server/modules/private-values/files/index.js";
 const out = "output/playwright/private-values";
 await mkdir(out, { recursive: true });
@@ -58,7 +59,10 @@ const origin = "http://127.0.0.1:" + server.address().port,
   auth = new BrowserAuth(path.join(tmp, "auth"));
 await auth.init();
 const token = await auth.issue(owner);
-const entries = new Map();
+const entries = new Map(),
+  appliedEdits = new Map(),
+  editOperations = [];
+let loseEditAcknowledgment = true;
 const vault = {
   configured: async () => true,
   connect: async () => {},
@@ -68,11 +72,22 @@ const vault = {
     return { id, version: 1 };
   },
   read: async (id) => entries.get(id).values,
-  update: async (id, version, values) => {
+  update: async (id, version, values, operationId) => {
+    expect(operationId).toMatch(/^[a-f0-9-]{36}$/i);
+    editOperations.push(operationId);
+    if (appliedEdits.has(operationId)) {
+      expect(appliedEdits.get(operationId)).toEqual({ id, version, values });
+      return;
+    }
     const v = entries.get(id);
     expect(v.entry.version).toBe(version);
     v.values = values;
     v.entry.version++;
+    appliedEdits.set(operationId, { id, version, values });
+    if (loseEditAcknowledgment) {
+      loseEditAcknowledgment = false;
+      throw new PrivateFailure("UNAVAILABLE");
+    }
   },
   delete: async (id) => {
     entries.delete(id);
@@ -251,9 +266,20 @@ try {
     "type",
     "text",
   );
+  const editOperation = await page
+    .locator("#private-edit-form")
+    .getAttribute("data-operation-id");
   await page.locator("[name=value_password]").fill(second);
   await page.locator("button[form=private-edit-form]").click();
+  await expect(page.locator(".private-form-error")).not.toHaveText("");
+  await expect(page.locator("[name=value_password]")).toHaveValue(second);
+  await expect(page.locator("#private-edit-form")).toHaveAttribute(
+    "data-operation-id",
+    editOperation,
+  );
+  await page.locator("button[form=private-edit-form]").click();
   await expect(page.locator("#settings")).not.toBeVisible();
+  expect(editOperations).toEqual([editOperation, editOperation]);
   await page.locator("[data-action=private-read]").first().click();
   await expect(page.locator("[name=value_password]")).toHaveValue(second);
   await page.locator("[data-action=private-delete]").click();
@@ -296,6 +322,7 @@ try {
         widths: [320, 390, 768, 1440],
         reauthDeniedAndAccepted: true,
         copyEditDelete: true,
+        lostEditAcknowledgmentReusesOperationAndPreservesValues: true,
         interruptedDeleteReauthAndResume: true,
         noChatWrites: true,
         noPersistentPlaintext: true,

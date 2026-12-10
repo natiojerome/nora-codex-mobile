@@ -92,8 +92,14 @@ export class PrivateVaultClient implements PrivateVault {
     id: string,
     expectedVersion: number,
     values: Record<string, string>,
+    operationId?: string,
   ) {
-    await this.call("update", { id, expectedVersion, values });
+    await this.call("update", {
+      id,
+      expectedVersion,
+      values,
+      ...(operationId ? { operationId } : {}),
+    });
   }
   async delete(id: string, expectedVersion: number) {
     await this.call("delete", { id, expectedVersion });

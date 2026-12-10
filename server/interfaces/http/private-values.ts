@@ -77,13 +77,18 @@ export function registerPrivateValues(
   });
   app.post("/ui/private/entries/:id/update", async (req) => {
     const b = z
-      .strictObject({ version: z.number().int().positive(), values })
+      .strictObject({
+        version: z.number().int().positive(),
+        values,
+        operationId: z.uuid().optional(),
+      })
       .parse(req.body);
     return service().edit(
       id(req.params),
       b.version,
       b.values,
       await o.binding(req.headers.cookie),
+      b.operationId,
     );
   });
   app.post("/ui/private/entries/:id/delete", async (req) => {

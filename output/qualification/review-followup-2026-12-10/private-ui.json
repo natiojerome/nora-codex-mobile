@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "realGatewayAndDomain": true,
+  "fixtureVault": true,
+  "widths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "reauthDeniedAndAccepted": true,
+  "copyEditDelete": true,
+  "lostEditAcknowledgmentReusesOperationAndPreservesValues": true,
+  "interruptedDeleteReauthAndResume": true,
+  "noChatWrites": true,
+  "noPersistentPlaintext": true,
+  "errors": [],
+  "unknown": []
+}

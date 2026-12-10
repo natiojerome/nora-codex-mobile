@@ -1,0 +1,8 @@
+{
+  "beforeAvailableMiB": 512,
+  "afterAvailableMiB": 829,
+  "rootUsedPercent": 98,
+  "regenerableAptCachesOnly": true,
+  "projectDataRemoved": false,
+  "capacityRiskStillOpen": true
+}
