@@ -89,3 +89,80 @@ test("Execution recovery gateway requires explicit verification and preserves ve
     await rm(folder, { recursive: true, force: true });
   }
 });
+
+test("Continuation gateway keeps the same mission and strict version/idempotence without asking effects verification", async () => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), "nora-continue-http-")),
+    auth = new BrowserAuth(folder);
+  await auth.init();
+  const token = await auth.issue();
+  const api = Fastify(),
+    calls: { url: string; body: unknown; key: unknown }[] = [];
+  api.post("/v1/missions/:id/retry", async (req) => {
+    calls.push({
+      url: req.url,
+      body: req.body,
+      key: req.headers["idempotency-key"],
+    });
+    return { status: "queued" };
+  });
+  await api.listen({ host: "127.0.0.1", port: 0 });
+  const app = buildBrowser({
+      origin: "https://nora.test",
+      auth,
+      apiOrigin:
+        "http://127.0.0.1:" + (api.server.address() as { port: number }).port,
+      apiToken: "q".repeat(40),
+    }),
+    id = randomUUID(),
+    key = randomUUID(),
+    headers = {
+      origin: "https://nora.test",
+      cookie: "__Host-nora-session=" + token,
+      "idempotency-key": key,
+    };
+  const send = (payload: Record<string, unknown>, h = headers) =>
+    app.inject({
+      method: "POST",
+      url: "/ui/missions/" + id + "/continue",
+      headers: h,
+      payload,
+    });
+  try {
+    assert.equal((await send({})).statusCode, 400);
+    assert.equal(
+      (await send({ expectedVersion: 2, effectsVerified: true })).statusCode,
+      400,
+    );
+    assert.equal(
+      (await send({ expectedVersion: 2, policy: "yolo" })).statusCode,
+      400,
+    );
+    assert.equal(
+      (
+        await send(
+          { expectedVersion: 2 },
+          { ...headers, origin: "https://evil.test" },
+        )
+      ).statusCode,
+      403,
+    );
+    assert.equal(
+      (await send({ expectedVersion: 2 }, { ...headers, cookie: "" }))
+        .statusCode,
+      401,
+    );
+    assert.equal(calls.length, 0);
+    assert.equal((await send({ expectedVersion: 2 })).statusCode, 200);
+    assert.deepEqual(calls, [
+      {
+        url: "/v1/missions/" + id + "/retry",
+        body: { expectedVersion: 2, resolution: "continue" },
+        key,
+      },
+    ]);
+  } finally {
+    await app.close();
+    await api.close();
+    await rm(folder, { recursive: true, force: true });
+  }
+});

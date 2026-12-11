@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "readable": true,
+    "sameMissionNoDuplicate": true,
+    "reload": true,
+    "lostAcknowledgment": true,
+    "unknownExternalStillBlocked": true
+  },
+  "errors": []
+}

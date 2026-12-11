@@ -108,8 +108,7 @@ export class Worker {
       try {
         await this.store.finish(claim, {
           status:
-            error instanceof ToolOutcomeUnknown ||
-            claim.mission.policy !== "read-only"
+            error instanceof ToolOutcomeUnknown
               ? "needs_reconciliation"
               : cancelled
                 ? "cancelled"

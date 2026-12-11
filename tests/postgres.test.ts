@@ -2297,7 +2297,7 @@ test(
         },
       );
       await t.test(
-        "Expired writer is fenced and requires explicit reconciliation",
+        "Expired external action is fenced and requires explicit reconciliation",
         async () => {
           const m = await service.submit(randomUUID(), {
             ...defaults,
@@ -2305,6 +2305,11 @@ test(
           });
           const old = await store.claim("old", 1, 30);
           assert(old);
+          await store.record(old, "engine.toolStarted", {
+            name: "nora_tool_execute",
+            externalEffects: true,
+            callId: "pending",
+          });
           await store.checkpoint(old, {
             threadId: "native-thread",
             turnId: "native-turn",
@@ -2357,6 +2362,140 @@ test(
           });
           assert.equal((await store.get(m.id)).result, "reconciled");
           await reset();
+        },
+      );
+      await t.test(
+        "Continuation: ordinary writer interruption, attempts, cancellation and pending external actions",
+        async () => {
+          try {
+            const m = await submit({
+              policy: "workspace-write",
+              maxAttempts: 3,
+            });
+            const first = await store.claim("first", 1, 30);
+            assert(first);
+            const cp = {
+              threadId: "native",
+              turnId: "turn",
+              missionId: m.id,
+              phase: "work" as const,
+              clientMessageId: "client",
+            };
+            await store.checkpoint(first, cp);
+            await store.finish(first, {
+              status: "failed",
+              errorCode: "ENGINE_FAILED",
+            });
+            assert.equal((await store.get(m.id)).status, "queued");
+            await admin.query(
+              "UPDATE nora_runtime.missions SET available_at=now() WHERE id=$1",
+              [m.id],
+            );
+            const second = await store.claim("second", 1, 30);
+            assert(second);
+            assert.equal(second.mission.id, m.id);
+            assert.equal(second.mission.attempt, 2);
+            assert.deepEqual(second.checkpoint, cp);
+            await assert.rejects(
+              () =>
+                store.finish(first, { status: "succeeded", result: "stale" }),
+              { code: "LEASE_LOST" },
+            );
+            await store.record(second, "engine.toolStarted", {
+              name: "nora_tool_execute",
+              callId: "known",
+              externalEffects: true,
+            });
+            await store.record(second, "engine.toolCompleted", {
+              name: "nora_tool_execute",
+              callId: "known",
+              externalEffects: true,
+            });
+            await store.requestCancellation(m.id);
+            await store.finish(second, {
+              status: "cancelled",
+              errorCode: "CANCEL_REQUESTED",
+            });
+            const stopped = await store.get(m.id);
+            assert.equal(stopped.status, "cancelled");
+            const key = randomUUID();
+            await service.retry(m.id, stopped.version, key, "continue");
+            await service.retry(m.id, stopped.version, key, "continue");
+            const third = await store.claim("third", 1, 30);
+            assert(third);
+            assert.equal(third.mission.attempt, 3);
+            await store.record(third, "engine.toolStarted", {
+              name: "nora_tool_execute",
+              callId: "unknown",
+              externalEffects: true,
+            });
+            await store.finish(third, {
+              status: "failed",
+              errorCode: "WORKER_STOPPED",
+            });
+            const unknown = await store.get(m.id);
+            assert.equal(unknown.status, "needs_reconciliation");
+            await assert.rejects(
+              () =>
+                service.retry(m.id, unknown.version, randomUUID(), "continue"),
+              { code: "CONFLICT" },
+            );
+          } finally {
+            await reset();
+          }
+        },
+      );
+      await t.test(
+        "Continuation: expired writer lease uses its own checkpoint and exhaustion stops",
+        async () => {
+          try {
+            const m = await submit({
+              policy: "workspace-write",
+              maxAttempts: 2,
+            });
+            const first = await store.claim("lease-first", 1, 30);
+            assert(first);
+            const cp = {
+              threadId: "own-native",
+              turnId: "own-turn",
+              missionId: m.id,
+              phase: "work" as const,
+              clientMessageId: "own-client",
+            };
+            await store.checkpoint(first, cp);
+            await admin.query(
+              "UPDATE nora_runtime.sessions SET checkpoint=$2 WHERE id=$1",
+              [
+                m.sessionId,
+                JSON.stringify({
+                  ...cp,
+                  missionId: randomUUID(),
+                  turnId: "foreign-turn",
+                  phase: "synthesis",
+                }),
+              ],
+            );
+            await admin.query(
+              "UPDATE nora_runtime.missions SET lease_until=now()-interval '1 second' WHERE id=$1",
+              [m.id],
+            );
+            const second = await store.claim("lease-second", 1, 30);
+            assert(second);
+            assert.equal(second.mission.id, m.id);
+            assert.equal(second.mission.attempt, 2);
+            assert.deepEqual(second.checkpoint, cp);
+            await assert.rejects(() => store.checkpoint(first, cp), {
+              code: "LEASE_LOST",
+            });
+            await store.finish(second, {
+              status: "failed",
+              errorCode: "ENGINE_FAILED",
+            });
+            assert.equal((await store.get(m.id)).status, "failed");
+            assert.equal(await store.claim("exhausted", 1, 30), null);
+          } finally {
+            await reset();
+          }
         },
       );
       await t.test(

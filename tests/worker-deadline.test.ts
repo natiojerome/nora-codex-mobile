@@ -102,7 +102,7 @@ for (const mode of [
       else
         assert.deepEqual(outcomes, [
           {
-            status: "needs_reconciliation",
+            status: mode === "cancel" ? "cancelled" : "failed",
             errorCode:
               mode === "explicit"
                 ? "TIMEOUT"

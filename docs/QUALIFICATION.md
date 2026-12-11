@@ -2814,3 +2814,34 @@ admin QR/statut/reconnexion et huit outils. Nouveau raccordement Nora préparé 
 coffre privé, volontairement désactivé jusqu’au scan et à la vérification du
 nouveau moteur. Ancien pont préservé ; pas de lecture/envoi réel sur le nouveau.
 [État de la transition](reviews/WHATSAPP-DEDIE-2026-12-10.md).
+
+## Continuer après coupure — 11 décembre 2026
+
+Publié sur dev.natio.re : reprise de la même mission, checkpoint identifié par
+mission/phase, récupération du tour et de la réponse native avant continuation.
+Les nouvelles demandes utilisent les tentatives configurées sur l'installation.
+Arrêt manuel, budgets fournisseur, contrôle des droits et blocage des écritures
+externes réellement inconnues conservés. Anciens états repris individuellement,
+sans migration ni conversion globale de l'historique.
+
+Types/frontières817, format et build backend/web44routes passent.196tests backend :
+195réussis et1SQL opt-in ignoré ;37contrôles PostgreSQL dédiés temporaires réussis.
+Trois suites UI : reprise, délégation et récupération conversation ; quatre formats
+320/390/768/1440 sans débordement dans la suite reprise. RPC simulé : réponse déjà
+terminée, tour actif/notifications/polling, interruption, accusé perdu, ancien
+checkpoint, autre mission/phase, historique illisible/manquant ; annulation,
+lease expirée, checkpoint par mission, épuisement et action externe inconnue sur
+PostgreSQL réel isolé. Aucun appel de modèle dans ces contrôles ordinaires.
+
+Release continuation-20261211 : API/worker/gateway/engine et UI publiés avec porte
+file/voix tenue, aucun travail actif lors de l'échange, quatre services actifs,
+ancien déploiement conservé ; aucune migration ni modification du sandbox natif.
+Parcours HTTPS réel mobile du fil Snake : bouton Reprendre, une seule bulle
+utilisateur et même mission, tentative2 dans le même thread gpt-6.1-sol, plan et
+permissions conservés ; génération réellement reprise. Le résultat du jeu et sa
+publication sur 3dsnake.natio.re restent distincts de cette preuve de reprise.
+Pas de qualification réelle de tous les modèles/fournisseurs revendiquée.
+
+[Auto-revue](reviews/CONTINUE-AFTER-INTERRUPTION-2026-12-11.md),
+[contrat](specs/CONTINUE-AFTER-INTERRUPTION.md), preuves sous
+output/qualification/continuation-2026-12-11 et qualification/ui/continuation.

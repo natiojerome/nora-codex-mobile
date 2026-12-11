@@ -23,6 +23,7 @@ import { executeAutomationScript } from "../modules/automation-scripts/workspace
 import { routingResolver } from "../modules/storage/postgres/routing-resolver.js";
 import { PostgresRoutingLimits } from "../modules/storage/postgres/routing-limits.js";
 import { LocalEngineSetup } from "../modules/engine-setup/client.js";
+import { validateExecutionPolicy } from "../core/policy.js";
 import { ProviderFailure } from "../core/routing.js";
 import { PostgresDevTeam } from "../modules/storage/postgres/dev-team.js";
 import { PostgresDelegation } from "../modules/storage/postgres/delegation.js";
@@ -232,6 +233,14 @@ export async function composeWorker(config: Config) {
     ),
     validateToolArguments = toolArgumentsValidator(),
     engine = new CodexEngine(async (mission) => {
+      validateExecutionPolicy(
+        mission.policy,
+        {
+          maxAttempts: config.NORA_MAX_ATTEMPTS,
+          allowWorkspaceWrite: config.NORA_ALLOW_WORKSPACE_WRITE === "true",
+        },
+        codexCapabilities,
+      );
       const owner = await data.pool.query(
         "SELECT COALESCE(s.profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS id, s.project->>'id' AS project_id FROM nora_runtime.sessions s WHERE s.id=$1",
         [mission.sessionId],

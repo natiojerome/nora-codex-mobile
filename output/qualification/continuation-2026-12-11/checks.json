@@ -1,0 +1,59 @@
+{
+  "backend": {
+    "command": "npm test",
+    "tests": 196,
+    "passed": 195,
+    "failed": 0,
+    "skipped": 1
+  },
+  "postgres": {
+    "command": "npm run test:postgres -- --no-build",
+    "isolatedDatabase": true,
+    "tests": 37,
+    "passed": 37,
+    "failed": 0
+  },
+  "check": {
+    "command": "npm run check",
+    "passed": true,
+    "boundaries": 817
+  },
+  "format": {
+    "command": "npm run format:check",
+    "passed": true
+  },
+  "build": {
+    "backend": true,
+    "web": true,
+    "routes": 44
+  },
+  "ui": {
+    "suites": [
+      "continuation",
+      "delegation",
+      "conversation-recovery"
+    ],
+    "passed": true,
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "modelCalls": 0
+  },
+  "nativeTransport": {
+    "simulatedCases": 11,
+    "passed": true
+  },
+  "live": {
+    "release": "continuation-20261211",
+    "sameMission": true,
+    "sameThread": true,
+    "sameModel": true,
+    "noNewUserMessage": true,
+    "verificationPrompt": false,
+    "attempt": 2,
+    "snakePublicationValidated": false
+  }
+}

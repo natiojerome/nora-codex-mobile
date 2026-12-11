@@ -1,3 +1,4 @@
+import { unknownExternalActions } from "./interruption.js";
 import { cascadeCancellation } from "./delegation.js";
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
@@ -296,7 +297,7 @@ export class PostgresMissions {
     id: string,
     version: number,
     key: string,
-    resolution: "safe-replay" | "effects-accounted-for",
+    resolution: "safe-replay" | "effects-accounted-for" | "continue",
   ) {
     return transaction(this.pool, async (db) => {
       const fingerprint = createHash("sha256")
@@ -357,8 +358,18 @@ export class PostgresMissions {
           "Cette mission ne peut pas être remise en file.",
         );
       if (
+        resolution === "continue" &&
+        (m.errorCode === "EXTERNAL_TOOL_OUTCOME_UNKNOWN" ||
+          (await unknownExternalActions(db, id)))
+      )
+        throw new DomainError(
+          "CONFLICT",
+          "L’état d’une action externe doit être établi avant de continuer cette demande.",
+        );
+      if (
         m.status === "needs_reconciliation" &&
-        resolution !== "effects-accounted-for"
+        resolution !== "effects-accounted-for" &&
+        resolution !== "continue"
       )
         throw new DomainError(
           "CONFLICT",
@@ -372,7 +383,14 @@ export class PostgresMissions {
         "INSERT INTO nora_runtime.requests(key,fingerprint,mission_id) VALUES($1,$2,$3)",
         [key, fingerprint, id],
       );
-      await event(db, id, "mission.retryRequested", { resolution });
+      await event(
+        db,
+        id,
+        resolution === "continue"
+          ? "mission.continuationRequested"
+          : "mission.retryRequested",
+        { resolution },
+      );
       return load(db, id);
     });
   }

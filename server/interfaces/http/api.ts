@@ -366,7 +366,11 @@ export function buildApi(
     const body = z
       .object({
         expectedVersion: z.number().int().positive(),
-        resolution: z.enum(["safe-replay", "effects-accounted-for"]),
+        resolution: z.enum([
+          "safe-replay",
+          "effects-accounted-for",
+          "continue",
+        ]),
       })
       .strict()
       .parse(req.body);

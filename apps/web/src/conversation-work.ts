@@ -159,9 +159,11 @@ export function workActivity(m: Mission) {
           ? "Une étape demande une clarification"
           : m.delegationPhase === "waiting"
             ? "L’équipe poursuit le travail"
-            : m.status === "queued"
-              ? "La demande attend son tour"
-              : `${assistantName()} travaille`;
+            : (m.attempt ?? 0) > 0 && !m.delegationPhase
+              ? `${assistantName()} reprend le travail`
+              : m.status === "queued"
+                ? "La demande attend son tour"
+                : `${assistantName()} travaille`;
   const task = value?.data?.workPlan?.tasks.find((t) => t.status === "doing");
   const detail =
     agent?.objective ??

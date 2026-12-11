@@ -1,3 +1,5 @@
+import { continueWork } from "./continuation.js";
+import { executionAttempts } from "./execution.js";
 import { clearSettingsDraft } from "./settings.js";
 import { refreshPage } from "./page-toolbar.js";
 import {
@@ -173,7 +175,8 @@ function outstanding(): PendingSend | undefined {
           ["read-only", "workspace-write", "yolo"].includes(
             value.payload.policy,
           )) &&
-        value.payload.maxAttempts === 1 &&
+        Number.isInteger(value.payload.maxAttempts) &&
+        value.payload.maxAttempts! >= 1 &&
         typeof value.payload.prompt === "string"
       )
         return value as PendingSend;
@@ -274,7 +277,7 @@ export async function send(
         : {}),
       displayPrompt: response?.displayText ?? requestText,
       ...(selection() ? { engine: selection()! } : {}),
-      maxAttempts: 1,
+      maxAttempts: executionAttempts(),
       ...(state.session && !isNewSession(state.session)
         ? { sessionId: state.session }
         : {}),
@@ -505,8 +508,15 @@ export async function perform(
         await copyChatText(text, el);
       }
       return;
+    case "continue-work":
+      if (m) await continueWork(m.id, render);
+      return;
     case "retry":
       if (!m) return;
+      if (["failed", "cancelled", "needs_reconciliation"].includes(m.status)) {
+        await continueWork(m.id, render);
+        return;
+      }
       stopVoice();
       render();
       if (["running", "queued", "needs_reconciliation"].includes(m.status)) {
@@ -545,7 +555,7 @@ export async function perform(
               prompt: m.prompt,
               displayPrompt: m.displayPrompt ?? m.prompt,
               ...(selection() ? { engine: selection()! } : {}),
-              maxAttempts: 1,
+              maxAttempts: executionAttempts(),
               sessionId: m.sessionId,
             },
           }),

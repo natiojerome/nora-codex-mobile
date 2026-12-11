@@ -1,3 +1,4 @@
+import { DomainError } from "../contracts/mission.js";
 import { createHash } from "node:crypto";
 import type {
   EngineCapabilities,
@@ -57,6 +58,7 @@ export class Missions {
   }
   async executionPreferences() {
     return {
+      maxAttempts: this.limits.maxAttempts,
       defaultPolicy: await this.store.executionPolicy(),
       availablePolicies: this.availablePolicies(),
     };
@@ -123,12 +125,19 @@ export class Missions {
     await this.get(id);
     return this.store.requestCancellation(id);
   }
-  retry(
+  async retry(
     id: string,
     version: number,
     key: string,
-    resolution: "safe-replay" | "effects-accounted-for",
+    resolution: "safe-replay" | "effects-accounted-for" | "continue",
   ) {
+    const mission = await this.get(id);
+    validateExecutionPolicy(mission.policy, this.limits, this.engine);
+    if (resolution === "continue" && !this.engine.sessions)
+      throw new DomainError(
+        "UNSUPPORTED",
+        "Ce moteur ne prend pas en charge la reprise d’une conversation.",
+      );
     return this.store.retry(id, version, key, resolution);
   }
   reconcile(

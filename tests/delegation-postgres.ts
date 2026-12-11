@@ -538,6 +538,11 @@ export async function qualifyDelegation(pool: Pool, admin: Pool) {
       run(owner, () => lifecycle.change(writerParent.sessionId, owner, true)),
       { code: "CONFLICT" },
     );
+    await store.record(activeWriter, "engine.toolStarted", {
+      callId: "pending-writer",
+      name: "nora_tool_execute",
+      externalEffects: true,
+    });
     await store.finish(activeWriter, {
       status: "cancelled",
       errorCode: "CANCEL_REQUESTED",

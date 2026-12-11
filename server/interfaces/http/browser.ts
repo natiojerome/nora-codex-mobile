@@ -1396,6 +1396,19 @@ export function buildBrowser(options: {
       throw e;
     }
   });
+  app.post("/ui/missions/:id/continue", (req, res) => {
+    const id = z.object({ id: z.uuid() }).parse(req.params).id;
+    const body = z
+      .strictObject({ expectedVersion: z.number().int().positive() })
+      .parse(req.body);
+    return upstream(
+      "POST",
+      "/v1/missions/" + id + "/retry",
+      { ...body, resolution: "continue" },
+      z.uuid().parse(req.headers["idempotency-key"]),
+      res,
+    );
+  });
   app.post("/ui/missions/:id/reconcile", (req, res) => {
     const id = z.object({ id: z.string().uuid() }).parse(req.params).id;
     const body = z

@@ -45,6 +45,7 @@ const suites = [
   "dev-team",
   "team-catalog",
   "delegation",
+  "continuation",
 ];
 for (const suite of suites) {
   const child = spawn(process.execPath, [`tests/e2e/${suite}.mjs`], {

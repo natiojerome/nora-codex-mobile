@@ -63,6 +63,9 @@ export interface Mission extends MissionInput {
   updatedAt: string;
 }
 export interface EngineCheckpoint {
+  missionId?: string;
+  phase?: "work" | "synthesis";
+  clientMessageId?: string;
   instructionsRevision?: string;
   recoveryPending?: boolean;
   permissionProfile?: string;

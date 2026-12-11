@@ -62,7 +62,7 @@ export interface MissionStore {
     id: string,
     version: number,
     key: string,
-    resolution: "safe-replay" | "effects-accounted-for",
+    resolution: "safe-replay" | "effects-accounted-for" | "continue",
   ): Promise<Mission>;
   reconcile(
     id: string,

@@ -6,7 +6,8 @@ import type {
   Claim,
   EngineCheckpoint,
 } from "../../../contracts/mission.js";
-import { mayAutomaticallyReplay } from "../../../core/policy.js";
+import { mayContinue, interruptionCodes } from "../../../core/continuation.js";
+import { unknownExternalActions, missionCheckpoint } from "./interruption.js";
 import { transaction, authority, event, missionRow } from "./database.js";
 export class PostgresQueue {
   constructor(
@@ -26,18 +27,21 @@ export class PostgresQueue {
       );
       if (!gate.rows[0].locked) return null;
       const expired = await db.query(
-        "SELECT * FROM nora_runtime.missions WHERE status='running' AND lease_until<=now() FOR UPDATE",
+        "SELECT m.*,s.checkpoint FROM nora_runtime.missions m JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.status='running' AND m.lease_until<=now() FOR UPDATE OF m",
       );
       for (const row of expired.rows) {
         const m = missionRow(row);
-        const status =
-          m.policy !== "read-only"
-            ? "needs_reconciliation"
-            : m.cancelRequested
-              ? "cancelled"
-              : mayAutomaticallyReplay(m, m.attempt)
-                ? "queued"
-                : "failed";
+        const status = (await unknownExternalActions(db, m.id))
+          ? "needs_reconciliation"
+          : m.cancelRequested
+            ? "cancelled"
+            : mayContinue(
+                  m,
+                  m.attempt,
+                  await missionCheckpoint(db, m.id, row.checkpoint ?? null),
+                )
+              ? "queued"
+              : "failed";
         await db.query(
           "UPDATE nora_runtime.missions SET status=$2,worker_id=null,lease_token=null,lease_until=null,error_code='LEASE_EXPIRED',available_at=now(),version=version+1,updated_at=now() WHERE id=$1",
           [m.id, status],
@@ -98,7 +102,14 @@ export class PostgresQueue {
       return {
         mission,
         token,
-        checkpoint: rows[0].checkpoint as EngineCheckpoint | null,
+        checkpoint:
+          rows[0].attempt > 0
+            ? await missionCheckpoint(
+                db,
+                id,
+                rows[0].checkpoint as EngineCheckpoint | null,
+              )
+            : (rows[0].checkpoint as EngineCheckpoint | null),
       };
     });
   }
@@ -119,10 +130,7 @@ export class PostgresQueue {
         "UPDATE nora_runtime.sessions SET checkpoint=$2 WHERE id=$1",
         [m.sessionId, JSON.stringify(value)],
       );
-      await event(db, m.id, "attempt.checkpoint", {
-        threadId: value.threadId,
-        turnId: value.turnId,
-      });
+      await event(db, m.id, "attempt.checkpoint", { ...value });
     });
   }
   async record(claim: Claim, kind: string, data: Record<string, unknown>) {
@@ -135,34 +143,43 @@ export class PostgresQueue {
     await transaction(this.pool, async (db) => {
       const m = await authority(db, claim);
       const requested = m.cancelRequested;
-      const initial = requested
-        ? m.policy !== "read-only"
-          ? "needs_reconciliation"
-          : "cancelled"
-        : outcome.status;
+      const unknown = await unknownExternalActions(db, m.id);
+      const checkpoint = await missionCheckpoint(
+        db,
+        m.id,
+        (
+          await db.query(
+            "SELECT checkpoint FROM nora_runtime.sessions WHERE id=$1",
+            [m.sessionId],
+          )
+        ).rows[0]?.checkpoint ?? null,
+      );
+      const initial = unknown
+        ? "needs_reconciliation"
+        : requested
+          ? "cancelled"
+          : outcome.status;
       const retry =
         initial === "failed" &&
         outcome.status !== "succeeded" &&
-        [
-          "ENGINE_FAILED",
-          "TIMEOUT",
-          "WORKER_STOPPED",
-          "RATE_LIMITED",
-          "PROVIDER_UNAVAILABLE",
-        ].includes(outcome.errorCode) &&
-        mayAutomaticallyReplay(m, m.attempt);
+        interruptionCodes.has(outcome.errorCode) &&
+        mayContinue(m, m.attempt, checkpoint);
       const status = retry ? "queued" : initial;
       await db.query(
         "UPDATE nora_runtime.missions SET status=$2,result=$3,error_code=$4,lease_until=null,lease_token=null,worker_id=null,available_at=now()+$5*interval '1 millisecond',version=version+1,updated_at=now() WHERE id=$1",
         [
           m.id,
           status,
-          outcome.status === "succeeded" && !requested ? outcome.result : null,
-          requested
-            ? "CANCEL_REQUESTED"
-            : outcome.status === "succeeded"
-              ? null
-              : outcome.errorCode,
+          outcome.status === "succeeded" && status === "succeeded"
+            ? outcome.result
+            : null,
+          unknown
+            ? "EXTERNAL_TOOL_OUTCOME_UNKNOWN"
+            : requested
+              ? "CANCEL_REQUESTED"
+              : outcome.status === "succeeded"
+                ? null
+                : outcome.errorCode,
           retry ? this.retryDelayMs : 0,
         ],
       );

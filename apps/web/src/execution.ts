@@ -7,6 +7,7 @@ import { icon } from "./design-kit.js";
 import { esc, notify } from "./ui.js";
 export type ExecutionPolicy = "read-only" | "workspace-write" | "yolo";
 interface Preferences {
+  maxAttempts?: number;
   defaultPolicy: ExecutionPolicy;
   availablePolicies: ExecutionPolicy[];
 }
@@ -52,6 +53,9 @@ export async function loadExecution(force = false) {
       node.setAttribute("title", executionLabel());
       node.setAttribute("aria-label", "Mode d’exécution : " + executionLabel());
     });
+}
+export function executionAttempts() {
+  return preferences?.maxAttempts ?? 1;
 }
 export function executionLabel() {
   const policy = state.session ? details.get(state.session)?.policy : null;

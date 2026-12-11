@@ -1089,3 +1089,10 @@ WhatsApp dédié, 10 décembre : le simple raccordement au pont historique est
 remplacé comme objectif par un véritable MCP administrable sur nora-mcps.
 Service publié ; transition en attente de l’appairage du nouveau moteur, ancien
 pont conservé. Voir docs/reviews/WHATSAPP-DEDIE-2026-12-10.md.
+
+11 décembre — Reprise après coupure : suppression de l'assimilation systématique
+entre mode écriture et action inconnue. Reprise de la même mission et de son plan,
+retrouver le tour natif avant de poursuivre, budget de tentatives de l'installation
+transmis au composeur. Arrêt manuel respecté et garde conservée pour une écriture
+externe réellement sans résultat. Voir docs/specs/CONTINUE-AFTER-INTERRUPTION.md ;
+preuves et état de publication distincts dans docs/QUALIFICATION.md.
