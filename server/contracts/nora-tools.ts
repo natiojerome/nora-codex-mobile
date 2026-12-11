@@ -3,6 +3,13 @@
  */
 export const noraTools = [
   {
+    name: "nora_plan",
+    description:
+      "Enregistrer avant de travailler le résultat demandé et ses tâches avec critères concrets, puis actualiser leurs résultats. Première version : expectedRevision=0, tâches pending et result vide. Réutiliser IDs/objectif/critères ; pour done ou blocked, résultat explicite obligatoire. Aucun secret. Ce plan ne remplace pas les objectifs du projet.",
+    readOnly: false,
+    origin: "local",
+  },
+  {
     name: "nora_tool_search",
     description:
       "Chercher les capacités autorisées pour le besoin concret. Résultats courts ; consulter ensuite leur contrat avec nora_tool_describe.",

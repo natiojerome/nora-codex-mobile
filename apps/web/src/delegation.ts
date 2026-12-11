@@ -5,6 +5,7 @@ import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
 import { esc } from "./ui.js";
 import { icon } from "./design-kit.js";
 interface Context {
+  workPlan?: import("./conversation-work.js").ConversationWork["workPlan"];
   steps: {
     id: string;
     name: string;
@@ -46,6 +47,7 @@ interface Review {
   fresh: boolean;
 }
 interface Dialog {
+  selected: string | null;
   id: string;
   owner: string;
   location: string;
@@ -141,9 +143,10 @@ export function renderDelegation() {
     ? reviewBody(d, r)
     : d.data?.steps.length
       ? d.data.steps
+          .filter((s) => !d.selected || s.id === d.selected)
           .map(
             (s) =>
-              `<article class="card" data-key="delegation-step:${esc(s.id)}"><strong>${esc(s.name)} · ${esc(s.role)}</strong><p>${esc(s.objective)}</p>${s.engine ? `<p class="hint delegation-model">${esc(providerLabel(s.engine.provider))} · ${esc(s.engine.model)}</p>` : ""}<p>${esc(labels[s.status] ?? s.status)}</p>${s.result ? `<details data-step-report="${esc(s.id)}" ${opened.has(s.id) ? "open" : ""}><summary>Rapport</summary><div class="preserve-lines">${esc(s.result)}</div>${s.resultTruncated ? "<p>Rapport affiché partiellement.</p>" : ""}</details>` : ""}${s.errorCode ? `<p>${esc(s.errorCode)}</p>` : ""}${s.status === "needs_reconciliation" ? `<p>Les effets de cette tentative doivent être vérifiés avant une nouvelle écriture. Aucun rejeu automatique.</p><button class="button soft" data-action="delegation-review" data-child="${esc(s.id)}" ${d.busy || pending.has(d.owner + ":" + s.id) ? "disabled" : ""}>Vérifier cette tentative</button>` : ""}</article>`,
+              `<article class="card" data-key="delegation-step:${esc(s.id)}"><strong>${esc(s.name)} · ${esc(s.role)}</strong><p>${esc(s.objective)}</p>${s.engine ? `<p class="hint delegation-model">${esc(providerLabel(s.engine.provider))} · ${esc(s.engine.model)}</p>` : ""}<p>${esc(labels[s.status] ?? s.status)}</p>${s.result ? `<details data-step-report="${esc(s.id)}" ${opened.has(s.id) || d.selected === s.id ? "open" : ""}><summary>Contribution</summary><div class="preserve-lines">${esc(s.result)}</div>${s.resultTruncated ? "<p>Rapport affiché partiellement.</p>" : ""}</details>` : ""}${s.errorCode ? `<p>${esc(s.errorCode)}</p>` : ""}${s.status === "needs_reconciliation" ? `<p>Les effets de cette tentative doivent être vérifiés avant une nouvelle écriture. Aucun rejeu automatique.</p><button class="button soft" data-action="delegation-review" data-child="${esc(s.id)}" ${d.busy || pending.has(d.owner + ":" + s.id) ? "disabled" : ""}>Vérifier cette tentative</button>` : ""}</article>`,
           )
           .join("")
       : d.data
@@ -151,15 +154,23 @@ export function renderDelegation() {
         : "";
   showOverlay(
     "delegation",
-    r ? "Vérifier · " + (step?.name ?? "la tentative") : "Travail de l’équipe",
+    r
+      ? "Vérifier · " + (step?.name ?? "la tentative")
+      : d.selected
+        ? (d.data?.steps.find((s) => s.id === d.selected)?.name ??
+          "Contribution")
+        : "Travail de l’équipe",
     (d.error ? `<p role="alert">${esc(d.error)}</p>` : "") +
       (d.busy ? '<p role="status">Actualisation…</p>' : "") +
       (!r && d.data ? summary(d.data) : "") +
+      (!r && !d.selected && d.data?.workPlan
+        ? `<section class="card"><h3>Objectif et tâches</h3><p>${esc(d.data.workPlan.objective)}</p><ul>${d.data.workPlan.tasks.map((t) => `<li><strong>${esc(t.title)}</strong> · ${esc(({ pending: "À faire", doing: "En cours", done: "Terminé", blocked: "Bloqué" } as Record<string, string>)[t.status] ?? t.status)}<p>${esc(t.result || t.expected)}</p></li>`).join("")}</ul></section>`
+        : "") +
       content,
     {
-      ...(r
+      ...(r || d.selected
         ? {
-            leading: `<button type="button" class="iconbutton" data-action="delegation-back" aria-label="Retour à l’équipe" ${d.busy ? "disabled" : ""}>${icon("back", 20)}</button>`,
+            leading: `<button type="button" class="iconbutton" data-action="${r ? "delegation-back" : "delegation-all"}" aria-label="Retour à l’équipe" ${d.busy ? "disabled" : ""}>${icon("back", 20)}</button>`,
           }
         : {}),
       footer: `<button class="button soft" data-action="delegation-refresh" ${d.busy ? "disabled" : ""}>Actualiser</button>${r?.child?.status === "needs_reconciliation" ? `<button class="button primary" data-action="delegation-reconcile" ${d.busy || !r.fresh || pending.has(d.owner + ":" + r.id) ? "disabled" : ""}>${r.uncertain ? "Réessayer la clôture" : "Clore sans rejouer"}</button>` : ""}`,
@@ -233,6 +244,7 @@ export async function pollDelegation() {
 export async function delegationAction(action: string, target: HTMLElement) {
   if (action === "delegation-open")
     current = {
+      selected: target.dataset.child ?? null,
       id: target.dataset.mission!,
       owner: state.account?.account?.id ?? "",
       location: location.pathname + location.search,
@@ -247,6 +259,11 @@ export async function delegationAction(action: string, target: HTMLElement) {
   const d = current;
   if (!d || d.busy || !sameAccount(d)) return;
   captureChecked(d);
+  if (action === "delegation-all") {
+    d.selected = null;
+    renderDelegation();
+    return;
+  }
   if (action === "delegation-back") {
     d.review = null;
     d.error = "";

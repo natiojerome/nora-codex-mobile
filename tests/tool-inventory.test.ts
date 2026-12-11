@@ -1,3 +1,4 @@
+import { workPlanTools } from "../server/application/work-plan.js";
 import { toolCatalogue } from "../server/application/tool-catalogue.js";
 import { McpRuntimeClient } from "../server/modules/mcp-connections/runtime-client.js";
 import { test } from "node:test";
@@ -26,6 +27,10 @@ test("Tool inventory shares names/descriptions with every executable factory, ne
     },
   );
   const tools = [
+    ...workPlanTools(
+      forbidden as Parameters<typeof workPlanTools>[0],
+      forbidden as Parameters<typeof workPlanTools>[1],
+    ),
     ...toolCatalogue(
       [
         {
@@ -63,12 +68,12 @@ test("Tool inventory shares names/descriptions with every executable factory, ne
     ...projectReadTools(forbidden as Parameters<typeof projectReadTools>[0]),
     ...memoryReadTools(forbidden as Parameters<typeof memoryReadTools>[0]),
   ];
-  assert.equal(new Set(tools.map((t) => t.name)).size, 22);
+  assert.equal(new Set(tools.map((t) => t.name)).size, 23);
   assert.deepEqual(
     tools.map(({ name, description }) => ({ name, description })),
     noraTools.map(({ name, description }) => ({ name, description })),
   );
-  assert.equal(noraTools.filter((t) => t.origin === "local").length, 18);
+  assert.equal(noraTools.filter((t) => t.origin === "local").length, 19);
   assert.equal(noraTools.filter((t) => t.origin === "mcp").length, 4);
   assert(noraTools.filter((t) => t.origin === "mcp").every((t) => t.readOnly));
   const readOnly = [

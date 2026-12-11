@@ -622,7 +622,7 @@ try {
   }
   report.checks.ondeFixedChromeAndAccessibleMenu = true;
   await page.goto(origin + "/#/S150");
-  await expect(page.locator(".character-grid figure")).toHaveCount(8);
+  await expect(page.locator(".character-grid figure")).toHaveCount(11);
   const backgrounds = await page
     .locator(".character-grid .avatar")
     .evaluateAll((els) =>
@@ -633,7 +633,7 @@ try {
           getComputedStyle(el).backgroundPosition,
       ),
     );
-  expect(new Set(backgrounds).size).toBe(8);
+  expect(new Set(backgrounds).size).toBe(11);
   expect(
     await page
       .locator(".brand-avatar")

@@ -1,3 +1,4 @@
+import { conversationWork } from "./conversation-work.js";
 import { submitSkillContent } from "./skill-content-editor.js";
 import { copyInstruction } from "./instruction-document.js";
 import {
@@ -1501,6 +1502,7 @@ setInterval(() => {
     JSON.stringify([
       state.missions,
       [...progress],
+      [...conversationWork],
       [...historyErrors],
       [...progressErrors],
     ]);

@@ -18,6 +18,7 @@ import type { PersonaSnapshot } from "../../../contracts/personas.js";
 import { resolveDevTeam } from "../../../core/dev-team-settings.js";
 import { specialistInstructions } from "../../../core/dev-team.js";
 import { event, transaction } from "./database.js";
+import { readWorkPlan, updateWorkPlan } from "./work-plan.js";
 interface FrozenStep {
   policy?: import("../../../contracts/mission.js").ExecutionPolicy;
   agentId: string;
@@ -61,6 +62,13 @@ function normalize(steps: DelegationStep[]) {
   });
 }
 export class PostgresDelegation implements Delegation {
+  updateWorkPlan(
+    mission: Mission,
+    revision: number,
+    input: import("../../../contracts/work-plan.js").WorkPlanInput,
+  ) {
+    return updateWorkPlan(this.pool, mission, revision, input);
+  }
   constructor(
     private readonly pool: Pool,
     private readonly resolve?: ResolveRoutingPlan,
@@ -327,6 +335,7 @@ export class PostgresDelegation implements Delegation {
         : null;
     return {
       parentId: mission.delegation_parent ?? null,
+      workPlan: await readWorkPlan(this.pool, id),
       specialist: identity(mission.specialist as SpecialistSnapshot | null),
       phase: mission.delegation_phase ?? null,
       steps: children.rows.map((row) => {

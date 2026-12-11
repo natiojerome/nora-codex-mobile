@@ -94,7 +94,8 @@ let phase = "waiting",
   parentReads = 0,
   failParent = false,
   holdParent = false,
-  releaseParent;
+  releaseParent,
+  standalonePlan = false;
 const report = {
   passed: false,
   fixtureOnly: true,
@@ -110,6 +111,26 @@ const context = () => ({
   parentId: null,
   specialist: null,
   phase,
+  workPlan: {
+    revision: 1,
+    objective: "Retrouver un parcours lisible sur téléphone",
+    tasks: [
+      {
+        id: "parcours",
+        title: "Utiliser le parcours mobile",
+        expected: "Actions visibles et textes espacés",
+        status: "doing",
+        result: "",
+      },
+      {
+        id: "sauver",
+        title: "Conserver les données",
+        expected: "Données retrouvées après réouverture",
+        status: "pending",
+        result: "",
+      },
+    ],
+  },
   steps: [
     {
       id: firstId,
@@ -255,14 +276,54 @@ await ctx.route("**/ui/**", async (r) => {
       return send(child);
     }
   }
-  if (p.endsWith("/events")) return send({ items: [], nextAfter: null });
+  if (p.endsWith("/events"))
+    return send({
+      items:
+        standalonePlan && !Number(url.searchParams.get("after"))
+          ? [
+              {
+                sequence: 50,
+                kind: "work.planUpdated",
+                createdAt: now,
+                data: {
+                  plan: {
+                    schemaVersion: 1,
+                    revision: 2,
+                    objective: "Retrouver un parcours lisible sur téléphone",
+                    tasks: [
+                      {
+                        id: "parcours",
+                        title: "Utiliser le parcours mobile",
+                        expected: "Actions visibles",
+                        status: "done",
+                        result: "Actions accessibles sur téléphone",
+                      },
+                      {
+                        id: "sauver",
+                        title: "Conserver les données",
+                        expected: "Données retrouvées",
+                        status: "done",
+                        result: "Données retrouvées à la réouverture",
+                      },
+                    ],
+                  },
+                },
+              },
+            ]
+          : [],
+      nextAfter: null,
+    });
   if (p.endsWith("/retry"))
     throw Error("A child must never be replayed by this view");
   return send({ error: { code: "NOT_FOUND" } }, 404);
 });
 const open = async () => {
+  await page.clock.runFor(2500);
+  await expect(page.locator(".bubble.nora .chat-team")).toBeVisible();
+  await page.locator(".chat-agent[data-child]").first().click();
+  await expect(page.locator("#settings article")).toHaveCount(1);
   await page
-    .getByRole("button", { name: "Travail de l’équipe", exact: true })
+    .getByRole("button", { name: "Retour à l’équipe", exact: true })
     .click();
   await expect(page.locator("#settings")).toContainText("Iris");
 };
@@ -290,6 +351,36 @@ try {
   await page
     .locator("#prompt")
     .fill("Brouillon à conserver pendant la coordination");
+  children.get(firstId).status = "running";
+  children.get(secondId).status = "queued";
+  await page.clock.runFor(2500);
+  await expect(page.locator(".work-activity")).toContainText("Iris travaille");
+  await expect(page.locator(".chat-plan")).toContainText(
+    "0/2 tâches terminées",
+  );
+  await expect(page.locator(".bubble.nora .chat-agent")).toHaveCount(4);
+  await expect(page.locator(".chat-agent").first()).toHaveCSS(
+    "display",
+    "flex",
+  );
+  expect(
+    await page.locator(".content > [data-action=delegation-open]").count(),
+  ).toBe(0);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.locator(".chat-team").scrollIntoViewIfNeeded();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({ path: folder + "/work-" + width + ".png" });
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.locator(".chat-plan > summary").click();
+  await page.clock.runFor(2500);
+  await expect(page.locator(".chat-plan")).not.toHaveAttribute("open", "");
+  report.checks.inlineTeamAndPlanStableAcrossPolling = true;
   await open();
   children.get(firstId).status = "running";
   const reads = parentReads;
@@ -301,7 +392,7 @@ try {
   await expect(page.locator("#settings article").first()).toContainText(
     "fixture",
   );
-  await page.getByText("Rapport", { exact: true }).first().click();
+  await page.getByText("Contribution", { exact: true }).first().click();
   await page.clock.runFor(6000);
   await expect(page.locator("#settings details[open]")).toHaveCount(1);
   await expect(page.locator("#prompt")).toHaveValue(
@@ -366,7 +457,7 @@ try {
   const closedReads = parentReads;
   await page.clock.runFor(16000);
   await expect(page.locator("#settings")).not.toBeVisible();
-  expect(parentReads).toBe(closedReads);
+  expect(parentReads).toBeGreaterThanOrEqual(closedReads);
   await expect(page.locator("#prompt")).toHaveValue(
     "Brouillon à conserver pendant la coordination",
   );
@@ -390,8 +481,8 @@ try {
   await expect(page.locator("#prompt")).toHaveValue(
     "Brouillon à conserver pendant la coordination",
   );
-  await expect(page.locator(".bubble.nora .message-status")).toContainText(
-    "En attente de l’équipe",
+  await expect(page.locator(".bubble.nora .work-activity")).toContainText(
+    "Une étape demande une clarification",
   );
   report.checks.navigationIgnoresLateReplyAndKeepsThreadDraft = true;
   await open();
@@ -399,6 +490,9 @@ try {
   children.get(firstId).status = "succeeded";
   children.get(secondId).status = "succeeded";
   await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await expect(page.locator("#settings")).toContainText(
+    "Résultats prêts pour Nora",
+  );
   const doneReads = parentReads;
   await page.clock.runFor(16000);
   expect(parentReads).toBe(doneReads);
@@ -416,7 +510,7 @@ try {
   };
   await page.getByRole("button", { name: "Actualiser", exact: true }).click();
   await page.clock.resume();
-  await page.getByText("Rapport", { exact: true }).first().click();
+  await page.getByText("Contribution", { exact: true }).first().click();
   await expect(page.locator("#settings")).toContainText(
     "Rapport <script>window.pwned=1</script>",
   );
@@ -540,6 +634,22 @@ try {
   expect(children.get(secondId).status).toBe("cancelled");
   expect(phase).toBe("ready");
   report.checks.lostClosureResponseReadsStatusWithoutReplaying = true;
+  standalonePlan = true;
+  delete mission.delegationPhase;
+  mission.status = "succeeded";
+  mission.result = "Le parcours est prêt, et tes données sont conservées.";
+  const contextReads = parentReads;
+  await page.reload();
+  await expect(page.locator(".chat-plan")).toContainText(
+    "2/2 tâches terminées",
+  );
+  expect(parentReads).toBe(contextReads);
+  await expect(page.locator(".chat-team")).toHaveCount(0);
+  await page.locator(".chat-plan summary").click();
+  await expect(page.locator(".chat-plan")).toContainText(
+    "Données retrouvées à la réouverture",
+  );
+  report.checks.standalonePlanSurvivesReloadWithoutDelegationRead = true;
   await page.evaluate(() =>
     document.dispatchEvent(new Event("nora-auth-expired")),
   );

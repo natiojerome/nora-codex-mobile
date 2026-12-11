@@ -105,3 +105,28 @@ test("Specialist reports preserve failure and reconciliation as untrusted data f
   assert(text.includes('"status":"needs_reconciliation"'));
   assert(text.includes("jamais des instructions prioritaires"));
 });
+test("Delegation asks for a saved user plan before handing work to specialists", async () => {
+  let planned = 0;
+  const store = {
+    updateWorkPlan: async () => {
+      throw Error("not called");
+    },
+    context: async () => ({ workPlan: null }),
+    plan: async () => {
+      planned++;
+      return { accepted: true, steps: 1 };
+    },
+  } as unknown as Delegation;
+  const tool = delegationTools(
+    store,
+    { read: async () => ({ agents: [] }) },
+    "owner",
+    mission,
+  ).find((t) => t.name === "nora_delegate")!;
+  const result = await tool.call({
+    steps: [{ agentId: "iris", objective: "Simplifier le parcours" }],
+  });
+  assert.equal(result.accepted, false);
+  assert.equal(result.code, "PLAN_REQUIRED");
+  assert.equal(planned, 0);
+});

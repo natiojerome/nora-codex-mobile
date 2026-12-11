@@ -275,6 +275,64 @@ export async function qualifyDelegation(pool: Pool, admin: Pool) {
       ),
       { code: "INVALID" },
     );
+    const workInput = {
+      objective: "Simplifier le parcours mobile",
+      tasks: [
+        {
+          id: "parcours",
+          title: "Utiliser le parcours sur téléphone",
+          expected: "Actions accessibles sur petit écran",
+          status: "pending" as const,
+          result: "",
+        },
+      ],
+    };
+    const workReceipts = await Promise.all([
+      repo.updateWorkPlan(claim.mission, 0, workInput),
+      repo.updateWorkPlan(claim.mission, 0, workInput),
+    ]);
+    assert.deepEqual(workReceipts[0], workReceipts[1]);
+    assert.equal((await repo.context(parent.id)).workPlan?.revision, 1);
+    assert.equal(
+      (
+        await admin.query(
+          "SELECT count(*)::int AS n FROM nora_runtime.events WHERE mission_id=$1 AND kind='work.planUpdated'",
+          [parent.id],
+        )
+      ).rows[0].n,
+      1,
+    );
+    await assert.rejects(
+      repo.updateWorkPlan(
+        { ...claim.mission, attempt: claim.mission.attempt + 1 },
+        1,
+        workInput,
+      ),
+      { code: "LEASE_LOST" },
+    );
+    const updates = await Promise.allSettled([
+      repo.updateWorkPlan(claim.mission, 1, {
+        ...workInput,
+        tasks: [{ ...workInput.tasks[0]!, status: "doing" }],
+      }),
+      repo.updateWorkPlan(claim.mission, 1, {
+        ...workInput,
+        tasks: [
+          {
+            ...workInput.tasks[0]!,
+            status: "blocked",
+            result: "Une décision utilisateur manque",
+          },
+        ],
+      }),
+    ]);
+    assert.equal(updates.filter((r) => r.status === "fulfilled").length, 1);
+    assert.equal(
+      updates.filter(
+        (r) => r.status === "rejected" && r.reason.code === "CONFLICT",
+      ).length,
+      1,
+    );
     const steps = [
       {
         agentId: "iris",

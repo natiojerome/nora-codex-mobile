@@ -22,12 +22,17 @@ function patch(a: Node, b: Node) {
   }
   if (!(a instanceof Element) || !(b instanceof Element)) return;
   const focused = a === document.activeElement;
+  const open =
+    a instanceof HTMLDetailsElement && a.hasAttribute("data-preserve-open")
+      ? a.open
+      : undefined;
   const oldValue = a.getAttribute("value");
   for (const attr of Array.from(a.attributes))
     if (!b.hasAttribute(attr.name)) a.removeAttribute(attr.name);
   for (const attr of Array.from(b.attributes))
     if (a.getAttribute(attr.name) !== attr.value)
       a.setAttribute(attr.name, attr.value);
+  if (open !== undefined && a instanceof HTMLDetailsElement) a.open = open;
   if (a instanceof HTMLTextAreaElement && b instanceof HTMLTextAreaElement) {
     if (!focused && a.value !== b.value) a.value = b.value;
     return;

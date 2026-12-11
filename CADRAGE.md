@@ -1,3 +1,13 @@
+## 11 décembre 2026 — conversation orientée résultats
+
+Plan des tâches et critères sauvegardé avant délégation, résultats renseignés par
+la coordinatrice. Progression et équipe intégrées à la bulle ; une ligne par agent
+avec contribution au clic. Réponses orientées usage, détails techniques consultables.
+Parcours publié et vérifié sur quatre formats, puis sur le fil OpenRouter gratuit.
+Deux tâches terminées ; interruption d'un agent conservée, seconde partie reprise
+par Nora après réconciliation opérateur. Les objectifs projet restent distincts.
+[Auto-revue et preuves](docs/reviews/CHAT-RESULTS-TEAM-2026-12-11.md).
+
 ## Livraison du 11 décembre 2026 — deux petits projets réels
 
 Deux conversations persistantes créées : OpenAI via abonnement ChatGPT/Codex et

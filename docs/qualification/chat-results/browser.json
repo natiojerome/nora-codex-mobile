@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "inlineTeamAndPlanStableAcrossPolling": true,
+    "automaticReadAndOpenReportDraftPreserved": true,
+    "hiddenPagePausesAndVisibleResumes": true,
+    "failedReadKeepsReportsAndRecovers": true,
+    "noOverlappingPollOrLateOverwriteOfManualRead": true,
+    "humanReviewPausesAutomaticReadsAndNeverMutates": true,
+    "closedWindowNeverReopensOnLateReply": true,
+    "navigationIgnoresLateReplyAndKeepsThreadDraft": true,
+    "readyPhaseStopsAutomaticReads": true,
+    "readOnlyReportsAndEscapedEventsFourFormats": true,
+    "closeAndUncheckedConfirmationNeverMutate": true,
+    "versionConflictRequiresNewVerificationAndBusyPreventsDoubleSubmit": true,
+    "failedEvidenceReadCannotCloseAttempt": true,
+    "lostClosureResponseReadsStatusWithoutReplaying": true,
+    "standalonePlanSurvivesReloadWithoutDelegationRead": true,
+    "profileExpiryClosesPrivateReview": true
+  },
+  "errors": []
+}

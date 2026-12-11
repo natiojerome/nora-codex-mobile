@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-11",
+  "review": "self-review",
+  "checks": {
+    "types": true,
+    "dependencyBoundaries": 806,
+    "format": true,
+    "backendAndWebBuild": true,
+    "routes": 44,
+    "backendTests": {
+      "total": 177,
+      "passed": 176,
+      "optionalSqlSkipped": 1,
+      "failed": 0
+    },
+    "finalTargetedTests": {
+      "passed": 13,
+      "failed": 0
+    },
+    "isolatedPostgres": {
+      "passed": 35,
+      "temporaryContainerRemoved": true
+    },
+    "delegationUi": {
+      "checks": 16,
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "errors": []
+    },
+    "additionalConversationUi": true
+  },
+  "live": {
+    "model": "meta/muse-ember-1.1:free",
+    "sessionId": "2303e5c9-dac0-4119-afb3-692b0e7ea271",
+    "missionId": "5e8b793f-34f1-4001-95bb-69d9f884fd5c",
+    "planBeforeDelegation": true,
+    "completedTasks": 2,
+    "totalTasks": 2,
+    "operatorReconciliationRequired": true,
+    "cancelledChildNotFakedAsSuccess": true,
+    "additionalBilledUsageObservedUsd": 0
+  },
+  "scope": {
+    "schemaMigration": false,
+    "permissionsExpanded": false,
+    "globalModelChanged": false,
+    "newMcpService": false,
+    "historicalMessagesRewritten": false,
+    "githubCiAdded": false
+  }
+}

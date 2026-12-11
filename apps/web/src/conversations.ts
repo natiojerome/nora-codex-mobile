@@ -1,3 +1,8 @@
+import {
+  loadConversationWork,
+  resetConversationWork,
+  observeWorkPlan,
+} from "./conversation-work.js";
 import { route } from "./router.js";
 import { state, type Attachment } from "./state.js";
 import { ApiError, request, type Mission, type Page } from "./api.js";
@@ -63,6 +68,7 @@ function lease() {
 }
 export function resetConversationReads() {
   readEpoch++;
+  resetConversationWork();
   detailTickets.clear();
   histories.clear();
   eventReads.clear();
@@ -399,6 +405,12 @@ export async function loadProgress() {
   const missions = state.missions
     .filter((m) => m.sessionId === state.session)
     .slice(-3);
+  const currentWork = lease(),
+    workSession = state.session;
+  await loadConversationWork(
+    missions,
+    () => currentWork() && state.session === workSession,
+  );
   await Promise.allSettled(
     missions.map((m) => {
       const existing = eventReads.get(m.id);
@@ -432,6 +444,8 @@ export async function loadProgress() {
           )) {
             if (event.sequence <= value.after) continue;
             value.after = event.sequence;
+            if (event.kind === "work.planUpdated")
+              observeWorkPlan(m.id, event.data.plan);
             if (event.kind === "engine.historyRestored")
               value.restored = {
                 exchanges: Number(event.data.exchanges ?? 0),
