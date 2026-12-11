@@ -54,6 +54,14 @@
     "noNewUserMessage": true,
     "verificationPrompt": false,
     "attempt": 2,
-    "snakePublicationValidated": false
+    "snakePublicationValidated": false,
+    "status": "succeeded",
+    "finalResponseRecoveredInSameBubble": true,
+    "userMessages": 1,
+    "assistantMessages": 1,
+    "overflow": false,
+    "browserErrors": 0,
+    "browserWarnings": 0,
+    "technicalSessionLogout": 200
   }
 }

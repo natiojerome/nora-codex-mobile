@@ -2838,8 +2838,11 @@ file/voix tenue, aucun travail actif lors de l'échange, quatre services actifs,
 ancien déploiement conservé ; aucune migration ni modification du sandbox natif.
 Parcours HTTPS réel mobile du fil Snake : bouton Reprendre, une seule bulle
 utilisateur et même mission, tentative2 dans le même thread gpt-6.1-sol, plan et
-permissions conservés ; génération réellement reprise. Le résultat du jeu et sa
-publication sur 3dsnake.natio.re restent distincts de cette preuve de reprise.
+permissions conservés ; génération réellement reprise et réponse terminée dans
+la même mission (succeeded, tentative2), sans demande de vérification technique.
+Le rapport du fil précise que le jeu est créé mais que le contrôle visuel et
+la publication restent à faire (DNS absent, hébergement non identifié par le fil).
+Le résultat du jeu et sa publication restent distincts de la preuve de reprise.
 Pas de qualification réelle de tous les modèles/fournisseurs revendiquée.
 
 [Auto-revue](reviews/CONTINUE-AFTER-INTERRUPTION-2026-12-11.md),
