@@ -32,14 +32,30 @@
   "openrouter": {
     "sessionId": "2303e5c9-dac0-4119-afb3-692b0e7ea271",
     "provider": "openrouter",
-    "lastModel": "google/gemini-2.5-flash-lite",
-    "status": "not_validated",
+    "lastModel": "meta/muse-ember-1.1:free",
+    "status": "validated",
     "handoffObserved": true,
-    "blocker": "HTTP 402 provider account credit / in-flight reservation; previous free attempts timed out or rate limited",
     "allTestMissionsStopped": true,
     "usageDailyUsdObserved": 0.01329747,
     "creditPurchase": false,
-    "keyLimitChanged": false
+    "keyLimitChanged": false,
+    "historicalProblems": "HTTP 402 provider account credit / in-flight reservation; previous free attempts timed out or rate limited",
+    "projectTestsPassed": 7,
+    "projectTestsFailed": 0,
+    "independentSandboxRerun": true,
+    "freeRetryMissionId": "d526c6d3-bc0c-47ca-8162-577f31443953",
+    "specialists": [
+      "lea",
+      "milo"
+    ],
+    "freeRetryUsageBeforeUsd": 0.01329747,
+    "freeRetryUsageAfterUsd": 0.01329747,
+    "freeRetryAdditionalUsageUsd": 0,
+    "freeRetryPublishedPricing": {
+      "prompt": 0,
+      "completion": 0
+    },
+    "paidFallback": false
   },
   "browser": {
     "widths": [

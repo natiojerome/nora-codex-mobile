@@ -2,10 +2,11 @@
 
 Deux conversations persistantes créées : OpenAI via abonnement ChatGPT/Codex et
 OpenRouter. OpenAI : spécialistes Milo/Léa, CLI livrée, huit tests indépendamment
-réussis dans le sandbox. OpenRouter : relais aux spécialistes vérifié, scénario
-non terminé (délais/débit gratuits puis refus de crédits HTTP402). Aucun crédit
-ajouté ; historique et fichiers conservés. Propriété des nouveaux projets du
-compte historique et passage de relais corrigés sans élargir le sandbox.
+réussis dans le sandbox. OpenRouter : reprise exclusivement gratuite avec Muse
+Ember 1.1, Léa/Milo réussis et sept tests indépendamment réussis ; usage facturé
+inchangé pendant cette reprise. Essais précédents conservés, aucun crédit ajouté.
+Propriété des nouveaux projets du compte historique et passage de relais
+corrigés sans élargir le sandbox.
 Types/format/build passent ; 174 tests réussis, 1 SQL optionnel ignoré, 35 tests
 PostgreSQL dédiés réussis. Qualifications natives avec UID distincts et canari
 privé réussies. Ceci ne qualifie pas tous les modèles ni tous les workflows.

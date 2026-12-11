@@ -92,3 +92,20 @@ Le passage de relais est testé avec commande native en cours, commande tardive,
 réponse d'outil retardée par la persistance, appel avant turn/start, refus et
 perte d'accusé. La réponse de l'outil doit précéder l'interruption ; une commande
 native en cours doit finir avant clôture, sinon résultat inconnu à réconcilier.
+
+## Reprise exclusivement gratuite demandée par Jérôme
+
+Après le bilan, Jérôme demande explicitement de réessayer avec du gratuit.
+Reprendre le fil/projet existant, historique conservé. Sélectionner une entrée
+`:free` du catalogue actuel avec tools et endpoint Responses, contrôler que tous
+les postes tarifaires publiés sont nuls avant soumission. Aucun repli payant,
+aucun achat ou changement de clé/plafond. Nouveaux essais bornés, arrêt/réconciliation
+si issue inconnue ; ne pas assimiler une délégation acceptée à un projet terminé.
+Valider indépendamment les fichiers dans le même sandbox après une vraie réponse
+finale ; conserver un résultat honnête si la variante gratuite est indisponible.
+
+Réception de cette reprise : Muse Ember 1.1 :free, Léa puis Milo réussis, synthèse
+Nora terminée, sept tests relancés indépendamment avec exit0 dans nora_workspace.
+Aucun surcoût observé (usage journalier avant/après identique), même projet et
+conversation après rechargement. Fiche projet et bilan mis à jour, blocage de
+qualification levé sans achat ni modification des droits.

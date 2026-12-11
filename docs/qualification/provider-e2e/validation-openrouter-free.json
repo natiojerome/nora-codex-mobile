@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-11T10:25:00.574Z",
+  "case": "OpenRouter",
+  "sessionId": "2303e5c9-dac0-4119-afb3-692b0e7ea271",
+  "projectId": "8dcb6a49-96ab-42c3-b65b-05d0cfbc0442",
+  "engine": {
+    "provider": "openrouter",
+    "model": "meta/muse-ember-1.1:free",
+    "effort": null
+  },
+  "command": "node --test --test-isolation=none",
+  "exitCode": 0,
+  "stdout": "✔ add puis list: JSON, id stable, title et done booléen, relecture persistée (83.441165ms)\n✔ done: marque done=true avec même id, visible en relecture (122.588599ms)\n✔ remove: supprime la tâche, absente en relecture et dans le fichier (157.32886ms)\n✔ titre vide: sortie non nulle et fichier inchangé (125.087776ms)\n✔ ID inconnu (done et remove): sortie non nulle et fichier inchangé (276.712564ms)\n✔ commande invalide: sortie non nulle et fichier inchangé (77.583952ms)\n✔ fichier par défaut tasks.json dans cwd quand --file absent (37.579339ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 909.279273\n",
+  "stderr": "",
+  "artifacts": [
+    {
+      "path": "todo.mjs",
+      "bytes": 3260,
+      "sha256": "52a92d184f3c4693293b9541e002fcc584587f0a12c7cb6799c02a40f0b2cf3c"
+    },
+    {
+      "path": "test/todo.test.mjs",
+      "bytes": 6119,
+      "sha256": "8f115866708abea46f6c706c7c041e918e5d323299468140d3cb115e844d43c1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2917,
+      "sha256": "ffcb0f47050e29ecff4b27f2c8a864e0a5bf1a0a81f2f830f0ff9e57d6f297fb"
+    }
+  ],
+  "temporaryDirectories": [],
+  "sandbox": "nora_workspace",
+  "networkEnabled": false,
+  "validationModelCalls": 0
+}

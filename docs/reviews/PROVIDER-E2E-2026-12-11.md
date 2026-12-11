@@ -20,7 +20,13 @@ OpenAI utilise l'abonnement ChatGPT/Codex connecté, pas une clé API OpenAI sé
   locales puis reçu HTTP402 « available credits / in-flight requests ». Parent
   et enfants arrêtés, effets locaux examinés, historique/fichiers conservés. Le
   plafond de clé existant est inchangé ; usage journalier observé : 0,01329747 USD
-  (environ 1,3 centime). Projet OpenRouter non validé, aucune recharge effectuée.
+  (environ 1,3 centime). Cet essai reste non validé, aucune recharge effectuée.
+  Puis, sur demande de Jérôme, reprise exclusivement gratuite avec
+  meta/muse-ember-1.1:free : Léa et Milo réussissent, Nora termine la synthèse,
+  sept tests passent lors de la relance indépendante sous le même sandbox.
+  Usage journalier avant/après identique (0,01329747 USD), soit aucun supplément
+  facturé pour cette reprise. Le projet OpenRouter est maintenant validé pour
+  ce scénario.
 
 Ces parcours ont nécessité diagnostics, corrections et reprises : ce sont des
 qualifications fonctionnelles, pas un comparatif contrôlé des performances ou
@@ -70,9 +76,10 @@ de contrat SQL, de budget fournisseur, de défaut global de modèle ou de WhatsA
 
 ## Limites et suite essentielle
 
-Les modèles gratuits essayés ne terminent pas ce scénario de façon fiable dans
-le délai actuel. Le plafond de clé et le crédit du compte OpenRouter doivent être
-distingués ; l'API peut refuser une réservation maximale avant toute génération.
+Les trois premières variantes gratuites essayées ont échoué dans ce scénario.
+La reprise Muse Ember gratuite le termine ; un succès ne qualifie pas tous les
+modèles ni leur disponibilité future. Le plafond de clé et le crédit du compte
+OpenRouter doivent être distingués ; l'API peut refuser une réservation maximale avant toute génération.
 La classification conservatrice des erreurs workspace-write peut encore exiger
 une réconciliation même si l'échec arrive avant un effet : ne pas la contourner.
 Les reprises après envoi incertain et les essais physiques push/micro restent
@@ -96,3 +103,16 @@ Session navigateur technique déconnectée (HTTP200), navigateur fermé et ses d
 fichiers d'état supprimés ; sessions personnelles non touchées. Services API/web/
 worker/broker actifs après publication. Relecture géométrique des captures mobile
 et desktop ; aucun débordement horizontal constaté sur les fils remplis à390px.
+
+## Reprise gratuite — preuves finales
+
+[Relance indépendante OpenRouter](../qualification/provider-e2e/validation-openrouter-free.json) :
+sept tests, zéro échec, réseau toujours interdit, aucun appel LLM du validateur.
+Captures openrouter-free-390.png et openrouter-free-1440.png : résultat final
+visible après rechargement, même conversation et projet. Variantes gratuites
+vérifiées dans le [catalogue fournisseur](https://openrouter.ai/api/v1/models) ;
+les [règles de gratuité](https://openrouter.ai/docs/guides/routing/model-variants/free)
+distinguent les variantes gratuites d'un repli vers une variante payante.
+Aucun repli configuré pour cet essai. Définition du modèle sur ce seul fil,
+défaut global et autres conversations préservés. Aucun nouveau code applicatif
+n'a été modifié pendant cette reprise, uniquement qualifications et documentation.
