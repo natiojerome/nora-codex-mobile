@@ -118,6 +118,7 @@ test("Team HTTP validates CRUD operations without accepting permissions or arbit
       receipt: async () => ({ applied: false }),
       apply: async (account, _key, op) => {
         assert.equal(account, owner);
+        assert(op.type !== "skill");
         assert.equal(op.agentId, id);
         writes++;
         return { version: writes };

@@ -1,3 +1,5 @@
+import { LocalSkillArchive } from "../server/modules/skills/archive.js";
+import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -327,6 +329,30 @@ test("Skills HTTP: Unix client, owner cookie, origin, strict bodies and typed er
         .statusCode,
       400,
     );
+    for (const [h, status] of [
+      [{ origin: "https://dev.natio.re" }, 401],
+      [{ cookie: auth.cookie(wrong), origin: "https://dev.natio.re" }, 401],
+      [{ ...headers, origin: "https://evil.test" }, 403],
+      [{ cookie: headers.cookie }, 403],
+    ] as const)
+      assert.equal(
+        (
+          await app.inject({
+            method: "POST",
+            url: "/ui/skills/content",
+            headers: h,
+            payload: {
+              workspace: "demo",
+              id: catalog.items[0].id,
+              revision: catalog.revision,
+              operationId: randomUUID(),
+              markdown: f.body,
+            },
+          })
+        ).statusCode,
+        status,
+      );
+    assert.equal(await readFile(f.good, "utf8"), f.body);
     const input = {
       workspace: "demo",
       id: catalog.items[0].id,
@@ -390,6 +416,97 @@ test("Skills HTTP: Unix client, owner cookie, origin, strict bodies and typed er
   } finally {
     await app.close();
     await broker.close();
+    await f.close();
+  }
+});
+
+test("Native skill editor: resources, modes, CAS, replay and idle admission", async () => {
+  const f = await fixture();
+  try {
+    // Archive roots forbid writable group/world directories.
+    const { chmod, stat } = await import("node:fs/promises");
+    for (const dir of [
+      f.home,
+      path.join(f.home, "skills"),
+      path.dirname(f.good),
+    ])
+      await chmod(dir, 0o750);
+    await writeFile(
+      path.join(path.dirname(f.good), "verify.sh"),
+      "#!/bin/sh\necho verified\n",
+      { mode: 0o750 },
+    );
+    const archive = new LocalSkillArchive({
+      home: f.home,
+      state: path.join(f.folder, "restore"),
+      workspaces: new LocalWorkspaces(path.join(f.folder, "workspaces")),
+      owned: async () => [],
+      accountId: randomUUID(),
+      catalog: f.skills,
+      uid: process.getuid!(),
+      gid: process.getgid!(),
+      publish: (w, p, e, change) => f.skills.restorePackage(w, p, e, change),
+    });
+    const item = (await f.skills.list("demo")).items[0]!;
+    const before = await archive.editContent("demo", item.id);
+    assert(before.editable && before.revision);
+    const input = {
+      workspace: "demo",
+      id: item.id,
+      revision: before.revision,
+      operationId: randomUUID(),
+      markdown: f.body.replace(
+        "Use evidence.",
+        "Check the evidence and report the result.",
+      ),
+    };
+    f.setIdle(false);
+    await assert.rejects(
+      () => archive.updateContent(input),
+      (e) => e instanceof SkillFailure && e.code === "BUSY_RUNS",
+    );
+    assert.equal(await readFile(f.good, "utf8"), f.body);
+    f.setIdle(true);
+    const after = await archive.updateContent(input);
+    assert.equal(after.markdown, input.markdown);
+    assert.equal((await archive.updateContent(input)).markdown, input.markdown);
+    assert.equal(
+      await readFile(path.join(path.dirname(f.good), "verify.sh"), "utf8"),
+      "#!/bin/sh\necho verified\n",
+    );
+    assert(
+      (await stat(path.join(path.dirname(f.good), "verify.sh"))).mode & 0o100,
+    );
+    await assert.rejects(
+      () =>
+        archive.updateContent({
+          ...input,
+          operationId: randomUUID(),
+          markdown: f.body,
+        }),
+      (e) => e instanceof SkillFailure && e.code === "CONFLICT",
+    );
+    await assert.rejects(
+      () =>
+        archive.updateContent({
+          ...input,
+          operationId: randomUUID(),
+          revision: after.revision!,
+          markdown: "bad yaml",
+        }),
+      (e) => e instanceof SkillFailure && e.code === "PACKAGE_INVALID",
+    );
+    await assert.rejects(
+      () =>
+        archive.updateContent({
+          ...input,
+          operationId: randomUUID(),
+          revision: after.revision!,
+          markdown: f.body.replace("name: check", "name: renamed"),
+        }),
+      (e) => e instanceof SkillFailure && e.code === "INVALID",
+    );
+  } finally {
     await f.close();
   }
 });

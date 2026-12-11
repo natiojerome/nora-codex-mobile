@@ -1,0 +1,23 @@
+{
+  "release": "skill-editing-20261211",
+  "accountVerified": true,
+  "teamSkills": 36,
+  "editorMobile390": {
+    "visible": true,
+    "instructionsLength": 2287,
+    "saveVisible": true,
+    "horizontalOverflow": false,
+    "javascriptErrors": []
+  },
+  "staleWriteStatus": 409,
+  "versionUnchanged": true,
+  "systemReadOnly": true,
+  "backupState": "saved",
+  "lastSavedAt": "2026-12-11T00:54:28.866Z",
+  "realInstructionsModified": false,
+  "expectedHttpFailures": [
+    "502 notifications during service restart",
+    "409 deliberate stale version"
+  ],
+  "modelCalls": 0
+}

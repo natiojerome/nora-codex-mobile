@@ -1,3 +1,12 @@
+## Livraison du 11 décembre 2026 — édition des skills
+
+Skills personnels installés et méthodes intégrées éditables depuis un dialog.
+Personnalisations par compte, CAS et reçus, fichiers annexes conservés ; exports
+et restauration MCP adaptés. Enregistrement explicite puis synchronisation
+automatique. Skills système en lecture seule. Contrôles techniques, PostgreSQL
+isolé et navigateur qualifiés ; aucun essai LLM réel.
+[Auto-revue](docs/reviews/SKILL-EDITING-2026-12-11.md).
+
 ## Livraison du 11 décembre 2026 — revue de tous les skills de l’app
 
 14 méthodes d’équipe initiales et 5 skills système examinés. L’équipe conserve

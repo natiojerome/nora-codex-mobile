@@ -38,7 +38,18 @@ export interface AgentOverride {
   definition?: AgentDefinition | undefined;
   deleted?: boolean | undefined;
 }
+export interface TeamSkillValue {
+  description: string;
+  instructions: string;
+}
 export type TeamOperation =
+  | {
+      type: "skill";
+      skillName: string;
+      expectedVersion: number;
+      expectedFingerprint?: string | undefined;
+      value: TeamSkillValue;
+    }
   | {
       type: "create" | "update";
       agentId: string;

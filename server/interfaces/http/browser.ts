@@ -1245,7 +1245,7 @@ export function buildBrowser(options: {
       res,
     );
   });
-  app.post("/ui/team/operations", { bodyLimit: 65536 }, (req, res) =>
+  app.post("/ui/team/operations", { bodyLimit: 300000 }, (req, res) =>
     upstream("POST", "/v1/team/operations", req.body, undefined, res),
   );
   app.patch("/ui/team/:id", (req, res) => {

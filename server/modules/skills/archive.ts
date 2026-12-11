@@ -50,6 +50,65 @@ export class LocalSkillArchive implements SkillArchive {
       ) => Promise<void>;
     },
   ) {}
+  private async editContext(workspace: string, id: string) {
+    const item = (await this.options.catalog.list(workspace)).items.find(
+      (i) => i.id === id,
+    );
+    if (!item || !["user", "repo"].includes(item.scope))
+      throw new SkillFailure("UNSUPPORTED");
+    const contexts = await this.contexts();
+    const c = contexts.find(
+      (c) =>
+        (c.placement === "installation" || c.workspace === workspace) &&
+        hash(path.join(c.root, item.name, "SKILL.md")) === id,
+    );
+    if (!c) throw new SkillFailure("UNSUPPORTED");
+    return { ...c, name: item.name };
+  }
+  async editContent(workspace: string, id: string) {
+    const content = await this.options.catalog.content!(workspace, id);
+    let c: Context;
+    try {
+      c = await this.editContext(workspace, id);
+    } catch (e) {
+      if (e instanceof SkillFailure && e.code === "UNSUPPORTED")
+        return { ...content, editable: false };
+      throw e;
+    }
+    const current = await this.capture(c);
+    if (!current) throw new SkillFailure("NOT_FOUND");
+    if (
+      Buffer.from(
+        current.files.find((f) => f.path === "SKILL.md")!.base64,
+        "base64",
+      ).toString("utf8") !== content.markdown
+    )
+      throw new SkillFailure("CONFLICT");
+    return { ...content, editable: true, revision: current.fingerprint };
+  }
+  async updateContent(input: {
+    workspace: string;
+    id: string;
+    markdown: string;
+    revision: string;
+    operationId: string;
+  }) {
+    const c = await this.editContext(input.workspace, input.id),
+      current = await this.capture(c);
+    if (!current) throw new SkillFailure("NOT_FOUND");
+    const files = current.files.map((f) =>
+      f.path === "SKILL.md"
+        ? { ...f, base64: Buffer.from(input.markdown).toString("base64") }
+        : f,
+    );
+    await this.restore({
+      ...current,
+      files,
+      operationId: input.operationId,
+      expectedFingerprint: input.revision,
+    });
+    return this.editContent(input.workspace, input.id);
+  }
   workspaces() {
     return this.options.owned();
   }

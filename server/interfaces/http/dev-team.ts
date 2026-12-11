@@ -4,10 +4,22 @@ import { z } from "zod";
 import type { AgentOverride, TeamOperation } from "../../contracts/team.js";
 import type { ProfileScope } from "../../contracts/profile-scope.js";
 import { DomainError } from "../../contracts/mission.js";
-import { teamId, teamValue, teamOperation } from "./team-schema.js";
+import {
+  teamId,
+  teamValue,
+  teamOperation,
+  teamSkillValue,
+} from "./team-schema.js";
 export function registerDevTeam(
   app: FastifyInstance,
   team: {
+    restoreSkill?(
+      owner: string,
+      key: string,
+      name: string,
+      expectedFingerprint: string,
+      value: import("../../contracts/team.js").TeamSkillValue,
+    ): Promise<unknown>;
     read(owner: string): Promise<unknown>;
     write(
       owner: string,
@@ -60,6 +72,24 @@ export function registerDevTeam(
       );
     });
   }
+  if (team.restoreSkill)
+    app.post("/v1/library/skills/restore", { bodyLimit: 300000 }, (req) => {
+      const input = z
+        .strictObject({
+          id: z.uuid(),
+          name: z.string().max(64),
+          expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+          value: teamSkillValue,
+        })
+        .parse(req.body);
+      return team.restoreSkill!(
+        owner(),
+        input.id,
+        input.name,
+        input.expectedFingerprint,
+        input.value,
+      );
+    });
   app.get("/v1/team", () => team.read(owner()));
   app.patch("/v1/team/:id", (req) => {
     const { id } = z.object({ id: teamId }).parse(req.params);
@@ -74,9 +104,12 @@ export function registerDevTeam(
     app.get("/v1/team/operations/:id", (req) =>
       team.receipt!(owner(), z.object({ id: z.uuid() }).parse(req.params).id),
     );
-    app.post("/v1/team/operations", { bodyLimit: 65536 }, (req) => {
+    app.post("/v1/team/operations", { bodyLimit: 300000 }, (req) => {
       const data = z
-        .strictObject({ id: z.uuid(), operation: teamOperation })
+        .strictObject({
+          id: z.uuid(),
+          operation: teamOperation,
+        })
         .parse(req.body);
       return team.apply!(owner(), data.id, data.operation);
     });

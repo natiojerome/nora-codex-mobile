@@ -15,9 +15,18 @@ export interface SkillCatalog {
 export interface SkillContent {
   item: SkillItem;
   markdown: string;
+  revision?: string;
+  editable?: boolean;
 }
 export interface NativeSkills {
   content?(workspace: string, id: string): Promise<SkillContent>;
+  update?(input: {
+    workspace: string;
+    id: string;
+    markdown: string;
+    revision: string;
+    operationId: string;
+  }): Promise<SkillContent>;
   list(workspace: string): Promise<SkillCatalog>;
   set(input: {
     workspace: string;

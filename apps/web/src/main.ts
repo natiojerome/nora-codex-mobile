@@ -1,3 +1,4 @@
+import { submitSkillContent } from "./skill-content-editor.js";
 import { copyInstruction } from "./instruction-document.js";
 import {
   preparePrivateValues,
@@ -842,6 +843,10 @@ document.addEventListener("submit", (event) => {
   }
   if (form.id === "account-form") {
     void submitAccount(form, render, refresh).catch(error);
+    return;
+  }
+  if (form.id === "skill-content-form") {
+    void submitSkillContent(form, () => reloadSkills(render)).catch(error);
     return;
   }
   if (["skill-package-form", "skill-install-form"].includes(form.id)) {

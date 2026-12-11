@@ -1,0 +1,34 @@
+{
+  "types": true,
+  "boundaries": 791,
+  "format": true,
+  "build": true,
+  "unit": {
+    "total": 168,
+    "pass": 167,
+    "skip": 1
+  },
+  "postgres": {
+    "pass": 35,
+    "temporaryDedicatedDatabase": true
+  },
+  "targeted": {
+    "pass": 10
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "editingReload": true,
+    "conflictKeepsDraft": true,
+    "lostAckSingleOperation": true,
+    "accountIsolation": true,
+    "javascriptErrors": []
+  },
+  "modelCalls": 0,
+  "databaseMigration": false,
+  "review": "self"
+}

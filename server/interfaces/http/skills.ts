@@ -90,6 +90,22 @@ export function registerSkills(
       return skills.content(query.workspace, query.id);
     }, res),
   );
+  app.post(prefix + "/content", { bodyLimit: 300000 }, (req, res) =>
+    execute(() => {
+      if (!skills.update) throw new SkillFailure("UNSUPPORTED");
+      return skills.update(
+        z
+          .strictObject({
+            workspace,
+            id: opaque,
+            markdown: z.string().min(1),
+            revision: opaque,
+            operationId: z.uuid(),
+          })
+          .parse(req.body),
+      );
+    }, res),
+  );
   app.post(prefix + "/config", { bodyLimit: 4096 }, (req, res) =>
     execute(
       () =>

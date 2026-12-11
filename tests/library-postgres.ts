@@ -21,6 +21,79 @@ export async function qualifyLibraryAccount(pool: Pool, admin: Pool) {
       scope.run(id, () => void work().then(resolve, reject)),
     );
   try {
+    const initial = await run(owner, () => team.read(owner)),
+      skill = initial.availableSkills[0]!;
+    const skillKey = randomUUID(),
+      skillValue = {
+        description: "Méthode privée du compte",
+        instructions: "Procédure personnalisée avec preuve vérifiable.",
+      };
+    const op = {
+      type: "skill" as const,
+      skillName: skill.name,
+      expectedVersion: initial.version,
+      value: skillValue,
+    };
+    await run(owner, () => team.apply(owner, skillKey, op));
+    await run(owner, () => team.apply(owner, skillKey, op));
+    const updated = await run(owner, () => team.read(owner));
+    assert.equal(updated.version, initial.version + 1);
+    assert.equal(
+      updated.availableSkills.find((s) => s.name === skill.name)!.instructions,
+      skillValue.instructions,
+    );
+    assert(
+      updated.agents.some((a) =>
+        a.skills.some(
+          (s) =>
+            s.name === skill.name && s.instructions === skillValue.instructions,
+        ),
+      ),
+    );
+    assert.equal(
+      (await run(other, () => team.read(other))).availableSkills.find(
+        (s) => s.name === skill.name,
+      )!.instructions,
+      skill.instructions,
+    );
+    await assert.rejects(
+      run(owner, () =>
+        team.apply(owner, randomUUID(), {
+          ...op,
+          value: { ...skillValue, instructions: "Écriture obsolète" },
+        }),
+      ),
+      (e) => e instanceof DomainError && e.code === "CONFLICT",
+    );
+    const customized = (
+      await run(owner, () => team.libraryRead(owner))
+    ).skills.find((s) => s.name === skill.name)!;
+    assert(customized.markdown.includes(skillValue.instructions));
+    const restoreKey = randomUUID();
+    await run(owner, () =>
+      team.restoreSkill(
+        owner,
+        restoreKey,
+        skill.name,
+        libraryHash(customized.markdown),
+        { description: skill.description, instructions: skill.instructions },
+      ),
+    );
+    await run(owner, () =>
+      team.restoreSkill(
+        owner,
+        restoreKey,
+        skill.name,
+        libraryHash(customized.markdown),
+        { description: skill.description, instructions: skill.instructions },
+      ),
+    );
+    assert.equal(
+      (await run(owner, () => team.read(owner))).availableSkills.find(
+        (s) => s.name === skill.name,
+      )!.instructions,
+      skill.instructions,
+    );
     const defaults = await run(owner, () => team.libraryRead(owner)),
       base = defaults.agents[0]!,
       document = {

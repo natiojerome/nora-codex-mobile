@@ -51,7 +51,24 @@ export const teamValue = z
     (v) => JSON.stringify([v.personality, v.definition]).length <= 16000,
     "La fiche dépasse la limite de taille.",
   );
+export const teamSkillValue = z.strictObject({
+  description: text(1024),
+  instructions: text(60000),
+});
 export const teamOperation = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("skill"),
+    skillName: z
+      .string()
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+      .max(64),
+    expectedVersion: z.number().int().nonnegative(),
+    expectedFingerprint: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+    value: teamSkillValue,
+  }),
   z.strictObject({
     type: z.literal("create"),
     agentId: teamId.regex(/^a-[a-f0-9-]{36}$/),

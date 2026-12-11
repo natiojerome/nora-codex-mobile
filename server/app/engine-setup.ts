@@ -146,31 +146,42 @@ async function main() {
       timing: (data) =>
         console.info(JSON.stringify({ event: "native_voice_start", ...data })),
     });
+    const archive = id
+      ? new LocalSkillArchive({
+          home: layout.home,
+          state: path.join(
+            path.dirname(layout.profileFile),
+            "skill-restorations",
+          ),
+          workspaces,
+          owned: () => projects.owned(id),
+          accountId: id,
+          catalog: skills,
+          uid: layout.uid,
+          gid: layout.gid,
+          publish: (workspace, canonical, enabled, change) =>
+            skills.restorePackage(workspace, canonical, enabled, change),
+        })
+      : undefined;
+    const editableSkills = archive
+      ? {
+          list: (workspace: string) => skills.list(workspace),
+          set: (input: Parameters<typeof skills.set>[0]) => skills.set(input),
+          content: (workspace: string, id: string) =>
+            archive.editContent(workspace, id),
+          update: (input: Parameters<typeof archive.updateContent>[0]) =>
+            archive.updateContent(input),
+        }
+      : skills;
     const app = buildEngineSetup(
       engine,
-      skills,
+      editableSkills,
       projects,
       packages,
       voice,
       new LocalWorkspaceFiles(workspaces),
       new LocalAttachments(workspaces, layout.gid),
-      id
-        ? new LocalSkillArchive({
-            home: layout.home,
-            state: path.join(
-              path.dirname(layout.profileFile),
-              "skill-restorations",
-            ),
-            workspaces,
-            owned: () => projects.owned(id),
-            accountId: id,
-            catalog: skills,
-            uid: layout.uid,
-            gid: layout.gid,
-            publish: (workspace, canonical, enabled, change) =>
-              skills.restorePackage(workspace, canonical, enabled, change),
-          })
-        : undefined,
+      archive,
     );
     app.get("/profile/layout", async () => layout);
     await app.ready();

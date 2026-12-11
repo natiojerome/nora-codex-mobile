@@ -1,3 +1,4 @@
+import { parsePortableTeamSkill } from "../../core/agent-library.js";
 import { z } from "zod";
 import {
   LibraryFailure,
@@ -211,10 +212,17 @@ export class NoraLibrarySources implements LibraryLocal {
     if (m.source === "team-skill") {
       if (a.kind !== "skill" || a.scope !== "profile" || a.name !== m.name)
         throw new LibraryFailure("INVALID");
+      const raw = this.text(files, "SKILL.md");
+      const value = parsePortableTeamSkill(raw);
+      if (value.name !== m.name) throw new LibraryFailure("INVALID");
       return {
         type: "builtin" as const,
         name: m.name,
-        raw: this.text(files, "SKILL.md"),
+        raw,
+        value: {
+          description: value.description,
+          instructions: value.instructions,
+        },
       };
     }
     if (m.source === "agent") {
@@ -287,30 +295,28 @@ export class NoraLibrarySources implements LibraryLocal {
         const s = (await this.agents()).skills.find(
           (s) => s.name === parsed.name,
         );
-        return s && s.markdown === parsed.raw
-          ? { action: "same", fingerprint: libraryHash(s.markdown) }
+        return s
+          ? {
+              action: s.markdown === parsed.raw ? "same" : "conflict",
+              fingerprint: libraryHash(s.markdown),
+            }
           : {
               action: "unavailable",
               fingerprint: "",
-              reason:
-                "Ce skill intégré nécessite une version compatible de Nora.",
+              reason: "Ce skill nécessite une version compatible de Nora.",
             };
       }
       if (parsed.type === "agent") {
         const team = await this.agents();
         if (
           parsed.builtins.some(
-            (b) =>
-              !team.skills.some(
-                (s) =>
-                  s.name === b.name && libraryHash(s.markdown) === b.digest,
-              ),
+            (b) => !team.skills.some((s) => s.name === b.name),
           )
         )
           return {
             action: "unavailable",
             fingerprint: "",
-            reason: "Les skills intégrés de ce spécialiste ont changé.",
+            reason: "Un skill requis est absent de cette version de Nora.",
           };
         const current = team.agents.find(
           (e) => e.document.agentId === parsed.document.agentId,
@@ -381,12 +387,25 @@ export class NoraLibrarySources implements LibraryLocal {
       return { key: "native:" + restored.key };
     }
     if (parsed.type === "builtin") {
-      if ((await this.inspect(a, files)).action !== "same")
-        throw new LibraryFailure("CONFLICT");
-      return { key: "team-skill:" + parsed.name };
+      return this.api.call<{ key: string }>("/v1/library/skills/restore", {
+        id: input.operationId,
+        name: parsed.name,
+        expectedFingerprint: input.expectedFingerprint,
+        value: parsed.value,
+      });
     }
     if (parsed.type === "agent") {
-      // Recheck built-in resources immediately before this transaction.
+      // Preview permits restoring changed dependencies first; execution checks exact contents.
+      const team = await this.agents();
+      if (
+        parsed.builtins.some(
+          (b) =>
+            !team.skills.some(
+              (s) => s.name === b.name && libraryHash(s.markdown) === b.digest,
+            ),
+        )
+      )
+        throw new LibraryFailure("CONFLICT");
       const inspection = await this.inspect(a, files);
       if (inspection.action === "unavailable")
         throw new LibraryFailure("CONFLICT");

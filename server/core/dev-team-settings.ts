@@ -4,7 +4,18 @@ export type { AgentOverride } from "../contracts/team.js";
 export const teamSkills = [
   ...new Map(devTeam.flatMap((a) => a.skills).map((s) => [s.name, s])).values(),
 ];
+// `$skills` is reserved for account-scoped instruction overrides (v1).
+export function resolveTeamSkills(raw: unknown) {
+  const values = (
+    raw && typeof raw === "object"
+      ? (raw as Record<string, unknown>)["$skills"]
+      : {}
+  ) as
+    Record<string, { description: string; instructions: string }> | undefined;
+  return teamSkills.map((s) => ({ ...s, ...(values?.[s.name] ?? {}) }));
+}
 export function resolveDevTeam(raw: unknown, includeDeleted = false) {
+  const effectiveSkills = resolveTeamSkills(raw);
   const overrides = (raw && typeof raw === "object" ? raw : {}) as Record<
     string,
     AgentOverride
@@ -22,7 +33,7 @@ export function resolveDevTeam(raw: unknown, includeDeleted = false) {
         id,
         ...o.definition!,
         personality: o.personality,
-        skills: teamSkills,
+        skills: effectiveSkills,
       })),
   ];
   return bases.flatMap((agent) => {
@@ -47,7 +58,7 @@ export function resolveDevTeam(raw: unknown, includeDeleted = false) {
         ],
         routing: custom?.routing ?? { mode: "inherit" as const },
         executionPolicy: custom?.executionPolicy ?? ("inherit" as const),
-        skills: teamSkills.filter((s) => selectedSkills.includes(s.name)),
+        skills: effectiveSkills.filter((s) => selectedSkills.includes(s.name)),
       },
     ];
   });

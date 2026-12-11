@@ -1,4 +1,4 @@
-import { resolveDevTeam, teamSkills } from "./dev-team-settings.js";
+import { resolveDevTeam, resolveTeamSkills } from "./dev-team-settings.js";
 import { agentMarkdown } from "./agent-profile.js";
 import { libraryCanonical, libraryHash } from "./library.js";
 import type { AgentOverride } from "../contracts/team.js";
@@ -42,8 +42,8 @@ export function portableAgents(raw: unknown) {
     };
   });
 }
-export function portableTeamSkills() {
-  return teamSkills.map((s) => ({
+export function portableTeamSkills(raw?: unknown) {
+  return resolveTeamSkills(raw).map((s) => ({
     name: s.name,
     markdown:
       "---\nname: " +
@@ -54,4 +54,25 @@ export function portableTeamSkills() {
       s.instructions +
       "\n",
   }));
+}
+
+// Account-library team skills use the exact portable SKILL.md export convention.
+export function parsePortableTeamSkill(markdown: string) {
+  const match =
+    /^---\nname: ([a-z0-9]+(?:-[a-z0-9]+)*)\ndescription: ("[^\n]*")\n---\n\n([\s\S]*)\n$/.exec(
+      markdown,
+    );
+  if (!match) throw Error("Invalid portable team skill");
+  const description: unknown = JSON.parse(match[2]!);
+  const instructions = match[3]!;
+  if (
+    typeof description !== "string" ||
+    !description.trim() ||
+    description.length > 1024 ||
+    !instructions.trim() ||
+    instructions.length > 60000 ||
+    match[1]!.length > 64
+  )
+    throw Error("Invalid portable team skill");
+  return { name: match[1]!, description, instructions };
 }

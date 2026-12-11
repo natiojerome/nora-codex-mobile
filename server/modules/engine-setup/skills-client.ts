@@ -59,6 +59,9 @@ export class LocalSkills implements NativeSkills, SkillPackages {
         encodeURIComponent(id),
     );
   }
+  update(input: Parameters<NonNullable<NativeSkills["update"]>>[0]) {
+    return this.call<SkillContent>("/skills/content", input);
+  }
   set(input: Parameters<NativeSkills["set"]>[0]) {
     return this.call<SkillCatalog>("/skills/config", input);
   }

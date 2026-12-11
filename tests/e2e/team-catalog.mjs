@@ -9,6 +9,7 @@ import { devTeam } from "../../dist/server/core/dev-team.js";
 import {
   resolveDevTeam,
   teamSkills,
+  resolveTeamSkills,
 } from "../../dist/server/core/dev-team-settings.js";
 import { registerDevTeam } from "../../dist/server/interfaces/http/dev-team.js";
 import { RequestProfile } from "../../dist/server/modules/storage/postgres/profile-scope.js";
@@ -69,11 +70,16 @@ const get = (owner) => {
   return {
     version: d.version,
     management: true,
-    availableSkills: teamSkills,
+    availableSkills: resolveTeamSkills(d.overrides),
     agents: all.filter((a) => !a.deleted),
     archived: all.filter((a) => a.deleted),
   };
 };
+let nativeBody =
+    "---\nname: qa-edit\ndescription: Méthode de vérification\n---\n\nContrôler le résultat.\n",
+  nativeRevision = "b".repeat(64),
+  nativeLost = true;
+const nativeReceipts = new Set();
 let commits = 0,
   conflictCreate = true,
   lostCreate = true,
@@ -104,7 +110,12 @@ const team = {
     const current = resolveDevTeam(d.overrides, true).find(
       (a) => a.id === op.agentId,
     );
-    if (op.type === "create") {
+    if (op.type === "skill") {
+      d.overrides.$skills = {
+        ...d.overrides.$skills,
+        [op.skillName]: op.value,
+      };
+    } else if (op.type === "create") {
       if (current) throw new DomainError("CONFLICT", "Déjà créé");
       d.overrides[op.agentId] = { ...op.value, deleted: false };
     } else {
@@ -230,6 +241,51 @@ function backend(owner) {
         status: response.statusCode,
         contentType: "application/json",
         body: response.body,
+      });
+    }
+    if (p === "/ui/skills")
+      return send({
+        workspace: "demo",
+        revision: "c".repeat(64),
+        items: [
+          {
+            id: "a".repeat(64),
+            name: "qa-edit",
+            description: "Méthode de vérification",
+            scope: "user",
+            enabled: true,
+          },
+        ],
+        warnings: 0,
+        truncated: false,
+      });
+    if (p === "/ui/skills/content") {
+      const item = {
+        id: "a".repeat(64),
+        name: "qa-edit",
+        description: "Méthode de vérification",
+        scope: "user",
+        enabled: true,
+      };
+      if (method === "POST") {
+        const input = r.request().postDataJSON();
+        if (!nativeReceipts.has(input.operationId)) {
+          if (input.revision !== nativeRevision)
+            return send({ error: { code: "CONFLICT" } }, 409);
+          nativeBody = input.markdown;
+          nativeRevision = "d".repeat(64);
+          nativeReceipts.add(input.operationId);
+          if (nativeLost) {
+            nativeLost = false;
+            return send({ error: { code: "UNAVAILABLE" } }, 503);
+          }
+        }
+      }
+      return send({
+        item,
+        markdown: nativeBody,
+        revision: nativeRevision,
+        editable: true,
       });
     }
     if (p === "/ui/missions") return send({ items: [], nextAfter: null });
@@ -512,6 +568,84 @@ try {
     report.screens.push(file);
   }
   report.checks.searchAndHumanoidPortraits = true;
+  await page.goto(origin + "/skills");
+  const skillName = "dev-review",
+    content = "# Revue privée\n\nVérifier <script> et conserver les preuves.\n";
+  await page
+    .locator(
+      '[data-action="skills-team-detail"][data-skill="' + skillName + '"]',
+    )
+    .first()
+    .click();
+  await page.locator('[data-action="skills-edit-team"]').click();
+  await page
+    .locator('[name="description"]')
+    .fill("Procédure propre au compte Alice");
+  await page.locator('[name="instructions"]').fill(content);
+  await page.locator('button[form="skill-content-form"]').click();
+  await expect(page.locator("#skill-content-form")).toHaveCount(0);
+  await page.reload();
+  await page
+    .locator(
+      '[data-action="skills-team-detail"][data-skill="' + skillName + '"]',
+    )
+    .first()
+    .click();
+  await expect(page.locator(".instruction-document-content")).toContainText(
+    "Revue privée",
+  );
+  await page.locator('[data-action="skills-edit-team"]').click();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: width < 700 ? 668 : 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const file = folder + "/skill-edit-" + width + ".png";
+    await page.screenshot({ path: file, fullPage: true });
+    report.screens.push(file);
+  }
+  // Simulate an independent save while this dialog remains open.
+  docs.get(A).version++;
+  await page
+    .locator('[name="instructions"]')
+    .fill("Brouillon concurrent conservé");
+  await page.locator('button[form="skill-content-form"]').click();
+  await expect(page.getByRole("alert")).toContainText("changé ailleurs");
+  await expect(page.locator('[name="instructions"]')).toHaveValue(
+    "Brouillon concurrent conservé",
+  );
+  expect(
+    resolveTeamSkills(docs.get(B)?.overrides).find((s) => s.name === skillName)
+      .instructions,
+  ).not.toContain("Revue privée");
+  await page.goto(origin + "/skills");
+  await page.locator('[data-action="skills-detail"]').first().click();
+  await page.locator('[data-action="skills-edit-native"]').click();
+  const updatedNative = nativeBody.replace(
+    "Contrôler le résultat.",
+    "Contrôler et documenter le résultat.",
+  );
+  await page.locator('[name="markdown"]').fill(updatedNative);
+  await page.locator('button[form="skill-content-form"]').click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Enregistrement à vérifier",
+  );
+  await expect(page.locator('[name="markdown"]')).toHaveAttribute(
+    "readonly",
+    "",
+  );
+  await page.locator('button[form="skill-content-form"]').click();
+  await expect(page.locator("#skill-content-form")).toHaveCount(0);
+  expect(nativeReceipts.size).toBe(1);
+  await page.reload();
+  await page.locator('[data-action="skills-detail"]').first().click();
+  await expect(page.locator(".instruction-document-content")).toContainText(
+    "Contrôler et documenter",
+  );
+  report.checks.skillEditingPersistenceConflictAndLostAck = true;
+
   if (live) {
     const actual = await (
       await qaContext.request.get(origin + "/ui/team")

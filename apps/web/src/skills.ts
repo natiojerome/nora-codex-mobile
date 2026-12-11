@@ -1,3 +1,7 @@
+import {
+  openSkillContentEditor,
+  resetSkillContentEditor,
+} from "./skill-content-editor.js";
 import { instructionDocument } from "./instruction-document.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { capabilityNavigation } from "./capability-navigation.js";
@@ -42,6 +46,14 @@ interface TeamAgent {
   skills: TeamSkill[];
   selectedSkills?: string[];
 }
+let teamCatalog: TeamSkill[] = [];
+let teamVersion = 0;
+let nativeContent: {
+  item: Skill;
+  markdown: string;
+  revision?: string;
+  editable?: boolean;
+} | null = null;
 let team: TeamAgent[] | null = null,
   teamError = "";
 const scopes: Record<string, string> = {
@@ -76,10 +88,13 @@ const message = (e: unknown) => {
             : "Le catalogue n’est pas disponible. Réessaie dans un instant.";
 };
 export function resetSkills() {
+  resetSkillContentEditor();
+  nativeContent = null;
   resetSkillEditor(!state.authenticated);
   if (overlayKind() === "skill-details") closeOverlay();
   catalog = null;
   team = null;
+  teamCatalog = [];
   teamError = "";
   loading = false;
   busy = false;
@@ -90,6 +105,8 @@ export function resetSkills() {
 export async function prepareSkills(id: string, render: () => void) {
   if (id !== "S151") {
     detailGeneration++;
+    resetSkillContentEditor();
+    nativeContent = null;
     resetSkillEditor();
     if (overlayKind() === "skill-details") closeOverlay();
     return;
@@ -113,12 +130,21 @@ async function loadSkills(render: () => void) {
   if (catalog?.workspace !== context) catalog = null;
   loading = true;
   team = null;
+  teamCatalog = [];
   teamError = "";
   error = "";
   render();
-  const teamRead = request<{ agents: TeamAgent[] }>("/team").then(
+  const teamRead = request<{
+    agents: TeamAgent[];
+    version: number;
+    availableSkills: TeamSkill[];
+  }>("/team").then(
     (value) => {
-      if (ticket === generation) team = value.agents;
+      if (ticket === generation) {
+        team = value.agents;
+        teamVersion = value.version;
+        teamCatalog = value.availableSkills;
+      }
     },
     () => {
       if (ticket === generation)
@@ -147,26 +173,27 @@ export async function reloadSkills(render: () => void) {
   await loadSkills(render);
 }
 function teamRows() {
-  const items = (team ?? [])
-    .flatMap((agent) =>
-      agent.skills.map((skill) => ({
-        agent,
-        skill,
-        enabled:
-          agent.enabled &&
-          (agent.selectedSkills ?? agent.skills.map((s) => s.name)).includes(
-            skill.name,
-          ),
-      })),
-    )
+  const items = teamCatalog
+    .map((skill) => {
+      const users = (team ?? []).filter((a) =>
+        (a.selectedSkills ?? a.skills.map((s) => s.name)).includes(skill.name),
+      );
+      return { skill, users, enabled: users.some((a) => a.enabled) };
+    })
     .filter(
-      ({ agent, skill, enabled }) =>
+      ({ skill, users, enabled }) =>
         (filter === "all" || enabled === (filter === "active")) &&
-        (agent.name + " " + skill.name + " " + skill.description)
+        (
+          users.map((a) => a.name).join(" ") +
+          " " +
+          skill.name +
+          " " +
+          skill.description
+        )
           .toLocaleLowerCase("fr")
           .includes(query.toLocaleLowerCase("fr")),
     );
-  return `<section class="team-skills"><h2>Skills des spécialistes</h2>${teamError ? `<p class="hint" role="status">${esc(teamError)}</p>` : items.length ? `<div class="capability-list">${items.map(({ agent, skill, enabled }) => `<button class="capability-row" data-action="skills-team-detail" data-agent="${esc(agent.id)}" data-skill="${esc(skill.name)}"><span class="capability-copy"><strong>${esc(skill.name)}</strong><small>${esc(skill.description)}</small><span class="capability-facts"><span>${esc(agent.name)}</span><span>${enabled ? "Sélectionné" : "Inactif"}</span></span></span></button>`).join("")}</div>` : loading ? "" : `<p class="hint">Aucun skill de spécialiste dans cette sélection.</p>`}</section>`;
+  return `<section class="team-skills"><h2>Skills des spécialistes</h2>${teamError ? `<p class="hint" role="status">${esc(teamError)}</p>` : items.length ? `<div class="capability-list">${items.map(({ users, skill, enabled }) => `<button class="capability-row" data-action="skills-team-detail" data-skill="${esc(skill.name)}"><span class="capability-copy"><strong>${esc(skill.name)}</strong><small>${esc(skill.description)}</small><span class="capability-facts"><span>${esc(users.map((a) => a.name).join(", ") || "Non attribué")}</span><span>${enabled ? "Sélectionné" : "Inactif"}</span></span></span></button>`).join("")}</div>` : loading ? "" : '<p class="hint">Aucun skill de spécialiste dans cette sélection.</p>'}</section>`;
 }
 function rows() {
   if (!catalog) return "";
@@ -218,14 +245,40 @@ export async function skillsAction(
   target: HTMLElement,
   render: () => void,
 ) {
+  if (action === "skills-edit-team") {
+    const skill = teamCatalog.find((s) => s.name === target.dataset.skill);
+    if (skill)
+      openSkillContentEditor({
+        kind: "team",
+        name: skill.name,
+        version: teamVersion,
+        description: skill.description,
+        instructions: skill.instructions,
+      });
+    return;
+  }
+  if (action === "skills-edit-native") {
+    if (nativeContent?.editable && nativeContent.revision && catalog)
+      openSkillContentEditor({
+        kind: "native",
+        name: nativeContent.item.name,
+        id: nativeContent.item.id,
+        workspace: catalog.workspace,
+        revision: nativeContent.revision,
+        markdown: nativeContent.markdown,
+      });
+    return;
+  }
   if (action === "skills-team-detail") {
-    const agent = team?.find((a) => a.id === target.dataset.agent),
-      skill = agent?.skills.find((s) => s.name === target.dataset.skill);
-    if (agent && skill)
+    const skill = teamCatalog.find((s) => s.name === target.dataset.skill);
+    const users = (team ?? []).filter((a) =>
+      a.skills.some((s) => s.name === skill?.name),
+    );
+    if (skill)
       showOverlay(
         "skill-details",
         skill.name,
-        `<p class="overlay-caption">${esc(agent.name)} · ${esc(agent.role)}</p><p>${esc(skill.description)}</p>${instructionDocument(skill.instructions)}<a class="button soft" href="${href("S150")}">Configurer l’équipe</a>`,
+        `<p class="overlay-caption">${esc(users.map((a) => a.name).join(", ") || "Non attribué")}</p><p>${esc(skill.description)}</p>${instructionDocument(skill.instructions)}<button class="button primary" data-action="skills-edit-team" data-skill="${esc(skill.name)}">Modifier</button><a class="button soft" href="${href("S150")}">Configurer l’équipe</a>`,
       );
     return;
   }
@@ -273,18 +326,25 @@ export async function skillsAction(
       overlayKind() === "skill-details" &&
       !!document.querySelector('[data-native-skill="' + item.id + '"]');
     try {
-      const value = await request<{ item: Skill; markdown: string }>(
+      const value = await request<{
+        item: Skill;
+        markdown: string;
+        revision?: string;
+        editable?: boolean;
+      }>(
         "/skills/content?workspace=" +
           encodeURIComponent(context) +
           "&id=" +
           encodeURIComponent(item.id),
       );
-      if (current())
+      if (current()) {
+        nativeContent = value;
         showOverlay(
           "skill-details",
           value.item.name,
-          `<p class="overlay-caption">${esc(scopes[value.item.scope] ?? scopes.unknown)}</p><p>${esc(value.item.description)}</p>${instructionDocument(value.markdown, "SKILL.md")}`,
+          `<p class="overlay-caption">${esc(scopes[value.item.scope] ?? scopes.unknown)}</p><p>${esc(value.item.description)}</p>${instructionDocument(value.markdown, "SKILL.md")}${value.editable ? '<button class="button primary" data-action="skills-edit-native">Modifier</button>' : '<p class="hint">Lecture seule pour ce skill.</p>'}`,
         );
+      }
     } catch (e) {
       if (current())
         showOverlay(

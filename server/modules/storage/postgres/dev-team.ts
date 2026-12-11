@@ -8,7 +8,11 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { DomainError } from "../../../contracts/mission.js";
 import type { AgentOverride, TeamOperation } from "../../../contracts/team.js";
-import { resolveDevTeam, teamSkills } from "../../../core/dev-team-settings.js";
+import {
+  resolveDevTeam,
+  teamSkills,
+  resolveTeamSkills,
+} from "../../../core/dev-team-settings.js";
 import { transaction } from "./database.js";
 export class PostgresDevTeam {
   constructor(private readonly pool: Pool) {}
@@ -21,7 +25,7 @@ export class PostgresDevTeam {
     return {
       version: rows[0]?.version ?? 0,
       management: true,
-      availableSkills: teamSkills,
+      availableSkills: resolveTeamSkills(rows[0]?.overrides),
       agents: all.filter((a) => !a.deleted),
       archived: all.filter((a) => a.deleted),
     };
@@ -33,7 +37,7 @@ export class PostgresDevTeam {
     );
     return {
       agents: portableAgents(rows[0]?.overrides),
-      skills: portableTeamSkills(),
+      skills: portableTeamSkills(rows[0]?.overrides),
     };
   }
   async libraryRestore(
@@ -107,6 +111,40 @@ export class PostgresDevTeam {
     });
     return { key: "agent:" + document.agentId };
   }
+  async restoreSkill(
+    owner: string,
+    key: string,
+    name: string,
+    expectedFingerprint: string,
+    value: import("../../../contracts/team.js").TeamSkillValue,
+  ) {
+    // Replayed restore keys must retain the original fingerprint/version.
+    const fingerprint = libraryHash(
+      libraryCanonical({ name, expectedFingerprint, value }),
+    );
+    const receipt = await this.pool.query(
+      "SELECT fingerprint FROM nora_runtime.dev_team_operations WHERE account_id=$1 AND key=$2",
+      [owner, key],
+    );
+    if (receipt.rows[0]) {
+      if (receipt.rows[0].fingerprint !== fingerprint)
+        throw new DomainError("CONFLICT", "Opération différente.");
+      return { key: "team-skill:" + name };
+    }
+    await this.change(
+      owner,
+      {
+        type: "skill",
+        skillName: name,
+        expectedVersion: (await this.read(owner)).version,
+        expectedFingerprint,
+        value,
+      },
+      key,
+      fingerprint,
+    );
+    return { key: "team-skill:" + name };
+  }
   async receipt(owner: string, key: string) {
     const { rows } = await this.pool.query(
       "SELECT version FROM nora_runtime.dev_team_operations WHERE account_id=$1 AND key=$2",
@@ -134,10 +172,15 @@ export class PostgresDevTeam {
     await this.change(owner, op, key);
     return this.read(owner);
   }
-  private async change(owner: string, op: TeamOperation, key?: string) {
-    const fingerprint = createHash("sha256")
-      .update(JSON.stringify(op))
-      .digest("hex");
+  private async change(
+    owner: string,
+    op: TeamOperation,
+    key?: string,
+    restoreFingerprint?: string,
+  ) {
+    const fingerprint =
+      restoreFingerprint ??
+      createHash("sha256").update(JSON.stringify(op)).digest("hex");
     await transaction(this.pool, async (db) => {
       await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
         "team:" + owner,
@@ -170,8 +213,29 @@ export class PostgresDevTeam {
           AgentOverride
         >,
         all = resolveDevTeam(overrides, true),
-        current = all.find((a) => a.id === op.agentId);
-      if (op.type === "create") {
+        current =
+          op.type === "skill"
+            ? undefined
+            : all.find((a) => a.id === op.agentId);
+      if (op.type === "skill") {
+        const skill = portableTeamSkills(overrides).find(
+          (s) => s.name === op.skillName,
+        );
+        if (!skill) throw new DomainError("NOT_FOUND", "Skill inconnu.");
+        if (
+          op.expectedFingerprint &&
+          libraryHash(skill.markdown) !== op.expectedFingerprint
+        )
+          throw new DomainError(
+            "CONFLICT",
+            "Ce skill a changé depuis l’aperçu.",
+          );
+        const data = overrides as unknown as Record<string, unknown>;
+        data["$skills"] = {
+          ...((data["$skills"] as object) ?? {}),
+          [op.skillName]: op.value,
+        };
+      } else if (op.type === "create") {
         if (
           current ||
           !op.value.definition ||
@@ -215,12 +279,14 @@ export class PostgresDevTeam {
         }
       }
       const next = resolveDevTeam(overrides, true);
-      const changed = next.find((a) => a.id === op.agentId);
+      const changed =
+        op.type === "skill" ? undefined : next.find((a) => a.id === op.agentId);
       if (
-        !changed ||
-        changed.selectedSkills.some(
-          (s) => !teamSkills.some((k) => k.name === s),
-        )
+        op.type !== "skill" &&
+        (!changed ||
+          changed.selectedSkills.some(
+            (s) => !teamSkills.some((k) => k.name === s),
+          ))
       )
         throw new DomainError("INVALID", "Spécialiste ou skill inconnu.");
       if (next.filter((a) => !a.deleted).length > 32)
