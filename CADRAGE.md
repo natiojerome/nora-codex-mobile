@@ -1102,3 +1102,8 @@ existants revalidés, MCP commun disponible pour Nora/Adam/Sacha ; anciens
 connecteurs sans accès fournisseur désactivés, credentials conservés. Méthodes du
 compte adaptées aux contrats V4. Sans nouvelle session OVH, achat ou modification
 DNS/serveur. Voir docs/QUALIFICATION.md et l'auto-revue dédiée.
+
+11 décembre — Correction de périmètre : Nora mobile utilise le serveur dédié
+mcps.natio.re, pas Natio Connect V4. Le raccordement V4 était erroné et est retiré ;
+Adam/Sacha et leurs méthodes sont restaurés, Hetzner/OVH dédiés réactivés. Leurs
+accès fournisseur restent à configurer dans les dialogs privés du portail.

@@ -1,3 +1,8 @@
+> Correctif du 11 décembre : cette intervention utilisait le mauvais serveur.
+> Jérôme a précisé que Nora mobile doit utiliser mcps.natio.re. Connexion V4
+> retirée, agents/skills et deux connecteurs dédiés restaurés. Cette revue
+> décrit la vérification technique passée, pas un choix produit toujours valide.
+
 # Raccordement Infrastructure V4 — auto-revue du 11 décembre 2026
 
 Le blocage venait d'une séparation entre les anciens MCP Hetzner/OVH sans accès

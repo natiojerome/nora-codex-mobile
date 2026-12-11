@@ -2866,3 +2866,26 @@ Release infrastructure-v4-20261211 publiée sans migration avec ancienne version
 conservée. Preuves output/qualification/infrastructure-v4-2026-12-11,
 [auto-revue](reviews/INFRASTRUCTURE-V4-CONNECTION-2026-12-11.md) et
 [contrat](specs/INFRASTRUCTURE-V4-CONNECTION.md).
+
+## Correction du périmètre MCP — 11 décembre 2026
+
+Le raccordement V4 décrit ci-dessus était une erreur de périmètre. Sur correction
+explicite de Jérôme, connexion Infrastructure V4 supprimée du compte Nora mobile,
+22 outils retirés du catalogue et reconnaissance particulière de ce service
+supprimée du code. Adam/Sacha et quatre méthodes infrastructure restaurés depuis
+la sauvegarde par API versionnées, sans écrasement de personnalités/réglages
+courants ; les deux MCP dédiés mcps.natio.re/hetzner et /ovhcloud réactivés.
+Autres services et credentials conservés. Les status réels via broker/SDK retournent
+configured=false/version0 pour les deux fournisseurs : leur activation reste
+EN ATTENTE de saisie dans le portail privé, aucun accès fournisseur revendiqué.
+Aucun secret fournisseur transféré depuis V4 ni ressource créée/modifiée.
+
+Correctif publié sous dedicated-infrastructure-20261211, quatre services actifs,
+sans migration. Types817frontières/format/build44routes passent ;196tests backend
+(195réussites/1SQL opt-in ignoré),37PostgreSQL dédiés ; suites UI équipe/connexions
+aux quatre formats réussies. Premier passage équipe en échec sur bouton transitoire
+de reprise de reçu, rejeu complet sans changement réussi : cause non établie,
+instabilité documentée. Compte relu :14connexions préexistantes, tous grants,
+credentials et indicateurs activés préservés, aucune connexion V4 résiduelle.
+Preuves output/qualification/dedicated-infra-2026-12-11 et
+[auto-revue](reviews/DEDICATED-INFRASTRUCTURE-2026-12-11.md).

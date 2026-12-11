@@ -240,7 +240,6 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
         billing: "Facturation",
         mail: "Mail",
         github: "GitHub",
-        infrastructure: "Infrastructure · Hetzner / OVH",
         hetzner: "Hetzner",
         ovhcloud: "OVHcloud",
         search: "Recherche",

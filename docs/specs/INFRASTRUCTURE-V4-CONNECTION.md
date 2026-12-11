@@ -1,3 +1,7 @@
+> ANNULÉ le 11 décembre 2026 après correction de Jérôme : Nora mobile utilise
+> exclusivement son serveur MCP dédié, pas Natio Connect V4. Le raccordement
+> ci-dessous était une erreur et a été retiré ; historique conservé pour audit.
+
 # Raccorder Infrastructure V4 à Nora
 
 ## État observé et périmètre

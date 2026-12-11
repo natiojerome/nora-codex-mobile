@@ -1,0 +1,46 @@
+{
+  "release": "dedicated-infrastructure-20261211",
+  "backend": {
+    "tests": 196,
+    "passed": 195,
+    "skipped": 1,
+    "failed": 0
+  },
+  "postgres": {
+    "tests": 37,
+    "passed": 37,
+    "isolated": true
+  },
+  "check": {
+    "passed": true,
+    "boundaries": 817
+  },
+  "format": true,
+  "build": {
+    "backend": true,
+    "web": true,
+    "routes": 44
+  },
+  "ui": {
+    "suites": [
+      "team-catalog",
+      "mcp-connections"
+    ],
+    "passed": true,
+    "teamFirstPassTimeout": "Transient receipt button after reload; unmodified retry passed; cause not established",
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ]
+  },
+  "providers": {
+    "hetzner": "not_configured",
+    "ovhcloud": "not_configured"
+  },
+  "v4Removed": true,
+  "providerSecretTransfer": false,
+  "modelCalls": 0,
+  "resourceMutations": 0
+}

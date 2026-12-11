@@ -3,7 +3,6 @@ export const specialistServices = [
   "billing",
   "mail",
   "github",
-  "infrastructure",
   "hetzner",
   "ovhcloud",
   "search",
