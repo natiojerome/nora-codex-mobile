@@ -1,0 +1,41 @@
+{
+  "count": 5,
+  "items": [
+    {
+      "name": "imagegen",
+      "scope": "system",
+      "validFrontmatter": true,
+      "characters": 19161,
+      "decision": "Retained vendor system skill; not modified or duplicated."
+    },
+    {
+      "name": "openai-docs",
+      "scope": "system",
+      "validFrontmatter": true,
+      "characters": 5433,
+      "decision": "Retained vendor system skill; not modified or duplicated."
+    },
+    {
+      "name": "review-agent",
+      "scope": "system",
+      "validFrontmatter": true,
+      "characters": 2659,
+      "decision": "Retained vendor system skill; not modified or duplicated."
+    },
+    {
+      "name": "skill-creator",
+      "scope": "system",
+      "validFrontmatter": true,
+      "characters": 15311,
+      "decision": "Retained vendor system skill; not modified or duplicated."
+    },
+    {
+      "name": "skill-installer",
+      "scope": "system",
+      "validFrontmatter": true,
+      "characters": 3367,
+      "decision": "Retained vendor system skill; not modified or duplicated."
+    }
+  ],
+  "systemFilesChanged": false
+}

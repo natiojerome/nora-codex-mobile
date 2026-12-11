@@ -1,39 +1,28 @@
 ---
 name: dev-product-design
-description: "Spécifier parcours, composants et états visuels avant leur implémentation."
+description: "Orienter un travail de design vers parcours, composants ou revue UX, en conservant direction et capacités réelles."
 ---
 
-# Spécifier un parcours réalisable
+# Cadre de travail
 
-## Entrées
+## Choisir la méthode
 
-But utilisateur, écrans existants, direction validée, composants disponibles,
-contenus réellement raccordés et formats visés. Identifier ce qui peut changer
-avant de proposer une nouvelle composition ; conserver la direction déjà approuvée.
+- design-parcours : objectif et séquence d’interactions.
+- design-composants : composition et règles visuelles à implémenter.
+- design-revue : inspection et rapport sur une interface existante.
 
-## Procédure
+Appliquer les seuls parcours nécessaires à l’objectif. Un nom cité ne charge pas
+un skill absent de la sélection ; ne pas sous-déléguer pour le consulter.
 
-1. Décrire le chemin utile : point d’entrée, action principale, confirmation ou
-   résultat visible et retour. Toute commande affichée doit correspondre à un
-   effet local ou service réel ; ne pas inventer de contenu métier pour la remplir.
-2. Pour chaque vue touchée, définir chargement, vide, contenu rempli, validation,
-   erreur récupérable et écriture en cours. Une réponse perdue doit avoir un état
-   de vérification distinct d’un échec certain.
-3. Définir hiérarchie, espacements, typographie, icônes et cibles tactiles avec les
-   composants/tokens existants. Préciser libellés, focus initial, parcours clavier
-   et retour du focus après fermeture d’un dialog.
-4. Contraindre la composition avec petit écran, clavier ouvert, texte long et
-   contenu abondant. Vérifier les zones fixes : entête, composeur, actions et
-   scroll ne doivent pas se recouvrir. Réutiliser le parcours d’overlay du produit.
-5. Transmettre à Lin les états, interactions et critères visuels ; signaler une
-   donnée ou capacité absente plutôt que dessiner un contrôle sans service.
+## Compatibilité et invariants
 
-## Réception
+Partir du but utilisateur, du design approuvé et des composants réellement disponibles. Couvrir les états et les formats demandés ; vérifier les incertitudes de faisabilité avant de proposer. Une mission de revue ne donne pas une intention de modifier le produit.
 
-Examiner le rendu navigateur aux formats demandés, avec données remplies et erreur
-visible. Contrôler géométrie, alignements, débordements, lisibilité et cohérence des
-mêmes actions entre pages. Un aperçu statique seul ne qualifie pas les interactions.
+Si ce cadre est le seul skill sélectionné, appliquer ces étapes générales et
+consulter les contrats/conventions disponibles plutôt que supposer les modules
+chargés. Les anciennes sélections restent utiles, sans nouveau droit.
 
-Retourner composition et états, règles de disposition, composants réutilisés,
-critères vérifiables et limites techniques. Distinguer design proposé, prototype
-et interface réellement inspectée ; un choix de finalité produit revient à Nora.
+## Résultat
+
+Rendre résultat, preuves, limites et blocages précis. Distinguer décision proposée,
+action exécutée et résultat vérifié ; une dépendance absente reste explicite.

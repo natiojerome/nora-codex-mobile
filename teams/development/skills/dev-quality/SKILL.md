@@ -1,41 +1,27 @@
 ---
 name: dev-quality
-description: "Qualifier un comportement par exécution de tests et parcours ciblés."
+description: "Choisir et orchestrer une qualification ciblée de parcours ou de reprise, en distinguant preuve réelle et simulation."
 ---
 
-# Qualifier un comportement par exécution
+# Cadre de travail
 
-## Définir ce qui doit être prouvé
+## Choisir la méthode
 
-Lire demande, critères, diff et environnement de test. Séparer comportement produit,
-fixture et frontière simulée. Transformer chaque invariant important en observation
-indépendante du mécanisme utilisé pour l’implémenter.
+- test-parcours : usage navigateur, erreur, navigation et géométrie.
+- test-reprise : doublons, concurrence, isolation, budgets ou redémarrage.
 
-## Construire la qualification
+Appliquer les seuls parcours nécessaires à l’objectif. Un nom cité ne charge pas
+un skill absent de la sélection ; ne pas sous-déléguer pour le consulter.
 
-1. Exécuter le chemin utile sur le bundle ou artefact figé. Choisir ensuite les
-   échecs pertinents au changement : double envoi, autre compte, réponse perdue
-   après effet, annulation, redémarrage ou réponse tardive appliquée à une autre vue.
-2. Réutiliser les suites et fixtures du dépôt ; simuler uniquement les frontières
-   nécessaires et annoncer lesquelles. Une assertion sur un texte généré ne prouve
-   pas que le parcours navigateur ou le reçu durable fonctionne.
-3. Utiliser une base temporaire dédiée pour les invariants SQL, avec nettoyage
-   en finally. Séquencer les suites lourdes sur petite machine et ne pas modifier
-   le bundle pendant qu’un navigateur le qualifie.
-4. En UI, vérifier données remplies, noms longs, erreur visible, clavier/focus,
-   zone de scroll, actions fixes et mobile étroit. Inspecter les captures, pas
-   seulement le nombre de routes ou un indicateur de débordement global.
-5. Avant un appel réel, vérifier sa portée : pas de génération LLM payante, message
-   externe ou paiement ajouté pour tester une fonction sans autorisation couvrant
-   cet effet. Préférer une fixture isolée quand elle peut établir l’invariant.
+## Compatibilité et invariants
 
-## Interpréter le résultat
+Transformer les critères en observations indépendantes de l’implémentation. Utiliser les outils du dépôt, un artefact figé et des données isolées. Séquencer les suites lourdes, nettoyer même en échec et rendre les frontières simulées visibles. Aucun effet réel payant ou externe ajouté pour tester sans portée autorisée.
 
-Un échec de fixture se corrige explicitement ; il ne justifie pas de relâcher une
-règle produit. queued/running et reçu absent ne prouvent pas la réussite ni l’échec.
-Après correction, rejouer les cas affectés ; élargir seulement si une incertitude
-nouvelle le justifie.
+Si ce cadre est le seul skill sélectionné, appliquer ces étapes générales et
+consulter les contrats/conventions disponibles plutôt que supposer les modules
+chargés. Les anciennes sélections restent utiles, sans nouveau droit.
 
-Retourner commandes, environnement, assertions, résultats, reproduction des défauts,
-frontières simulées, cas non couverts et nettoyage. Conserver des preuves expurgées ;
-une auto-qualification n’est pas une revue indépendante.
+## Résultat
+
+Rendre résultat, preuves, limites et blocages précis. Distinguer décision proposée,
+action exécutée et résultat vérifié ; une dépendance absente reste explicite.

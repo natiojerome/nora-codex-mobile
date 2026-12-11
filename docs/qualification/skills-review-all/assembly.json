@@ -1,0 +1,119 @@
+{
+  "passed": true,
+  "agents": 10,
+  "skills": 36,
+  "uniqueBodies": true,
+  "selectedBodyOnce": true,
+  "identitiesAndPermissionsPreserved": true,
+  "allOldSelectionsPreserved": true,
+  "portableSkills": 36,
+  "portableAgents": 10,
+  "agentsDetails": [
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "skills": [
+        "dev-architecture",
+        "dev-contrats",
+        "dev-migration"
+      ],
+      "assembledCharacters": 4890
+    },
+    {
+      "id": "iris",
+      "name": "Iris",
+      "skills": [
+        "dev-product-design",
+        "design-parcours",
+        "design-composants",
+        "design-revue"
+      ],
+      "assembledCharacters": 6005
+    },
+    {
+      "id": "lin",
+      "name": "Lin",
+      "skills": [
+        "dev-frontend",
+        "frontend-interface",
+        "frontend-navigation"
+      ],
+      "assembledCharacters": 4778
+    },
+    {
+      "id": "milo",
+      "name": "Milo",
+      "skills": [
+        "dev-backend",
+        "backend-api",
+        "backend-persistance",
+        "backend-integration"
+      ],
+      "assembledCharacters": 6242
+    },
+    {
+      "id": "lea",
+      "name": "Léa",
+      "skills": [
+        "dev-quality",
+        "test-parcours",
+        "test-reprise"
+      ],
+      "assembledCharacters": 4870
+    },
+    {
+      "id": "oscar",
+      "name": "Oscar",
+      "skills": [
+        "dev-review"
+      ],
+      "assembledCharacters": 3178
+    },
+    {
+      "id": "sacha",
+      "name": "Sacha",
+      "skills": [
+        "dev-operations",
+        "ops-deploiement",
+        "ops-diagnostic",
+        "ops-restauration"
+      ],
+      "assembledCharacters": 6170
+    },
+    {
+      "id": "comptabilite",
+      "name": "Alma",
+      "skills": [
+        "ops-comptabilite",
+        "ops-devis",
+        "ops-facture",
+        "ops-avoir",
+        "ops-echeancier"
+      ],
+      "assembledCharacters": 12608
+    },
+    {
+      "id": "messagerie",
+      "name": "Jules",
+      "skills": [
+        "ops-messagerie",
+        "mail-lecture",
+        "mail-brouillon",
+        "mail-envoi",
+        "mail-pieces-jointes"
+      ],
+      "assembledCharacters": 7921
+    },
+    {
+      "id": "infrastructure",
+      "name": "Adam",
+      "skills": [
+        "ops-infrastructure",
+        "infra-serveur",
+        "infra-dns",
+        "infra-suppression"
+      ],
+      "assembledCharacters": 6818
+    }
+  ]
+}

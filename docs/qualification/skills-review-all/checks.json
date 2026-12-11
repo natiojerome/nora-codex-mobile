@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-11",
+  "originalTeamSkillsReviewed": 14,
+  "systemSkillsReviewed": 5,
+  "workflowsAdded": 22,
+  "teamSkillsAfter": 36,
+  "agents": 10,
+  "allMarkdownValid": true,
+  "freshToolReferences": 50,
+  "oldSelectionsAndPermissionsPreserved": true,
+  "check": true,
+  "formatCheck": true,
+  "build": true,
+  "tests": {
+    "total": 165,
+    "passed": 164,
+    "failed": 0,
+    "skipped": 1
+  },
+  "finalTargetedTests": 5,
+  "postgres": "Not rerun: definitions/default selections only; no storage/queue/API/schema changes.",
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "mcpConfigurationChanges": 0,
+  "release": "skills-review-all-20261211-r2",
+  "components": [
+    "api",
+    "worker"
+  ],
+  "systemSkillFilesModified": false,
+  "qaSessionRevoked": true
+}

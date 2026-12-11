@@ -1,38 +1,27 @@
 ---
 name: dev-architecture
-description: "Définir frontières, contrats et migration pour un changement transversal ; sans implémentation locale."
+description: "Orienter un changement transversal vers la définition de contrats ou le plan de migration, avec des frontières proportionnées."
 ---
 
-# Concevoir un changement transversal
+# Cadre de travail
 
-## Entrées
+## Choisir la méthode
 
-Comportement attendu, contraintes du dépôt, points d’entrée concernés, interfaces
-existantes et compatibilité requise. Lire les instructions du workspace et les
-contrats pertinents ; une ancienne architecture documentée ne prouve pas l’état livré.
+- dev-contrats : nouvelle frontière, dépendances ou contrat.
+- dev-migration : coexistence de versions, conversion ou déplacement de responsabilité.
 
-## Méthode
+Appliquer les seuls parcours nécessaires à l’objectif. Un nom cité ne charge pas
+un skill absent de la sélection ; ne pas sous-déléguer pour le consulter.
 
-1. Suivre un cas réel depuis son entrée jusqu’au stockage ou fournisseur. Relever
-   les responsabilités actuelles, les identifiants utilisés et les dépendances.
-2. Énoncer la décision structurelle nécessaire. Si un correctif local suffit,
-   le dire : ne pas créer un port ou un service pour remplir une architecture cible.
-3. Définir la frontière minimale : entrées/sorties, propriétaire de la donnée,
-   erreurs, versions et responsabilités. Le domaine reste indépendant du SQL,
-   framework et SDK ; le harness traduit les identifiants moteur aux frontières.
-4. Pour une mutation, décrire qui autorise, qui écrit et qui conserve le reçu.
-   Préciser transaction locale, effet externe, résultat inconnu et réconciliation.
-   Deux écritures indépendantes ne constituent pas une transaction atomique.
-5. Comparer les alternatives seulement si elles changent coût de modification,
-   compatibilité ou exploitation. Prévoir un ordre de migration compatible avec
-   les travaux déjà planifiés et un retour qui peut lire les données produites.
+## Compatibilité et invariants
 
-## Vérification et sortie
+Lire le chemin réel et les invariants ; choisir la frontière minimale, décrire les contrats puis leur compatibilité et la preuve de réception. Un correctif local reste local. Identifiants métier et domaine restent indépendants du harness, SQL et SDK.
 
-Vérifier le graphe réel des imports/appelants et les contrats de chaque frontière.
-Donner un scénario de réception par invariant important, dont un échec pertinent.
-Livrer décision, contrats/fichiers concernés, alternatives écartées avec leur coût,
-ordre des étapes et questions non résolues. Distinguer proposition et code exécuté.
+Si ce cadre est le seul skill sélectionné, appliquer ces étapes générales et
+consulter les contrats/conventions disponibles plutôt que supposer les modules
+chargés. Les anciennes sélections restent utiles, sans nouveau droit.
 
-Exemple : isoler le stockage du harness exige une identité métier persistante et
-un adaptateur ; aligner un bouton ne nécessite pas de nouvelle frontière.
+## Résultat
+
+Rendre résultat, preuves, limites et blocages précis. Distinguer décision proposée,
+action exécutée et résultat vérifié ; une dépendance absente reste explicite.

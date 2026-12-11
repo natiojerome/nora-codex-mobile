@@ -1,0 +1,215 @@
+{
+  "passed": true,
+  "realAccount": true,
+  "agents": 10,
+  "teamSkills": 36,
+  "allContentsAndCopies": true,
+  "allAgentSkillsReadable": true,
+  "widths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "profileCounts": [
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "count": 3
+    },
+    {
+      "id": "iris",
+      "name": "Iris",
+      "count": 4
+    },
+    {
+      "id": "lin",
+      "name": "Lin",
+      "count": 3
+    },
+    {
+      "id": "milo",
+      "name": "Milo",
+      "count": 4
+    },
+    {
+      "id": "lea",
+      "name": "Léa",
+      "count": 3
+    },
+    {
+      "id": "oscar",
+      "name": "Oscar",
+      "count": 1
+    },
+    {
+      "id": "sacha",
+      "name": "Sacha",
+      "count": 4
+    },
+    {
+      "id": "comptabilite",
+      "name": "Alma",
+      "count": 5
+    },
+    {
+      "id": "messagerie",
+      "name": "Jules",
+      "count": 5
+    },
+    {
+      "id": "infrastructure",
+      "name": "Adam",
+      "count": 4
+    }
+  ],
+  "contents": [
+    {
+      "name": "dev-architecture",
+      "characters": 1034
+    },
+    {
+      "name": "dev-contrats",
+      "characters": 1210
+    },
+    {
+      "name": "dev-migration",
+      "characters": 1312
+    },
+    {
+      "name": "dev-product-design",
+      "characters": 1092
+    },
+    {
+      "name": "design-parcours",
+      "characters": 1164
+    },
+    {
+      "name": "design-composants",
+      "characters": 1177
+    },
+    {
+      "name": "design-revue",
+      "characters": 1182
+    },
+    {
+      "name": "dev-frontend",
+      "characters": 1066
+    },
+    {
+      "name": "frontend-interface",
+      "characters": 1179
+    },
+    {
+      "name": "frontend-navigation",
+      "characters": 1160
+    },
+    {
+      "name": "dev-backend",
+      "characters": 1164
+    },
+    {
+      "name": "backend-api",
+      "characters": 1168
+    },
+    {
+      "name": "backend-persistance",
+      "characters": 1281
+    },
+    {
+      "name": "backend-integration",
+      "characters": 1225
+    },
+    {
+      "name": "dev-quality",
+      "characters": 1099
+    },
+    {
+      "name": "test-parcours",
+      "characters": 1179
+    },
+    {
+      "name": "test-reprise",
+      "characters": 1250
+    },
+    {
+      "name": "dev-review",
+      "characters": 1922
+    },
+    {
+      "name": "dev-operations",
+      "characters": 1150
+    },
+    {
+      "name": "ops-deploiement",
+      "characters": 1231
+    },
+    {
+      "name": "ops-diagnostic",
+      "characters": 1171
+    },
+    {
+      "name": "ops-restauration",
+      "characters": 1187
+    },
+    {
+      "name": "ops-comptabilite",
+      "characters": 2562
+    },
+    {
+      "name": "ops-devis",
+      "characters": 2195
+    },
+    {
+      "name": "ops-facture",
+      "characters": 2287
+    },
+    {
+      "name": "ops-avoir",
+      "characters": 1820
+    },
+    {
+      "name": "ops-echeancier",
+      "characters": 2288
+    },
+    {
+      "name": "ops-messagerie",
+      "characters": 1273
+    },
+    {
+      "name": "mail-lecture",
+      "characters": 1140
+    },
+    {
+      "name": "mail-brouillon",
+      "characters": 1330
+    },
+    {
+      "name": "mail-envoi",
+      "characters": 1255
+    },
+    {
+      "name": "mail-pieces-jointes",
+      "characters": 1373
+    },
+    {
+      "name": "ops-infrastructure",
+      "characters": 1242
+    },
+    {
+      "name": "infra-serveur",
+      "characters": 1374
+    },
+    {
+      "name": "infra-dns",
+      "characters": 1407
+    },
+    {
+      "name": "infra-suppression",
+      "characters": 1304
+    }
+  ],
+  "pageErrors": [],
+  "modelCalls": 0,
+  "businessWrites": 0
+}

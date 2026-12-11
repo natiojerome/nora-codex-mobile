@@ -1,41 +1,27 @@
 ---
 name: dev-frontend
-description: "Implémenter les interactions navigateur, la navigation et les états asynchrones."
+description: "Orienter une modification frontend vers les interactions ou la navigation, avec contexte et données préservés."
 ---
 
-# Implémenter une interaction navigateur fiable
+# Cadre de travail
 
-## Avant modification
+## Choisir la méthode
 
-Relever la route, les composants/store et le contrat API utilisés, le comportement
-attendu et le scénario qui échoue. Lire les conventions du workspace. Une réponse
-exemple n’autorise pas à inventer un champ serveur manquant.
+- frontend-interface : composant, formulaire, dialog et réponse asynchrone.
+- frontend-navigation : route, retour, liens et identité de conversation.
 
-## Implémentation
+Appliquer les seuls parcours nécessaires à l’objectif. Un nom cité ne charge pas
+un skill absent de la sélection ; ne pas sous-déléguer pour le consulter.
 
-1. Relier l’action à un état explicite : validation, envoi, succès confirmé,
-   refus ou résultat inconnu. Montrer les erreurs dans le dialog concerné et
-   conserver le brouillon tant que la réussite n’est pas établie.
-2. Pour une mutation, garder l’identité d’opération et empêcher les soumissions
-   simultanées. Après une réponse perdue, relire le reçu/état avant répétition ;
-   ne pas créer une nouvelle intention pour masquer une incertitude.
-3. Capturer compte, conversation/route et identité de la requête ; les comparer
-   avant d’appliquer sa réponse. Invalider une lecture quand son dialog ferme ou
-   qu’un contexte change. Une réponse ancienne ne restaure pas l’ancien profil.
-4. Préserver l’identifiant du fil dans navigation, retour, rechargement et liens
-   vers réglages/prompts. Une nouvelle vue ne crée pas implicitement un autre fil.
-5. Réutiliser composants/tokens ; échapper les données avant insertion HTML.
-   Aucun secret serveur dans le bundle ou le stockage navigateur. Nettoyer
-   écouteurs, flux micro et polling lorsque leur portée se termine.
+## Compatibilité et invariants
 
-## Vérification ciblée
+Lire route/store/contrat, relier l’action à des états visibles, conserver brouillon et ID de fil, puis vérifier le contexte avant d’appliquer une réponse. Réutiliser les composants et échapper les données. Tester le parcours réel et l’échec pertinent sans fausse donnée de secours.
 
-Exécuter le parcours utile et un échec lié au changement : double clic, réponse
-retardée, retour ou fermeture pendant chargement selon le cas. Vérifier clavier,
-focus, noms longs, scroll et géométrie sur petit écran et desktop si concernés.
-Utiliser les tests existants ; ajouter une régression seulement si elle vérifie
-un comportement utile, pas la chaîne HTML de l’implémentation.
+Si ce cadre est le seul skill sélectionné, appliquer ces étapes générales et
+consulter les contrats/conventions disponibles plutôt que supposer les modules
+chargés. Les anciennes sélections restent utiles, sans nouveau droit.
 
-Livrer fichiers modifiés, comportement obtenu, commandes/résultats, captures
-réellement rendues et limites. Si le serveur manque d’un contrat, retourner le
-besoin précis à Nora/Milo au lieu d’ajouter une donnée fictive.
+## Résultat
+
+Rendre résultat, preuves, limites et blocages précis. Distinguer décision proposée,
+action exécutée et résultat vérifié ; une dépendance absente reste explicite.

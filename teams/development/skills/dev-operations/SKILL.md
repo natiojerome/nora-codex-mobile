@@ -1,43 +1,28 @@
 ---
 name: dev-operations
-description: "Installer et livrer une application sur des ressources existantes, avec reprise et contrôle de santé."
+description: "Orienter exploitation et livraison vers déploiement, diagnostic ou restauration, en préservant l’installation."
 ---
 
-# Installer et livrer une application sur des ressources existantes
+# Cadre de travail
 
-## Préparer une livraison vérifiable
+## Choisir la méthode
 
-Lire topologie, unités/services, scripts, artefacts et conventions de déploiement.
-Identifier version en place, données privées, composants à changer et parcours de
-santé réel. Un conteneur SQL n’implique pas que toute l’application est conteneurisée.
-La création des ressources fournisseur appartient à Adam ; ne pas la faire
-implicitement pendant une livraison applicative.
+- ops-deploiement : publication ou installation d’une version.
+- ops-diagnostic : incident à expliquer avant correction.
+- ops-restauration : preuve de sauvegarde ou restauration de données.
 
-## Ordre des opérations
+Appliquer les seuls parcours nécessaires à l’objectif. Un nom cité ne charge pas
+un skill absent de la sélection ; ne pas sous-déléguer pour le consulter.
 
-1. Exécuter les contrôles requis sur l’artefact candidat et consigner sa version
-   ou empreinte. Préparer configuration et release hors du chemin actif ; ne pas
-   reconstruire en place un bundle utilisé pour les essais.
-2. Relever les travaux/captures actifs. Utiliser le mécanisme de maintenance ou
-   d’admission existant pour fermer la course avec de nouveaux travaux pendant le
-   remplacement. S’il manque, signaler la limite avant un arrêt qui couperait un effet.
-3. Avant un changement risqué, sauvegarder données et réglages concernés dans un
-   espace privé et vérifier leur lisibilité. Propriétaires et permissions font
-   partie de la livraison. Aucun credential ou cookie dans les preuves publiques.
-4. Appliquer migration et versions dans un ordre compatible. Conserver l’ancienne
-   release et préciser si elle sait relire les données nouvelles. Revenir au code
-   ne restaure pas une base modifiée ; ne pas promettre un rollback impossible.
-5. Vérifier services, version réellement servie et chemin HTTPS utile, puis lever
-   la maintenance. Contrôler conservation des données et fin des opérations en cours.
+## Compatibilité et invariants
 
-## Échec et résultat
+Lire topologie, versions et état des travaux. Avant un effet risqué, préparer sauvegarde, admission et retour compatible. Après action, vérifier services, version et parcours utile. Ne pas confondre rollback du code, restauration de données et qualification d’installation neuve ; les ressources fournisseur relèvent d’Adam.
 
-Sur échec, établir l’étape atteinte avant de recommencer. Appliquer seulement le
-retour préparé et encore compatible ; si l’état est inconnu, réconcilier et rendre
-le blocage plutôt que rejouer une migration destructive.
+Si ce cadre est le seul skill sélectionné, appliquer ces étapes générales et
+consulter les contrats/conventions disponibles plutôt que supposer les modules
+chargés. Les anciennes sélections restent utiles, sans nouveau droit.
 
-Retourner versions, changements, résultats de santé/parcours, sauvegarde réellement
-contrôlée, retour possible et limites. Installation neuve, reprise après incident
-et restauration intégrale sont trois qualifications distinctes. Les essais
-installateur utilisent un hôte vierge jetable selon les instructions du projet,
-pas une installation existante ou un serveur client.
+## Résultat
+
+Rendre résultat, preuves, limites et blocages précis. Distinguer décision proposée,
+action exécutée et résultat vérifié ; une dépendance absente reste explicite.

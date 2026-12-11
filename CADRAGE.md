@@ -1,3 +1,11 @@
+## Livraison du 11 décembre 2026 — revue de tous les skills de l’app
+
+14 méthodes d’équipe initiales et 5 skills système examinés. L’équipe conserve
+10 agents et dispose de 36 skills : cadres compatibles et workflows distincts
+par domaine. Identités, droits et sélections personnalisées préservés. Méthodes
+métier indépendantes du fournisseur LLM ; ressources système spécifiques conservées
+sans fork. Tests techniques et interface qualifiés, pas de test LLM réel.
+
 ## Livraison du 10 décembre 2026 — procédures métier détaillées
 
 Dix agents et quatorze skills. Alma dispose d’un cadre commun et de quatre

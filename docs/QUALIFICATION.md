@@ -1,3 +1,13 @@
+## 11 décembre 2026 — revue globale des skills
+
+36 skills d’équipe et 5 natifs examinés, 22 workflows ajoutés. Types/format/build
+et 164 tests réussis (1 SQL optionnel ignoré) ; 5 tests profils/délégation repassés
+après vérification finale. Anciens choix, identités et droits préservés. Contrats
+MCP frais contrôlés : 50 noms cités disponibles, aucune configuration modifiée.
+Contenus/copies et profils vérifiés dans le compte réel aux quatre formats.
+Aucun appel LLM ou effet métier pour cette qualification.
+[Auto-revue](reviews/SKILLS-REVIEW-ALL-2026-12-11.md).
+
 ## 10 décembre 2026 — skills détaillés et catalogue Billing
 
 14 skills valides, générateur cohérent, types/format/build et 164 tests réussis

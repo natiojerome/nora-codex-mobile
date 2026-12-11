@@ -14,7 +14,9 @@
       "role": "Architecture",
       "personality": "agents/atlas/AGENTS.md",
       "skills": [
-        "dev-architecture"
+        "dev-architecture",
+        "dev-contrats",
+        "dev-migration"
       ],
       "avatar": "atlas",
       "toolServices": [
@@ -29,7 +31,10 @@
       "role": "Design produit",
       "personality": "agents/iris/AGENTS.md",
       "skills": [
-        "dev-product-design"
+        "dev-product-design",
+        "design-parcours",
+        "design-composants",
+        "design-revue"
       ],
       "avatar": "iris",
       "toolServices": [
@@ -43,7 +48,9 @@
       "role": "Développement frontend",
       "personality": "agents/lin/AGENTS.md",
       "skills": [
-        "dev-frontend"
+        "dev-frontend",
+        "frontend-interface",
+        "frontend-navigation"
       ],
       "avatar": "lin",
       "toolServices": [
@@ -57,7 +64,10 @@
       "role": "Développement backend",
       "personality": "agents/milo/AGENTS.md",
       "skills": [
-        "dev-backend"
+        "dev-backend",
+        "backend-api",
+        "backend-persistance",
+        "backend-integration"
       ],
       "avatar": "milo",
       "toolServices": [
@@ -71,7 +81,9 @@
       "role": "Qualité et tests",
       "personality": "agents/lea/AGENTS.md",
       "skills": [
-        "dev-quality"
+        "dev-quality",
+        "test-parcours",
+        "test-reprise"
       ],
       "avatar": "lea",
       "toolServices": [
@@ -99,7 +111,10 @@
       "role": "Exploitation et livraison",
       "personality": "agents/sacha/AGENTS.md",
       "skills": [
-        "dev-operations"
+        "dev-operations",
+        "ops-deploiement",
+        "ops-diagnostic",
+        "ops-restauration"
       ],
       "avatar": "sacha",
       "toolServices": [
@@ -134,7 +149,11 @@
       "role": "Messagerie",
       "personality": "agents/messagerie/AGENTS.md",
       "skills": [
-        "ops-messagerie"
+        "ops-messagerie",
+        "mail-lecture",
+        "mail-brouillon",
+        "mail-envoi",
+        "mail-pieces-jointes"
       ],
       "avatar": "jules",
       "toolServices": [
@@ -149,7 +168,10 @@
       "role": "Infrastructure",
       "personality": "agents/infrastructure/AGENTS.md",
       "skills": [
-        "ops-infrastructure"
+        "ops-infrastructure",
+        "infra-serveur",
+        "infra-dns",
+        "infra-suppression"
       ],
       "avatar": "adam",
       "toolServices": [
