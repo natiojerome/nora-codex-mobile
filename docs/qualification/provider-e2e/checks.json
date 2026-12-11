@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-11",
+  "environment": "nora-dev",
+  "review": "self-review",
+  "checks": {
+    "types": true,
+    "dependencyBoundaries": 791,
+    "format": true,
+    "build": true,
+    "routes": 44,
+    "tests": {
+      "total": 175,
+      "passed": 174,
+      "skippedOptionalSql": 1,
+      "failed": 0
+    },
+    "isolatedPostgres": {
+      "passed": 35,
+      "failed": 0,
+      "temporaryContainerRemoved": true
+    }
+  },
+  "openai": {
+    "sessionId": "dacfdb3f-ff19-444f-97d8-b8743ee081aa",
+    "provider": "chatgpt",
+    "model": "gpt-6.1-sol",
+    "status": "validated",
+    "projectTestsPassed": 8,
+    "projectTestsFailed": 0,
+    "independentSandboxRerun": true
+  },
+  "openrouter": {
+    "sessionId": "2303e5c9-dac0-4119-afb3-692b0e7ea271",
+    "provider": "openrouter",
+    "lastModel": "google/gemini-2.5-flash-lite",
+    "status": "not_validated",
+    "handoffObserved": true,
+    "blocker": "HTTP 402 provider account credit / in-flight reservation; previous free attempts timed out or rate limited",
+    "allTestMissionsStopped": true,
+    "usageDailyUsdObserved": 0.01329747,
+    "creditPurchase": false,
+    "keyLimitChanged": false
+  },
+  "browser": {
+    "widths": [
+      390,
+      1440
+    ],
+    "actualAccount": true,
+    "conversationsPersistAfterReload": true,
+    "horizontalOverflowAt390": false
+  },
+  "scope": {
+    "sandboxExpanded": false,
+    "globalModelDefaultChanged": false,
+    "externalBusinessActions": false,
+    "benchmark": false
+  }
+}

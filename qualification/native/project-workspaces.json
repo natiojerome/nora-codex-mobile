@@ -1,9 +1,13 @@
 {
-  "at": "2026-11-29T21:46:14.207Z",
+  "at": "2026-12-11T09:24:49.552Z",
   "passed": true,
   "isolatedHome": true,
   "modelCalls": 0,
   "checks": {
+    "oldOwnershipReproducesFailure": true,
+    "engineOwnsProjectAndInstructions": true,
+    "authorityMarkerOwnerPreserved": true,
+    "workspaceWriteThread": true,
     "realNativeThreadCwd": true,
     "projectSkillDiscovery": true,
     "otherProjectIsolated": true,

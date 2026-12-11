@@ -169,6 +169,28 @@ export class CodexEngine implements Engine {
       rejectDone = reject;
     });
     void done.catch(() => {});
+    let handoffRequested = false,
+      handoffInterruptStarted = false,
+      handoffAcknowledged = false,
+      handoffReadyToInterrupt = false;
+    const handoffText = "Travail confié aux spécialistes.";
+    const activeNativeCommands = new Set<string>();
+    const interruptForHandoff = () => {
+      if (
+        !handoffRequested ||
+        !handoffReadyToInterrupt ||
+        handoffInterruptStarted ||
+        activeNativeCommands.size > 0 ||
+        !threadId ||
+        !turnId
+      )
+        return;
+      handoffInterruptStarted = true;
+      void rpc.call("turn/interrupt", { threadId, turnId }).then(() => {
+        handoffAcknowledged = true;
+        if (activeNativeCommands.size === 0) resolveDone(handoffText);
+      }, rejectDone);
+    };
     const removeFailure = rpc.onFailure(rejectDone);
     const abort = () => {
       if (threadId && turnId)
@@ -178,6 +200,22 @@ export class CodexEngine implements Engine {
     };
     const handle = async (message: RpcMessage) => {
       if (message.id !== undefined) {
+        if (handoffRequested) {
+          try {
+            rpc.reply(message.id, {
+              success: false,
+              contentItems: [
+                {
+                  type: "inputText",
+                  text: "Ce tour a rendu la main à l’ordonnanceur.",
+                },
+              ],
+            });
+          } catch {
+            /* Transport already closing; never execute another tool. */
+          }
+          return;
+        }
         if (message.method === "item/tool/call") {
           if (++toolCalls > 64) {
             await input.onEvent("engine.toolBudgetExceeded", { limit: 64 });
@@ -247,10 +285,16 @@ export class CodexEngine implements Engine {
               ...trace(),
               isError: result.isError === true,
             });
+            if (result.isError !== true && tool.handoff?.(result)) {
+              handoffRequested = true;
+              await input.onEvent("engine.handoffRequested", trace());
+            }
             rpc.reply(message.id, {
               success: result.isError !== true,
               contentItems: [{ type: "inputText", text: options.redact(body) }],
             });
+            handoffReadyToInterrupt = handoffRequested;
+            interruptForHandoff();
           } catch (error) {
             if (error instanceof ToolOutcomeUnknown || externalWriteStarted) {
               await input
@@ -377,7 +421,10 @@ export class CodexEngine implements Engine {
       }
       if (message.method === "turn/completed" && p.turn) {
         if (turnId && p.turn.id !== turnId) return;
-        if (p.turn.status === "completed")
+        if (handoffRequested) {
+          if (activeNativeCommands.size === 0) resolveDone(handoffText);
+          else rejectDone(new ToolOutcomeUnknown());
+        } else if (p.turn.status === "completed")
           resolveDone(options.redact(lastText));
         else
           rejectDone(
@@ -387,6 +434,24 @@ export class CodexEngine implements Engine {
       }
     };
     const removeMessage = rpc.onMessage((message) => {
+      // Track native commands immediately, even while a dynamic tool is awaiting I/O.
+      const p = message.params as
+        | { threadId?: string; item?: { type?: string; id?: string } }
+        | undefined;
+      if (
+        p?.threadId === threadId &&
+        p.item?.type === "commandExecution" &&
+        p.item.id
+      ) {
+        if (message.method === "item/started")
+          activeNativeCommands.add(p.item.id);
+        if (message.method === "item/completed") {
+          activeNativeCommands.delete(p.item.id);
+          if (handoffAcknowledged && activeNativeCommands.size === 0)
+            resolveDone(handoffText);
+          else interruptForHandoff();
+        }
+      }
       eventWork = eventWork.then(() => handle(message)).catch(rejectDone);
     });
     signal.addEventListener("abort", abort, { once: true });
@@ -520,6 +585,7 @@ export class CodexEngine implements Engine {
         ...(options.provider ? { provider: options.provider } : {}),
         ...(options.model ? { model: options.model } : {}),
       });
+      interruptForHandoff();
       const text = await done;
       await eventWork;
       if (signal.aborted) throw new Error("Execution interrupted");

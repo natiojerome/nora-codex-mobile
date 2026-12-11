@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-11T09:48:36.557Z",
+  "passed": true,
+  "modelCalls": 0,
+  "credentials": false,
+  "checks": {
+    "stdioFilesPass": true,
+    "nodeTestInProcessPass": true,
+    "originalPermissionProfile": true,
+    "privateHomeStillDenied": true
+  },
+  "pipeControl": {
+    "status": 0,
+    "error": "EPERM",
+    "stdout": "42\n"
+  }
+}

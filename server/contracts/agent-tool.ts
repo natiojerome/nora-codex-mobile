@@ -6,6 +6,8 @@ export interface AgentTool {
   revision?: string;
   readOnly?: boolean;
   externalEffects?: boolean;
+  /** Application control only; never included in the model-facing schema. */
+  handoff?(result: Record<string, unknown>): boolean;
   auditTarget?(
     args: Record<string, unknown>,
   ): { connectionId?: string; tool: string } | undefined;

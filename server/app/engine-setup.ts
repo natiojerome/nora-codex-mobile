@@ -103,7 +103,7 @@ async function main() {
     const projects = new LocalProjectWorkspaces(
         config.NORA_WORKSPACES_ROOT,
         layout.gid,
-        layout.legacy ? undefined : layout.uid,
+        layout.uid,
         config.NORA_CODEX_UID,
       ),
       base = new LocalWorkspaces(config.NORA_WORKSPACES_ROOT);

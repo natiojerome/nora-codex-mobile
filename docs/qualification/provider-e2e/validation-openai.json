@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-11T10:19:19.872Z",
+  "case": "OpenAI",
+  "sessionId": "dacfdb3f-ff19-444f-97d8-b8743ee081aa",
+  "projectId": "499f2699-5be7-46f2-93dc-165c12c029f7",
+  "engine": {
+    "provider": "chatgpt",
+    "model": "gpt-6.1-sol",
+    "effort": "medium"
+  },
+  "command": "node --test --test-isolation=none",
+  "exitCode": 0,
+  "stdout": "✔ add returns JSON and tasks persist with stable distinct IDs across processes (195.445767ms)\n✔ default storage is tasks.json in the current directory (73.044448ms)\n✔ done persists completion and preserves the other task (220.343311ms)\n✔ remove persists deletion and preserves the other task (271.70394ms)\n✔ invalid input [\"add\",\"\"] fails and preserves file bytes (326.109543ms)\n✔ invalid input [\"done\",\"unknown-id\"] fails and preserves file bytes (205.670169ms)\n✔ invalid input [\"remove\",\"unknown-id\"] fails and preserves file bytes (183.47229ms)\n✔ invalid input [\"invalid-command\"] fails and preserves file bytes (304.488709ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1810.614269\n",
+  "stderr": "",
+  "artifacts": [
+    {
+      "path": "todo.mjs",
+      "bytes": 2928,
+      "sha256": "2a74405f6e5478e0b3633e46e2a1e8a4fef6289ad0fa697a6365c382fbc8617f"
+    },
+    {
+      "path": "todo.test.mjs",
+      "bytes": 5020,
+      "sha256": "e694656ca2e232e28ea8f0201f236a17607f844c803f8ff7c3d461075cd8bf19"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2124,
+      "sha256": "70bf9362a8b744e6178597f43d40500402d84a63c2ade8139cde406771e76822"
+    }
+  ],
+  "temporaryDirectories": [],
+  "sandbox": "nora_workspace",
+  "networkEnabled": false,
+  "validationModelCalls": 0
+}

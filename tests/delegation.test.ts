@@ -79,6 +79,8 @@ test("Delegation tool only exposes enabled specialists and refuses privilege/mod
     ],
   });
   assert.equal(calls, 1);
+  assert.equal(tools[1]!.handoff!({ accepted: true }), true);
+  assert.equal(tools[1]!.handoff!({ accepted: false }), false);
 });
 test("Specialist reports preserve failure and reconciliation as untrusted data for Nora", () => {
   const text = synthesisPrompt("Demande initiale", {

@@ -87,6 +87,7 @@ export function delegationTools(
     },
     {
       ...noraTool("nora_delegate"),
+      handoff: (result) => result.accepted === true,
       inputSchema: {
         type: "object",
         properties: {
