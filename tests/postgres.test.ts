@@ -1,3 +1,4 @@
+import { qualifyDurableWork } from "./durable-work-postgres.js";
 import { qualifyConversationArchives } from "./conversation-archives-postgres.js";
 import { qualifyLibraryAccount } from "./library-postgres.js";
 import { WorkspaceFiles } from "../server/application/workspace-files.js";
@@ -82,7 +83,7 @@ test(
     ) => service.submit(randomUUID(), { ...defaults, ...input });
     const reset = async () => {
       await admin.query(
-        "TRUNCATE nora_runtime.requests,nora_runtime.events,nora_runtime.attempts,nora_runtime.missions,nora_runtime.sessions RESTART IDENTITY CASCADE",
+        "TRUNCATE nora_runtime.work_plans,nora_runtime.requests,nora_runtime.events,nora_runtime.attempts,nora_runtime.missions,nora_runtime.sessions RESTART IDENTITY CASCADE",
       );
     };
     try {
@@ -110,9 +111,21 @@ test(
         "018_webhooks.sql",
         "019_notifications.sql",
         "020_team_catalog.sql",
+        "021_work_plans.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Durable plans across messages/projects: snapshots, CAS, RLS and restart",
+        async () => {
+          await reset();
+          try {
+            await qualifyDurableWork(pool, admin, service);
+          } finally {
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Library account: agent archive, atomic restore, receipts, RLS and identity CAS",
         async () => {

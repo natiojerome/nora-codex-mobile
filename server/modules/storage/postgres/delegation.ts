@@ -18,7 +18,13 @@ import type { PersonaSnapshot } from "../../../contracts/personas.js";
 import { resolveDevTeam } from "../../../core/dev-team-settings.js";
 import { specialistInstructions } from "../../../core/dev-team.js";
 import { event, transaction } from "./database.js";
-import { readWorkPlan, updateWorkPlan } from "./work-plan.js";
+import {
+  readWorkPlan,
+  updateWorkPlan,
+  currentWorkPlan,
+  listWorkPlans,
+  workPlanHistory,
+} from "./work-plan.js";
 interface FrozenStep {
   policy?: import("../../../contracts/mission.js").ExecutionPolicy;
   agentId: string;
@@ -62,12 +68,37 @@ function normalize(steps: DelegationStep[]) {
   });
 }
 export class PostgresDelegation implements Delegation {
+  async readWorkPlans(missionId: string, planId?: string, before?: string) {
+    const row = await this.pool.query(
+      "SELECT session_id,delegation_parent FROM nora_runtime.missions WHERE id=$1",
+      [missionId],
+    );
+    if (!row.rows[0] || row.rows[0].delegation_parent)
+      throw new DomainError("NOT_FOUND", "Mission coordinatrice introuvable.");
+    if (planId) {
+      const history = await workPlanHistory(
+        this.pool,
+        row.rows[0].session_id,
+        planId,
+      );
+      return { plan: history.items[0]?.plan ?? null };
+    }
+    return listWorkPlans(this.pool, row.rows[0].session_id, before);
+  }
+  workPlans(sessionId: string, before?: string) {
+    return listWorkPlans(this.pool, sessionId, before);
+  }
+  workPlanHistory(sessionId: string, planId: string, before?: number) {
+    return workPlanHistory(this.pool, sessionId, planId, before);
+  }
   updateWorkPlan(
     mission: Mission,
     revision: number,
     input: import("../../../contracts/work-plan.js").WorkPlanInput,
+    planId?: string,
+    amend?: boolean,
   ) {
-    return updateWorkPlan(this.pool, mission, revision, input);
+    return updateWorkPlan(this.pool, mission, revision, input, planId, amend);
   }
   constructor(
     private readonly pool: Pool,
@@ -336,6 +367,9 @@ export class PostgresDelegation implements Delegation {
     return {
       parentId: mission.delegation_parent ?? null,
       workPlan: await readWorkPlan(this.pool, id),
+      currentWorkPlan: mission.delegation_parent
+        ? null
+        : await currentWorkPlan(this.pool, id),
       specialist: identity(mission.specialist as SpecialistSnapshot | null),
       phase: mission.delegation_phase ?? null,
       steps: children.rows.map((row) => {

@@ -23,6 +23,7 @@ export async function transaction<T>(
 }
 export function missionRow(row: Record<string, unknown>): Mission {
   return {
+    ...(row.work_plan_id ? { workPlanId: String(row.work_plan_id) } : {}),
     ...(row.automation_run_id
       ? { automationRunId: String(row.automation_run_id) }
       : {}),

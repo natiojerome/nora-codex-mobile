@@ -20,6 +20,7 @@ export interface SpecialistSnapshot extends SpecialistIdentity {
 }
 export type DelegationPhase = "planned" | "waiting" | "ready";
 export interface DelegationContext {
+  currentWorkPlan?: import("./work-plan.js").WorkPlan | null;
   workPlan?: import("./work-plan.js").WorkPlan | null;
   parentId: string | null;
   specialist: SpecialistIdentity | null;
@@ -38,10 +39,37 @@ export interface DelegationContext {
   }[];
 }
 export interface Delegation {
+  readWorkPlans?(
+    missionId: string,
+    planId?: string,
+    before?: string,
+  ): Promise<Record<string, unknown>>;
+  workPlanHistory?(
+    sessionId: string,
+    planId: string,
+    before?: number,
+  ): Promise<{
+    items: {
+      revision: number;
+      missionId: string;
+      plan: import("./work-plan.js").WorkPlan;
+      createdAt: string;
+    }[];
+    next: number | null;
+  }>;
+  workPlans?(
+    sessionId: string,
+    before?: string,
+  ): Promise<{
+    items: import("./work-plan.js").WorkPlan[];
+    next: string | null;
+  }>;
   updateWorkPlan?(
     mission: Mission,
     expectedRevision: number,
     input: import("./work-plan.js").WorkPlanInput,
+    planId?: string,
+    amend?: boolean,
   ): Promise<import("./work-plan.js").WorkPlan>;
   plan(
     mission: Mission,

@@ -2889,3 +2889,38 @@ instabilité documentée. Compte relu :14connexions préexistantes, tous grants,
 credentials et indicateurs activés préservés, aucune connexion V4 résiduelle.
 Preuves output/qualification/dedicated-infra-2026-12-11 et
 [auto-revue](reviews/DEDICATED-INFRASTRUCTURE-2026-12-11.md).
+
+
+## Plans durables sur plusieurs messages — 11 décembre 2026
+
+Publié sous durable-work-20261211 : plans d'exécution par compte + projet (ou
+conversation sans projet), UUID et CAS communs, versions SQL et snapshots des
+contributions de chaque demande. Les bulles antérieures restent historiques ;
+le suivi courant s'ouvre depuis la conversation. nora_plan_read retrouve les
+plans puis nora_plan actualise un plan choisi, ajoute des tâches pending ou
+annule avec motif ; amendement des critères avec remise à faire. La fin d'une
+réponse ne clôt aucun plan. Les objectifs du MCP Projets restent distincts.
+Les anciens journaux sont conservés sans fusion automatique ; une actualisation
+par la même mission adopte explicitement sa dernière version.
+
+Types818frontières, format et build44routes passent.198tests :197réussites,
+1SQL opt-in ignoré ;38tests PostgreSQL dédiés réussis (37sous-tests et le parent).
+Cas : deux messages, deux conversations du projet, ancien snapshot inchangé,
+contributions ciblées, CAS concurrent, bail expiré, profils A/B, lecture d'un autre
+objectif, nouvelle instance du dépôt et endpoints authentifiés. Trois suites UI
+suivi/délégation/reprise, quatreformats sans débordement ; actualisation en erreur
+conserve le dernier état. Test de nettoyage MCP corrigé après reproduction du
+blocage préexistant sur la fermeture d'une requête volontairement interrompue ;
+assertions métier conservées, aucune modification du serveur produit pour ce point.
+
+Migration additive021, aucune mission en cours lors de la bascule avec porte
+file/voix tenue ; API/worker/gateway/engine et statique publiés, anciennes releases
+conservées. HTTPS réel : accès authentifié à la liste, dialog aux quatreformats,
+version/hashes du build, aucune écriture métier ou erreur JS, session QA révoquée.
+Backups SQL et état chiffrés hors machine avant/après, déchiffrement vérifié ;
+pas de nouvelle restauration complète de production revendiquée. Aucun appel de
+modèle réel : qualification technique, pas de certification de tous les modèles.
+
+[Contrat](specs/DURABLE-WORK-PLANS.md),
+[auto-revue](reviews/DURABLE-WORK-PLANS-2026-12-11.md), preuves sous
+output/qualification/durable-work-2026-12-11 et qualification/ui/durable-work.

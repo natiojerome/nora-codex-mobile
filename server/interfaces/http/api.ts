@@ -64,7 +64,7 @@ export function buildApi(
     team?: Parameters<typeof registerDevTeam>[1];
     delegation?: Pick<
       import("../../contracts/delegation.js").Delegation,
-      "context"
+      "context" | "workPlans" | "workPlanHistory"
     >;
     imports?: import("../../contracts/conversation-import.js").ConversationImports;
     personas?: Personas;
@@ -118,6 +118,22 @@ export function buildApi(
     app.get("/v1/missions/:id/delegation", (req) =>
       options.delegation!.context(z.object({ id }).parse(req.params).id),
     );
+  if (options.delegation?.workPlans) {
+    app.get("/v1/sessions/:id/work-plans", (req) => {
+      const session = z.object({ id }).parse(req.params).id;
+      const q = z
+        .strictObject({ before: z.uuid().optional() })
+        .parse(req.query);
+      return options.delegation!.workPlans!(session, q.before);
+    });
+    app.get("/v1/sessions/:id/work-plans/:planId", (req) => {
+      const p = z.object({ id, planId: id }).parse(req.params);
+      const q = z
+        .strictObject({ before: z.coerce.number().int().positive().optional() })
+        .parse(req.query);
+      return options.delegation!.workPlanHistory!(p.id, p.planId, q.before);
+    });
+  }
   const expected = hash(options.token);
   app.addHook("onRequest", async (req, res) => {
     res

@@ -1,3 +1,4 @@
+import { durableWorkAction, durablePlans } from "./durable-work.js";
 import { conversationWork } from "./conversation-work.js";
 import { submitSkillContent } from "./skill-content-editor.js";
 import { copyInstruction } from "./instruction-document.js";
@@ -543,6 +544,10 @@ document.addEventListener("click", (event) => {
   }
   if (name.startsWith("team-")) {
     void devTeamAction(name, target, render).catch(error);
+    return;
+  }
+  if (name.startsWith("work-")) {
+    void durableWorkAction(name, target).catch(error);
     return;
   }
   if (name.startsWith("delegation-")) {
@@ -1503,6 +1508,7 @@ setInterval(() => {
       state.missions,
       [...progress],
       [...conversationWork],
+      [...durablePlans],
       [...historyErrors],
       [...progressErrors],
     ]);

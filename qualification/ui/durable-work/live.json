@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "deployed": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "errors": [],
+  "checks": {
+    "authenticatedPlansEndpoint": true,
+    "overlayWidths": 4,
+    "profilePreserved": true
+  },
+  "qaSessionRevoked": true
+}

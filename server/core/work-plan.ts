@@ -4,6 +4,7 @@ export function nextWorkPlan(
   current: WorkPlan | null,
   revision: number,
   input: WorkPlanInput,
+  amend = false,
 ): WorkPlan {
   if (
     !Number.isInteger(revision) ||
@@ -11,8 +12,7 @@ export function nextWorkPlan(
     !input.objective?.trim() ||
     input.objective.length > 500 ||
     !Array.isArray(input.tasks) ||
-    input.tasks.length < 1 ||
-    input.tasks.length > 8
+    input.tasks.length < 1
   )
     throw new DomainError("INVALID", "Objectif ou liste de tâches invalide.");
   const plan: WorkPlanInput = {
@@ -24,10 +24,13 @@ export function nextWorkPlan(
         t.title.length > 200 ||
         !t.expected?.trim() ||
         t.expected.length > 800 ||
-        !["pending", "doing", "done", "blocked"].includes(t.status) ||
+        !["pending", "doing", "done", "blocked", "cancelled"].includes(
+          t.status,
+        ) ||
         typeof t.result !== "string" ||
         t.result.length > 4000 ||
-        (["done", "blocked"].includes(t.status) && !t.result.trim())
+        (["done", "blocked", "cancelled"].includes(t.status) &&
+          !t.result.trim())
       )
         throw new DomainError(
           "INVALID",
@@ -58,16 +61,38 @@ export function nextWorkPlan(
         "CONFLICT",
         "Le plan a changé. Relis le plan courant.",
       );
-    const contract = (p: WorkPlanInput) =>
-      JSON.stringify([
-        p.objective,
-        p.tasks.map(({ id, title, expected }) => ({ id, title, expected })),
-      ]);
-    if (contract(current) !== contract(plan))
+    if (
+      current.objective !== plan.objective &&
+      (!amend || plan.tasks.some((t) => t.status !== "pending" || t.result))
+    )
       throw new DomainError(
         "CONFLICT",
-        "Conserve les tâches et critères annoncés ; un autre objectif demande un nouveau plan.",
+        "Un changement d’objectif exige un amendement explicite ou un nouveau plan.",
       );
+    for (const old of current.tasks) {
+      const task = plan.tasks.find((t) => t.id === old.id);
+      if (!task)
+        throw new DomainError(
+          "CONFLICT",
+          "Conserve les tâches existantes ; annule-les avec un résultat explicite.",
+        );
+      if (old.title !== task.title || old.expected !== task.expected) {
+        if (!amend || task.status !== "pending" || task.result)
+          throw new DomainError(
+            "CONFLICT",
+            "Un critère modifié exige amend=true et une tâche remise à faire sans résultat anticipé.",
+          );
+      }
+    }
+    for (const task of plan.tasks)
+      if (
+        !current.tasks.some((t) => t.id === task.id) &&
+        (task.status !== "pending" || task.result)
+      )
+        throw new DomainError(
+          "INVALID",
+          "Une nouvelle tâche commence à faire sans résultat anticipé.",
+        );
   } else if (
     revision !== 0 ||
     plan.tasks.some((t) => t.status !== "pending" || t.result)

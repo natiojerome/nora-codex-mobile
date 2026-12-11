@@ -109,7 +109,12 @@ export async function provisionRuntimeRole(pool: Pool, password: string) {
     await db.query(
       "GRANT SELECT,INSERT,UPDATE ON nora_runtime.shared_conversations,nora_runtime.shared_outbox,nora_runtime.sessions,nora_runtime.missions,nora_runtime.attempts,nora_runtime.requests TO nora_app",
     );
-    await db.query("GRANT SELECT,INSERT ON nora_runtime.events TO nora_app");
+    await db.query(
+      "GRANT SELECT,INSERT ON nora_runtime.events,nora_runtime.work_plan_revisions TO nora_app",
+    );
+    await db.query(
+      "GRANT SELECT,INSERT,UPDATE ON nora_runtime.work_plans TO nora_app",
+    );
     await db.query(
       "GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA nora_runtime TO nora_app",
     );

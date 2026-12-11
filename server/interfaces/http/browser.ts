@@ -1258,6 +1258,37 @@ export function buildBrowser(options: {
     const id = z.object({ id: z.uuid() }).parse(req.params).id;
     return upstream("GET", "/v1/missions/" + id, undefined, undefined, res);
   });
+  app.get("/ui/sessions/:id/work-plans", (req, res) => {
+    const id = z.object({ id: z.uuid() }).parse(req.params).id;
+    const q = z.strictObject({ before: z.uuid().optional() }).parse(req.query);
+    return upstream(
+      "GET",
+      "/v1/sessions/" +
+        id +
+        "/work-plans" +
+        (q.before ? "?before=" + q.before : ""),
+      undefined,
+      undefined,
+      res,
+    );
+  });
+  app.get("/ui/sessions/:id/work-plans/:planId", (req, res) => {
+    const p = z.object({ id: z.uuid(), planId: z.uuid() }).parse(req.params);
+    const q = z
+      .strictObject({ before: z.coerce.number().int().positive().optional() })
+      .parse(req.query);
+    return upstream(
+      "GET",
+      "/v1/sessions/" +
+        p.id +
+        "/work-plans/" +
+        p.planId +
+        (q.before ? "?before=" + q.before : ""),
+      undefined,
+      undefined,
+      res,
+    );
+  });
   app.get("/ui/missions/:id/delegation", (req, res) => {
     const id = z.object({ id: z.uuid() }).parse(req.params).id;
     return upstream(

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "checks": {
+    "widths": 4,
+    "history": true,
+    "reload": true,
+    "networkFailureRetainsData": true
+  },
+  "errors": []
+}

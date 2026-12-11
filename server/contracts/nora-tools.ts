@@ -3,9 +3,16 @@
  */
 export const noraTools = [
   {
+    name: "nora_plan_read",
+    description:
+      "Lister les plans durables de ce projet ou de cette conversation, puis lire un plan par planId avant de le poursuivre. Pagination before. Aucun accès hors de la portée de la mission coordinatrice.",
+    readOnly: true,
+    origin: "local",
+  },
+  {
     name: "nora_plan",
     description:
-      "Enregistrer avant de travailler le résultat demandé et ses tâches avec critères concrets, puis actualiser leurs résultats. Première version : expectedRevision=0, tâches pending et result vide. Réutiliser IDs/objectif/critères ; pour done ou blocked, résultat explicite obligatoire. Aucun secret. Ce plan ne remplace pas les objectifs du projet.",
+      "Enregistrer avant de travailler le résultat demandé et ses tâches avec critères concrets, puis actualiser leurs résultats. Poursuivre le plan durable courant avec planId et expectedRevision ; même projet/conversation sur plusieurs messages. Nouvel objectif indépendant : omettre planId, expectedRevision=0, tâches pending et result vide. Conserver IDs ; nouvelles tâches pending, cancelled avec motif ; amend=true pour modifier des critères et remettre la tâche à pending. Pour done, blocked ou cancelled, résultat explicite obligatoire. Aucun secret. Ce plan ne remplace pas les objectifs du projet.",
     readOnly: false,
     origin: "local",
   },

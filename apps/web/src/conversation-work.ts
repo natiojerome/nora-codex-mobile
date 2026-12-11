@@ -5,6 +5,9 @@ import { avatar } from "./avatars.js";
 import { assistantName } from "./assistant.js";
 export interface ConversationWork {
   workPlan?: {
+    contributionTaskIds?: string[];
+    id?: string;
+    scope?: "project" | "conversation";
     revision: number;
     objective: string;
     tasks: {
@@ -43,7 +46,7 @@ export async function loadConversationWork(
   if (document.querySelector("dialog[open]")) return;
   await Promise.allSettled(
     missions
-      .filter((m) => m.delegationPhase)
+      .filter((m) => m.delegationPhase || m.workPlanId)
       .map((m) => {
         const old = conversationWork.get(m.id);
         if (old?.terminal && !["running", "queued"].includes(m.status)) return;
@@ -116,7 +119,7 @@ const labels: Record<string, string> = {
   succeeded: "Terminé",
   blocked: "Bloqué",
   failed: "Interrompu",
-  cancelled: "Arrêté",
+  cancelled: "Annulé",
   needs_reconciliation: "À clarifier",
 };
 const statusIcon = (status: string) =>
@@ -134,7 +137,16 @@ export function workPlanBlock(m: Mission) {
   const plan = conversationWork.get(m.id)?.data?.workPlan;
   if (!plan) return "";
   const done = plan.tasks.filter((t) => t.status === "done").length;
-  return `<details class="chat-plan" data-key="plan:${esc(m.id)}" data-preserve-open ${["running", "queued"].includes(m.status) ? "open" : ""}><summary>${icon("checklist", 17)}<span>${done}/${plan.tasks.length} tâches terminées</span>${icon("down", 14)}</summary><p class="work-objective">${esc(plan.objective)}</p><ul>${plan.tasks.map((t) => `<li data-key="task:${esc(t.id)}" class="work-task ${esc(t.status)}"><span aria-label="${esc(labels[t.status] ?? t.status)}">${statusIcon(t.status)}</span><div><strong>${esc(t.title)}</strong><small>${esc(labels[t.status] ?? t.status)}</small><p>${esc(t.status === "done" || t.status === "blocked" ? t.result : t.expected)}</p></div></li>`).join("")}</ul></details>`;
+  return `<details class="chat-plan" data-key="plan:${esc(m.id)}" data-preserve-open ${["running", "queued"].includes(m.status) ? "open" : ""}><summary>${icon("checklist", 17)}<span>${done}/${plan.tasks.length} tâches terminées</span>${icon("down", 14)}</summary><p class="work-objective">${esc(plan.objective)}</p>${plan.id ? `<button class="button text" data-action="work-open">Voir le suivi actuel</button><small>État à cette étape</small>` : ""}<ul>${plan.tasks
+    .filter(
+      (t) =>
+        !plan.contributionTaskIds || plan.contributionTaskIds.includes(t.id),
+    )
+    .map(
+      (t) =>
+        `<li data-key="task:${esc(t.id)}" class="work-task ${esc(t.status)}"><span aria-label="${esc(labels[t.status] ?? t.status)}">${statusIcon(t.status)}</span><div><strong>${esc(t.title)}</strong><small>${esc(labels[t.status] ?? t.status)}</small><p>${esc(["done", "blocked", "cancelled"].includes(t.status) ? t.result : t.expected)}</p></div></li>`,
+    )
+    .join("")}</ul></details>`;
 }
 export function teamBlock(m: Mission) {
   const value = conversationWork.get(m.id),

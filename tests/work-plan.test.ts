@@ -67,3 +67,98 @@ test("Work plan: announce first, preserve criteria, finish only with result, ide
     workPlanInput.parse({ expectedRevision: 0, ...input, secret: "forbidden" }),
   );
 });
+
+test("Durable work plan evolves explicitly without erasing tasks or inventing outcomes", () => {
+  const p = nextWorkPlan(null, 0, input);
+  const added = nextWorkPlan(p, 1, {
+    ...input,
+    tasks: [
+      ...input.tasks,
+      {
+        id: "publier",
+        title: "Publier",
+        expected: "URL accessible",
+        status: "pending",
+        result: "",
+      },
+    ],
+  });
+  assert.equal(added.tasks.length, 2);
+  assert.throws(() => nextWorkPlan(added, 2, input), { code: "CONFLICT" });
+  assert.throws(
+    () =>
+      nextWorkPlan(p, 1, {
+        ...input,
+        tasks: [{ ...input.tasks[0]!, expected: "Autre" }],
+      }),
+    { code: "CONFLICT" },
+  );
+  assert.equal(
+    nextWorkPlan(
+      p,
+      1,
+      { ...input, tasks: [{ ...input.tasks[0]!, expected: "Autre" }] },
+      true,
+    ).revision,
+    2,
+  );
+  assert.throws(
+    () =>
+      nextWorkPlan(
+        p,
+        1,
+        {
+          ...input,
+          tasks: [
+            {
+              ...input.tasks[0]!,
+              expected: "Autre",
+              status: "done",
+              result: "ancien",
+            },
+          ],
+        },
+        true,
+      ),
+    { code: "CONFLICT" },
+  );
+  const cancelled = nextWorkPlan(p, 1, {
+    ...input,
+    tasks: [
+      {
+        ...input.tasks[0]!,
+        status: "cancelled",
+        result: "Retiré de la demande",
+      },
+    ],
+  });
+  assert.equal(cancelled.tasks[0]?.status, "cancelled");
+});
+
+test("A changed objective cannot reuse completed outcomes; more than eight tasks are supported", () => {
+  const p = nextWorkPlan(null, 0, input);
+  const done = nextWorkPlan(p, 1, {
+    ...input,
+    tasks: [{ ...input.tasks[0]!, status: "done", result: "Vérifié" }],
+  });
+  assert.throws(
+    () =>
+      nextWorkPlan(
+        done,
+        2,
+        { objective: "Nouvel objectif", tasks: done.tasks },
+        true,
+      ),
+    { code: "CONFLICT" },
+  );
+  assert.equal(
+    nextWorkPlan(null, 0, {
+      ...input,
+      tasks: Array.from({ length: 9 }, (_, i) => ({
+        ...input.tasks[0]!,
+        id: `task-${i}`,
+      })),
+    }).tasks.length,
+    9,
+  );
+});

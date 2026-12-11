@@ -1,3 +1,4 @@
+import { loadDurableWork, resetDurableWork } from "./durable-work.js";
 import {
   loadConversationWork,
   resetConversationWork,
@@ -69,6 +70,7 @@ function lease() {
 export function resetConversationReads() {
   readEpoch++;
   resetConversationWork();
+  resetDurableWork();
   detailTickets.clear();
   histories.clear();
   eventReads.clear();
@@ -407,8 +409,13 @@ export async function loadProgress() {
     .slice(-3);
   const currentWork = lease(),
     workSession = state.session;
+  if (workSession)
+    await loadDurableWork(
+      workSession,
+      () => currentWork() && state.session === workSession,
+    );
   await loadConversationWork(
-    missions,
+    state.missions.filter((m) => m.sessionId === workSession),
     () => currentWork() && state.session === workSession,
   );
   await Promise.allSettled(
@@ -445,7 +452,15 @@ export async function loadProgress() {
             if (event.sequence <= value.after) continue;
             value.after = event.sequence;
             if (event.kind === "work.planUpdated")
-              observeWorkPlan(m.id, event.data.plan);
+              observeWorkPlan(
+                m.id,
+                event.data.changedTaskIds
+                  ? {
+                      ...(event.data.plan as object),
+                      contributionTaskIds: event.data.changedTaskIds,
+                    }
+                  : event.data.plan,
+              );
             if (event.kind === "engine.historyRestored")
               value.restored = {
                 exchanges: Number(event.data.exchanges ?? 0),

@@ -377,6 +377,8 @@ send({id:m.id,result});});`,
       true,
     );
   } finally {
+    // The deliberately aborted HTTP request can retain a live keep-alive socket.
+    app.server.closeAllConnections();
     await app.close();
     await f.close();
   }

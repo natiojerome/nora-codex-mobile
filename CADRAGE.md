@@ -1,3 +1,15 @@
+## 11 décembre 2026 — suivi durable des tâches
+
+Publié : un plan identifié et versionné continue entre plusieurs messages et,
+pour un projet, entre ses conversations. Sans projet, il appartient au fil.
+Suivi commun accessible depuis le chat ; chaque bulle conserve les tâches qui
+ont changé pendant cette étape et leur état historique. Ajout, annulation motivée,
+amendement explicite et résultats vérifiés restent du ressort de Nora ; terminer
+une réponse ne termine pas le chantier. Les objectifs du MCP Projets sont distincts.
+Les anciens plans restent dans leurs réponses, sans fusion automatique.
+[Contrat](docs/specs/DURABLE-WORK-PLANS.md), preuve de publication dans
+[QUALIFICATION](docs/QUALIFICATION.md).
+
 ## 11 décembre 2026 — fin de la coupure automatique de cinq minutes
 
 Le worker n'impose plus de durée totale par défaut. L'arrêt manuel, les erreurs
