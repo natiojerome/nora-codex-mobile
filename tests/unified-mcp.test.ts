@@ -359,3 +359,54 @@ test("Core MCP policy rejects all three suspension/removal paths and preserves o
     await f.close();
   }
 });
+
+test("Infrastructure V4 has an explicit service identity; another host or path cannot inherit its specialist rights", async () => {
+  const f = await mcpFixture();
+  try {
+    const m = f.managed(async () => []);
+    for (const [url, recognized] of [
+      ["https://mcp.natio.re/infrastructure", true],
+      ["https://mcp.natio.re/infrastructure-other", false],
+      ["https://other.example.test/infrastructure", false],
+    ] as const) {
+      let d = await m.create({
+        operationId: randomUUID(),
+        name: "Infrastructure",
+        url,
+        auth: "none",
+      });
+      d = await m.refresh(d.id, d.version);
+      d = await m.edit(d.id, {
+        expectedVersion: d.version,
+        grants: d.toolDetails
+          .filter((t) => t.readOnly !== null)
+          .map((t) => ({
+            name: t.name,
+            digest: t.digest,
+            access: t.readOnly ? "read" : "write",
+          })),
+      });
+      const context = { policy: "yolo" as const, projectId: null };
+      const tools = (await m.catalog(context)).filter(
+        (t) => t.connectionId === d.id,
+      );
+      assert(tools.length > 0);
+      assert(
+        tools.every(
+          (t) =>
+            t.service ===
+            (recognized ? "infrastructure" : "connection:" + d.id),
+        ),
+      );
+      assert(
+        (await m.catalog(readonly))
+          .filter((t) => t.connectionId === d.id)
+          .every((t) => t.access === "read"),
+      );
+      await m.edit(d.id, { expectedVersion: d.version, enabled: false });
+      assert(!(await m.catalog(context)).some((t) => t.connectionId === d.id));
+    }
+  } finally {
+    await f.close();
+  }
+});

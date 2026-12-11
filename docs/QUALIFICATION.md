@@ -2848,3 +2848,21 @@ Pas de qualification réelle de tous les modèles/fournisseurs revendiquée.
 [Auto-revue](reviews/CONTINUE-AFTER-INTERRUPTION-2026-12-11.md),
 [contrat](specs/CONTINUE-AFTER-INTERRUPTION.md), preuves sous
 output/qualification/continuation-2026-12-11 et qualification/ui/continuation.
+
+## Accès Hetzner et OVH via Infrastructure V4 — 11 décembre 2026
+
+Deux comptes existants revalidés réellement (active/healthy). Connexion du compte
+Nora vers mcp.natio.re/infrastructure configurée avec l'accès MCP existant, sans
+nouvelle saisie fournisseur ni session permanente OVH. 22outils sélectionnés,
+13lectures sans écriture en lecture seule ; lectures réelles des comptes et du
+catalogue Hetzner depuis le broker de l'app. Adam/Sacha : service Infrastructure
+sélectionné explicitement ; quatre skills infrastructure du compte adaptés aux
+contrats V4. Anciennes connexions Hetzner/OVH désactivées après preuve, credentials
+conservés, autres services inchangés. Aucun achat ni mutation DNS/serveur.
+
+Types817frontières/format/build44routes,197tests (196réussites/1optionnelSQL ignoré)
+et37PostgreSQL dédiés passent ; suites équipe/connexions aux quatre formats.
+Release infrastructure-v4-20261211 publiée sans migration avec ancienne version
+conservée. Preuves output/qualification/infrastructure-v4-2026-12-11,
+[auto-revue](reviews/INFRASTRUCTURE-V4-CONNECTION-2026-12-11.md) et
+[contrat](specs/INFRASTRUCTURE-V4-CONNECTION.md).

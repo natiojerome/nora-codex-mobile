@@ -1,0 +1,1 @@
+{"agents":[{"id":"sacha","tools":22},{"id":"infrastructure","tools":22}],"skillsPersisted":["ops-infrastructure","infra-serveur","infra-dns","infra-suppression"],"credentialsPreserved":true,"otherConnectionsUnchanged":true,"modelCalls":0,"resourceMutations":0}

@@ -1,0 +1,62 @@
+{
+  "release": "infrastructure-v4-20261211",
+  "backend": {
+    "tests": 197,
+    "passed": 196,
+    "skipped": 1,
+    "failed": 0
+  },
+  "postgres": {
+    "tests": 37,
+    "passed": 37,
+    "isolated": true
+  },
+  "check": {
+    "passed": true,
+    "boundaries": 817
+  },
+  "format": true,
+  "build": {
+    "backend": true,
+    "web": true,
+    "routes": 44
+  },
+  "ui": {
+    "suites": [
+      "team-catalog",
+      "mcp-connections"
+    ],
+    "passed": true,
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ]
+  },
+  "providers": {
+    "hetzner_cloud": "active/healthy revalidated",
+    "ovhcloud": "active/healthy revalidated"
+  },
+  "nativeMcp": {
+    "enabled": true,
+    "status": "ready",
+    "tools": 22
+  },
+  "realModelCalls": 0,
+  "resourceMutations": 0,
+  "liveBrowser": {
+    "widths": [
+      390,
+      320
+    ],
+    "overflow": false,
+    "infrastructureSelected": true,
+    "legacyHetznerSelected": false,
+    "consoleBeforeLogout": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "logoutStatus": 200
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "components": {
+    "api": {
+      "old": "/opt/nora/api-releases/continuation-20261211",
+      "new": "/opt/nora/api-releases/infrastructure-v4-20261211"
+    },
+    "worker": {
+      "old": "/opt/nora/worker-releases/continuation-20261211",
+      "new": "/opt/nora/worker-releases/infrastructure-v4-20261211"
+    },
+    "web": {
+      "old": "/opt/nora/web-releases/continuation-20261211",
+      "new": "/opt/nora/web-releases/infrastructure-v4-20261211"
+    },
+    "engine": {
+      "old": "/opt/nora/engine-releases/continuation-20261211",
+      "new": "/opt/nora/engine-releases/infrastructure-v4-20261211"
+    }
+  },
+  "uiBefore": "/var/www/nora-ui-releases/continuation-20261211",
+  "uiAfter": "/var/www/nora-ui-releases/infrastructure-v4-20261211",
+  "databaseMigration": false
+}

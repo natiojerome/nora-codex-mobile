@@ -1096,3 +1096,9 @@ retrouver le tour natif avant de poursuivre, budget de tentatives de l'installat
 transmis au composeur. Arrêt manuel respecté et garde conservée pour une écriture
 externe réellement sans résultat. Voir docs/specs/CONTINUE-AFTER-INTERRUPTION.md ;
 preuves et état de publication distincts dans docs/QUALIFICATION.md.
+
+11 décembre — Infrastructure V4 raccordée au compte Nora : accès Hetzner/OVH déjà
+existants revalidés, MCP commun disponible pour Nora/Adam/Sacha ; anciens
+connecteurs sans accès fournisseur désactivés, credentials conservés. Méthodes du
+compte adaptées aux contrats V4. Sans nouvelle session OVH, achat ou modification
+DNS/serveur. Voir docs/QUALIFICATION.md et l'auto-revue dédiée.

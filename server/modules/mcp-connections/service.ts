@@ -876,10 +876,13 @@ export class RemoteMcpConnections implements McpConnections {
               ...(r.managedService ? { managedService: r.managedService } : {}),
               service:
                 r.managedService ??
-                (new URL(r.url).origin === "https://mcps.natio.re" &&
-                /^\/[a-z]+$/.test(new URL(r.url).pathname)
-                  ? new URL(r.url).pathname.slice(1)
-                  : "connection:" + r.id),
+                (new URL(r.url).origin === "https://mcp.natio.re" &&
+                new URL(r.url).pathname === "/infrastructure"
+                  ? "infrastructure"
+                  : new URL(r.url).origin === "https://mcps.natio.re" &&
+                      /^\/[a-z]+$/.test(new URL(r.url).pathname)
+                    ? new URL(r.url).pathname.slice(1)
+                    : "connection:" + r.id),
               name: t.alias,
               description: (
                 "MCP " +
