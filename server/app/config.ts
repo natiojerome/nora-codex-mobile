@@ -34,7 +34,12 @@ const envSchema = z.object({
   NORA_LEASE_SECONDS: positive(30),
   NORA_HEARTBEAT_MS: positive(5000),
   NORA_POLL_MS: positive(500),
-  NORA_MISSION_TIMEOUT_MS: positive(300000),
+  NORA_MISSION_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(2147483647)
+    .default(0),
   NORA_RPC_TIMEOUT_MS: positive(30000),
   NORA_MAX_FRAME_BYTES: positive(8388608),
   NORA_API_BODY_BYTES: positive(1048576),

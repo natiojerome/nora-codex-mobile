@@ -11,6 +11,7 @@ export interface WorkerOptions {
   capacity: number;
   leaseSeconds: number;
   heartbeatMs: number;
+  /** Optional total duration; zero leaves active work running until it finishes or is stopped. */
   missionTimeoutMs: number;
 }
 export class Worker {
@@ -39,10 +40,13 @@ export class Worker {
       timeout = false;
     const stop = () => controller.abort();
     shutdown.addEventListener("abort", stop, { once: true });
-    const deadline = setTimeout(() => {
-      timeout = true;
-      controller.abort();
-    }, this.options.missionTimeoutMs);
+    const deadline =
+      this.options.missionTimeoutMs > 0
+        ? setTimeout(() => {
+            timeout = true;
+            controller.abort();
+          }, this.options.missionTimeoutMs)
+        : undefined;
     // No overlapping heartbeat queries; losing authority interrupts the engine immediately.
     let heartbeatWork: Promise<void> = Promise.resolve();
     let ticking = false;

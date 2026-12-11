@@ -1,3 +1,12 @@
+## 11 décembre 2026 — fin de la coupure automatique de cinq minutes
+
+Le worker n'impose plus de durée totale par défaut. L'arrêt manuel, les erreurs
+de transport, le bail, la concurrence et les limites d'outils restent en place.
+Une durée positive explicitement configurée est conservée ; zéro la désactive.
+Comportements vérifiés avec une horloge virtuelle, sans appel modèle. Aucune
+relance automatique des anciennes missions interrompues.
+[Auto-revue](docs/reviews/NO-IMPLICIT-MISSION-DEADLINE-2026-12-11.md).
+
 ## 11 décembre 2026 — conversation orientée résultats
 
 Plan des tâches et critères sauvegardé avant délégation, résultats renseignés par

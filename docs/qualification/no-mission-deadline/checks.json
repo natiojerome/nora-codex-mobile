@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-11",
+  "review": "self-review",
+  "checks": {
+    "types": true,
+    "boundaries": 806,
+    "format": true,
+    "build": true,
+    "routes": 44,
+    "tests": {
+      "total": 183,
+      "passed": 182,
+      "failed": 0,
+      "skippedOptionalSql": 1
+    },
+    "isolatedPostgres": {
+      "passed": 35,
+      "temporaryContainerRemoved": true
+    },
+    "targeted": {
+      "passed": 6,
+      "virtualElapsedMs": 900000,
+      "activeWorkNotAborted": true,
+      "explicitDeadlineStillHonored": true,
+      "userCancelWorks": true,
+      "shutdownWorks": true,
+      "leaseLossDoesNotFinish": true
+    }
+  },
+  "deployment": {
+    "release": "no-mission-deadline-20261211",
+    "component": "worker",
+    "effectiveTotalDurationMs": 0,
+    "activeExecutionsDrained": true,
+    "queuedMissionsPreserved": true,
+    "previousReleaseRetained": true
+  },
+  "scope": {
+    "modelCalls": 0,
+    "databaseMigration": false,
+    "permissionsExpanded": false,
+    "providerBudgetChanged": false,
+    "unknownActionsAutomaticallyRetried": false
+  }
+}
