@@ -493,7 +493,12 @@ send({id:m.id,result});
     assert.equal(await run(null), "qualified");
     assert.equal(checkpoints.at(-1)?.permissionProfile, permission.name);
     selected = "fixture-large";
+    await assert.rejects(() => run(checkpoints.at(-1)!), {
+      code: "UNSUPPORTED",
+    });
+    legacyRecovery = true;
     assert.equal(await run(checkpoints.at(-1)!), "qualified");
+    legacyRecovery = false;
     const messages = (await readFile(calls, "utf8"))
       .trim()
       .split("\n")
@@ -506,7 +511,7 @@ send({id:m.id,result});
           },
       );
     assert.equal(
-      messages.find((m) => m.method === "thread/resume")?.params?.model,
+      messages.filter((m) => m.method === "thread/start").at(-1)?.params?.model,
       "fixture-large",
     );
     assert(
@@ -555,7 +560,7 @@ send({id:m.id,result});
       .map((line) => JSON.parse(line));
     assert.equal(
       restoredCalls.filter((m) => m.method === "thread/resume").length,
-      1,
+      0,
       "Legacy recovery must start a fresh protected thread, never resume the old one",
     );
     assert(

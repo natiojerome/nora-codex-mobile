@@ -7,7 +7,8 @@
     "sameMissionNoDuplicate": true,
     "reload": true,
     "lostAcknowledgment": true,
-    "unknownExternalStillBlocked": true
+    "unknownExternalStillBlocked": true,
+    "providerFailuresReadable": true
   },
   "errors": []
 }

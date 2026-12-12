@@ -206,6 +206,20 @@ try {
   ).toBeVisible();
   await expect(resume()).toHaveCount(1);
   report.checks.unknownExternalStillBlocked = true;
+  unknown = false;
+  for (const [code, text] of [
+    ["RATE_LIMITED", "limite temporairement"],
+    ["HISTORY_INCOMPATIBLE", "ancien état de raisonnement"],
+    ["AUTH_REQUIRED", "refuse l’authentification"],
+  ]) {
+    mission.status = "failed";
+    mission.errorCode = code;
+    mission.version++;
+    await open();
+    await expect(page.locator(".bubble.nora")).toContainText(text);
+  }
+  report.checks.providerFailuresReadable = true;
+
   expect(report.errors).toEqual([]);
   report.passed = true;
 } finally {

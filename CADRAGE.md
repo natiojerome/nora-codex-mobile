@@ -1,3 +1,13 @@
+## 12 décembre 2026 — changer de modèle en conservant la conversation
+
+Publié : un autre modèle ou fournisseur reçoit les échanges visibles dans un
+fil natif neuf. Le raisonnement chiffré de l'ancien fournisseur reste dans son
+historique et n'est pas transféré. Même configuration : reprise native conservée.
+Les rejets du fournisseur ont des messages distincts ; un historique incompatible
+est préparé pour une reprise propre, sans génération automatique. Correction
+qualifiée techniquement et en HTTPS sur le fil Snake ; modèle choisi et fichiers
+conservés. [Diagnostic et limites](docs/reviews/MODEL-SWITCH-HISTORY-2026-12-12.md).
+
 ## 11 décembre 2026 — suivi durable des tâches
 
 Publié : un plan identifié et versionné continue entre plusieurs messages et,

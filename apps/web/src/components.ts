@@ -1,3 +1,4 @@
+import { missionFailureMessage } from "./mission-errors.js";
 import { durableWorkControl } from "./durable-work.js";
 import { workPlanBlock, teamBlock, workActivity } from "./conversation-work.js";
 import { pageRefreshFeedback } from "./page-toolbar.js";
@@ -123,7 +124,7 @@ export function message(m: Mission, user: boolean) {
       (m.status === "cancelled"
         ? "Demande annulée."
         : m.status === "failed"
-          ? "Le travail s’est interrompu. Son avancement est conservé ; tu peux le reprendre dans ce fil."
+          ? missionFailureMessage(m.errorCode)
           : m.status === "needs_reconciliation"
             ? m.errorCode === "EXTERNAL_TOOL_OUTCOME_UNKNOWN"
               ? "Une action externe n’a pas encore de résultat confirmé. Nora conserve le travail déjà effectué."

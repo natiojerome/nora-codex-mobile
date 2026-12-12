@@ -106,16 +106,23 @@ export class CodexEngine implements Engine {
       );
     const fork =
       !!input.checkpoint &&
-      !!(input.checkpoint.provider ?? options.legacyProvider) &&
-      (input.checkpoint.provider ?? options.legacyProvider) !==
-        options.provider;
+      ((!!(input.checkpoint.provider ?? options.legacyProvider) &&
+        (input.checkpoint.provider ?? options.legacyProvider) !==
+          options.provider) ||
+        (!!input.checkpoint.model && input.checkpoint.model !== options.model));
+    if (fork && !options.recoverHistory)
+      throw new DomainError(
+        "UNSUPPORTED",
+        "Le changement de modèle ou fournisseur exige une restauration de l’historique visible.",
+      );
     const permissions = options.protectedHome
       ? executionPermissions(options.protectedHome, mission.policy)
       : null;
     const recover =
       !!input.checkpoint &&
       !!options.recoverHistory &&
-      (changed ||
+      (fork ||
+        changed ||
         input.checkpoint.recoveryPending === true ||
         (!!permissions &&
           input.checkpoint.permissionProfile !== permissions.name));
@@ -454,11 +461,29 @@ export class CodexEngine implements Engine {
           else rejectDone(new ToolOutcomeUnknown());
         } else if (p.turn.status === "completed")
           resolveDone(options.redact(lastText));
-        else
-          rejectDone(
-            classifyProviderError(p.turn.error) ??
-              new Error("Codex turn did not complete"),
-          );
+        else {
+          const failure = classifyProviderError(p.turn.error);
+          if (failure)
+            await input.onEvent("engine.providerError", { code: failure.kind });
+          if (
+            failure?.kind === "HISTORY_INCOMPATIBLE" &&
+            options.recoverHistory &&
+            threadId
+          )
+            await input.onCheckpoint({
+              missionId: mission.id,
+              phase,
+              clientMessageId,
+              threadId,
+              turnId: p.turn.id,
+              instructionsRevision,
+              recoveryPending: true,
+              ...(permissions ? { permissionProfile: permissions.name } : {}),
+              ...(options.provider ? { provider: options.provider } : {}),
+              ...(options.model ? { model: options.model } : {}),
+            });
+          rejectDone(failure ?? new Error("Codex turn did not complete"));
+        }
       }
     };
     const removeMessage = rpc.onMessage((message) => {

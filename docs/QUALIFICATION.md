@@ -2924,3 +2924,33 @@ modèle réel : qualification technique, pas de certification de tous les modèl
 [Contrat](specs/DURABLE-WORK-PLANS.md),
 [auto-revue](reviews/DURABLE-WORK-PLANS-2026-12-11.md), preuves sous
 output/qualification/durable-work-2026-12-11 et qualification/ui/durable-work.
+
+
+## Changement de modèle — Snake 3D, 12 décembre 2026
+
+Cause réelle établie : fork natif OpenAI→OpenRouter, premier échec429 puis
+rejet400 invalid_reasoning_replay sur reprise, masqués par ENGINE_FAILED.
+Correctif publié model-switch-20261212 : changement de fournisseur OU modèle
+reconstruit un fil depuis les échanges visibles ; même configuration conserve la
+reprise native. Rejet chiffré : checkpoint recoveryPending, diagnostic lisible et
+aucune génération automatiquement engagée. Modèle Muse Ember gratuit conservé.
+
+203tests :202succès,1SQL optionnel ignoré ;38tests PostgreSQL dédiés ; types818
+frontières, format et build44routes passent. Tests natifs simulés fournisseur et
+modèle changé, configuration inchangée, refus sans source portable, rejet puis
+reprise propre ; métadonnées429 camel/snake et code exact de raisonnement invalide.
+UI reprise et sélection fournisseur passent. HTTPS réel du fil Snake aux quatre
+formats : cause lisible, bouton Reprendre présent, modèle inchangé, hashes/build
+vérifiés, zéro écriture métier ou erreur JS, session QA révoquée.
+
+Intervention ciblée avec gardes SQL : ancienne tentative échouée diagnostiquée
+HISTORY_INCOMPATIBLE et checkpoint courant marqué recoveryPending pour le prochain
+Reprendre. Ancien thread et messages conservés, aucune demande lancée ni fichiers
+modifiés. Publication API/worker/web/engine sous porte file/voix, quatre services
+actifs, ancienne release conservée et pas de migration SQL. Backups SQL/état
+chiffrés avant/après hors machine déchiffrés. Pas d'appel LLM réel, pas de test
+live du quota gratuit ni de garantie sur sa disponibilité future.
+
+[Contrat](specs/MODEL-SWITCH-HISTORY.md),
+[auto-revue](reviews/MODEL-SWITCH-HISTORY-2026-12-12.md), preuves sous
+output/qualification/model-switch-2026-12-12 et qualification/ui/model-switch.

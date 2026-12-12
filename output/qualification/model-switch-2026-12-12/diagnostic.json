@@ -1,0 +1,17 @@
+{
+  "sessionId": "77e00347-be6b-4e4b-92a5-7d882a80fc09",
+  "missionId": "1eb3948f-7dc9-4f81-8ca2-781edc89a55c",
+  "attempt1": {
+    "httpStatus": 429,
+    "kind": "response_too_many_failed_attempts"
+  },
+  "attempt2": {
+    "httpStatus": 400,
+    "providerErrorCode": "invalid_reasoning_replay"
+  },
+  "nativeSourceProvider": "openai",
+  "nativeDestinationProvider": "openrouter",
+  "previousAppError": "ENGINE_FAILED",
+  "repairedAppError": "HISTORY_INCOMPATIBLE",
+  "modelAndFilesUnchanged": true
+}

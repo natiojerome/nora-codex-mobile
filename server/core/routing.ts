@@ -136,14 +136,28 @@ export class ProviderFailure extends Error {
       | "RATE_LIMITED"
       | "PROVIDER_UNAVAILABLE"
       | "AUTH_REQUIRED"
-      | "CONTEXT_LIMIT",
+      | "CONTEXT_LIMIT"
+      | "HISTORY_INCOMPATIBLE",
   ) {
     super(kind);
   }
 }
 export function classifyProviderError(raw: unknown): ProviderFailure | null {
   if (!raw || typeof raw !== "object") return null;
-  const info = (raw as Record<string, unknown>).codexErrorInfo;
+  const record = raw as Record<string, unknown>;
+  if (typeof record.message === "string") {
+    try {
+      const error = JSON.parse(record.message)?.error;
+      if (
+        error?.code === "invalid_reasoning_replay" ||
+        error?.metadata?.provider_error_code === "invalid_reasoning_replay"
+      )
+        return new ProviderFailure("HISTORY_INCOMPATIBLE");
+    } catch {
+      /* Plain diagnostic text is not a trusted status code. */
+    }
+  }
+  const info = record.codexErrorInfo ?? record.codex_error_info;
   const name =
     typeof info === "string"
       ? info
@@ -156,7 +170,8 @@ export function classifyProviderError(raw: unknown): ProviderFailure | null {
       : null;
   const status =
     details && typeof details === "object"
-      ? (details as Record<string, unknown>).httpStatusCode
+      ? ((details as Record<string, unknown>).httpStatusCode ??
+        (details as Record<string, unknown>).http_status_code)
       : null;
   if (name === "unauthorized" || status === 401 || status === 403)
     return new ProviderFailure("AUTH_REQUIRED");

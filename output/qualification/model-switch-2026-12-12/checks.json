@@ -1,0 +1,17 @@
+{
+  "published": true,
+  "tag": "model-switch-20261212",
+  "unitPassed": 202,
+  "unitSkipped": 1,
+  "postgresPassed": 38,
+  "ui": [
+    "continuation",
+    "engine-setup"
+  ],
+  "httpsActualSnakeReadOnly": true,
+  "modelCalls": 0,
+  "selectedModel": "meta/muse-ember-1.1:free",
+  "checkpointRecoveryPending": true,
+  "nativeThreadPreserved": true,
+  "requestAutomaticallyResumed": false
+}
