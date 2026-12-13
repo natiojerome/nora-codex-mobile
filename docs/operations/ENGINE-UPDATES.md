@@ -63,3 +63,7 @@ Le catalogue doit annoncer GPT-6.3 Astra après activation. Une évolution de
 protocole, de packaging ou d'AppArmor peut rejeter un candidat et demander une
 intervention ; aucune réduction automatique des protections. Les abonnements
 ou déploiements progressifs du fournisseur restent indépendants de ce mécanisme.
+
+Cadence ajustée à la demande de Jérôme : recherche des versions une fois par
+jour (24 heures depuis le dernier contrôle réussi). Le réexamen chaque minute
+sert uniquement à activer un candidat déjà préparé dès que le moteur est libre.

@@ -3067,3 +3067,11 @@ Contrat docs/specs/ENGINE-UPDATES.md, exploitation docs/operations/ENGINE-UPDATE
 auto-revue docs/reviews/ENGINE-UPDATES-2026-12-13.md. Preuves sans credentials sous
 output/qualification/engine-updates-2026-12-13. Pas de nouvelle qualification
 bootstrap, de test de génération de tous les modèles ou d'arrêt électrique réel.
+
+Ajustement de cadence du même lot : intervalle de24heures entre contrôles de
+version réussis, installé sur les deux hôtes sans restart des moteurs/workers.
+Les preuves précédentes décrivent l'état avant cet ajustement.
+
+Contrôle suivant : l'ancienne Nora a terminé sa bascule différée ; Codex0.177.4
+et santé catalogue9modèles/GPT-6.3 Astra constatés. Les deux moteurs sont donc
+activés ; les états pending_idle ci-dessus restent les preuves du report initial.

@@ -477,7 +477,7 @@ async function main() {
     !process.argv.includes("--recover") &&
     (!wanted ||
       !state.checkedAt ||
-      Date.now() - Date.parse(state.checkedAt) > 21600000 ||
+      Date.now() - Date.parse(state.checkedAt) > 86400000 ||
       process.argv.includes("--check-now"))
   ) {
     try {

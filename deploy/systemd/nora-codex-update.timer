@@ -1,5 +1,5 @@
 [Unit]
-Description=Check deferred Codex activation each minute (release lookup every six hours)
+Description=Check deferred Codex activation each minute (release lookup once daily)
 
 [Timer]
 OnBootSec=2min

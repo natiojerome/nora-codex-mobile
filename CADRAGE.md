@@ -1183,3 +1183,6 @@ six heures/reprise différée une minute réellement installé sur les deux Nora
 Mobile activée0.177.4 et GPT-6.3 Astra annoncé ; classique différée pour travail
 actif, aucune interruption forcée. Voir docs/specs/ENGINE-UPDATES.md et
 l'auto-revue ENGINE-UPDATES-2026-12-13 ; pas d'upgrade applicatif automatique.
+
+13 décembre — Cadence d'entretien ajustée sur demande : vérification des versions
+une fois par jour (24h), activation différée toujours limitée aux moments libres.

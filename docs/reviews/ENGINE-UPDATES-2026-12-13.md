@@ -30,3 +30,7 @@ Limites : pas de certification de tous les modèles ni de reprise de tous les
 historiques possibles ; refus sûr des évolutions incompatibles ; pas de test
 d'arrêt électrique réel pendant la bascule. Ces unités sont déployées sur les
 deux hôtes existants, pas une nouvelle qualification du bootstrap Ubuntu.
+
+Ajustement demandé ensuite : intervalle de recherche porté de6à24heures sur les
+deux installations. Le réexamen d'une activation différée garde sa cadence et
+ses gardes ; aucun moteur ni worker n'est redémarré pour ce changement.

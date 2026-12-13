@@ -8,7 +8,7 @@ Plan : versions npm stables installées côte à côte, qualification sans crede
 utilisateur et sous les politiques natives, puis activation via lien atomique.
 Ancienne version conservée. Les modèles choisis restent inchangés. Le runtime système original reste intact.
 
-Le contrôle des versions est effectué toutes les six heures ; un timer technique
+Le contrôle des versions est effectué une fois par jour (intervalle de 24 heures) ; un timer technique
 réexamine chaque minute une activation différée. Il ne consomme aucun modèle.
 Le téléchargement et les essais précèdent la prise de la garde. Un profil AppArmor par binaire géré reprend exactement le corps du profil
 existant ; aucune exception globale ou dans un workspace. Le candidat doit
