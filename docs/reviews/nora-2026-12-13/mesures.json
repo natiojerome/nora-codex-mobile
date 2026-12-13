@@ -1,0 +1,443 @@
+{
+  "revision": "ff85b93",
+  "build": "b47ed8092f79135e0ea6",
+  "fixture": "durable-work, parent queued, team waiting, no change",
+  "initialApi": [
+    [
+      "/ui/session",
+      200
+    ],
+    [
+      "/ui/engine",
+      200
+    ],
+    [
+      "/ui/missions",
+      200
+    ],
+    [
+      "/ui/capabilities",
+      200
+    ],
+    [
+      "/ui/notifications",
+      200
+    ],
+    [
+      "/ui/sessions/id",
+      200
+    ],
+    [
+      "/ui/execution",
+      200
+    ],
+    [
+      "/ui/missions",
+      200
+    ],
+    [
+      "/ui/sessions/id/work-plans",
+      200
+    ],
+    [
+      "/ui/missions/id/delegation",
+      200
+    ],
+    [
+      "/ui/missions/id/events",
+      200
+    ],
+    [
+      "/ui/telemetry",
+      200
+    ],
+    [
+      "/ui/routing-limits",
+      200
+    ]
+  ],
+  "steadyPeriodMs": 12124,
+  "steadyRequests": [
+    [
+      "/ui/missions",
+      200,
+      321
+    ],
+    [
+      "/ui/missions",
+      200,
+      323
+    ],
+    [
+      "/ui/sessions/id/work-plans",
+      200,
+      341
+    ],
+    [
+      "/ui/missions/id/delegation",
+      200,
+      349
+    ],
+    [
+      "/ui/missions/id/events",
+      200,
+      356
+    ],
+    [
+      "/ui/missions",
+      200,
+      2314
+    ],
+    [
+      "/ui/missions",
+      200,
+      2319
+    ],
+    [
+      "/ui/sessions/id/work-plans",
+      200,
+      2333
+    ],
+    [
+      "/ui/missions/id/delegation",
+      200,
+      2346
+    ],
+    [
+      "/ui/missions/id/events",
+      200,
+      2352
+    ],
+    [
+      "/ui/missions",
+      200,
+      4306
+    ],
+    [
+      "/ui/missions",
+      200,
+      4308
+    ],
+    [
+      "/ui/sessions/id/work-plans",
+      200,
+      4315
+    ],
+    [
+      "/ui/missions/id/delegation",
+      200,
+      4322
+    ],
+    [
+      "/ui/missions/id/events",
+      200,
+      4363
+    ],
+    [
+      "/ui/missions",
+      200,
+      6406
+    ],
+    [
+      "/ui/missions",
+      200,
+      6411
+    ],
+    [
+      "/ui/sessions/id/work-plans",
+      200,
+      6429
+    ],
+    [
+      "/ui/missions/id/delegation",
+      200,
+      6446
+    ],
+    [
+      "/ui/missions/id/events",
+      200,
+      6458
+    ],
+    [
+      "/ui/missions",
+      200,
+      8312
+    ],
+    [
+      "/ui/missions",
+      200,
+      8313
+    ],
+    [
+      "/ui/sessions/id/work-plans",
+      200,
+      8333
+    ],
+    [
+      "/ui/missions/id/delegation",
+      200,
+      8341
+    ],
+    [
+      "/ui/missions/id/events",
+      200,
+      8349
+    ],
+    [
+      "/ui/missions",
+      200,
+      10312
+    ],
+    [
+      "/ui/missions",
+      200,
+      10321
+    ],
+    [
+      "/ui/sessions/id/work-plans",
+      200,
+      10329
+    ],
+    [
+      "/ui/missions/id/delegation",
+      200,
+      10352
+    ],
+    [
+      "/ui/missions/id/events",
+      200,
+      10365
+    ]
+  ],
+  "visibleAndScrollableTargets": [
+    [
+      "Nora · Accueil",
+      48,
+      48,
+      21
+    ],
+    [
+      "Notifications",
+      40,
+      40,
+      25
+    ],
+    [
+      "Menu",
+      40,
+      40,
+      25
+    ],
+    [
+      "Revenir aux conversations",
+      63,
+      36,
+      80
+    ],
+    [
+      "Fichiers",
+      40,
+      40,
+      78
+    ],
+    [
+      "Mode d’exécution : Lecture seule",
+      40,
+      40,
+      78
+    ],
+    [
+      "Renommer la conversation",
+      40,
+      40,
+      78
+    ],
+    [
+      "Réglages de la conversation",
+      40,
+      40,
+      78
+    ],
+    [
+      "Contexte utilisé : non communiqué. Quota restant : non communiqué. Reset : —. Ouvrir les détails",
+      286,
+      40,
+      118
+    ],
+    [
+      "1 terminée · 1 bloquée",
+      172,
+      37,
+      158
+    ],
+    [
+      "Relancer la demande",
+      40,
+      40,
+      -470
+    ],
+    [
+      "Copier le message",
+      40,
+      40,
+      -470
+    ],
+    [
+      "Copier le message",
+      40,
+      40,
+      -331
+    ],
+    [
+      "0/2 tâches terminées",
+      264,
+      41,
+      -270
+    ],
+    [
+      "Voir le suivi actuel",
+      150,
+      44,
+      -171
+    ],
+    [
+      "Arrêter cette demande",
+      44,
+      44,
+      -35
+    ],
+    [
+      "Équipe · 4",
+      264,
+      41,
+      65
+    ],
+    [
+      "Voir le travail de Iris",
+      264,
+      59,
+      105
+    ],
+    [
+      "Voir le travail de Oscar",
+      264,
+      59,
+      165
+    ],
+    [
+      "Voir le travail de Atlas",
+      264,
+      59,
+      224
+    ],
+    [
+      "Voir le travail de Milo",
+      264,
+      59,
+      284
+    ],
+    [
+      "Modèle de cette conversation",
+      78,
+      44,
+      499
+    ],
+    [
+      "Prompts rapides",
+      36,
+      44,
+      499
+    ],
+    [
+      "Joindre des fichiers",
+      36,
+      44,
+      499
+    ],
+    [
+      "Dicter une demande",
+      36,
+      44,
+      499
+    ],
+    [
+      "Envoyer",
+      44,
+      44,
+      499
+    ]
+  ],
+  "assetSizesRaw": {
+    ".js": {
+      "count": 88,
+      "bytes": 931046
+    },
+    ".css": {
+      "count": 4,
+      "bytes": 147148
+    },
+    ".ttf": {
+      "count": 3,
+      "bytes": 208024
+    },
+    ".webp": {
+      "count": 2,
+      "bytes": 244592
+    },
+    ".json": {
+      "count": 1,
+      "bytes": 3749
+    }
+  },
+  "observations": {
+    "send": {
+      "attempts": [
+        "Test conflit",
+        "Test conflit"
+      ],
+      "remaining": true,
+      "dialog": "Vérifier l’envoi précédent\nCette demande a changé. Actualise avant de réessayer.\n\nLe résultat de l’envoi précédent n’est pas confirmé. Le vérifier avec la même clé évite un doublon.\n\nTest conflit\n\nVérifier cet envoi"
+    },
+    "unread": {
+      "calls": [
+        "",
+        "",
+        "before=2",
+        ""
+      ],
+      "before": "Tout est à jour\n\nTes résultats et demandes de vérification apparaîtront ici.\n\nAfficher la suite",
+      "loaded": "Vérification nécessaire\nÉlément 51\n02/12 03:00",
+      "after": "Tout est à jour\n\nTes résultats et demandes de vérification apparaîtront ici.\n\nAfficher la suite"
+    },
+    "pages": {
+      "one": [
+        "Demande numéro 6",
+        "Demande numéro 5"
+      ],
+      "two": [
+        "Demande numéro 3",
+        "Demande numéro 4",
+        "Demande numéro 6",
+        "Demande numéro 5"
+      ],
+      "refreshed": [
+        "Demande numéro 6",
+        "Demande numéro 5",
+        "Demande numéro 4",
+        "Demande numéro 3"
+      ],
+      "three": [
+        "Demande numéro 6",
+        "Demande numéro 5",
+        "Demande numéro 4",
+        "Demande numéro 3"
+      ],
+      "cursors": [
+        0,
+        2,
+        0,
+        2
+      ]
+    }
+  }
+}
