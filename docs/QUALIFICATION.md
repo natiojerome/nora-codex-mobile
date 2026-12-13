@@ -1,3 +1,26 @@
+## 13 décembre 2026 — continuité de contexte portable
+
+Lot : archives de messages et nouvelles sorties d’outils, synthèses CAS avec
+citations/revisions, restauration selon budget conservateur et compteur de cache
+consultable. Éléments omis signalés au moteur et dans les détails des ressources.
+La reprise native et ses protections restent conservées à configuration égale.
+
+Publié portable-context-20261213 : 209 tests unitaires réussis/1 SQL opt-in
+ignoré, 39 contrôles PostgreSQL temporaires, types/835 frontières/format/build,
+deux suites navigateur et HTTPS réel quatre formats, quatre schémas natifs
+acceptés sans génération. Les huit entrées du Snake sont consultables par le
+service d’archives en production ; modèle conservé. Migration022 additive,
+quatre services actifs, QA révoquée. Backups SQL/état avant/après chiffrés hors
+hôte puis déchiffrés, 85 fichiers compte/config comparés identiques.
+
+Contrôles et publication : voir les preuves
+`output/qualification/portable-context-2026-12-13` et
+`qualification/ui/portable-context`. PostgreSQL dédié jetable, scénarios 151
+missions, contexte complet/petit modèle, archives anciennes, Unicode long,
+isolation, révisions/rejeu/concurrence et reprise ancienne face à un état ultérieur.
+Schémas acceptés par Codex natif sans credentials et sans génération. Pas de
+certification de synthèse par modèle réel. [Auto-revue](reviews/PORTABLE-CONTEXT-2026-12-13.md).
+
 ## 11 décembre 2026 — fin de la coupure automatique de cinq minutes
 
 Le worker n'impose plus de durée totale par défaut. L'arrêt manuel, les erreurs

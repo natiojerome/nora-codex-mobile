@@ -1,0 +1,64 @@
+{
+  "passed": true,
+  "unit": {
+    "total": 210,
+    "passed": 209,
+    "skippedSqlOptIn": 1
+  },
+  "postgres": {
+    "total": 39,
+    "passed": 39,
+    "temporaryDedicatedDatabase": true
+  },
+  "nativeSchemas": {
+    "accepted": 4,
+    "credentialsLoaded": false,
+    "modelCalls": 0
+  },
+  "ui": {
+    "passed": true,
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "cachePresentMissingZero": true,
+    "continuityVisible": true,
+    "screenshotReviewed": 390
+  },
+  "dependencyBoundaries": 835,
+  "modelCalls": 0,
+  "deployed": true,
+  "release": "portable-context-20261213",
+  "backupBefore": {
+    "encryptedOffHost": true,
+    "decryptedAndValidated": true,
+    "sqlBytes": 1912618
+  },
+  "live": {
+    "passed": true,
+    "deployed": true,
+    "modelCalls": 0,
+    "blockedWrites": 0,
+    "errors": [],
+    "checks": {
+      "toolsAdvertised": 4,
+      "selectedModelPreserved": true,
+      "buildVerified": true,
+      "cacheResourceVisible": true,
+      "widths": 4,
+      "existingConversationVisible": true
+    },
+    "qaSessionRevoked": true
+  },
+  "backupAfter": {
+    "encryptedOffHost": true,
+    "decryptedAndValidated": true,
+    "sqlBytes": 1917987
+  },
+  "credentialAndConfigIntegrity": {
+    "compared": 85,
+    "unchanged": 85
+  }
+}

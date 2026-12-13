@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "deployed": true,
+  "modelCalls": 0,
+  "blockedWrites": 0,
+  "errors": [],
+  "checks": {
+    "toolsAdvertised": 4,
+    "selectedModelPreserved": true,
+    "buildVerified": true,
+    "cacheResourceVisible": true,
+    "widths": 4,
+    "existingConversationVisible": true
+  },
+  "qaSessionRevoked": true
+}

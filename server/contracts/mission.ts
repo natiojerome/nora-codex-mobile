@@ -98,7 +98,12 @@ export type AttemptOutcome =
 export class DomainError extends Error {
   constructor(
     public readonly code:
-      "INVALID" | "NOT_FOUND" | "CONFLICT" | "UNSUPPORTED" | "LEASE_LOST",
+      | "INVALID"
+      | "NOT_FOUND"
+      | "CONFLICT"
+      | "UNSUPPORTED"
+      | "LEASE_LOST"
+      | "CONTEXT_BUDGET",
     message: string,
   ) {
     super(message);

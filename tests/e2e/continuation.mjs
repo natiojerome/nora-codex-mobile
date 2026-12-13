@@ -69,6 +69,7 @@ const sessions = sessionFixture([mission], () => profile),
     checks: {},
     errors: [],
   };
+let cached = null;
 let calls = [],
   lose = false,
   hold = false,
@@ -117,7 +118,44 @@ await ctx.route("**/ui/**", async (r) => {
   if (p === "/ui/missions/" + id) return send(mission);
   if (p === "/ui/missions/" + id + "/delegation")
     return send({ parentId: null, specialist: null, phase: null, steps: [] });
-  if (p.endsWith("/events")) return send({ items: [], nextAfter: null });
+  if (p === "/ui/telemetry") return send({ available: false, limits: [] });
+  if (p === "/ui/routing-limits")
+    return send({
+      version: 1,
+      apiAttemptsPerDay: null,
+      allowPaidRouting: false,
+      reservedToday: 0,
+      resetsAt: now,
+      cooldowns: [],
+    });
+  if (p.endsWith("/events"))
+    return send({
+      items: [
+        {
+          sequence: 1,
+          kind: "engine.historyRestored",
+          data: {
+            exchanges: 40,
+            truncated: true,
+            archive: { total: 151 },
+            summaryRevision: 2,
+            budget: { assumed: false },
+          },
+        },
+        {
+          sequence: 2,
+          kind: "engine.usage",
+          data: {
+            totalTokens: 25400,
+            inputTokens: 25300,
+            contextWindow: 128000,
+            cachedInputTokens: cached,
+            cacheWriteInputTokens: null,
+          },
+        },
+      ],
+      nextAfter: null,
+    });
   if (p === "/ui/missions/" + id + "/continue") {
     const body = req.postDataJSON(),
       key = req.headers()["idempotency-key"];
@@ -209,6 +247,7 @@ try {
   unknown = false;
   for (const [code, text] of [
     ["RATE_LIMITED", "limite temporairement"],
+    ["CONTEXT_BUDGET", "Ton historique est conservé"],
     ["HISTORY_INCOMPATIBLE", "ancien état de raisonnement"],
     ["AUTH_REQUIRED", "refuse l’authentification"],
   ]) {
@@ -219,6 +258,51 @@ try {
     await expect(page.locator(".bubble.nora")).toContainText(text);
   }
   report.checks.providerFailuresReadable = true;
+
+  mission.status = "succeeded";
+  mission.result =
+    "Le jeu est prêt. Les contraintes anciennes restent consultables.";
+  mission.errorCode = null;
+  cached = 24564;
+  await open();
+  await page.locator('[data-action="usage-open"]').click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Cache lu : 24,6 k tokens",
+  );
+  await expect(page.getByRole("dialog")).toContainText(
+    "Cache écrit : non communiqué",
+  );
+  await expect(page.getByRole("dialog")).toContainText(
+    "40 échange(s) repris sur 151",
+  );
+  await mkdir("qualification/ui/portable-context", { recursive: true });
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: "qualification/ui/portable-context/cache-" + width + ".png",
+    });
+  }
+  cached = null;
+  await open();
+  await page.locator('[data-action="usage-open"]').click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Cache lu : non communiqué",
+  );
+  cached = 0;
+  await open();
+  await page.locator('[data-action="usage-open"]').click();
+  await expect(page.getByRole("dialog")).toContainText("Cache lu : 0 tokens");
+  report.checks.cacheMetrics = {
+    present: true,
+    missing: true,
+    zero: true,
+    widths: 4,
+  };
 
   expect(report.errors).toEqual([]);
   report.passed = true;

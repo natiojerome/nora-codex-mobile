@@ -1,3 +1,15 @@
+## 13 décembre 2026 — continuité du contexte
+
+Publié sur dev.natio.re : historique de messages consultable par recherche/pages/références,
+synthèses sourcées et versionnées pendant les tours ordinaires, restauration selon
+la capacité du modèle, longues sorties conservées par référence et métriques de
+cache dans les détails des ressources. Les plafonds 100 missions / 32 échanges /
+64 000 caractères ne gouvernent plus la restauration. Les anciennes sorties
+natives ne sont pas réindexées implicitement. La qualité sémantique des synthèses
+reste dépendante du modèle ; aucun appel modèle réel effectué pour qualifier ce
+lot. [Contrat](docs/specs/PORTABLE-CONTEXT.md),
+[auto-revue et limites](docs/reviews/PORTABLE-CONTEXT-2026-12-13.md).
+
 ## 12 décembre 2026 — changer de modèle en conservant la conversation
 
 Publié : un autre modèle ou fournisseur reçoit les échanges visibles dans un

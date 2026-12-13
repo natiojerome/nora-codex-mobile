@@ -1,3 +1,4 @@
+import { assembleContext, contextBudget } from "./conversation-context.js";
 import type { ImportedHistory } from "../contracts/conversation-import.js";
 export function recoveryHistory(
   seed: ImportedHistory | null,
@@ -17,17 +18,18 @@ export function recoveryHistory(
   all.push(
     ...local.map((m) => ({ user: m.prompt, assistant: m.result ?? "" })),
   );
-  const exchanges: typeof all = [];
-  let characters = 0,
-    truncated = more || !!seed?.truncated;
-  for (const item of [...all].reverse()) {
-    const size = item.user.length + item.assistant.length;
-    if (exchanges.length >= 32 || characters + size > 64000) {
-      truncated = true;
-      break;
-    }
-    exchanges.unshift(item);
-    characters += size;
-  }
-  return { exchanges, truncated };
+  const selected = assembleContext(
+    all.map((e, i) => ({ ...e, ref: String(i), status: "imported" })).reverse(),
+    all.length,
+    null,
+    contextBudget(null, ""),
+    more || !!seed?.truncated,
+  );
+  return {
+    exchanges: selected.exchanges.map(({ user, assistant }) => ({
+      user,
+      assistant,
+    })),
+    truncated: selected.truncated,
+  };
 }

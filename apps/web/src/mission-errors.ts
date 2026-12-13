@@ -4,6 +4,8 @@ export function missionFailureMessage(code: string | null) {
       "Le fournisseur limite temporairement les demandes pour ce modèle. Ton avancement est conservé ; réessaie plus tard.",
     AUTH_REQUIRED:
       "Le fournisseur refuse l’authentification. Vérifie sa connexion avant de reprendre ; ton avancement est conservé.",
+    CONTEXT_BUDGET:
+      "La capacité connue de ce modèle ne permet pas de préparer le contexte avec les instructions, la demande et la synthèse. Ton historique est conservé ; choisis un modèle plus large pour reprendre.",
     CONTEXT_LIMIT:
       "L’historique dépasse la capacité de ce modèle. Choisis un modèle avec davantage de contexte pour poursuivre.",
     HISTORY_INCOMPATIBLE:

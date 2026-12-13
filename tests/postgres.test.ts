@@ -1,3 +1,4 @@
+import { qualifyContext } from "./context-postgres.js";
 import { qualifyDurableWork } from "./durable-work-postgres.js";
 import { qualifyConversationArchives } from "./conversation-archives-postgres.js";
 import { qualifyLibraryAccount } from "./library-postgres.js";
@@ -112,9 +113,21 @@ test(
         "019_notifications.sql",
         "020_team_catalog.sql",
         "021_work_plans.sql",
+        "022_conversation_context.sql",
       ]);
       assert.deepEqual(await migrate(admin), []);
       await provisionRuntimeRole(admin, password);
+      await t.test(
+        "Portable context: full archives, pagination, CAS, restart and isolation",
+        async () => {
+          await reset();
+          try {
+            await qualifyContext(pool, admin);
+          } finally {
+            await reset();
+          }
+        },
+      );
       await t.test(
         "Durable plans across messages/projects: snapshots, CAS, RLS and restart",
         async () => {

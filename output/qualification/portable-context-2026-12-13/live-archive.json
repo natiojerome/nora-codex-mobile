@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "readOnly": true,
+  "modelCalls": 0,
+  "archiveItems": 8,
+  "sourceRead": true,
+  "migration": "022_conversation_context.sql",
+  "runtimePrivileges": {
+    "summaries": true,
+    "artifacts": true
+  }
+}

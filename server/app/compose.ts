@@ -1,3 +1,9 @@
+import {
+  contextTools,
+  restoreContext,
+} from "../application/conversation-context.js";
+import { contextInstructions } from "../core/conversation-context.js";
+import { PostgresContextArchive } from "../modules/storage/postgres/conversation-context.js";
 import { workPlanTools } from "../application/work-plan.js";
 import {
   catalogueInstructions,
@@ -36,7 +42,6 @@ import { PostgresConversationImports } from "../modules/storage/postgres/convers
 import { assertSourceCurrent } from "../application/conversation-import.js";
 import { ImportFailure } from "../contracts/conversation-import.js";
 import { DomainError } from "../contracts/mission.js";
-import { recoveryHistory } from "../core/imported-history.js";
 import {
   PostgresProfilePreferences,
   profileAssistantName,
@@ -343,26 +348,52 @@ export async function composeWorker(config: Config) {
         "SELECT 1 FROM nora_runtime.missions WHERE session_id=$1 AND script_id IS NOT NULL AND status='succeeded' AND result IS NOT NULL AND created_at<=$2 LIMIT 1",
         [mission.sessionId, mission.createdAt],
       );
+      const archive = new PostgresContextArchive(data.pool, mission);
+      const baseOptions = await engineOptions(
+        selectedConfig,
+        mission.engine,
+        mission.persona?.instructions,
+      );
+      let contextWindow: number | null = null;
+      if (accountId && baseOptions.model) {
+        const provider =
+          baseOptions.provider === "openrouter"
+            ? "openrouter"
+            : baseOptions.provider === "nora-openai-api"
+              ? "openai-api"
+              : "chatgpt";
+        const models = await new LocalEngineSetup(
+          process.env.NORA_ENGINE_SETUP_SOCKET ??
+            "/run/nora-engine-setup/control.sock",
+          () => accountId,
+        )
+          .models(provider)
+          .catch(() => []);
+        contextWindow =
+          models.find((m) => m.id === baseOptions.model)?.contextWindow ?? null;
+      }
+      if (!contextWindow && baseOptions.model) {
+        const reported = await data.pool.query(
+          "SELECT e.data->>'contextWindow' AS window FROM nora_runtime.events e WHERE e.kind='engine.usage' AND e.data->>'contextWindow' ~ '^[0-9]+$' AND EXISTS(SELECT 1 FROM nora_runtime.events c WHERE c.mission_id=e.mission_id AND c.kind='engine.configuration' AND c.data->>'model'=$1 AND c.data->>'provider'=$2) ORDER BY e.sequence DESC LIMIT 1",
+          [baseOptions.model, baseOptions.provider ?? "openai"],
+        );
+        contextWindow = reported.rows[0]
+          ? Number(reported.rows[0].window)
+          : null;
+      }
       const options = {
-        ...(await engineOptions(
-          selectedConfig,
-          mission.engine,
-          mission.persona?.instructions,
-        )),
+        ...baseOptions,
         restoreInitialHistory: !!imported || !!scriptHistory.rowCount,
-        recoverHistory: async () => {
-          const page = await data.store.list(undefined, 100, mission.sessionId);
-          const previous = page.items
-            .filter(
-              (m) =>
-                m.id !== mission.id &&
-                m.status === "succeeded" &&
-                m.result !== null &&
-                m.createdAt <= mission.createdAt,
-            )
-            .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-          return recoveryHistory(imported, previous, !!page.nextAfter);
-        },
+        archiveToolResult: (key: string, text: string) =>
+          archive.artifact(key, text),
+        recoverHistory: (fixed = "") =>
+          restoreContext(
+            archive,
+            "mission:" + mission.id,
+            contextWindow,
+            fixed,
+            !!imported?.truncated,
+          ),
       };
       const tools = [
         ...(accountId && !mission.automationRunId && !delegated.parentId
@@ -418,6 +449,8 @@ export async function composeWorker(config: Config) {
         instructions:
           options.instructions +
           "\n" +
+          (!delegated.parentId ? contextInstructions : "") +
+          "\n" +
           privateInputInstructions +
           "\n" +
           catalogueInstructions +
@@ -443,31 +476,35 @@ export async function composeWorker(config: Config) {
               }
             : {}),
         tools: delegated.parentId
-          ? toolCatalogue(
-              specialistTools(
-                externalTools,
-                delegated.specialist?.toolGrants,
-                async (service, readOnly) => {
-                  if (!accountId || !delegated.specialist) return false;
-                  const current = (await data.team.read(accountId)).agents.find(
-                    (a) => a.id === delegated.specialist!.id,
-                  );
-                  return (
-                    !!current?.enabled &&
-                    current.toolServices.includes(service) &&
-                    (readOnly || current.executionPolicy !== "read-only")
-                  );
-                },
+          ? [
+              ...contextTools(archive).filter((t) => t.readOnly),
+              ...toolCatalogue(
+                specialistTools(
+                  externalTools,
+                  delegated.specialist?.toolGrants,
+                  async (service, readOnly) => {
+                    if (!accountId || !delegated.specialist) return false;
+                    const current = (
+                      await data.team.read(accountId)
+                    ).agents.find((a) => a.id === delegated.specialist!.id);
+                    return (
+                      !!current?.enabled &&
+                      current.toolServices.includes(service) &&
+                      (readOnly || current.executionPolicy !== "read-only")
+                    );
+                  },
+                ),
+                validateToolArguments,
+                mission.id,
               ),
-              validateToolArguments,
-              mission.id,
-            )
+            ]
           : [
               ...tools.filter(
                 (t) =>
                   t.name === "nora_private_form" ||
                   t.name === "nora_private_status",
               ),
+              ...contextTools(archive),
               ...workPlanTools(delegation, mission),
               ...teamwork,
               ...toolCatalogue(

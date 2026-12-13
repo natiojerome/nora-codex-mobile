@@ -391,9 +391,17 @@ export const progress = new Map<
     text: string;
     tokens: number | null;
     inputTokens?: number;
+    cachedInputTokens?: number | null;
+    cacheWriteInputTokens?: number | null;
     contextWindow?: number;
     done: boolean;
-    restored?: { exchanges: number; truncated: boolean };
+    restored?: {
+      exchanges: number;
+      truncated: boolean;
+      total: number | undefined;
+      summaryRevision: number | null;
+      assumed: boolean;
+    };
   }
 >();
 export function hasPendingProgress() {
@@ -465,6 +473,15 @@ export async function loadProgress() {
               value.restored = {
                 exchanges: Number(event.data.exchanges ?? 0),
                 truncated: event.data.truncated === true,
+                total: (event.data.archive as { total?: number } | undefined)
+                  ?.total,
+                summaryRevision:
+                  typeof event.data.summaryRevision === "number"
+                    ? event.data.summaryRevision
+                    : null,
+                assumed:
+                  (event.data.budget as { assumed?: boolean } | undefined)
+                    ?.assumed === true,
               };
             if (
               event.kind === "engine.text" &&
@@ -476,6 +493,14 @@ export async function loadProgress() {
               typeof event.data.totalTokens === "number"
             ) {
               value.tokens = event.data.totalTokens;
+              value.cachedInputTokens =
+                typeof event.data.cachedInputTokens === "number"
+                  ? event.data.cachedInputTokens
+                  : null;
+              value.cacheWriteInputTokens =
+                typeof event.data.cacheWriteInputTokens === "number"
+                  ? event.data.cacheWriteInputTokens
+                  : null;
               if (typeof event.data.inputTokens === "number")
                 value.inputTokens = event.data.inputTokens;
               if (typeof event.data.contextWindow === "number")

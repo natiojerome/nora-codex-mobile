@@ -8,7 +8,13 @@
     "reload": true,
     "lostAcknowledgment": true,
     "unknownExternalStillBlocked": true,
-    "providerFailuresReadable": true
+    "providerFailuresReadable": true,
+    "cacheMetrics": {
+      "present": true,
+      "missing": true,
+      "zero": true,
+      "widths": 4
+    }
   },
   "errors": []
 }

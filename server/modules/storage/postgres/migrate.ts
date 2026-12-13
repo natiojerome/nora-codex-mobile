@@ -116,6 +116,9 @@ export async function provisionRuntimeRole(pool: Pool, password: string) {
       "GRANT SELECT,INSERT,UPDATE ON nora_runtime.work_plans TO nora_app",
     );
     await db.query(
+      "GRANT SELECT,INSERT ON nora_runtime.context_summaries,nora_runtime.context_artifacts TO nora_app",
+    );
+    await db.query(
       "GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA nora_runtime TO nora_app",
     );
   });

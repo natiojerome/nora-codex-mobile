@@ -76,6 +76,9 @@ function context() {
   return p?.inputTokens !== undefined && p.contextWindow
     ? {
         input: p.inputTokens,
+        cached: p.cachedInputTokens,
+        written: p.cacheWriteInputTokens,
+        restored: p.restored,
         window: p.contextWindow,
         percent: Math.round((100 * p.inputTokens) / p.contextWindow),
       }
@@ -176,7 +179,7 @@ export function renderUsage() {
   }
   const c = context();
   const resources =
-    `<section class="resource-metric"><header><h3>Contexte utilisé</h3><strong>${c ? c.percent + "%" : "—"}</strong></header>${c ? `<progress max="100" value="${Math.min(100, c.percent)}" aria-label="Contexte utilisé"></progress><p>${compactNumber(c.input)} / ${compactNumber(c.window)} tokens</p><small>Dernier contexte transmis à ce modèle.</small>` : "<p>Non communiqué par le fournisseur.</p>"}</section>` +
+    `<section class="resource-metric"><header><h3>Contexte utilisé</h3><strong>${c ? c.percent + "%" : "—"}</strong></header>${c ? `<progress max="100" value="${Math.min(100, c.percent)}" aria-label="Contexte utilisé"></progress><p>${compactNumber(c.input)} / ${compactNumber(c.window)} tokens</p><small>Dernier contexte transmis à ce modèle.</small><p>Cache lu : ${c.cached === null || c.cached === undefined ? "non communiqué" : compactNumber(c.cached) + " tokens"}. Cache écrit : ${c.written === null || c.written === undefined ? "non communiqué" : compactNumber(c.written) + " tokens"}.</p><small>Les tokens en cache occupent toujours le contexte. Les tarifs dépendent du fournisseur.</small>${c.restored ? `<p>Continuité : ${c.restored.exchanges} échange(s) repris${c.restored.total !== undefined ? " sur " + c.restored.total : ""}. ${c.restored.summaryRevision ? "Synthèse enregistrée · révision " + c.restored.summaryRevision + "." : "Aucune synthèse enregistrée."} ${c.restored.truncated ? "Le reste de l’historique est consultable par Nora." : ""} ${c.restored.assumed ? "Capacité du modèle inconnue : estimation prudente." : ""}</p>` : ""}` : "<p>Non communiqué par le fournisseur.</p>"}</section>` +
     (telemetry?.available && telemetry.limits.some((l) => l.windows.length)
       ? telemetry.limits
           .map((l) =>
