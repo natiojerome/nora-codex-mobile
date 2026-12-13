@@ -3,6 +3,7 @@ const suites = [
   "web-build-versions.test",
   "mcp-connections",
   "unified-mcp",
+  "local-caddy",
   "capabilities",
   "conversation-recovery",
   "controls-integration",

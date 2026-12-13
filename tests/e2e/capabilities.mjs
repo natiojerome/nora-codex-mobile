@@ -64,11 +64,15 @@ const context = await browser.newContext({
   }),
   page = await context.newPage();
 page.on("pageerror", (e) => report.errors.push(e.message));
+const sessions = sessionFixture([], () => profile);
 await context.route("**/ui/**", async (r) => {
   const req = r.request(),
     u = new URL(req.url()),
     p = u.pathname,
     send = (json, status = 200) => r.fulfill({ json, status });
+  if (await sessions(r)) return;
+  if (p === "/ui/mcp/local")
+    return send({ format: 1, discovery: "build-tools-list", items: [] });
   if (p === "/ui/session")
     return send({
       authenticated: true,
@@ -251,10 +255,33 @@ await page.route("**/ui/skills?**", (r) =>
     },
   }),
 );
+await page.route("**/ui/skills/content?**", (r) =>
+  r.fulfill({
+    json: {
+      item: {
+        id: "native-one",
+        name: "method-review",
+        description: "Une méthode de revue",
+        scope: "user",
+        enabled: true,
+      },
+      markdown: "# Méthode de revue\n\nContenu natif réellement lu.",
+      editable: false,
+    },
+  }),
+);
 await page.route("**/ui/team", (r) =>
   r.fulfill({
     json: {
       version: 0,
+      version: 1,
+      availableSkills: [
+        {
+          name: "design-interface",
+          description: "Méthode UI, sans autorisation implicite.",
+          instructions: "Méthode UI du spécialiste.",
+        },
+      ],
       agents: [
         {
           id: "iris",
@@ -368,7 +395,7 @@ try {
   await page.keyboard.press("Escape");
   await page.locator(".skill-summary").click();
   await expect(page.locator("#settings")).toContainText(
-    "Leur disponibilité n’est pas vérifiée",
+    "Contenu natif réellement lu.",
   );
   await page.keyboard.press("Escape");
   for (const width of [320, 390, 768, 1440]) {

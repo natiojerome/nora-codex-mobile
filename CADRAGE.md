@@ -1,3 +1,13 @@
+## 13 décembre 2026 — visibilité du MCP local Caddy
+
+Publié : Caddy apparaît dans MCP et ses deux outils proxy_status/proxy_plan dans
+Outils, avec recherche et détails. Catalogue issu du véritable SDK au build,
+état « Non raccordé », aucun alias modèle ni contrôle d’exécution inventé.
+Le module était présent dans le monorepo mais n’était pas exposé par Nora ; aucun
+observateur n’est installé par ce lot. Configuration/processus Caddy et14connexions
+existantes conservés. [Contrat](docs/specs/LOCAL-CADDY-INVENTORY.md),
+[auto-revue](docs/reviews/LOCAL-CADDY-INVENTORY-2026-12-13.md).
+
 ## 13 décembre 2026 — continuité du contexte
 
 Publié sur dev.natio.re : historique de messages consultable par recherche/pages/références,

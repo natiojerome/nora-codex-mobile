@@ -1,3 +1,15 @@
+## 13 décembre 2026 — inventaire du module Caddy local
+
+Publié local-caddy-inventory-20261213 : catalogue MCP réel généré au build,
+proxy_status/proxy_plan visibles dans MCP et Outils, explicitement non exposés au
+modèle. Aucun déploiement d’observateur, appel d’outil ou changement Caddy.
+211tests unitaires réussis/1SQLopt-inignoré ;39PostgreSQLtemporaires ;types839frontières,
+format et build. Trois UI et HTTPSréel deuxvues/quatreformats ;14connexionspréservées,
+QA révoquée, zéro génération.93fichiers compte/config/Caddy identiques et PIDCaddy
+inchangé. Anciennes releases conservées, aucune migrationSQL. Preuves
+`output/qualification/local-caddy-inventory-2026-12-13` et
+`qualification/ui/local-caddy`, [auto-revue](reviews/LOCAL-CADDY-INVENTORY-2026-12-13.md).
+
 ## 13 décembre 2026 — continuité de contexte portable
 
 Lot : archives de messages et nouvelles sorties d’outils, synthèses CAS avec

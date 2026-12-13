@@ -3610,3 +3610,17 @@
     flex: 1;
   }
 }
+
+.local-mcp-card summary {
+  list-style: none;
+  cursor: pointer;
+}
+.local-mcp-card summary::-webkit-details-marker {
+  display: none;
+}
+.local-mcp-detail {
+  padding: 0 16px 16px;
+}
+.local-mcp-detail .capability-row {
+  overflow-wrap: anywhere;
+}

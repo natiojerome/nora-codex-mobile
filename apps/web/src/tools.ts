@@ -1,3 +1,4 @@
+import type { LocalMcpModule } from "./local-mcps.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { assistantName } from "./assistant.js";
 import { request } from "./api.js";
@@ -26,6 +27,7 @@ interface ExtraConnection {
     alias: string;
   }[];
 }
+let localMcps: LocalMcpModule[] = [];
 let extra: ExtraConnection[] | null = null,
   extraTruncated = false;
 interface Definition {
@@ -76,6 +78,7 @@ let loading = false,
 export function resetTools() {
   generation++;
   extra = null;
+  localMcps = [];
   extraTruncated = false;
   definitions = null;
   services = null;
@@ -96,6 +99,7 @@ export async function prepareTools(id: string, render: () => void) {
   const ticket = ++generation,
     owner = state.account?.account?.id;
   extra = null;
+  localMcps = [];
   extraTruncated = false;
   definitions = null;
   services = null;
@@ -112,6 +116,7 @@ export async function prepareTools(id: string, render: () => void) {
           "/mcp/connections?catalog=1",
         )
       : Promise.resolve({ items: [], truncated: false }),
+    request<{ items: LocalMcpModule[] }>("/mcp/local"),
   ]);
   if (
     ticket !== generation ||
@@ -120,7 +125,9 @@ export async function prepareTools(id: string, render: () => void) {
     route().id !== "S156"
   )
     return;
-  const [tools, mcp, access, external] = results;
+  const [tools, mcp, access, external, localCatalog] = results;
+  if (localCatalog.status === "fulfilled") localMcps = localCatalog.value.items;
+  else errors.push("Catalogue des modules MCP locaux indisponible.");
   if (external.status === "fulfilled") {
     extra = external.value.items;
     extraTruncated = external.value.truncated;
@@ -196,7 +203,17 @@ function rows(): ToolRow[] {
               (s.projectIds !== null ? " · projets" : ""),
     })),
   );
-  return [...local, ...remote, ...added];
+  const modules = localMcps.flatMap((s) =>
+    s.toolDetails.map((t) => ({
+      ...t,
+      id: "local-module:" + s.id + ":" + t.name,
+      origin: "mcp" as const,
+      service: s.id,
+      source: s.name + " · MCP local",
+      exposure: "Non raccordé · non transmis au modèle",
+    })),
+  );
+  return [...local, ...remote, ...added, ...modules];
 }
 const permission = (t: ToolRow) =>
   t.readOnly === null

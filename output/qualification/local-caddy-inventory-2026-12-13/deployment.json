@@ -1,0 +1,29 @@
+{
+  "components": {
+    "api": {
+      "old": "/opt/nora/api-releases/portable-context-20261213",
+      "new": "/opt/nora/api-releases/local-caddy-inventory-20261213"
+    },
+    "worker": {
+      "old": "/opt/nora/worker-releases/portable-context-20261213",
+      "new": "/opt/nora/worker-releases/local-caddy-inventory-20261213"
+    },
+    "web": {
+      "old": "/opt/nora/web-releases/portable-context-20261213",
+      "new": "/opt/nora/web-releases/local-caddy-inventory-20261213"
+    },
+    "engine": {
+      "old": "/opt/nora/engine-releases/portable-context-20261213",
+      "new": "/opt/nora/engine-releases/local-caddy-inventory-20261213"
+    }
+  },
+  "uiBefore": "/var/www/nora-ui-releases/portable-context-20261213",
+  "uiAfter": "/var/www/nora-ui-releases/local-caddy-inventory-20261213",
+  "databaseMigration": false,
+  "published": true,
+  "tag": "local-caddy-inventory-20261213",
+  "queueAndVoiceGateHeld": true,
+  "activeMissionsAtSwitch": 0,
+  "servicesActive": 4,
+  "rollbackReleaseRetained": true
+}

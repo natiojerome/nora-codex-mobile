@@ -40,6 +40,9 @@ export function buildBrowser(options: {
   library?: () => import("../../application/library.js").AccountLibrary;
   attachments?: import("../../application/attachments.js").Attachments;
   workspaceFiles?: import("../../application/workspace-files.js").WorkspaceFiles;
+  localMcps?: () => Promise<
+    import("../../contracts/local-mcp.js").LocalMcpCatalog
+  >;
   mcpConnections?: () => import("../../contracts/mcp-connections.js").McpConnections;
   pushPublicKey?: string;
   origin: string;
@@ -660,6 +663,14 @@ export function buildBrowser(options: {
           },
         })
       : null;
+  app.get("/ui/mcp/local", async (_req, res) => {
+    try {
+      if (!options.localMcps) throw Error("Local catalogue unavailable");
+      return await options.localMcps();
+    } catch {
+      return res.code(503).send({ error: { code: "LOCAL_MCP_UNAVAILABLE" } });
+    }
+  });
   if (options.mcpConnections)
     registerMcpConnections(app, options.mcpConnections, async (ids) => {
       if (!options.remoteData) throw Error("Projects unavailable");

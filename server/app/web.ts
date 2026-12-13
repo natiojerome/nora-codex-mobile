@@ -1,3 +1,4 @@
+import { readLocalMcpCatalog } from "../modules/mcp-connections/local-catalog.js";
 import { PrivateValues } from "../application/private-values.js";
 import { PrivateFiles } from "../modules/private-values/files/index.js";
 import { PrivateVaultClient } from "../modules/private-values/vault/index.js";
@@ -264,6 +265,7 @@ async function main() {
       new LocalAttachmentsClient(currentProfile),
     ),
     mcpConnections: connections,
+    localMcps: readLocalMcpCatalog,
     privateValues,
     ...(pushKeys ? { pushPublicKey: pushKeys.publicKey } : {}),
     auth,

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "discovery": "build-tools-list",
+  "items": [
+    {
+      "id": "local:caddy",
+      "name": "Caddy",
+      "serverName": "nora-reverse-proxy",
+      "version": "0.1.0",
+      "transport": "stdio",
+      "status": "not_exposed",
+      "exposed": false,
+      "description": "Module MCP local de lecture du Caddyfile et de préparation d’aperçus. Non raccordé à Nora ; aucun changement applicable et aucune vérification du runtime ou de HTTPS.",
+      "toolDetails": [
+        {
+          "name": "proxy_status",
+          "description": "List domains from the Caddyfile on disk. Does not verify running configuration or HTTPS.",
+          "readOnly": true
+        },
+        {
+          "name": "proxy_plan",
+          "description": "Prepare a non-executable preview. Does not change system state or grant approval.",
+          "readOnly": true
+        }
+      ]
+    }
+  ]
+}

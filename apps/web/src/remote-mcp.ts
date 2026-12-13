@@ -1,3 +1,8 @@
+import {
+  localMcpCard,
+  localMcpMatches,
+  type LocalMcpModule,
+} from "./local-mcps.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { capabilityNavigation } from "./capability-navigation.js";
 import { assistantName } from "./assistant.js";
@@ -69,6 +74,7 @@ interface Dialog {
 }
 let query = "",
   filter = "all";
+let localItems: LocalMcpModule[] = [];
 let items: McpSummary[] = [],
   loading = false,
   issue = "",
@@ -115,6 +121,7 @@ export function closeRemoteMcp() {
 export function resetRemoteMcp() {
   generation++;
   items = [];
+  localItems = [];
   query = "";
   filter = "all";
   loading = false;
@@ -128,11 +135,22 @@ async function load(render: () => void) {
   issue = "";
   render();
   try {
-    const value = await request<{ items: McpSummary[] }>("/mcp/connections");
-    if (ticket === generation && owner === state.account?.account?.id)
-      items = value.items;
-  } catch (e) {
-    if (ticket === generation) issue = message(e);
+    const [remote, local] = await Promise.allSettled([
+      request<{ items: McpSummary[] }>("/mcp/connections"),
+      request<{ items: LocalMcpModule[] }>("/mcp/local"),
+    ]);
+    if (ticket === generation && owner === state.account?.account?.id) {
+      items = remote.status === "fulfilled" ? remote.value.items : [];
+      localItems = local.status === "fulfilled" ? local.value.items : [];
+      issue = [
+        remote.status === "rejected" ? message(remote.reason) : "",
+        local.status === "rejected"
+          ? "Catalogue des modules MCP locaux indisponible."
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+    }
   } finally {
     if (ticket === generation) {
       loading = false;
@@ -212,7 +230,11 @@ function resultRows() {
         (filter === "essential" ? !!item.required : !item.required)) &&
       searchable(item.name + " " + item.url).includes(searchable(query.trim())),
   );
-  return `<div class="capability-summary"><p class="capability-count" role="status">${selected.length} serveur${selected.length > 1 ? "s" : ""}</p></div>${selected.length ? `<div class="connection-services">${selected.map(connectionCard).join("")}</div>` : !loading && !issue ? '<p class="empty-state">Aucun serveur dans cette sélection.</p>' : ""}`;
+  const selectedLocal = localItems.filter(
+    (item) => filter !== "essential" && localMcpMatches(item, query),
+  );
+  const count = selected.length + selectedLocal.length;
+  return `<div class="capability-summary"><p class="capability-count" role="status">${count} serveur${count > 1 ? "s" : ""}</p></div>${count ? `<div class="connection-services">${selected.map(connectionCard).join("")}${selectedLocal.map(localMcpCard).join("")}</div>` : !loading && !issue ? '<p class="empty-state">Aucun serveur dans cette sélection.</p>' : ""}`;
 }
 export function remoteMcpToolbar() {
   return `<div id="capability-toolbar">${capabilityNavigation("S061")}<label class="field"><span class="sr-only">Rechercher un serveur MCP</span><input id="mcp-server-search" type="search" value="${esc(query)}" placeholder="Nom ou adresse du serveur…"></label><div class="segment" aria-label="Filtrer les serveurs MCP">${[

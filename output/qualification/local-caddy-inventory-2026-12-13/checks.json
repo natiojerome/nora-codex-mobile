@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "unit": {
+    "total": 212,
+    "passed": 211,
+    "skippedSqlOptIn": 1
+  },
+  "postgres": {
+    "passed": 39,
+    "temporaryDedicatedDatabase": true
+  },
+  "ui": {
+    "passed": true,
+    "suites": [
+      "local-caddy",
+      "unified-mcp",
+      "capabilities"
+    ],
+    "views": 2,
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "reviewedScreenshot": 320
+  },
+  "dependencyBoundaries": 839,
+  "modelCalls": 0,
+  "catalogBuiltFromActualSdk": true,
+  "observerRequiredForDiscovery": false,
+  "exposedToModel": false,
+  "deployed": true,
+  "backupBefore": {
+    "encryptedOffHost": true,
+    "decryptedAndValidated": true,
+    "sqlBytes": 1917987
+  },
+  "live": {
+    "passed": true,
+    "deployed": true,
+    "modelCalls": 0,
+    "blockedWrites": 0,
+    "errors": [],
+    "checks": {
+      "actualLocalCatalog": true,
+      "views": 2,
+      "widths": 4,
+      "explicitlyDisconnected": true,
+      "connectionsPreserved": 14,
+      "buildVerified": true
+    },
+    "qaSessionRevoked": true
+  },
+  "integrity": {
+    "compared": 93,
+    "changed": 0,
+    "caddyConfigurationUnchanged": true,
+    "caddyPidUnchanged": true,
+    "observerDeployed": false,
+    "modelCalls": 0
+  },
+  "backupAfter": {
+    "encryptedOffHost": true,
+    "decryptedAndValidated": true,
+    "sqlBytes": 1917985
+  },
+  "liveScreenshotReviewed": 390
+}

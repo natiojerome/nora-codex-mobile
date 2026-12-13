@@ -8,7 +8,7 @@
     "fixedHeaderFourFormats": true,
     "optInAndPartialFailureNoInventedAccess": true,
     "nativeAndTeamSkillsDistinct": true,
-    "resetInvalidatesConnectionCacheAndPolicy": true,
+    "missingBrokerVisibleAfterReset": true,
     "lateInventoryCannotReplaceNewView": true,
     "noModelOrBusinessAction": true
   },

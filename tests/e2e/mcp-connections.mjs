@@ -76,6 +76,8 @@ await context.route("**/ui/**", async (r) => {
     u = new URL(req.url()),
     p = u.pathname,
     send = (json, status = 200) => r.fulfill({ json, status });
+  if (p === "/ui/mcp/local")
+    return send({ format: 1, discovery: "build-tools-list", items: [] });
   if (p === "/ui/session")
     return send({
       authenticated: true,
