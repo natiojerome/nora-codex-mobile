@@ -1,0 +1,1 @@
+{"passed":true,"deployed":true,"standardStdioMcp":true,"resources":{"caddy":{"read":true,"plan":true,"tools":5},"ufw":{"read":true,"plan":true,"tools":5},"automations":{"read":true,"plan":false,"tools":5}},"readonlyToolCount":9,"operatorToolCount":15,"foreignToolCount":0,"resourceWrites":0,"modelCalls":0}

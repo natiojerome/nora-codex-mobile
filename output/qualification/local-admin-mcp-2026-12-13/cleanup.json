@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "nativeContainerRemoved": true,
+  "temporaryPostgresRemoved": true,
+  "nativeServiceFixturesRemoved": true
+}

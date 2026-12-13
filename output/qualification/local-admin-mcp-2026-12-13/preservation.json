@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "tag": "local-admin-mcp-r2-20261213",
+  "caddyAppsPreserved": true,
+  "caddyAppsHash": "5ddfa54e0913b8050fe5d6a0b6e314890b8dc8c30156a59130de2d184eff1d2a",
+  "ufwPreserved": true,
+  "tcpAdminClosed": true,
+  "unprivilegedCredentialAndCaddyAccessBlocked": true,
+  "liveMutationReceipts": 0,
+  "artifactChecks": 3595,
+  "adminBootEnabled": true,
+  "databaseMigration": false
+}

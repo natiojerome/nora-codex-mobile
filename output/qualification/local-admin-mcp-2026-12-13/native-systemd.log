@@ -1,0 +1,8 @@
+{"passed":true,"isolated":true,"caddy":["real-https","preserved-baseline","persistent-restart","native-etag","replay","rollback","protected-existing-domain","protected-admin-port"],"ufw":["real-kernel","dual-stack","normalize-cidr","update","rollback","protected-ssh","unmanaged-port-preserved","managed-port-collision-denied","action-update-in-place"],"modelCalls":0}
+Running as unit: nora-local-admin-qualification.service; invocation ID: caae426b1e3c4ce2b80787ba31bbb167
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 6.393s
+CPU time consumed: 5.238s
+Memory peak: 300.0K
+Memory swap peak: 0B

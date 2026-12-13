@@ -1,3 +1,6 @@
+import { TaskAdminDriver } from "@nora/automations/administration";
+import { AdminTransactions, adminHash } from "@nora/admin-core";
+import path from "node:path";
 import { buildApi } from "../server/interfaces/http/api.js";
 import { Missions } from "../server/application/missions.js";
 import type { Pool } from "pg";
@@ -113,6 +116,98 @@ export async function qualifyAutomations(
         })
       ).statusCode,
       400,
+    );
+    // Real MCP task driver through the HTTP contract, on this dedicated temporary database.
+    const taskDriver = new TaskAdminDriver(async (method, url, body) => {
+        const response = await http.inject({
+          method: method as "GET" | "PUT",
+          url,
+          headers,
+          ...(body === undefined
+            ? {}
+            : {
+                payload: JSON.stringify(body),
+                headers: { ...headers, "content-type": "application/json" },
+              }),
+        });
+        assert.equal(response.statusCode, 200);
+        return response.json();
+      }),
+      transactions = new AdminTransactions(
+        path.join(directory, "local-admin-task-journal"),
+      );
+    const adminId = randomUUID(),
+      adminOp = randomUUID(),
+      beforeAdmin = await taskDriver.read(),
+      adminChange = {
+        action: "upsert",
+        id: adminId.toUpperCase(),
+        definition: {
+          ...draft,
+          name: "  Synthetic admin  ",
+          prompt: "  task fixture  ",
+          sessionId: session.toUpperCase(),
+          active: false,
+        },
+      };
+    const args = {
+      operationId: adminOp,
+      expectedRevision: adminHash(beforeAdmin),
+      change: adminChange,
+    };
+    assert.equal(
+      (
+        await transactions.execute(
+          owner,
+          "automations",
+          taskDriver,
+          "admin_apply",
+          args,
+        )
+      ).status,
+      "succeeded",
+    );
+    assert.equal(
+      (
+        await transactions.execute(
+          owner,
+          "automations",
+          taskDriver,
+          "admin_apply",
+          args,
+        )
+      ).status,
+      "succeeded",
+    );
+    assert.equal(
+      (await run(owner, () => repo.get(owner, adminId))).task.version,
+      1,
+    );
+    assert.deepEqual(await run(other, () => repo.list(other)), []);
+    const taskRevision = adminHash(await taskDriver.read());
+    assert.equal(
+      (
+        await transactions.execute(
+          owner,
+          "automations",
+          taskDriver,
+          "admin_rollback",
+          {
+            operationId: randomUUID(),
+            targetOperationId: adminOp,
+            expectedRevision: taskRevision,
+          },
+        )
+      ).status,
+      "succeeded",
+    );
+    const restored = (await run(owner, () => repo.get(owner, adminId))).task;
+    assert.equal(restored.archived, true);
+    assert.equal(restored.active, false);
+    assert.equal(restored.version, 2);
+    assert.equal(
+      (await run(owner, () => repo.get(owner, adminId))).runs.length,
+      0,
     );
   } finally {
     await http.close();

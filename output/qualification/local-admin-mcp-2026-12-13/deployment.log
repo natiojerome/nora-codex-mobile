@@ -1,0 +1,6 @@
+active
+active
+active
+active
+active
+{"published": true, "tag": "local-admin-mcp-r2-20261213", "affected": ["api", "worker", "web", "engine", "admin", "staticUI"], "queueAndVoiceGateHeld": true, "databaseMigration": false, "resources": {"automations": true, "caddy": true, "ufw": true}, "artifactChecks": 2876}

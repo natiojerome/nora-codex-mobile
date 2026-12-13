@@ -1,0 +1,1 @@
+{"passed":true,"deployed":true,"actualHarnessHttpBroker":true,"nativeTools":15,"readOnlyTools":9,"nativeReads":{"caddy":true,"ufw":true,"automations":true},"readOnlyWriteDenied":true,"modelCalls":0,"resourceWrites":0}

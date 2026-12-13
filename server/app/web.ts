@@ -1,4 +1,5 @@
-import { readLocalMcpCatalog } from "../modules/mcp-connections/local-catalog.js";
+import { toolArgumentsValidator } from "../modules/tool-validation/ajv/index.js";
+import { LocalAdministration } from "../modules/mcp-connections/local-administration.js";
 import { PrivateValues } from "../application/private-values.js";
 import { PrivateFiles } from "../modules/private-values/files/index.js";
 import { PrivateVaultClient } from "../modules/private-values/vault/index.js";
@@ -146,6 +147,10 @@ async function main() {
           return privateValues().resolve(ref, target, projects);
         },
       );
+      manager.localAdministration = new LocalAdministration(
+        currentProfile,
+        toolArgumentsValidator(),
+      );
       mcpConnections.set(folder, manager);
     }
     return manager;
@@ -265,7 +270,7 @@ async function main() {
       new LocalAttachmentsClient(currentProfile),
     ),
     mcpConnections: connections,
-    localMcps: readLocalMcpCatalog,
+    localMcps: () => connections().localAdministration!.inventory(),
     privateValues,
     ...(pushKeys ? { pushPublicKey: pushKeys.publicKey } : {}),
     auth,

@@ -9,7 +9,7 @@ for await (const chunk of process.stdin) input += chunk;
 const auth = JSON.parse(input);
 input = "";
 const origin = "https://dev.natio.re",
-  folder = "qualification/ui/local-caddy",
+  folder = "qualification/ui/local-admin",
   browser = await chromium.launch(),
   ctx = await browser.newContext({ viewport: { width: 390, height: 900 } }),
   report = {
@@ -41,12 +41,22 @@ try {
   });
   const cat = await (await ctx.request.get(origin + "/ui/mcp/local")).json(),
     module = cat.items.find((i) => i.id === "local:caddy");
-  expect(module.status).toBe("not_exposed");
-  expect(module.exposed).toBe(false);
+  expect(module.status).toBe("connected");
+  expect(module.exposed).toBe(true);
   expect(module.toolDetails.map((t) => t.name)).toEqual([
-    "proxy_status",
-    "proxy_plan",
+    "admin_read",
+    "admin_plan",
+    "admin_apply",
+    "admin_operation_get",
+    "admin_rollback",
   ]);
+  expect(cat.items.length).toBe(3);
+  expect(
+    cat.items.every(
+      (i) =>
+        i.status === "connected" && i.exposed && i.toolDetails.length === 5,
+    ),
+  ).toBe(true);
   const connections = async () => {
     const r = await (
       await ctx.request.get(origin + "/ui/mcp/connections")
@@ -83,10 +93,13 @@ try {
   await page.locator("#mcp-server-search").fill("Caddy");
   const card = page.locator('[data-local-mcp="local:caddy"]');
   await expect(card).toBeVisible();
+  await expect(
+    page.getByText("Chargement des données MCP…", { exact: true }),
+  ).toHaveCount(0, { timeout: 30000 });
   await card.locator("summary").click();
-  await expect(card).toContainText("Non raccordé");
-  await expect(card).toContainText("proxy_status");
-  await expect(card).toContainText("proxy_plan");
+  await expect(card).toContainText("Connecté");
+  await expect(card).toContainText("admin_read");
+  await expect(card).toContainText("admin_plan");
   await expect(card.locator("button")).toHaveCount(0);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -99,15 +112,16 @@ try {
   }
   await page.goto(origin + paths.S156);
   await page.locator("#tool-search").fill("Caddy");
-  await expect(page.locator("#tools-results .capability-row")).toHaveCount(2);
-  await expect(page.locator("#tools-results")).toContainText("Non raccordé");
+  await expect(page.locator("#tools-results .capability-row")).toHaveCount(5);
+  await expect(page.locator("#tools-results")).toContainText("Nora · lecture");
   await page
-    .locator('#tools-results [data-action="tools-detail"]')
-    .first()
+    .locator("#tools-results .capability-row")
+    .filter({ hasText: "admin_apply" })
     .click();
   await expect(page.getByRole("dialog")).toContainText(
-    "non transmis au modèle",
+    "Nom transmis au modèle",
   );
+  await expect(page.getByRole("dialog")).toContainText("Nora · action");
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -126,7 +140,8 @@ try {
     actualLocalCatalog: true,
     views: 2,
     widths: 4,
-    explicitlyDisconnected: true,
+    connected: true,
+    threeModules: cat.items.length === 3,
     connectionsPreserved: before.length,
     buildVerified: true,
   };

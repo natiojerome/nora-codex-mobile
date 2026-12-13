@@ -250,6 +250,9 @@ export function teamEditorHtml(e: Editor, skills: Skill[]) {
         conversations: "Conversations",
         vault: "Coffre-fort",
         whatsapp: "WhatsApp",
+        caddy: "Caddy local",
+        ufw: "Pare-feu UFW local",
+        automations: "Tâches récurrentes locales",
       })
         .map(
           ([id, label]) =>

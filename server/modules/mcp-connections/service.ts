@@ -1,3 +1,4 @@
+import type { LocalAdministration } from "./local-administration.js";
 import { boundedMap } from "./bounded-map.js";
 import { isRequiredMcpService } from "../../contracts/mcp-services.js";
 import {
@@ -49,6 +50,7 @@ type StoredTokens = NonNullable<
 >;
 export class RemoteMcpConnections implements McpConnections {
   private readonly files: ConnectionFiles;
+  public localAdministration?: LocalAdministration;
   private readonly running = new Map<string, Promise<unknown>>();
   constructor(
     folder: string,
@@ -899,11 +901,16 @@ export class RemoteMcpConnections implements McpConnections {
           ];
         }),
       );
-    return selected;
+    return [
+      ...selected,
+      ...((await this.localAdministration?.catalog(context)) ?? []),
+    ];
   }
   async call(
     input: Parameters<McpConnections["call"]>[0],
   ): Promise<Record<string, unknown>> {
+    if (this.localAdministration?.handles(input.connectionId))
+      return this.localAdministration.call(input);
     return this.serial(input.connectionId, async () => {
       if (input.signal?.aborted) throw new McpConnectionFailure("DENIED");
       const r = await this.raw(input.connectionId),

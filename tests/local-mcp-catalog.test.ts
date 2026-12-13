@@ -10,43 +10,53 @@ import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { readLocalMcpCatalog } from "../server/modules/mcp-connections/local-catalog.js";
 import { BrowserAuth } from "../server/interfaces/http/browser-auth.js";
 import { buildBrowser } from "../server/interfaces/http/browser.js";
-test("Local Caddy catalogue matches real MCP tools/list, without reading Caddy or claiming model access", async () => {
+test("Three local administration catalogues match standard MCP tools/list without credentials", async () => {
   const catalog = await readLocalMcpCatalog(),
     module = catalog.items[0]!;
   assert.equal(catalog.discovery, "build-tools-list");
   assert.equal(module.id, "local:caddy");
   assert.equal(module.exposed, false);
   assert.equal(module.status, "not_exposed");
-  const transport = new StdioClientTransport({
-      command: process.execPath,
-      args: [path.resolve("mcps/reverse-proxy/dist/main.js")],
-      env: { NORA_PROXY_SOCKET: "/no-observer-must-be-read/catalog.sock" },
-      stderr: "pipe",
-    }),
-    client = new Client({ name: "catalog-qualification", version: "1" });
-  try {
-    await client.connect(transport);
-    const tools = (await client.listTools()).tools;
-    assert.deepEqual(
-      module.toolDetails,
-      tools.map((t) => ({
-        name: t.name,
-        description: t.description ?? "",
-        readOnly: t.annotations?.readOnlyHint === true,
-      })),
-    );
-    assert.deepEqual(
-      module.toolDetails.map((t) => t.name),
-      ["proxy_status", "proxy_plan"],
-    );
-    assert(module.toolDetails.every((t) => t.readOnly));
-    assert.equal(module.serverName, client.getServerVersion()?.name);
-    assert(!JSON.stringify(catalog).includes("/etc/"));
-    assert(!JSON.stringify(catalog).includes("inputSchema"));
-  } finally {
-    await client.close();
-    await transport.close();
+  for (const module of catalog.items) {
+    const transport = new StdioClientTransport({
+        command: process.execPath,
+        args: [path.resolve("dist/native-admin/stdio.mjs"), "--catalog"],
+        env: { NORA_ADMIN_RESOURCE: module.resource },
+        stderr: "pipe",
+      }),
+      client = new Client({ name: "catalog-qualification", version: "1" });
+    try {
+      await client.connect(transport);
+      const tools = (await client.listTools()).tools;
+      assert.deepEqual(
+        module.toolDetails.map(({ digest: _digest, ...tool }) => tool),
+        tools.map((t) => ({
+          name: t.name,
+          description: t.description ?? "",
+          readOnly: t.annotations?.readOnlyHint === true,
+          inputSchema: t.inputSchema,
+        })),
+      );
+      assert.deepEqual(
+        module.toolDetails.map((t) => t.name),
+        [
+          "admin_read",
+          "admin_plan",
+          "admin_apply",
+          "admin_operation_get",
+          "admin_rollback",
+        ],
+      );
+      assert.equal(module.toolDetails.filter((t) => t.readOnly).length, 3);
+      assert.equal(module.serverName, client.getServerVersion()?.name);
+      assert(!JSON.stringify(catalog).includes("/etc/"));
+      assert(module.toolDetails.every((t) => /^[a-f0-9]{64}$/.test(t.digest)));
+    } finally {
+      await client.close();
+      await transport.close();
+    }
   }
+  assert.equal(catalog.items.length, 3);
   const dir = await mkdtemp(path.join(os.tmpdir(), "nora-local-catalog-"));
   try {
     const file = pathToFileURL(path.join(dir, "catalog.json"));
@@ -122,7 +132,7 @@ test("Local MCP inventory is authenticated, origin checked, read only and report
     });
     assert.equal(r.statusCode, 200);
     assert.equal(r.headers["cache-control"], "no-store");
-    assert.equal(r.json().items[0].toolDetails.length, 2);
+    assert.equal(r.json().items[0].toolDetails.length, 5);
     assert.equal(
       (
         await app.inject({

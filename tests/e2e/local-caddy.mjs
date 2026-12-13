@@ -10,7 +10,7 @@ const catalog = JSON.parse(
     await readFile("dist/server/assets/local-mcps.json", "utf8"),
   ),
   dist = path.resolve("apps/web/dist"),
-  folder = "qualification/ui/local-caddy";
+  folder = "qualification/ui/local-admin";
 const server = createServer(async (req, res) => {
   try {
     const file = path.resolve(
@@ -113,8 +113,8 @@ try {
   await expect(card).toContainText("Non raccordé");
   await card.locator("summary").click();
   await expect(card.locator(".local-mcp-detail")).toBeVisible();
-  await expect(card).toContainText("proxy_status");
-  await expect(card).toContainText("proxy_plan");
+  await expect(card).toContainText("admin_read");
+  await expect(card).toContainText("admin_plan");
   await expect(card.locator("button")).toHaveCount(0);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -127,7 +127,7 @@ try {
   }
   await page
     .getByRole("searchbox", { name: "Rechercher un serveur MCP" })
-    .fill("proxy_status");
+    .fill("admin_read");
   await expect(card).toBeVisible();
   await page
     .getByRole("searchbox", { name: "Rechercher un serveur MCP" })
@@ -135,7 +135,7 @@ try {
   await expect(card).toHaveCount(0);
   await page.goto(origin + paths.S156);
   await page.locator("#tool-search").fill("Caddy");
-  await expect(page.locator("#tools-results .capability-row")).toHaveCount(2);
+  await expect(page.locator("#tools-results .capability-row")).toHaveCount(5);
   await expect(page.locator("#tools-results")).toContainText("Non raccordé");
   await page
     .locator('#tools-results [data-action="tools-detail"]')
@@ -166,9 +166,7 @@ try {
   await expect(page.getByRole("alert")).toContainText("modules MCP locaux");
   await page.locator("#tool-search").fill("nora_history");
   await expect(page.locator("#tools-results .capability-row")).toHaveCount(2);
-  await expect(page.locator("#tools-results")).not.toContainText(
-    "proxy_status",
-  );
+  await expect(page.locator("#tools-results")).not.toContainText("admin_read");
   expect(report.writes).toBe(0);
   expect(report.errors).toEqual([]);
   report.checks = {

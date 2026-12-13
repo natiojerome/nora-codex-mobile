@@ -11,6 +11,34 @@ await cp(
   { recursive: true },
 );
 
+const native = new URL("../dist/native-admin/", import.meta.url);
+await mkdir(native, { recursive: true });
+for (const [group, name] of [
+  ["packages", "admin-core"],
+  ["mcps", "reverse-proxy"],
+  ["mcps", "firewall"],
+  ["mcps", "automations"],
+]) {
+  const dest = new URL("node_modules/@nora/" + name + "/", native);
+  await mkdir(dest, { recursive: true });
+  await cp(
+    new URL("../" + group + "/" + name + "/package.json", import.meta.url),
+    new URL("package.json", dest),
+  );
+  await cp(
+    new URL("../" + group + "/" + name + "/dist/", import.meta.url),
+    new URL("dist/", dest),
+    { recursive: true },
+  );
+}
+await cp(
+  new URL("../dist/server/app/local-admin.js", import.meta.url),
+  new URL("main.js", native),
+);
+await cp(
+  new URL("./admin-stdio.mjs", import.meta.url),
+  new URL("stdio.mjs", native),
+);
 const catalogTarget = new URL(
   "../dist/server/assets/local-mcps.json",
   import.meta.url,

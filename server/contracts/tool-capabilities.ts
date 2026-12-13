@@ -13,6 +13,9 @@ export const specialistServices = [
   "conversations",
   "vault",
   "whatsapp",
+  "caddy",
+  "ufw",
+  "automations",
 ] as const;
 export interface ToolGrant {
   access: "read" | "write";

@@ -1,0 +1,6 @@
+{
+  "node": "v24.22.3",
+  "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+  "ufw": "ufw 0.36.2\nCopyright 2008-2023 Canonical Ltd.",
+  "mcpSdk": "2.4.0"
+}

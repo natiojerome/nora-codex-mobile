@@ -210,7 +210,10 @@ function rows(): ToolRow[] {
       origin: "mcp" as const,
       service: s.id,
       source: s.name + " · MCP local",
-      exposure: "Non raccordé · non transmis au modèle",
+      alias: s.exposed ? "local_" + s.resource + "_" + t.name : undefined,
+      exposure: s.exposed
+        ? "Nora · " + (t.readOnly ? "lecture" : "action")
+        : "Non raccordé · non transmis au modèle",
     })),
   );
   return [...local, ...remote, ...added, ...modules];
@@ -284,6 +287,6 @@ export async function toolsAction(
   showOverlay(
     "tool-details",
     tool.name,
-    `<p>${esc(tool.description)}</p><dl class="capability-detail"><dt>Provenance</dt><dd>${esc(tool.source)}</dd><dt>Accès</dt><dd>${esc(tool.exposure)}</dd><dt>Type d’action</dt><dd>${esc(permission(tool))}</dd>${tool.alias ? `<dt>Nom transmis au modèle</dt><dd><code>${esc(tool.alias)}</code></dd>` : ""}</dl>${tool.origin === "mcp" ? `<p class="hint">Les annotations viennent du serveur MCP et ne constituent pas une autorisation. Seules les lectures explicitement exposées et activées sont transmises à Nora.</p><a class="button soft" href="${href("S061")}">Gérer la connexion MCP</a>` : '<p class="hint">Cet outil est fourni par Nora. Il respecte les contrôles de son service ; le mode YOLO ne remplace pas ces contrôles.</p>'}`,
+    `<p>${esc(tool.description)}</p><dl class="capability-detail"><dt>Provenance</dt><dd>${esc(tool.source)}</dd><dt>Accès</dt><dd>${esc(tool.exposure)}</dd><dt>Type d’action</dt><dd>${esc(permission(tool))}</dd>${tool.alias ? `<dt>Nom transmis au modèle</dt><dd><code>${esc(tool.alias)}</code></dd>` : ""}</dl>${tool.origin === "mcp" ? `<p class="hint">Les annotations viennent du serveur MCP et ne constituent pas une autorisation. Les outils exposés suivent les droits accordés et le mode d’exécution de la demande.</p><a class="button soft" href="${href("S061")}">Gérer la connexion MCP</a>` : '<p class="hint">Cet outil est fourni par Nora. Il respecte les contrôles de son service ; le mode YOLO ne remplace pas ces contrôles.</p>'}`,
   );
 }

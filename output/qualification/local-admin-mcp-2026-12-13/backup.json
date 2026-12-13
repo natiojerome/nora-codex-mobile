@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "offHost": true,
+  "encryptedStateAndSqlBeforeAfter": true,
+  "decryptionVerified": true,
+  "archiveEntryCounts": {
+    "before": 2999,
+    "after": 3016
+  }
+}

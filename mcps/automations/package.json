@@ -7,6 +7,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./administration": {
+      "types": "./dist/administration.d.ts",
+      "import": "./dist/administration.js"
     }
   },
   "scripts": {
@@ -15,6 +19,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@nora/admin-core": "0.1.0"
   }
 }

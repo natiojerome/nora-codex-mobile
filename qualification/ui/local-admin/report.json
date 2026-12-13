@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "modelCalls": 0,
+  "writes": 0,
+  "errors": [],
+  "checks": {
+    "actualBuildCatalog": true,
+    "views": 2,
+    "widths": 4,
+    "search": true,
+    "disconnectedExplicit": true,
+    "noExecutionControl": true,
+    "independentFailures": true,
+    "localToolsRetained": true
+  }
+}

@@ -1,3 +1,28 @@
+## 13 décembre 2026 — administration locale uniforme par MCP
+
+Publié sur dev.natio.re, lot local-admin-mcp-r2-20261213 : trois vrais MCP locaux
+Caddy, UFW et tâches récurrentes, chacun avec lecture, plan, application, reçu
+réconciliable et retour arrière. Le harness les joint au catalogue des modèles ;
+les listes MCP/Outils affichent leur raccordement réel. Quinze outils opérateur,
+neuf en mode lecture seule, aucun pour un autre profil. Les spécialistes restent
+sous sélection explicite de services.
+
+Écritures typées via service privilégié privé, journal durable avant effet,
+révisions/CAS, sérialisation, rejeu idempotent et blocage d’une issue inconnue.
+Sites/règles gérés seulement, ports d’accès protégés, pas de commande libre,
+d’adoption implicite d’une règle existante ni de reset UFW. L’API admin Caddy est
+sur socket privé ; applications runtime et règles existantes conservées.
+Les définitions des tâches passent par leur API métier, sans annuler les travaux
+déjà déclenchés lors d’un rollback.
+
+Mutations et reprises qualifiées en isolation, tâches sur SQL temporaire ;
+raccordement live vérifié par SDK/HTTP harness et navigateur à quatre largeurs,
+sans mutation métier ni appel de modèle réel. Le bootstrap ne déploie pas encore
+ce service sur une nouvelle installation ; les observateurs historiques restent
+séparés. [Contrat](docs/specs/LOCAL-ADMIN-MCP.md),
+[exploitation](docs/architecture/LOCAL-ADMIN-MCP.md),
+[auto-revue](docs/reviews/LOCAL-ADMIN-MCP-2026-12-13.md).
+
 ## 13 décembre 2026 — visibilité du MCP local Caddy
 
 Publié : Caddy apparaît dans MCP et ses deux outils proxy_status/proxy_plan dans

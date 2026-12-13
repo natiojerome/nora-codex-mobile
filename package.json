@@ -25,7 +25,8 @@
     "test:ui": "node scripts/test-ui.mjs",
     "test:onboarding": "node tests/e2e/onboarding.mjs",
     "mcp:automations": "npm run start --workspace @nora/automations",
-    "start:automations": "node dist/server/app/automations.js"
+    "start:automations": "node dist/server/app/automations.js",
+    "start:local-admin": "node dist/native-admin/main.js"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.4.0",
@@ -38,7 +39,11 @@
     "pg": "8.23.1",
     "web-push": "4.0.0",
     "yaml": "2.9.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@nora/admin-core": "0.1.0",
+    "@nora/reverse-proxy": "0.1.0",
+    "@nora/firewall": "0.1.0",
+    "@nora/automations": "0.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

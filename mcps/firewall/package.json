@@ -15,6 +15,10 @@
     "./plans": {
       "types": "./dist/plans.d.ts",
       "import": "./dist/plans.js"
+    },
+    "./administration": {
+      "types": "./dist/administration.d.ts",
+      "import": "./dist/administration.js"
     }
   },
   "scripts": {

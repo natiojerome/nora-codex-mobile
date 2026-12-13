@@ -1,0 +1,23 @@
+{
+  "installed": true,
+  "tag": "local-admin-mcp-20261213",
+  "resources": {
+    "caddy": true,
+    "automations": true,
+    "ufw": true
+  },
+  "caddyAppsBefore": "5ddfa54e0913b8050fe5d6a0b6e314890b8dc8c30156a59130de2d184eff1d2a",
+  "caddyAppsAfter": "5ddfa54e0913b8050fe5d6a0b6e314890b8dc8c30156a59130de2d184eff1d2a",
+  "firewallBefore": {
+    "status numbered": "a6f5b34dd995d1477b329cb2bca994b021f9fe8902257a503174ba1866313779",
+    "show added": "b56644fa46a0474bc066a6d6192e3023b2a2017df1c876815e3f10906f68b47f"
+  },
+  "firewallAfter": {
+    "status numbered": "a6f5b34dd995d1477b329cb2bca994b021f9fe8902257a503174ba1866313779",
+    "show added": "b56644fa46a0474bc066a6d6192e3023b2a2017df1c876815e3f10906f68b47f"
+  },
+  "tcpAdminClosed": true,
+  "unprivilegedCaddyBypassBlocked": true,
+  "noPublicRouteOrFirewallMutation": true,
+  "databaseMigration": false
+}

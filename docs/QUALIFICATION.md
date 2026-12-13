@@ -1,3 +1,53 @@
+## 13 décembre 2026 — trois MCP locaux d’administration raccordés
+
+Publié local-admin-mcp-r2-20261213 : Caddy/UFW/tâches exposent le même contrat MCP
+standard à cinq outils. Le broker du harness et le SDK stdio atteignent les
+services réels. Service privilégié optionnel actif et activé au démarrage,
+credentials privés hors dépôt, compte opérateur figé, mode lecture seule et
+sélection des spécialistes vérifiés de nouveau à l’appel. L’inventaire réel et
+la UI présentent quinze outils, neuf en lecture seule, zéro pour un profil étranger.
+
+`check` (856 frontières + workspaces), `format:check`, build (44 routes produit)
+et tests passent : 220 tests ordinaires, 219 succès et le SQL opt-in ignoré ;
+39 tests PostgreSQL réussis sur conteneur temporaire dédié, ensuite supprimé.
+Cas critiques : concurrence/CAS, replay divergent, journal pending après crash,
+checksum invalide, transport Unix coupé après effet, erreur de persistance du
+reçu final, réconciliation sans deuxième effet, rollback après dérive refusé,
+profil étranger, mauvais token, droits readonly, schéma/digest et validation SDK
+non représentable en JSON Schema. Aucune génération modèle réelle.
+
+Mutations Caddy et UFW sur conteneur isolé, puis réseau/fichiers UFW isolés dans
+une unité systemd avec les protections livrées. Caddy : vrai backend HTTPS interne,
+route antérieure conservée, création, replay, persistance après redémarrage,
+ETag/If-Match et rollback ; domaine existant et ports admin refusés. UFW : kernel
+réel, IPv4/IPv6, CIDR et hôte /32, création, changement d’action en place,
+remplacement avant retrait de l’ancienne restriction et rollback ; collisions
+avec ports/plages antérieurs et autre UUID refusées. Tâches via HTTP réel sur SQL
+temporaire : normalisation UUID/espaces, création, version, rejeu sans doublon,
+isolation et archivage au rollback sans occurrence. Conteneur et fixtures retirés.
+
+Live : applications Caddy et règles UFW exactement préservées par empreinte.
+Migration ciblée de l’administration Caddy TCP vers socket privé, sans recharger
+le Caddyfile ni modifier les routes publiques. Accès direct du compte modèle au
+socket Caddy et au credential MCP refusé. API/worker/web/engine/admin et statique
+publiés sous portes file/voix ; 3 595 artefacts de serveur/modules identiques au
+build final, anciennes releases conservées, aucune migration SQL. Lectures réelles
+des trois ressources, plans Caddy/UFW sans effet ; pas de tâche existante à
+planifier en live. Refus d’écriture readonly confirmé par le vrai broker HTTP du
+harness. Zéro reçu de mutation live.
+
+Navigateur HTTPS : deux inventaires, détails de modification remplis, quatre
+largeurs 320/390/768/1440, pas de débordement ni erreur JS ; 14 connexions
+existantes préservées, build vérifié, aucune écriture métier, session QA révoquée.
+Backups état et SQL chiffrés hors machine avant/après, déchiffrement de contrôle.
+Le bootstrap n’a pas été modifié ni requalifié ; aucun modèle public, certificat
+public nouveau ou nouvelle installation n’est déclaré qualifié par ce lot.
+
+[Contrat](specs/LOCAL-ADMIN-MCP.md),
+[exploitation](architecture/LOCAL-ADMIN-MCP.md),
+[auto-revue](reviews/LOCAL-ADMIN-MCP-2026-12-13.md). Preuves sous
+`output/qualification/local-admin-mcp-2026-12-13` et `qualification/ui/local-admin`.
+
 ## 13 décembre 2026 — inventaire du module Caddy local
 
 Publié local-caddy-inventory-20261213 : catalogue MCP réel généré au build,
