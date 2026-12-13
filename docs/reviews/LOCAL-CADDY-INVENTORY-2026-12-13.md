@@ -3,7 +3,8 @@
 Revue effectuée par l’agent implémenteur, pas une revue indépendante.
 
 Constat initial : module @nora/reverse-proxy dans le monorepo, deux outils MCP
-réels mais aucun observateur/socket déployé ni pont vers le moteur. L’accès admin
+réels. Les unités historiques étaient installées mais leurs observateurs étaient
+arrêtés/désactivés, sans socket actif ni pont vers le moteur actuel. L’accès admin
 Caddy par terminal ne constituait pas une connexion de ce module. Le catalogue
 MCP UI ignorait les modules locaux et ne montrait que les connexions HTTP.
 
@@ -57,3 +58,7 @@ zéro modèle et aucune écriture métier ou serveur Caddy. Rollback conservé.
 Sauvegardes état/SQL avant et après chiffrées hors hôte, déchiffrées et entièrement
 relues (incluant /etc/caddy), sans archive claire persistée dans le workspace.
 Capture réelle390relue : statut non raccordé et absence d’alias clairement visibles.
+
+Correction historique après inventaire systemd : les observateurs avaient déjà
+été installés et qualifiés le 27 novembre ; ils sont aujourd’hui arrêtés. Le présent
+lot n’en a installé ni activé aucun. Voir [l’audit d’état réel](LOCAL-MCP-STATE-2026-12-13.md).
