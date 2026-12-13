@@ -1,0 +1,218 @@
+{
+  "build": "5252f95a4f4530010049",
+  "baseline": "b47ed8092f79135e0ea6",
+  "browser": "Chromium, données synthétiques",
+  "journeysFinalAfterReruns": {
+    "conversation-recovery": "pass",
+    "chat-faithful": "pass",
+    "durable-work": "pass",
+    "list-refresh": "pass",
+    "mcp-connections": "pass",
+    "settings-tabs": "pass",
+    "project-workspaces": "pass",
+    "notifications": "pass",
+    "automations": "pass",
+    "private-values": "pass",
+    "wallets": "pass",
+    "attachments": "pass",
+    "delegation": "pass",
+    "onde": "pass"
+  },
+  "window": {
+    "scripts": 19,
+    "bytes": 544283,
+    "latency": 1370,
+    "sizes": [
+      {
+        "width": 320,
+        "overflow": 0,
+        "space": 227
+      },
+      {
+        "width": 390,
+        "overflow": 0,
+        "space": 227
+      },
+      {
+        "width": 768,
+        "overflow": 0,
+        "space": 572
+      },
+      {
+        "width": 1440,
+        "overflow": 0,
+        "space": 528
+      }
+    ],
+    "filtered": 3,
+    "activity": 6,
+    "requests": 6
+  },
+  "syntheticScaleBefore": [
+    {
+      "messages": 10,
+      "elapsed": 509,
+      "fill": 69
+    },
+    {
+      "messages": 100,
+      "elapsed": 839,
+      "fill": 227
+    },
+    {
+      "messages": 1000,
+      "elapsed": 5769,
+      "fill": 2902
+    }
+  ],
+  "syntheticScaleAfter": [
+    {
+      "messages": 10,
+      "elapsed": 921,
+      "fill": 164
+    },
+    {
+      "messages": 100,
+      "elapsed": 1887,
+      "fill": 696
+    },
+    {
+      "messages": 1000,
+      "elapsed": 1744,
+      "fill": 504
+    }
+  ],
+  "historyBounds": "boundaries and draft verified",
+  "sqlOrder": [
+    "first",
+    "nextRecount",
+    "nextReuse"
+  ],
+  "postgresCold": [
+    {
+      "n": 100,
+      "plans": [
+        {
+          "ms": 3.495,
+          "rows": 11,
+          "aggregate": true
+        },
+        {
+          "ms": 1.788,
+          "rows": 11,
+          "aggregate": true
+        },
+        {
+          "ms": 0.24,
+          "rows": 11,
+          "aggregate": false
+        }
+      ],
+      "equal": true
+    },
+    {
+      "n": 10000,
+      "plans": [
+        {
+          "ms": 242.745,
+          "rows": 11,
+          "aggregate": true
+        },
+        {
+          "ms": 252.989,
+          "rows": 11,
+          "aggregate": true
+        },
+        {
+          "ms": 247.892,
+          "rows": 11,
+          "aggregate": false
+        }
+      ],
+      "equal": true
+    }
+  ],
+  "postgresAnalyzed": [
+    {
+      "n": 100,
+      "plans": [
+        {
+          "ms": 4.644,
+          "rows": 11,
+          "aggregate": true
+        },
+        {
+          "ms": 4.292,
+          "rows": 11,
+          "aggregate": true
+        },
+        {
+          "ms": 0.205,
+          "rows": 11,
+          "aggregate": false
+        }
+      ],
+      "equal": true
+    },
+    {
+      "n": 10000,
+      "plans": [
+        {
+          "ms": 6.969,
+          "rows": 11,
+          "aggregate": true
+        },
+        {
+          "ms": 7.044,
+          "rows": 11,
+          "aggregate": true
+        },
+        {
+          "ms": 0.144,
+          "rows": 11,
+          "aggregate": false
+        }
+      ],
+      "equal": true
+    }
+  ],
+  "coldWarmPublicChromium": [
+    {
+      "count": 19,
+      "body": 544283,
+      "transferred": 549983,
+      "cache": 0
+    },
+    {
+      "count": 19,
+      "body": 544283,
+      "transferred": 0,
+      "cache": 19
+    }
+  ],
+  "verification": {
+    "build": true,
+    "check": true,
+    "format": true,
+    "ordinary": {
+      "passed": 229,
+      "skipped": 2,
+      "failed": 0
+    },
+    "postgres": {
+      "passed": 39,
+      "failed": 0
+    },
+    "maintenanceWithPostgres": {
+      "passed": 11,
+      "failed": 0
+    },
+    "cliProbe": {
+      "version": "0.177.4",
+      "umask": "0077",
+      "modelCalls": 0,
+      "resume": true,
+      "rollbackResume": true
+    }
+  }
+}

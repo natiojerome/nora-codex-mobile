@@ -3075,3 +3075,14 @@ Les preuves précédentes décrivent l'état avant cet ajustement.
 Contrôle suivant : l'ancienne Nora a terminé sa bascule différée ; Codex0.177.4
 et santé catalogue9modèles/GPT-6.3 Astra constatés. Les deux moteurs sont donc
 activés ; les états pending_idle ci-dessus restent les preuves du report initial.
+
+## Revue et reprise · 13 décembre 2026
+
+Voir [la réception et les mesures](reviews/RECEPTION-2026-12-13.md).
+Les scénarios de navigateur se relancent via `npm run test:journeys` après
+compilation, avec Chromium complet et son exécutable Playwright disponibles.
+Chaque scénario crée ses données synthétiques. Le contrat de recherche utilise
+un POST en lecture seule afin de garder les recherches hors des URL.
+La qualification PostgreSQL utilise uniquement le conteneur temporaire de
+`npm run test:postgres -- --no-build`. Le test de préparation du paquet moteur
+sur préfixe vide reste distinct d’une installation complète sur machine vierge.
