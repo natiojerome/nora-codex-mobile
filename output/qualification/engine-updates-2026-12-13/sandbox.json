@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-13T12:54:55.376Z",
+  "passed": true,
+  "realCodex": true,
+  "version": "0.177.4",
+  "modelCalls": 0,
+  "syntheticCredentialsOnly": true,
+  "checks": {
+    "workspaceReadable": true,
+    "authCacheDenied": true,
+    "workspaceWriteDenied": true,
+    "networkDenied": true,
+    "workspaceWriteAllowedWhenAuthorized": true,
+    "envTempWriteDenied": true,
+    "authCacheStillDeniedWithWorkspaceWrites": true,
+    "yoloWriteOutsideWorkspace": true,
+    "yoloAuthCacheDenied": true,
+    "yoloNetworkAllowed": true,
+    "freshProviderWithoutLegacyConfig": true,
+    "realAppServerPolicyVerified": true,
+    "realYoloAppServerPolicyVerified": true,
+    "legacyOverrideRejected": true
+  }
+}

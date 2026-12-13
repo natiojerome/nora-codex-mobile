@@ -8,10 +8,10 @@
   },
   "scripts": {
     "build": "npm run build:backend && npm run build:web",
-    "check": "npm run build:modules && tsc --noEmit && node scripts/check-boundaries.mjs && tsc -p apps/web/tsconfig.json --noEmit",
+    "check": "npm run build:modules && tsc --noEmit && node scripts/check-boundaries.mjs && tsc -p apps/web/tsconfig.json --noEmit && npm run check:codex-updates",
     "format": "prettier --write server tests packages mcps apps 'scripts/*.{mjs,ts}' package.json tsconfig.json compose.yaml",
     "format:check": "prettier --check server tests packages mcps apps 'scripts/*.{mjs,ts}' package.json tsconfig.json compose.yaml",
-    "test": "node --test dist/tests/*.test.js",
+    "test": "node --test dist/tests/*.test.js tests/codex-update.test.mjs",
     "test:postgres": "node scripts/test-postgres.mjs",
     "start:api": "node dist/server/app/api.js",
     "start:worker": "node dist/server/app/worker.js",
@@ -26,7 +26,8 @@
     "test:onboarding": "node tests/e2e/onboarding.mjs",
     "mcp:automations": "npm run start --workspace @nora/automations",
     "start:automations": "node dist/server/app/automations.js",
-    "start:local-admin": "node dist/native-admin/main.js"
+    "start:local-admin": "node dist/native-admin/main.js",
+    "check:codex-updates": "tsc --ignoreConfig --allowJs --checkJs --noEmit --target es2022 --module nodenext --moduleResolution nodenext --skipLibCheck --strict false scripts/codex-update.mjs scripts/codex-update-core.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.4.0",

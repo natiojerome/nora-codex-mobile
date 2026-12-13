@@ -86,6 +86,19 @@ try {
     child.once("error", () => r(1));
     child.once("exit", (code) => r(code ?? 1));
   });
+  if (process.exitCode === 0) {
+    const updates = spawn(
+      process.execPath,
+      ["--test", "tests/codex-update.test.mjs"],
+      {
+        stdio: "inherit",
+        env: { ...process.env, NORA_UPDATE_TEST_DATABASE_URL: postgresTestUrl },
+      },
+    );
+    process.exitCode = await new Promise((resolve) =>
+      updates.once("exit", (code) => resolve(code ?? 1)),
+    );
+  }
   if (process.exitCode === 0 && process.argv.includes("--profile-native")) {
     const native = spawn(
       process.execPath,

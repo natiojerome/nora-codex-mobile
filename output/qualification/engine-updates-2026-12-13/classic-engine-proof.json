@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-13T13:14:24.904638+00:00",
+  "kind": "classic",
+  "state": {
+    "status": "pending_idle",
+    "wanted": "0.177.4",
+    "reason": "active_work",
+    "health": null,
+    "qualification": {
+      "initialize": true,
+      "permissions": true,
+      "resumePreviousVersion": true,
+      "rollbackResume": true,
+      "dynamicTools": true,
+      "modelCalls": 0
+    },
+    "validatedVersion": "0.177.4"
+  },
+  "workerPidBefore": "1232540",
+  "workerPidAfter": "1232540",
+  "enginePidBefore": "1232539",
+  "enginePidAfter": "1232539",
+  "timerEnabled": "enabled",
+  "timerActive": "active",
+  "cliVersion": "codex-cli 0.167.0",
+  "runtimeHashes": {
+    "codex-update.mjs": "031fad37673b3a63c7d7a0dc9db6e7d2c7ec89da571954951fd18028e2a87560",
+    "codex-update-core.mjs": "06c7fd1bee0a7a499dd66e511768dda56c33d86ddbed0961f86874fa4410e270"
+  }
+}

@@ -3039,3 +3039,31 @@ live du quota gratuit ni de garantie sur sa disponibilité future.
 [Contrat](specs/MODEL-SWITCH-HISTORY.md),
 [auto-revue](reviews/MODEL-SWITCH-HISTORY-2026-12-12.md), preuves sous
 output/qualification/model-switch-2026-12-12 et qualification/ui/model-switch.
+
+
+## Entretien des moteurs Codex — 13 décembre 2026
+
+Mécanisme partagé livré et déployé : contrôle npm stable toutes les6heures,
+réessai d'activation différée toutes les minutes. Aucun travail n'est interrompu
+pour forcer la bascule ; garde SQL jusqu'à santé/rollback, admission worker
+suspendue seulement à zéro mission. Versions installées côte à côte, ancien
+paquet conservé. Unités natives vérifiées et timers enabled/active sur les deux hôtes.
+
+Nouvelle Nora : Codex0.177.4 réellement actif, catalogue neuf modèles dont
+GPT-6.3 Astra. Worker PID3207214 conservé. Ancienne Nora : moteur0.167 conservé,
+candidat0.177.4 qualifié, état pending_idle/active_work ; worker1232540 et
+app-server1232539 conservés. Activation différée automatique, pas annoncée faite.
+
+Contrôles finaux : check856frontières et JS, format, build44routes ;229tests
+ordinaires :227réussites,2optionnels ignorés ;39tests PostgreSQL plus9tests de
+maintenance réussis sur conteneur temporaire dédié supprimé. Tests de course de
+claim classique, conflit garde voix, actif, rollback, perte de garde, reprise de
+polling et durcissement d'adaptateur. Reprise synthétique native dans les deux
+sens0.167↔0.177.4 sans appel modèle. Sandbox mobile14contrôles passés avec profil
+AppArmor par binaire conservant le corps du profil natif ; sondes classiques
+lecture seule/écriture autorisée réussies sous NoNewPrivileges. Aucun appel LLM.
+
+Contrat docs/specs/ENGINE-UPDATES.md, exploitation docs/operations/ENGINE-UPDATES.md,
+auto-revue docs/reviews/ENGINE-UPDATES-2026-12-13.md. Preuves sans credentials sous
+output/qualification/engine-updates-2026-12-13. Pas de nouvelle qualification
+bootstrap, de test de génération de tous les modèles ou d'arrêt électrique réel.

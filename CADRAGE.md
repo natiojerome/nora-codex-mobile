@@ -1176,3 +1176,10 @@ DNS/serveur. Voir docs/QUALIFICATION.md et l'auto-revue dédiée.
 mcps.natio.re, pas Natio Connect V4. Le raccordement V4 était erroné et est retiré ;
 Adam/Sacha et leurs méthodes sont restaurés, Hetzner/OVH dédiés réactivés. Leurs
 accès fournisseur restent à configurer dans les dialogs privés du portail.
+
+13 décembre — Entretien Codex : versions gérées côte à côte, qualification sans
+LLM, activation uniquement sous garde à zéro travail et rollback. Timer natif
+six heures/reprise différée une minute réellement installé sur les deux Nora.
+Mobile activée0.177.4 et GPT-6.3 Astra annoncé ; classique différée pour travail
+actif, aucune interruption forcée. Voir docs/specs/ENGINE-UPDATES.md et
+l'auto-revue ENGINE-UPDATES-2026-12-13 ; pas d'upgrade applicatif automatique.

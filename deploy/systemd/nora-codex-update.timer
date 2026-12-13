@@ -1,0 +1,11 @@
+[Unit]
+Description=Check deferred Codex activation each minute (release lookup every six hours)
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1min
+AccuracySec=10s
+Unit=nora-codex-update.service
+
+[Install]
+WantedBy=timers.target
