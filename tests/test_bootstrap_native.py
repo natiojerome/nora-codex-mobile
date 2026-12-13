@@ -255,6 +255,33 @@ class InstallerContracts(unittest.TestCase):
         self.assertEqual(calls[-1],["ufw","--force","enable"])
         self.assertFalse(any("reset" in call for call in calls))
 
+    def test_private_admin_survives_address_changes(self):
+        main = public_origin.configure_main(":80 {\n respond ok\n}\n", "https://8.8.8.8", True)
+        for value in ("https://example.org", "https://1.1.1.1", "https://1.1.1.1"):
+            main = public_origin.configure_main(main, value)
+            self.assertEqual(main.count("admin unix//run/caddy-admin/admin.sock"), 1)
+            self.assertEqual(main.count("import /etc/caddy/nora-managed/*.caddy"), 1)
+            self.assertEqual(main.count("default_sni"), int("example.org" not in value))
+
+    def test_operator_requires_private_primary_device(self):
+        from bind_admin import primary
+        directory = self.root / "account"
+        directory.mkdir()
+        state = directory / "installation.json"
+        value = {"version":1,"server":"https://mcps.natio.re"}
+        state.write_text(json.dumps(value))
+        state.chmod(0o600)
+        self.assertIsNone(primary(self.root, os.getuid()))
+        owner = "10000000-0000-4000-8000-000000000001"
+        value.update(account={"id":owner}, services={"memory":{}})
+        state.write_text(json.dumps(value))
+        self.assertEqual(primary(self.root, os.getuid()), owner)
+        state.chmod(0o644)
+        with self.assertRaises(ValueError):primary(self.root, os.getuid())
+        state.unlink()
+        state.symlink_to("/dev/null")
+        with self.assertRaises(OSError):primary(self.root, os.getuid())
+
     def test_all_necessary_services_private_state_and_no_extra_whisper_install(self):
         units=native_services.services()
         self.assertEqual(set(units),{"nora-api","nora-worker","nora-web","nora-engine-setup","nora-automations"})

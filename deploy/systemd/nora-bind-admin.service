@@ -1,0 +1,16 @@
+[Unit]
+Description=Pin Nora primary local operator once
+After=nora-web.service
+ConditionPathExists=!/etc/nora/local-admin-client.json
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 -B /opt/nora/installer-current/deploy/ubuntu/bind_admin.py
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ReadWritePaths=/etc/nora
+UMask=0077
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=Nora primary account enrollment
+[Path]
+PathChanged=/var/lib/nora/web/account/installation.json
+[Install]
+WantedBy=multi-user.target

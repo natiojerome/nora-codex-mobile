@@ -22,8 +22,7 @@ existante n’est élargie automatiquement.
 
 ## Installation native
 
-Cette unité est optionnelle et séparée des observateurs historiques. Le bootstrap
-Ubuntu ne l’installe pas implicitement et ne migre pas ses données. Préparer une
+Sur serveur vierge, le bootstrap installe le service, le contrôle Caddy privé et une unité de liaison au premier compte principal. Le service reste en attente avant cette liaison. Les observateurs historiques restent séparés. Aucune migration implicite sur les anciens hôtes. Pour une installation manuelle, préparer une
 release compilée, un lien `admin-current` et les prérequis, puis installer
 `deploy/systemd/nora-local-admin.service`. Vérifier l’exécutable Node choisi pour
 l’installation, les groupes et chemins avant activation.

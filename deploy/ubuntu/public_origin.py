@@ -92,7 +92,7 @@ def caddy_version(text):
         raise ValueError("Caddy>=2.11 requis pour les certificats IP publics.")
 
 
-def configure_main(text, value):
+def configure_main(text, value, private_admin=False):
     """Own only a delimited defaults block and the Nora site import."""
     host = urlsplit(origin(value)).hostname
     start, end = "# Nora address defaults\n", "# End Nora address defaults\n"
@@ -112,4 +112,7 @@ def configure_main(text, value):
         defaults = ""
     if "import /etc/caddy/sites-enabled/*.caddy" not in remainder:
         remainder = remainder.rstrip() + "\nimport /etc/caddy/sites-enabled/*.caddy\n"
+    if private_admin or "admin unix//run/caddy-admin/admin.sock" in text:
+        from native_extras import secure_main
+        return secure_main(defaults + remainder)
     return defaults + remainder

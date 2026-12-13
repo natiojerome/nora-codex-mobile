@@ -21,6 +21,7 @@ from platform_check import host, configure_codex_apparmor
 from private_state import private_directory, private_key
 from push_state import push_keys
 from native_services import services
+from native_extras import prepare_engine, setup_caddy, install_admin, publish_version
 
 ROOT = Path(__file__).resolve().parents[2]
 ETC = Path("/etc/nora")
@@ -66,6 +67,11 @@ def symlink(path, target):
 def preflight(resuming):
     host()
     if not resuming:
+        if any(p.exists() or p.is_symlink() for p in (
+            Path("/etc/caddy/Caddyfile"), ETC/"local-admin-client.json",
+            Path("/opt/nora/codex-managed"), Path("/etc/caddy/nora-managed"),
+        )):
+            raise ValueError("Installation vierge requise. Configuration Caddy ou Nora préexistante conservée.")
         if Path("/etc/nora/installation.json").exists() or any(Path("/etc/systemd/system").glob("nora-*.service")) or Path("/etc/caddy/sites-enabled/nora.caddy").exists() or (Path("/var/lib/nora").is_dir() and any(Path("/var/lib/nora").iterdir())):
             raise ValueError("Installation Nora existante : utilise la mise à jour, pas le bootstrap initial.")
         for port in (8787,8788,54329):
@@ -202,6 +208,7 @@ def configure_firewall(run):
     for port in sorted(ports|{80,443}):
         run(["ufw","allow",str(port)+"/tcp"])
     run(["ufw","--force","enable"])
+    return ports
 
 
 def main():
@@ -294,7 +301,8 @@ def main():
                 symlink(Path("/opt/nora")/name,release)
             common={"PATH":"/opt/nora/codex-cli/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","NORA_DATABASE_URL":database.format(user="nora_app",password=cfg["appPassword"]),"NORA_WORKSPACES_ROOT":"/srv/nora/projects","NORA_CODEX_HOME":"/var/lib/nora/codex","NORA_INSTRUCTIONS_FILE":"/opt/nora/current/profile/instructions.md","NORA_CAPACITY":str(cfg["capacity"]),"NORA_DB_POOL_SIZE":"2","NORA_MAX_ATTEMPTS":"1","NORA_ALLOW_WORKSPACE_WRITE":"true"}
             private_codex="/opt/nora/codex-cli/bin/codex"
-            worker={**common,"NORA_WEB_TOKEN_FILE":str(ETC/"web-api-token"),"NORA_CODEX_BIN":private_codex,"NORA_CODEX_UID":str(engine.pw_uid),"NORA_CODEX_GID":str(engine.pw_gid)}
+            managed=prepare_engine(release,atomic,symlink,Path(private_codex))
+            worker={**common,"NORA_WEB_TOKEN_FILE":str(ETC/"web-api-token"),"NORA_CODEX_BIN":managed,"NORA_CODEX_UID":str(engine.pw_uid),"NORA_CODEX_GID":str(engine.pw_gid)}
             configs={"api.env":{**common,"NORA_WEBHOOK_KEY_FILE":"/var/lib/nora/webhooks/master-key","NORA_API_HOST":"127.0.0.1","NORA_API_TOKEN_FILE":str(ETC/"api-token")},"worker.env":worker,"web.env":{"NORA_PUSH_KEY_FILE":"/var/lib/nora/web/push-vapid.json","PATH":common["PATH"],"NORA_WEB_ORIGIN":value,"NORA_WEB_TOKEN_FILE":str(ETC/"web-api-token"),"NORA_WEB_STATE":"/var/lib/nora/web"}}
             for name,settings in configs.items():
                 atomic(ETC/name,"".join(k+"="+json.dumps(v)+"\n" for k,v in settings.items()))
@@ -327,16 +335,20 @@ def main():
             print("Qualification de la sandbox Codex, sans appel de modèle…",flush=True)
             run(["/usr/local/bin/node",str(release/"scripts/qualify-engine-sandbox.mjs")],cwd=checks,env={"PATH":common["PATH"],"LANG":"C.UTF-8","NORA_QUALIFY_CODEX_BIN":private_codex,"NORA_QUALIFY_EXECUTABLE_PATH":common["PATH"],"NORA_SANDBOX_REPORT_FILE":str(checks/"qualification/native/engine-setup-sandbox.json")})
             public=Path("/var/www/neo-nora");public.parent.mkdir(parents=True,exist_ok=True);symlink(public,release/"public")
+            publish_version(release,symlink)
             import hashlib
             metadata={"sourceCommit":sha,"installationId":record["installationId"],"screens":len(json.loads((release/"public/assets/catalog.json").read_text())),"assetsSha256":{str(p.relative_to(release/"public")):hashlib.sha256(p.read_bytes()).hexdigest() for p in (release/"public").rglob("*") if p.is_file() and p != release/"public/release.json"}}
             atomic(release/"public/release.json",json.dumps(metadata),0o644)
             site=Path("/etc/caddy/sites-enabled/nora.caddy");site.parent.mkdir(parents=True,exist_ok=True)
             atomic(site,site_text,0o644)
             main=Path("/etc/caddy/Caddyfile")
-            atomic(main,configure_main(main.read_text(),value),0o644)
+            setup_caddy(atomic)
+            atomic(main,configure_main(main.read_text(),value,private_admin=True),0o644)
             run(["caddy","validate","--config",str(main)])
-            configure_firewall(run)
-            run(["systemctl","enable","--now","caddy"]);run(["systemctl","reload","caddy"])
+            ports=configure_firewall(run)
+            install_admin(release,atomic,symlink,run,ports)
+            run(["systemctl","enable","caddy"])
+            run(["systemctl","restart","caddy"])
             print("Vérification HTTPS et des services…",flush=True)
             context=None
             if tls=="internal":
@@ -348,6 +360,8 @@ def main():
             wait_json(value+"/release.json",lambda x:x.get("installationId")==record["installationId"],context,120)
             wait_json(value+"/ui/session",lambda x:x.get("accountRequired") is True and x.get("authenticated") is False,context,120)
             run(["systemctl","is-active","--quiet",*services(),"caddy"])
+            run(["systemctl","enable","--now","nora-codex-update.timer"])
+            run(["systemctl","is-active","--quiet","nora-codex-update.timer","nora-bind-admin.path"])
             link=ETC/"owner-link-prive"
             if not link.exists():
                 run(["/usr/local/bin/node",str(release/"scripts/issue-ui-access.mjs"),str(link)],cwd=release)

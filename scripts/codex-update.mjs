@@ -55,6 +55,20 @@ async function version(binary) {
   if (!m) throw Error("Unexpected CLI version");
   return m[1];
 }
+async function mobilePolicy() {
+  // Older kernels do not mediate user namespaces. Mirror the native installer.
+  try {
+    const restricted = await readFile(
+      "/proc/sys/kernel/apparmor_restrict_unprivileged_userns",
+      "utf8",
+    );
+    if (restricted.trim() === "0") return "";
+  } catch (error) {
+    if (error.code === "ENOENT") return "";
+    throw error;
+  }
+  return readFile("/etc/apparmor.d/nora-codex-native", "utf8");
+}
 export async function digest(dir) {
   const hash = createHash("sha256");
   async function walk(folder) {
@@ -362,7 +376,8 @@ export async function prepareAppArmor(c, dir, version) {
   }
   await walk(dir);
   if (c.kind !== "mobile") return;
-  const base = await readFile("/etc/apparmor.d/nora-codex-native", "utf8");
+  const base = await mobilePolicy();
+  if (!base) return;
   if (paths.length !== 1 || /["\n]/.test(paths[0]))
     throw Error("Ambiguous native executable");
   const name = "nora-codex-managed-" + version.replaceAll(".", "-"),
@@ -666,11 +681,7 @@ async function main() {
   await prepareAppArmor(c, dir, wanted);
   const hash = createHash("sha256")
     .update(await digest(dir))
-    .update(
-      c.kind === "mobile"
-        ? await readFile("/etc/apparmor.d/nora-codex-native")
-        : "",
-    )
+    .update(c.kind === "mobile" ? await mobilePolicy() : "")
     .digest("hex");
   let qualification = state.qualification;
   if (state.validatedVersion !== wanted || state.validatedHash !== hash) {

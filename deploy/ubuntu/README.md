@@ -2,6 +2,11 @@
 
 ## Commande unique
 
+Sur un serveur vierge avec une IP publique, les ports TCP 80/443 accessibles et curl installé, exécuter la ligne ci-dessous. Le script s’arrête en présence d’une configuration Caddy existante. Utiliser une machine dédiée. Le compte du portail et celui du moteur se connectent ensuite dans le navigateur, sans clé dans la commande.
+
+Le premier compte principal lié avec le ticket privé devient l’opérateur des MCP locaux. Conserver le lien hors des journaux partagés. Après expiration, `sudo nora-server access` indique où lire le nouveau lien. La maintenance cherche une version de Codex toutes les 24 heures. Le minuteur local surveille aussi les activations différées en attendant la fin des travaux.
+
+
     curl -fsSL https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/install.sh | sudo bash
 
 Cible : Ubuntu22.04 et versions suivantes avec dépôts actifs, amd64/arm64.
