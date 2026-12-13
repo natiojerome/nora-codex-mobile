@@ -1,3 +1,7 @@
+## 13 décembre 2026 — installation native en une commande
+
+Installation publique qualifiée sur Hetzner temporaire Ubuntu 24.04.5 x86_64 en 189 secondes, sans domaine. Révision `9952050`. HTTPS, accès privé à usage unique, services, sandbox, relance et redémarrage vérifiés. Les trois MCP locaux sont installés avec liaison au compte principal, testée sur identité synthétique. Maintenance quotidienne active, version déjà à jour. Serveur supprimé et inventaire vérifié. Comptes et modèle réels à connecter par l’opérateur. [Rapport et limites](docs/reviews/INSTALLATION-CLI-2026-12-13.md).
+
 ## 13 décembre 2026 — administration locale uniforme par MCP
 
 Publié sur dev.natio.re, lot local-admin-mcp-r2-20261213 : trois vrais MCP locaux

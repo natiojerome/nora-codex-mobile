@@ -103,7 +103,15 @@ Les sous-agents natifs Codex restent désactivés ; Nora orchestre les sous-runs
 
 ## Installation Ubuntu native
 
-Ubuntu22.04+ (amd64/arm64), avec dépôts actifs et accès administrateur.
+Sur un serveur vierge Ubuntu 24.04 x86_64 avec curl et sudo, [commande testée sur Hetzner](docs/reviews/INSTALLATION-CLI-2026-12-13.md) en 3 min 09 s.
+
+    curl -fsSL https://raw.githubusercontent.com/natiojerome/nora-codex-mobile/main/install.sh | sudo bash
+
+Après le succès, lire en privé le lien à usage unique avec `sudo cat /etc/nora/owner-link-prive`. Le premier compte associé reçoit les droits des MCP locaux.
+
+### Variante pour une image minimale sans curl
+
+Cible Ubuntu 22.04+ (amd64/arm64), avec dépôts actifs et accès administrateur.
 Le domaine est facultatif : Nora détecte l’IP publique et configure HTTPS.
 Ports80/443 joignables requis pour le certificat ; état réel des versions testées dans docs/QUALIFICATION.md.
 
