@@ -408,10 +408,15 @@ function assetPage(meta: Screen) {
         )
         .map((a) => ({ ...a, networkLabel: b.networkLabel })),
     ),
+    oldestRate = visible
+      .flatMap((b) =>
+        b.assets.flatMap((a) => (a.usd?.asOf ? [a.usd.asOf] : [])),
+      )
+      .sort()[0],
     warnings = visible.filter((b) => b.status !== "available");
   return frame(
     meta,
-    `${selected ? `<section class="wallet-overview"><div class="wallet-overview-name">${mark(selected)}<div><strong>${esc(selected.label)}</strong><span>Valeur estimée${sum.partial ? " · partielle" : ""}</span></div></div><div class="wallet-overview-value">${assetLoading && !balances.length ? "—" : usd(sum.value)}</div><div class="wallet-identities">${identities(selected)}</div></section>` : ""}
+    `${selected ? `<section class="wallet-overview"><div class="wallet-overview-name">${mark(selected)}<div><strong>${esc(selected.label)}</strong><span>Valeur estimée${sum.partial ? " · partielle" : ""}</span>${oldestRate ? `<small>Cours depuis le ${esc(new Date(oldestRate).toLocaleString("fr-FR"))}</small>` : ""}</div></div><div class="wallet-overview-value">${assetLoading && !balances.length ? "—" : usd(sum.value)}</div><div class="wallet-identities">${identities(selected)}</div></section>` : ""}
  <form id="wallets-assets-filter" class="wallets-assets-filter"><label class="field"><span class="sr-only">Réseau</span><select name="network"><option value="">Tous</option>${(selected?.networks ?? []).map((n) => `<option value="${esc(n.id)}" ${networkFilter === n.id ? "selected" : ""}>${esc(n.label)}</option>`).join("")}</select></label><label class="field"><span class="sr-only">Rechercher un actif</span><input type="search" name="asset" placeholder="Rechercher…" value="${esc(assetQuery)}"></label><button class="iconbutton paper" type="submit" aria-label="Filtrer les actifs">${icon("search", 18)}</button></form>
  ${assetLoading ? '<p role="status" class="wallet-loading">Actualisation…</p>' : ""}${assetError ? `<p class="account-error" role="alert">${esc(assetError)}</p>` : ""}${warnings.map((b) => `<p class="wallet-network-error" role="status">${esc(b.networkLabel)} : ${esc(b.error ?? "Solde indisponible.")}</p>`).join("")}
  ${rows.length ? `<div class="wallet-asset-list" role="table" aria-label="Actifs du wallet"><div class="wallet-asset-head" role="row"><span role="columnheader">Actif</span><span role="columnheader">Solde / USD</span></div>${rows.map((a) => `<div class="wallet-asset-row" role="row"><div class="wallet-asset-identity" role="cell"><span class="wallet-token-mark" aria-hidden="true">${esc(a.symbol.slice(0, 2))}</span><div><strong>${esc(a.symbol)}</strong><small>${esc(a.networkLabel)}</small>${a.symbol === "Jeton Solana" ? `<small title="${esc(a.id)}">${esc(a.id.slice(0, 6) + "…" + a.id.slice(-6))}</small>` : ""}</div></div><div class="wallet-asset-balance" role="cell"><strong class="wallet-amount" title="${esc(a.amount)}">${esc(quantity(a.amount))}</strong><span class="wallet-usd">${usd(a.usd?.value ?? (BigInt(a.raw) === 0n ? "0" : null))}</span></div></div>`).join("")}</div>` : !assetLoading && !assetError && visible.some((b) => b.status !== "unavailable") ? empty("Aucun actif dans ce filtre", "Modifie le réseau ou la recherche.") : ""}

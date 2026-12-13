@@ -27,6 +27,7 @@ interface Pref {
   attention: boolean;
   pushEnabled: boolean;
 }
+let paged = false;
 let settingsEpoch = 0;
 let owner = "",
   generation = 0,
@@ -79,6 +80,8 @@ export function resetNotifications() {
   generation++;
   owner = "";
   items = null;
+  filter = false;
+  paged = false;
   error = "";
   loading = false;
   unread = 0;
@@ -108,19 +111,29 @@ export async function prepareNotifications(
       unread: number;
       through: string;
       next: string | null;
-    }>("/notifications" + (more && next ? "?before=" + next : ""));
+    }>(
+      "/notifications" +
+        (filter || (more && next)
+          ? "?" +
+            new URLSearchParams({
+              ...(filter ? { unread: "true" } : {}),
+              ...(more && next ? { before: next } : {}),
+            })
+          : ""),
+    );
     if (own === account() && ticket === generation) {
-      items = more
-        ? [
-            ...(items ?? []),
-            ...result.items.filter(
-              (n) => !items?.some((old) => old.id === n.id),
-            ),
-          ]
-        : result.items;
+      if (!Array.isArray(result.items) || !Number.isInteger(result.unread))
+        throw Error("Liste indisponible.");
+      if (more) paged = true;
+      const map = new Map((paged ? (items ?? []) : []).map((n) => [n.id, n]));
+      for (const row of result.items) map.set(row.id, row);
+      items = [...map.values()]
+        .filter((n) => !filter || !n.readAt)
+        .sort((a, b) => Number(BigInt(b.seq) - BigInt(a.seq)));
+      if (filter) items = items.slice(0, result.unread);
       unread = result.unread;
       if (!more) through = result.through;
-      next = result.next;
+      if (more || !paged) next = result.next;
       setNotificationUnread(unread, owner);
     }
   } catch (e) {
@@ -162,6 +175,8 @@ export async function openNotification(id: string) {
   if (own !== account()) return;
   await request("/notifications/" + id + "/read", "POST", {}).catch(() => {});
   if (own !== account()) return;
+  const row = items?.find((n) => n.id === id);
+  if (row && item.readAt) row.readAt = item.readAt;
   if (item.sessionId)
     go("S021", {
       session: item.sessionId,
@@ -421,6 +436,9 @@ export async function notificationAction(
   if (owner !== account()) return;
   if (action === "notification-all" || action === "notification-unread") {
     filter = action === "notification-unread";
+    paged = false;
+    items = null;
+    next = null;
     await prepareNotifications(render, true);
     return;
   }
@@ -434,7 +452,13 @@ export async function notificationAction(
     return;
   }
   if (action === "notification-read-all") {
-    await request("/notifications/read", "POST", { through });
+    const cutoff = through;
+    await request("/notifications/read", "POST", { through: cutoff });
+    if (owner !== account()) return;
+    items?.forEach((n) => {
+      if (BigInt(n.seq) <= BigInt(cutoff))
+        n.readAt ??= new Date().toISOString();
+    });
     await prepareNotifications(render, true);
     return;
   }

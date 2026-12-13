@@ -12,6 +12,7 @@
     "format": "prettier --write server tests packages mcps apps 'scripts/*.{mjs,ts}' package.json tsconfig.json compose.yaml",
     "format:check": "prettier --check server tests packages mcps apps 'scripts/*.{mjs,ts}' package.json tsconfig.json compose.yaml",
     "test": "node --test dist/tests/*.test.js tests/codex-update.test.mjs",
+    "test:journeys": "node scripts/test-journeys.mjs",
     "test:postgres": "node scripts/test-postgres.mjs",
     "start:api": "node dist/server/app/api.js",
     "start:worker": "node dist/server/app/worker.js",

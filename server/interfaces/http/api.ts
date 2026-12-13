@@ -1,3 +1,4 @@
+import { registerOverview } from "./overview.js";
 import { registerPersonaArchive } from "./persona-archive.js";
 import { registerNotifications } from "./notifications.js";
 import { registerWebhooks, webhookCode } from "./webhooks.js";
@@ -74,6 +75,7 @@ export function buildApi(
     lifecycle?: ConversationLifecycle;
     preferences?: import("../../contracts/profile-preferences.js").ProfilePreferences;
     profileScope?: import("../../contracts/profile-scope.js").ProfileScope;
+    overview?: import("../../contracts/overview.js").Overview;
     profileQuery?: (
       sql: string,
       values?: unknown[],
@@ -102,6 +104,7 @@ export function buildApi(
       const id = value === undefined ? undefined : z.uuid().parse(value);
       options.profileScope!.run(id, done);
     });
+  if (options.overview) registerOverview(app, options.overview, publicMission);
   if (options.notifications && options.profileScope)
     registerNotifications(app, options.notifications, options.profileScope);
   if (options.webhooks && options.profileScope)

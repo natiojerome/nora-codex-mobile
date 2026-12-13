@@ -3624,3 +3624,129 @@
 .local-mcp-detail .capability-row {
   overflow-wrap: anywhere;
 }
+
+.review-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+.review-nav a,
+.review-line a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.review-line {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  padding: 13px 2px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.review-line small,
+.review-line span {
+  font-size: 0.875rem;
+}
+.review-line span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.review-card summary,
+#overview-search summary,
+.desktop-context summary {
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 650;
+}
+#overview-search {
+  display: grid;
+  gap: 12px;
+}
+#overview-search input,
+#overview-search select {
+  width: 100%;
+  min-width: 0;
+}
+.compose-feedback:not(.visible) {
+  display: none;
+}
+.compose-feedback.visible {
+  font-size: 0.85rem;
+  line-height: 1.3;
+  max-height: 4em;
+  overflow: auto;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+.actual .title h1:focus {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 6em;
+}
+.actual.has-fab .content:has(.mcp-service) {
+  padding-bottom: 108px;
+  scroll-padding-bottom: 100px;
+}
+.actual.has-fab .content .mcp-service {
+  scroll-margin-bottom: 105px;
+}
+@media (max-width: 679px) {
+  .actual .composer-actions .iconbutton {
+    min-width: 40px;
+    min-height: 44px;
+  }
+  .actual .chat-table-scroll table {
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  .actual .chat-table-scroll th,
+  .actual .chat-table-scroll td {
+    min-width: 7rem;
+  }
+}
+@media (max-height: 600px) and (max-width: 767px) {
+  .actual.conversation .app-header {
+    min-height: 46px;
+  }
+  .actual.conversation .app-head .context,
+  .actual.conversation .usage-badge {
+    display: none;
+  }
+  .actual.conversation .conversation-controls {
+    padding-block: 0;
+    min-height: 40px;
+  }
+  .actual.conversation .durable-work-control {
+    padding-block: 3px;
+    min-height: 30px;
+  }
+  .actual.conversation .footer {
+    padding-block: 4px;
+  }
+  .actual.conversation #prompt {
+    min-height: 42px;
+    max-height: 20dvh;
+  }
+}
+
+.review-nav,
+.history-next {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.history-next {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper, #fff);
+  padding: 6px;
+  border-radius: 12px;
+}

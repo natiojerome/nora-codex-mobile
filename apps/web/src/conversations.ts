@@ -69,6 +69,9 @@ function lease() {
 }
 export function resetConversationReads() {
   readEpoch++;
+  state.activityIds.clear();
+  state.activityPaged = false;
+  state.nextAfter = null;
   resetConversationWork();
   resetDurableWork();
   detailTickets.clear();
@@ -205,8 +208,9 @@ export function merge(items: Mission[]) {
     if (record?.title === "Nouvelle conversation")
       record.title = (m.displayPrompt ?? m.prompt).slice(0, 120);
   }
-  state.missions = [...map.values()].sort((a, b) =>
-    a.createdAt.localeCompare(b.createdAt),
+  state.missions = [...map.values()].sort(
+    (a, b) =>
+      a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
   );
 }
 let sessionListGeneration = 0;
@@ -388,6 +392,7 @@ export const progress = new Map<
   string,
   {
     after: number;
+    more?: boolean;
     text: string;
     tokens: number | null;
     inputTokens?: number;
@@ -513,7 +518,7 @@ export async function loadProgress() {
             !["queued", "running"].includes(m.status) &&
             !["queued", "running"].includes(status) &&
             page.nextAfter === null;
-          progress.set(m.id, value);
+          progress.set(m.id, { ...value, more: page.nextAfter != null });
           progressErrors.delete(m.id);
         } catch (e) {
           if (current())

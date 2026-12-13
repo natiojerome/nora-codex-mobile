@@ -1,5 +1,7 @@
-import { durableWorkAction, durablePlans } from "./durable-work.js";
-import { conversationWork } from "./conversation-work.js";
+import { chooseHistoryWindow } from "./history-window.js";
+import { prepareOverview, resetOverview } from "./overview.js";
+import { durableWorkAction } from "./durable-work.js";
+import { revisionFor } from "./revision.js";
 import { submitSkillContent } from "./skill-content-editor.js";
 import { copyInstruction } from "./instruction-document.js";
 import {
@@ -7,13 +9,13 @@ import {
   resetPrivateValues,
   privateValuesAction,
   privateValuesSubmit,
-} from "./private-values.js";
+} from "./secondary-pages.js";
 import {
   prepareWallets,
   resetWallets,
   walletsAction,
   walletsSubmit,
-} from "./wallets.js";
+} from "./secondary-pages.js";
 import {
   prepareLibrary,
   libraryAction,
@@ -592,6 +594,40 @@ document.addEventListener("click", (event) => {
     return;
   }
 
+  if (name === "history-window") {
+    chooseHistoryWindow(target.dataset.start || undefined);
+    render();
+    const content = root.querySelector<HTMLElement>(".content");
+    if (content)
+      content.scrollTop = target.dataset.start ? 0 : content.scrollHeight;
+    return;
+  }
+  if (name === "refresh" && route().id === "S004") {
+    const form = root.querySelector<HTMLFormElement>("#overview-search");
+    if (form) void prepareOverview(render, form);
+    return;
+  }
+  if (name === "refresh" && ["S003", "S009"].includes(route().id))
+    void prepareOverview(render);
+  if (name === "overview-more" || name === "overview-refresh") {
+    void prepareOverview(render, undefined, name === "overview-more");
+    return;
+  }
+  if (name === "unblock-draft") {
+    if (!state.session) return;
+    const draft = [
+      state.draft,
+      `Pour reprendre « ${target.dataset.task} » (${target.dataset.need}), voici ma réponse — `,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    state.draft = draft;
+    sessionStorage.setItem("nora-draft:" + state.session, draft);
+    closeOverlay();
+    render();
+    root.querySelector<HTMLTextAreaElement>("textarea")?.focus();
+    return;
+  }
   if (name === "new-chat" || name === "conversation-project") {
     void openConversationProject(
       name === "new-chat" ? "create" : "attach",
@@ -780,6 +816,10 @@ document.addEventListener("submit", (event) => {
       (text, displayText, key) =>
         send(render, false, { text, displayText, key }),
     );
+    return;
+  }
+  if (form.id === "overview-search") {
+    void prepareOverview(render, form);
     return;
   }
   if (form.id === "notification-settings-form") {
@@ -993,6 +1033,25 @@ document.addEventListener("input", (event) => {
         .includes(query);
     });
   }
+});
+document.addEventListener("change", (event) => {
+  const form = (event.target as Element).closest<HTMLFormElement>(
+      "#private-fill-form",
+    ),
+    hint = form?.querySelector<HTMLElement>("#private-duration");
+  if (!form || !hint) return;
+  const data = new FormData(form);
+  hint.textContent = data.has("retain")
+    ? "Dans le coffre jusqu’au retrait. Réutilisable pour " +
+      (data.get("scope") === "project"
+        ? "ce projet"
+        : data.get("scope") === "conversation"
+          ? "cette conversation"
+          : "ce compte") +
+      "."
+    : "En mémoire temporaire, au plus tard jusqu’au " +
+      new Date(hint.dataset.expiry!).toLocaleString("fr-FR") +
+      ".";
 });
 let navigationGeneration = 0;
 let navigatingPrompt = false;
@@ -1240,6 +1299,7 @@ async function navigate() {
   if (!current()) return;
   await preparePersonas(r.id, render);
   if (!current()) return;
+  void prepareOverview(render);
   if (r.mission) state.selectedMission = r.mission;
   render();
   if (restoredScroll !== undefined)
@@ -1252,15 +1312,40 @@ async function navigate() {
   ) {
     const session = state.session;
     try {
+      const startRevision = revisionFor(session);
       await loadHistory(session);
+      const seen = new Set<string>();
+      while (
+        current() &&
+        r.mission &&
+        !state.missions.some(
+          (m) => m.sessionId === session && m.id === r.mission,
+        )
+      ) {
+        const cursor = conversations.historyNext.get(session);
+        if (!cursor || seen.has(cursor)) break;
+        seen.add(cursor);
+        await loadHistory(session, true);
+      }
       if (!current()) return;
       await loadProgress();
+      const initial = await startRevision;
+      if (current()) lastRevision = initial;
       if (!current()) return;
       void refreshTelemetry(render);
       if (state.session === session) {
         render();
         if (restoredScroll !== undefined)
           root.querySelector(".content")?.scrollTo(0, restoredScroll);
+        else if (r.mission && /^[a-f0-9-]{36}$/i.test(r.mission))
+          requestAnimationFrame(() => {
+            if (current())
+              root
+                .querySelector(
+                  `article[data-mission="${CSS.escape(r.mission!)}"]`,
+                )
+                ?.scrollIntoView({ block: "start" });
+          });
       }
     } catch (e) {
       if (!current()) return;
@@ -1484,6 +1569,7 @@ window.addEventListener("hashchange", () => {
   else void navigate();
 });
 initConversationRecovery(render);
+let lastRevision: string | null = null;
 let polling = false,
   ticks = 0;
 setInterval(() => {
@@ -1503,29 +1589,39 @@ setInterval(() => {
   )
     return;
   polling = true;
-  const snapshot = () =>
-    JSON.stringify([
-      state.missions,
-      [...progress],
-      [...conversationWork],
-      [...durablePlans],
-      [...historyErrors],
-      [...progressErrors],
-    ]);
-  const previous = snapshot();
-  void refresh()
-    .then(async () => {
-      if (["S021", "S122"].includes(route().id)) await loadProgress();
-      void refreshTelemetry(render);
-      if (
-        snapshot() !== previous &&
-        !document.querySelector("dialog[open]") &&
-        ["S003", "S021", "S022", "S037", "S039", "S041", "S097"].includes(
-          route().id,
-        )
+  const session = state.session,
+    chat = ["S021", "S122"].includes(route().id);
+  void (async () => {
+    const revision = chat && session ? await revisionFor(session) : null;
+    if (session !== state.session || !state.authenticated) return;
+    if (
+      revision &&
+      revision === lastRevision &&
+      !state.missions.some(
+        (m) => m.sessionId === session && progress.get(m.id)?.more,
+      ) &&
+      ticks % 30 !== 0 &&
+      !historyErrors.has(session!) &&
+      !progressErrors.size
+    )
+      return;
+    await refresh();
+    if (session !== state.session) return;
+    if (chat) await loadProgress();
+    if (route().id === "S003") void prepareOverview(render);
+    void refreshTelemetry(render);
+    if (document.querySelector("dialog[open]")) {
+      lastRevision = null;
+      return;
+    }
+    if (
+      ["S003", "S021", "S022", "S037", "S039", "S041", "S097"].includes(
+        route().id,
       )
-        render();
-    })
+    )
+      render();
+    lastRevision = revision;
+  })()
     .catch(() => {
       render();
     })
@@ -1564,6 +1660,7 @@ document.addEventListener("nora-auth-expired", () => {
   resetData();
   details.clear();
   historyErrors.clear();
+  resetOverview();
   progress.clear();
   closeConnections();
   closeResume();

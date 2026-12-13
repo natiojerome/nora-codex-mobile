@@ -402,8 +402,21 @@ try {
   );
   expect(modelCalls).toBe(0);
   expect(report.errors).toEqual([]);
+  if (process.env.NORA_REVIEW_SCENARIOS === "1") {
+    failCurrent = false;
+    const { reviewScenarios } = await import("./review-scenarios.mjs");
+    report.checks.review = await reviewScenarios({
+      page,
+      origin,
+      mission,
+      sessionId,
+      folder,
+    });
+    expect(report.errors).toEqual([]);
+  }
   report.passed = true;
   report.checks = {
+    ...report.checks,
     widths: 4,
     history: true,
     reload: true,

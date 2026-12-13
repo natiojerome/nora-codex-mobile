@@ -1,3 +1,4 @@
+import { sendSlot } from "./pending-send.js";
 import { renderChatContent, chatFormRequests } from "./chat-content.js";
 import {
   responseMarker,
@@ -28,7 +29,9 @@ function formHTML(m: Mission, f: ChatForm, index: number) {
   );
   let uncertain = false;
   try {
-    const p = JSON.parse(sessionStorage.getItem("nora-pending-send") ?? "null");
+    const p = JSON.parse(
+      sessionStorage.getItem(sendSlot(m.sessionId)) ?? "null",
+    );
     uncertain = !!p?.payload?.prompt?.includes(marker);
   } catch {}
   if (sent || later)

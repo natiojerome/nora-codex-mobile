@@ -62,6 +62,18 @@ def main():
         shutil.copytree(previous_labs, release / "lab")
     for p in [release, *release.rglob("*")]:
         p.chmod(0o755 if p.is_dir() else 0o644)
+    versions = link.parent / "nora-ui-versions"
+    versions.mkdir(mode=0o755, exist_ok=True)
+    for static_root in (Path(previous), release):
+        manifest = static_root / "build.json"
+        if not manifest.is_file():
+            continue
+        version = json.loads(manifest.read_text())["version"]
+        if len(version)!=20 or any(c not in "0123456789abcdef" for c in version):
+            raise ValueError("Invalid UI version")
+        target = versions / version
+        if not target.exists():
+            target.symlink_to(static_root, target_is_directory=True)
     staged = link.with_name(".nora-ui-" + uuid.uuid4().hex)
     staged.symlink_to(release, target_is_directory=True)
     os.replace(staged, link)

@@ -1,3 +1,4 @@
+import { sendSlot } from "./pending-send.js";
 import { request, ApiError } from "./api.js";
 import { conversations, details, loadSessions } from "./conversations.js";
 import { showOverlay, closeOverlay, overlayKind } from "./overlays.js";
@@ -68,11 +69,9 @@ export async function submitConversationTrash(render: () => void) {
   }
   if (confirmed) {
     try {
-      const send = JSON.parse(
-        sessionStorage.getItem("nora-pending-send") ?? "null",
-      );
+      const send = JSON.parse(sessionStorage.getItem(sendSlot(p.id)) ?? "null");
       if (send?.localSession === p.id || send?.payload?.sessionId === p.id)
-        sessionStorage.removeItem("nora-pending-send");
+        sessionStorage.removeItem(sendSlot(p.id));
     } catch {
       /* Ignore corrupt browser state. */
     }

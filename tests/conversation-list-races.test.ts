@@ -1,14 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+
 test("Conversation listing ignores responses from the previous archive mode and clears its cursor", async () => {
   const entry = new URL(
       "../../apps/web/dist/assets/conversations.js",
       import.meta.url,
     ),
-    source = await readFile(entry, "utf8"),
-    stateRef = source.match(/from "(\.\/state.js[^\"]*)"/)![1]!,
-    storeRef = source.match(/from "(\.\/store.js[^\"]*)"/)![1]!;
+    stateRef = "./state.js",
+    storeRef = "./store.js";
   const storage = new Map<string, string>();
   Object.assign(globalThis, {
     location: {

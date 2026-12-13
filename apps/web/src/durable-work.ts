@@ -17,6 +17,8 @@ interface Plan {
   }[];
 }
 interface Page {
+  current?: Plan | null;
+  reason?: "mission" | "updated" | null;
   items: Plan[];
   next: string | null;
 }
@@ -40,12 +42,25 @@ export async function loadDurableWork(session: string, valid: () => boolean) {
   try {
     const data = await request<Page>(`/sessions/${session}/work-plans`);
     if (
+      !Array.isArray(data?.items) ||
+      !data.items.every((p) => p && Array.isArray(p.tasks))
+    )
+      throw Error("Plans indisponibles");
+    if (
       valid() &&
       epoch === generation &&
       key(session) === k &&
       readTickets.get(k) === ticket
-    )
+    ) {
+      if (data.current && !Array.isArray(data.current.tasks))
+        throw Error("Plan invalide");
+      if (data.current)
+        data.items = [
+          data.current,
+          ...data.items.filter((p) => p.id !== data.current!.id),
+        ];
       durablePlans.set(k, { data, error: false });
+    }
   } catch {
     if (
       valid() &&
@@ -88,15 +103,17 @@ export function durableWorkControl() {
   const entry = state.session
     ? durablePlans.get(key(state.session))
     : undefined;
-  const active = entry?.data.items.find((p) =>
-    p.tasks.some((t) => !["done", "cancelled"].includes(t.status)),
-  );
+  const active =
+    entry?.data.current ??
+    entry?.data.items.find((p) =>
+      p.tasks.some((t) => !["done", "cancelled"].includes(t.status)),
+    );
   return `<button class="button text durable-work-control" data-action="work-open" aria-haspopup="dialog">${icon("checklist", 17)}<span>${active ? esc(summary(active)) : "Suivi des tâches"}</span>${entry?.error ? '<span aria-label="Actualisation indisponible">!</span>' : ""}</button>`;
 }
 const tasks = (p: Plan) =>
-  `<ul class="durable-work-tasks">${p.tasks.map((t) => `<li><strong>${esc(t.title)}</strong><small>${esc(labels[t.status] ?? t.status)}</small><p>${esc(t.expected)}</p>${t.result ? `<p class="work-result">${esc(t.result)}</p>` : ""}</li>`).join("")}</ul>`;
+  `<ul class="durable-work-tasks">${p.tasks.map((t) => `<li><strong>${esc(t.title)}</strong><small>${esc(labels[t.status] ?? t.status)}</small><p>${esc(t.expected)}</p>${t.status === "blocked" ? `<button class="button soft" data-action="unblock-draft" data-task="${esc(t.title)}" data-need="${esc(t.result || t.expected)}">Préparer ma réponse</button>` : ""}${t.result ? `<p class="work-result">${esc(t.result)}</p>` : ""}</li>`).join("")}</ul>`;
 function content(data: Page, error: boolean) {
-  return `${error ? '<p role="alert">Actualisation indisponible. Dernier état conservé.</p>' : ""}${data.items.length ? data.items.map((p) => `<details class="chat-plan" data-key="durable:${esc(p.id)}" data-preserve-open><summary><span>${esc(p.objective)}</span>${icon("down", 14)}</summary><p>${p.scope === "project" ? "Plan du projet" : "Plan de la conversation"} · ${esc(summary(p))}</p>${tasks(p)}<button class="button text" data-action="work-history" data-plan="${esc(p.id)}">Étapes précédentes</button></details>`).join("") : "<p>Aucun plan enregistré pour ce contexte.</p>"}${data.next ? `<button class="button soft" data-action="work-more" data-before="${esc(data.next)}">Afficher les autres plans</button>` : ""}`;
+  return `${error ? '<p role="alert">Actualisation indisponible. Dernier état conservé.</p>' : ""}${data.items.length ? data.items.map((p) => `<details class="chat-plan" data-key="durable:${esc(p.id)}" data-preserve-open><summary><span>${esc(p.objective)}</span>${icon("down", 14)}</summary><p>${p.scope === "project" ? "Plan du projet" : "Plan de la conversation"} · ${esc(summary(p))}</p>${p.id === data.current?.id ? `<p>Plan courant · ${data.reason === "mission" ? "lié à la demande" : "dernier plan actif modifié"}</p>` : ""}${tasks(p)}<button class="button text" data-action="work-history" data-plan="${esc(p.id)}">Étapes précédentes</button></details>`).join("") : "<p>Aucun plan enregistré pour ce contexte.</p>"}${data.next ? `<button class="button soft" data-action="work-more" data-before="${esc(data.next)}">Afficher les autres plans</button>` : ""}`;
 }
 let dialog: {
   session: string;
@@ -176,6 +193,7 @@ export async function durableWorkAction(action: string, target: HTMLElement) {
       );
       if (!valid()) return;
       d.data = {
+        ...d.data,
         items: [
           ...d.data.items,
           ...page.items.filter((p) => !d.data.items.some((x) => x.id === p.id)),

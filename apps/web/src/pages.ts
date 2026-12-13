@@ -1,5 +1,7 @@
-import { privateValuesPage } from "./private-values.js";
-import { walletsPage } from "./wallets.js";
+import { historyWindow } from "./history-window.js";
+import { today, lookup } from "./overview.js";
+import { privateValuesPage } from "./secondary-pages.js";
+import { walletsPage } from "./secondary-pages.js";
 import { settingsPage } from "./settings.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { renderAttachmentManager } from "./attachments.js";
@@ -92,12 +94,17 @@ function conversation() {
   const imported = details.get(state.session ?? "")?.imported;
   if (!history.length && !imported && conversations.loading)
     return `<div class="conversation-loading" role="status"><span class="spinner"></span> Chargement de la conversation…</div>`;
+  const slice = historyWindow(history);
   return history.length || imported
-    ? importedMessages(imported) +
-        (conversations.historyNext.get(state.session ?? "")
-          ? action("conversation-more", "Messages précédents", "plus")
-          : "") +
-        history.map((m) => message(m, true) + message(m, false)).join("")
+    ? (slice.older ||
+        importedMessages(imported) +
+          (conversations.historyNext.get(state.session ?? "")
+            ? action("conversation-more", "Messages précédents", "plus")
+            : "")) +
+        slice.entries
+          .map((m) => message(m, true) + message(m, false))
+          .join("") +
+        slice.newer
     : `<div class="chat-empty">${avatar("nora", "empty-avatar")}<h2>Je t’écoute.</h2><p>Pose une question ou décris le résultat attendu.</p></div>`;
 }
 function detail() {
@@ -161,18 +168,21 @@ export function actual(meta: Screen): string | null {
       body =
         `<div class="home-welcome"><div><h2>Bonjour ${esc(preferences().name)}.</h2><p>Qu’est-ce qu’on fait avancer ?</p></div>${avatar("nora", "welcome-avatar")}</div>` +
         (state.authenticated
-          ? `<div class="home-summary"><span>${state.missions.filter(busy).length} demande${state.missions.filter(busy).length > 1 ? "s" : ""} en cours</span><a href="${href("S037")}">${icon("activity", 16)}Journal des demandes</a></div>${state.missions.length ? `<h3>Dernièrement</h3>${missionRows(state.missions.slice(-3).reverse())}` : empty("On commence ?", "Ta première demande apparaîtra ici.")}`
+          ? `${state.missions.length ? `<h3>Dernièrement</h3>${missionRows(state.missions.slice(-3).reverse())}` : empty("On commence ?", "Ta première demande apparaîtra ici.")}`
           : access());
+      if (state.authenticated) body = today(body);
       if (state.session || lastConversation() || state.missions.length)
-        body += `<div class="home-resume">${link("S021", "Reprendre la conversation", "book")}</div>`;
+        body += `<div class="home-resume">${link("S021", "Reprendre · " + (state.session || lastConversation() ? sessionTitle((state.session || lastConversation())!) : "la conversation"), "book")}</div>`;
       break;
     case "S004":
-      body = `<label class="field"><span>Rechercher dans les demandes chargées</span><input id="mission-search" type="search" value="${esc(state.missionQuery?.owner === state.account?.account?.id ? state.missionQuery?.value : "")}"></label><div id="mission-list">${missionRows(state.missions)}</div>`;
+      body = lookup();
       break;
     case "S037":
       pageTitle = "Activité";
       body = state.missions.length
-        ? missionRows([...state.missions].reverse())
+        ? missionRows(
+            state.missions.filter((m) => state.activityIds.has(m.id)).reverse(),
+          )
         : empty(
             "Aucune demande envoyée",
             "Écris à " + assistantName() + " pour lancer une première mission.",
@@ -186,23 +196,20 @@ export function actual(meta: Screen): string | null {
         body = sharedHistory();
         break;
       }
+      const localArchives = new Set(archived());
       const ids = conversations.items
-        .map((s) => s.id)
         .filter(
-          (id) =>
+          (s) =>
             conversations.trash ||
-            (state.showArchived
-              ? ((serverListsEnabled()
-                  ? conversations.items.find((s) => s.id === id)?.archived
-                  : undefined) ?? archived().includes(id))
-              : !(
-                  (serverListsEnabled()
-                    ? conversations.items.find((s) => s.id === id)?.archived
-                    : undefined) ?? archived().includes(id)
-                )),
-        );
+            ((serverListsEnabled() ? s.archived : undefined) ??
+              localArchives.has(s.id)) === !!state.showArchived,
+        )
+        .map((s) => s.id);
       body =
-        (conversations.trash ? "" : conversationSyncSummary()) +
+        (conversations.trash
+          ? ""
+          : link("S004", "Rechercher dans les conversations", "search") +
+            conversationSyncSummary()) +
         `<div id="conversation-toolbar"><div class="segment" aria-label="Filtrer les conversations">${[
           ["active", "Actives"],
           ["archived", "Archives"],
@@ -294,7 +301,7 @@ export function actual(meta: Screen): string | null {
       return settingsPage(meta);
     case "S116":
     case "S121":
-      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${note("Le mode d’exécution et le modèle de ce fil peuvent être choisis séparément du défaut global.")}${link("S152", "Personnalité de la conversation", "persona")}${link("S113", "Prompts actifs", "file")}${link("S079", "Système", "server", { settingsTab: "system" })}${link("S128", "Options de cette conversation", "sliders")}`;
+      body = `<p class="lead">Ces limites sont imposées par le moteur raccordé.</p>${action("model-open", "Modèle de cette conversation", "cpu")}${link("S156", "Outils de cette conversation", "plug", { session: state.session })}${note("Le mode d’exécution et le modèle de ce fil peuvent être choisis séparément du défaut global.")}${link("S152", "Personnalité de la conversation", "persona")}${link("S113", "Prompts actifs", "file")}${link("S079", "Système", "server", { settingsTab: "system" })}${link("S128", "Options de cette conversation", "sliders")}`;
       break;
     case "S085":
       return settingsPage(meta);

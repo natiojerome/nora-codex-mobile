@@ -32,6 +32,7 @@ export interface ContextArchive {
     before?: string,
     artifacts?: boolean,
     characters?: number,
+    knownTotal?: number,
   ): Promise<{ items: ContextEntry[]; next: string | null; total: number }>;
   read(
     ref: string,

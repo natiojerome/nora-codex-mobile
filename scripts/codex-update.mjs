@@ -329,12 +329,14 @@ async function health(c, values, required) {
       );
       const models = c.kind === "classic" ? v.catalog?.models : v;
       if (!Array.isArray(models) || !models.length) throw Error();
+      const ids = models.map((m) => m.id ?? m.model).filter(Boolean);
       if (
-        required &&
-        !models.some((m) => (m.id ?? m.model) === "gpt-6.3-astra")
+        !ids.length ||
+        (Array.isArray(required) && required.some((id) => !ids.includes(id)))
       )
-        throw Error();
+        throw Error("Catalogue réduit");
       return {
+        ids,
         modelCount: models.length,
         astra63: models.some((m) => (m.id ?? m.model) === "gpt-6.3-astra"),
       };
@@ -346,12 +348,14 @@ async function health(c, values, required) {
 }
 export async function prepareAppArmor(c, dir, version) {
   const paths = [];
+  const { chmod } = await import("node:fs/promises");
+  await chmod(dir, 0o755);
   async function walk(folder) {
     for (const name of await readdir(folder)) {
       const file = path.join(folder, name),
         st = await lstat(file);
       if (st.isSymbolicLink()) continue;
-      await (await import("node:fs/promises")).chmod(file, st.mode & ~0o022);
+      await chmod(file, st.isDirectory() || st.mode & 0o111 ? 0o755 : 0o644);
       if (st.isDirectory()) await walk(file);
       else if (name === "codex" && st.mode & 0o111) paths.push(file);
     }
@@ -433,6 +437,10 @@ async function prune(root, protectedTargets) {
       await rm(dir, { recursive: true });
   }
 }
+export function registryDue(state, now = Date.now()) {
+  const last = Date.parse(state.attemptedAt ?? state.checkedAt);
+  return !Number.isFinite(last) || now - last >= 86400000;
+}
 async function main() {
   if (process.getuid?.() !== 0 || process.env.NORA_CODEX_UPDATE_LOCKED !== "1")
     throw Error("Use the root-owned locked service");
@@ -459,6 +467,23 @@ async function main() {
     (state.kind !== undefined && state.kind !== c.kind)
   )
     throw Error("Unsupported maintenance state");
+  const recovery = process.argv.includes("--recover");
+  const marker = "/run/lock/nora-update-paused";
+  if (
+    recovery &&
+    !["switching", "uncertain"].includes(state.status) &&
+    !(await lstat(marker).catch(() => null))
+  )
+    return;
+  const due = process.argv.includes("--check-now") || registryDue(state);
+  if (
+    !recovery &&
+    !due &&
+    !["pending_idle", "switching", "uncertain", "preparing"].includes(
+      state.status,
+    )
+  )
+    return;
   const values = parseEnv(await readFile(c.environmentFile, "utf8"));
   const require = createRequire(path.join(c.modulesDirectory, "package.json")),
     { Pool } = require("pg");
@@ -468,18 +493,33 @@ async function main() {
       kind: c.kind,
       ...state,
       ...patch,
+      ...(patch.status === "applied"
+        ? { appliedAt: new Date().toISOString() }
+        : {}),
       at: new Date().toISOString(),
     };
     await atomic(stateFile, state);
+    if (c.kind === "mobile") {
+      const dest = "/var/lib/nora/codex-maintenance-summary.json";
+      const { status, appliedAt, attemptedAt, checkedAt, wanted } = state;
+      await atomic(dest, {
+        status,
+        appliedAt,
+        attemptedAt,
+        checkedAt,
+        wanted,
+        reason: status === "pending_idle" ? state.reason : undefined,
+      });
+      await (await import("node:fs/promises")).chmod(dest, 0o644);
+    }
   };
   let wanted = state.wanted;
   if (
-    !process.argv.includes("--recover") &&
-    (!wanted ||
-      !state.checkedAt ||
-      Date.now() - Date.parse(state.checkedAt) > 86400000 ||
-      process.argv.includes("--check-now"))
+    !recovery &&
+    due &&
+    !["switching", "uncertain", "pending_idle"].includes(state.status)
   ) {
+    await save({ attemptedAt: new Date().toISOString(), status: "checking" });
     try {
       const r = await exec(
         c.npm,
@@ -493,13 +533,17 @@ async function main() {
       );
       wanted = r.stdout.trim();
       if (!semver.test(wanted)) throw Error();
-      await save({ wanted, checkedAt: new Date().toISOString() });
+      await save({
+        wanted,
+        status: "preparing",
+        checkedAt: new Date().toISOString(),
+      });
     } catch {
       await save({ status: "check_failed" });
       return;
     }
   }
-  if (process.argv.includes("--recover")) {
+  if (recovery) {
     try {
       if (["switching", "uncertain"].includes(state.status) && state.previous) {
         const pool = new Pool({
@@ -543,7 +587,9 @@ async function main() {
         "/usr/bin/systemctl",
         ["kill", "--kill-whom=main", "--signal=CONT", "nora-worker"],
         { timeout: 10000 },
-      ).catch(() => {});
+      )
+        .then(() => rm(marker, { force: true }))
+        .catch(() => {});
     }
     return;
   }
@@ -586,8 +632,8 @@ async function main() {
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
     const disk = await statfs(root);
-    if (disk.bavail * disk.bsize < 500000000)
-      throw Error("Insufficient maintenance space");
+    if (disk.bavail * disk.bsize < 1600000000)
+      return save({ status: "deferred_disk" });
     const temp = root + "/versions/.staging-" + randomUUID();
     try {
       await exec(
@@ -606,11 +652,17 @@ async function main() {
       );
       if ((await version(temp + "/node_modules/.bin/codex")) !== wanted)
         throw Error();
+      const remaining = await statfs(root);
+      if (remaining.bavail * remaining.bsize < 800000000)
+        return await save({ status: "deferred_disk" });
       await rename(temp, dir);
     } finally {
       await rm(temp, { recursive: true, force: true });
     }
   }
+  const space = await statfs(root);
+  if (space.bavail * space.bsize < 800000000)
+    return save({ status: "deferred_disk" });
   await prepareAppArmor(c, dir, wanted);
   const hash = createHash("sha256")
     .update(await digest(dir))
@@ -663,28 +715,34 @@ async function main() {
   pool.on("error", () => {});
   db.on("error", () => {});
   try {
+    let baseline = [];
     const result = await activateUpdate(candidate, previous, {
       idle: (fn) =>
-        inIdleWindow(c.kind, db, (guard) =>
-          withPausedWorker(
+        inIdleWindow(c.kind, db, async (guard) => {
+          baseline = (await health(c, values, false)).ids;
+          return withPausedWorker(
             guard,
             {
-              pause: () =>
-                exec(
+              pause: async () => {
+                await writeFile(marker, "1");
+                return exec(
                   "/usr/bin/systemctl",
                   ["kill", "--kill-whom=main", "--signal=STOP", "nora-worker"],
                   { timeout: 10000 },
-                ),
-              resume: () =>
-                exec(
+                );
+              },
+              resume: async () => {
+                await exec(
                   "/usr/bin/systemctl",
                   ["kill", "--kill-whom=main", "--signal=CONT", "nora-worker"],
                   { timeout: 10000 },
-                ),
+                );
+                await rm(marker, { force: true });
+              },
             },
             fn,
-          ),
-        ),
+          );
+        }),
       record: save,
       point: async (v) => {
         const tmp = link + "." + randomUUID();
@@ -703,7 +761,7 @@ async function main() {
           { timeout: 90000, maxBuffer: 64000 },
         );
       },
-      health: (_v, required) => health(c, values, required),
+      health: (_v, required) => health(c, values, required ? baseline : false),
     });
     await save({ ...result, candidate, previous });
     console.log(JSON.stringify({ kind: c.kind, ...result }));

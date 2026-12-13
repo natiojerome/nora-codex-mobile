@@ -17,7 +17,11 @@ export function registerAutomations(
   const taskId = (p: unknown) => z.strictObject({ id: z.uuid() }).parse(p).id;
   app.get("/v1/automations", () => repo.list(owner()));
   app.get("/v1/automations/:id", (req) =>
-    repo.get(owner(), taskId(req.params)),
+    repo.get(
+      owner(),
+      taskId(req.params),
+      z.strictObject({ before: z.uuid().optional() }).parse(req.query).before,
+    ),
   );
   app.put("/v1/automations/:id", (req) => {
     const body = z

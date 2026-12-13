@@ -27,7 +27,7 @@ export class PostgresContextArchive implements ContextArchive {
   ) {}
   private async scope(db: Pool | PoolClient = this.pool, write = false) {
     const r = await db.query(
-      `SELECT s.id FROM nora_runtime.sessions s JOIN nora_runtime.missions m ON m.session_id=s.id WHERE m.id=$1 AND s.id=$2 AND s.deleted_at IS NULL ${write ? "AND m.status='running' AND m.attempt=$3 AND m.lease_until>now() FOR UPDATE OF s,m" : ""}`,
+      `SELECT s.id, EXISTS(SELECT 1 FROM nora_runtime.conversation_imports i WHERE i.session_id=s.id) AS imported FROM nora_runtime.sessions s JOIN nora_runtime.missions m ON m.session_id=s.id WHERE m.id=$1 AND s.id=$2 AND s.deleted_at IS NULL ${write ? "AND m.status='running' AND m.attempt=$3 AND m.lease_until>now() FOR UPDATE OF s,m" : ""}`,
       write
         ? [this.mission.id, this.mission.sessionId, this.mission.attempt]
         : [this.mission.id, this.mission.sessionId],
@@ -37,18 +37,65 @@ export class PostgresContextArchive implements ContextArchive {
         write ? "CONFLICT" : "NOT_FOUND",
         "Conversation inaccessible ou tentative inactive.",
       );
+    return !!r.rows[0].imported;
   }
-  async page(query = "", before?: string, artifacts = false, characters = 600) {
-    await this.scope();
-    const r = await this.pool.query(
-      entries.replace("entries AS (", "chat_entries AS (") +
-        `, entries AS (SELECT * FROM chat_entries WHERE NOT $4 UNION ALL SELECT 'artifact:'||t.id::text,t.created_at,'tool_result','',t.body FROM nora_runtime.context_artifacts t JOIN anchor a ON t.session_id=a.session_id JOIN nora_runtime.missions m ON m.id=t.mission_id WHERE $4 AND (m.created_at,m.id)<=(a.created_at,a.id)) SELECT ref,status,substring(usr FROM greatest(1,strpos(lower(usr),lower($2))-200) FOR $5) AS usr,substring(assistant FROM greatest(1,strpos(lower(assistant),lower($2))-200) FOR $5) AS assistant,length(usr)>$5 OR length(assistant)>$5 AS excerpted,
-    (SELECT count(*)::integer FROM entries WHERE $2='' OR strpos(lower(usr||E'\n'||assistant),lower($2))>0) AS total
+  async page(
+    query = "",
+    before?: string,
+    artifacts = false,
+    characters = 600,
+    knownTotal?: number,
+  ) {
+    const imported = await this.scope();
+    // Native recent history can stop after eleven rows. Mixed timelines and search retain the complete union.
+    const native =
+      !query &&
+      !artifacts &&
+      !imported &&
+      (!before ||
+        /^mission:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(before));
+    const r = native
+      ? await this.pool.query(
+          `WITH anchor AS MATERIALIZED (
+         SELECT m.session_id,m.created_at,m.id FROM nora_runtime.missions m
+         JOIN nora_runtime.sessions s ON s.id=m.session_id WHERE m.id=$1 AND s.deleted_at IS NULL
+       ), recent AS (
+         SELECT m.id,m.created_at,m.prompt,m.result,m.status FROM nora_runtime.missions m
+         WHERE m.session_id=(SELECT session_id FROM anchor)
+         AND (m.created_at,m.id)<=(SELECT created_at,id FROM anchor)
+         AND ($2::uuid IS NULL OR (m.created_at,m.id)<(
+           SELECT b.created_at,b.id FROM nora_runtime.missions b
+           WHERE b.id=$2 AND b.session_id=(SELECT session_id FROM anchor) AND (b.created_at,b.id)<=(SELECT created_at,id FROM anchor)))
+         ORDER BY m.created_at DESC,m.id DESC LIMIT 11
+       )
+       SELECT 'mission:'||id::text AS ref,status,left(prompt,$3) AS usr,left(coalesce(result,''),$3) AS assistant,
+          length(prompt)>$3 OR length(coalesce(result,''))>$3 AS excerpted,
+          coalesce($4::integer,(SELECT count(*)::integer FROM nora_runtime.missions t
+           WHERE t.session_id=(SELECT session_id FROM anchor) AND (t.created_at,t.id)<=(SELECT created_at,id FROM anchor))) AS total
+       FROM recent ORDER BY created_at DESC,id DESC`,
+          [
+            this.mission.id,
+            before?.slice(8) ?? null,
+            characters,
+            knownTotal ?? null,
+          ],
+        )
+      : await this.pool.query(
+          entries.replace("entries AS (", "chat_entries AS (") +
+            `, entries AS (SELECT * FROM chat_entries WHERE NOT $4 UNION ALL SELECT 'artifact:'||t.id::text,t.created_at,'tool_result','',t.body FROM nora_runtime.context_artifacts t JOIN anchor a ON t.session_id=a.session_id JOIN nora_runtime.missions m ON m.id=t.mission_id WHERE $4 AND (m.created_at,m.id)<=(a.created_at,a.id)) SELECT ref,status,substring(usr FROM greatest(1,strpos(lower(usr),lower($2))-200) FOR $5) AS usr,substring(assistant FROM greatest(1,strpos(lower(assistant),lower($2))-200) FOR $5) AS assistant,length(usr)>$5 OR length(assistant)>$5 AS excerpted,
+    coalesce($6::integer,(SELECT count(*)::integer FROM entries WHERE $2='' OR strpos(lower(usr||E'\n'||assistant),lower($2))>0)) AS total
     FROM entries WHERE ($2='' OR strpos(lower(usr||E'\n'||assistant),lower($2))>0)
     AND ($3::text IS NULL OR (created_at,ref)<(SELECT created_at,ref FROM entries WHERE ref=$3))
     ORDER BY created_at DESC,ref DESC LIMIT 11`,
-      [this.mission.id, query, before ?? null, artifacts, characters],
-    );
+          [
+            this.mission.id,
+            query,
+            before ?? null,
+            artifacts,
+            characters,
+            knownTotal ?? null,
+          ],
+        );
     return {
       items: r.rows.slice(0, 10).map(
         (x) =>

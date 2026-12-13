@@ -237,7 +237,7 @@ export function renderChatContent(
     scroll.tabIndex = 0;
     scroll.setAttribute("role", "region");
     scroll.setAttribute("aria-label", "Tableau défilant");
-    wrap.innerHTML = `<div class="chat-table-toolbar"><span>${rows} ligne(s) · ${cols} colonne(s)</span><span class="chat-table-actions"><button type="button" class="chat-table-copy" data-action="chat-copy-table" aria-label="Copier le tableau" title="Copier le tableau">${icon("copy", 14)}</button><button type="button" class="button text" data-action="chat-table-open">Agrandir</button></span></div>`;
+    wrap.innerHTML = `<div class="chat-table-toolbar"><span>${rows} ligne(s) · ${cols} colonne(s)</span><span class="chat-table-actions"><button type="button" class="chat-table-copy" data-action="chat-copy-table" aria-label="Copier le tableau" title="Copier le tableau">${icon("copy", 14)}</button><button type="button" class="button text" data-action="chat-table-open">${matchMedia("(max-width: 470px)").matches ? "Voir en fiches" : "Agrandir"}</button></span></div>`;
     table.replaceWith(wrap);
     scroll.append(table);
     wrap.append(scroll);

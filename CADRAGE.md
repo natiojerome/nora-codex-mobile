@@ -1186,3 +1186,13 @@ l'auto-revue ENGINE-UPDATES-2026-12-13 ; pas d'upgrade applicatif automatique.
 
 13 décembre — Cadence d'entretien ajustée sur demande : vérification des versions
 une fois par jour (24h), activation différée toujours limitée aux moments libres.
+
+## 13 décembre 2026 · Reprise et recherche
+
+La revue du 13 décembre guide les lots de fiabilité, de fluidité et de reprise.
+Le client vérifie un envoi incertain par reçu, utilise les filtres et révisions du
+serveur, et propose une recherche des conversations et un suivi des plans.
+Les références de documents proviennent des réponses du fil. Seule leur
+ouverture confirme leur disponibilité. Installation native neuve, essais sur
+téléphone physique et provenance complète des livrables restent à qualifier.
+Voir [la réception](docs/reviews/RECEPTION-2026-12-13.md).

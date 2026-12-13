@@ -66,6 +66,14 @@ async function backend(r) {
     p = u.pathname,
     method = req.method(),
     send = (json, status = 200) => r.fulfill({ json, status });
+  if (p === "/ui/receipt") {
+    const mission = missions.find(
+      (m) => m.key === req.headers()["idempotency-key"],
+    );
+    return send(
+      mission ? { status: "accepted", mission } : { status: "unknown" },
+    );
+  }
   if (p === "/ui/notifications")
     return send({ items: [], unread: 0, next: null, through: "0" });
   if (p === "/ui/session")
@@ -180,6 +188,8 @@ async function backend(r) {
     });
   if (p === "/ui/missions" && method === "POST") {
     const input = req.postDataJSON();
+    if (input.prompt === "Conflit de dossier")
+      return send({ error: { code: "CONFLICT" } }, 409);
     posts.push(input);
     const key = req.headers()["idempotency-key"];
     let value = missions.find((m) => m.key === key);
@@ -272,6 +282,11 @@ try {
   expect(posts.at(-1).sessionId).toBe(firstId);
   report.checks.refreshDraftAndSendBoundToProject = true;
   expect(posts.at(-1).engine.model).toBe("large");
+  await page.locator("#prompt").fill("Conflit de dossier");
+  const conflictResponse = page.waitForResponse((r) => r.status() === 409);
+  await page.getByRole("button", { name: "Envoyer", exact: true }).click();
+  await conflictResponse;
+  await expect(page.locator("#prompt")).toHaveValue("Conflit de dossier");
   await page.locator("#prompt").fill("Envoi incertain du projet");
   loseSend = true;
   await page.getByRole("button", { name: "Envoyer", exact: true }).click();
@@ -281,10 +296,10 @@ try {
     "Envoi incertain du projet",
   );
   await page.getByRole("button", { name: "Envoyer", exact: true }).click();
-  await expect.poll(() => posts.length).toBe(3);
+  await expect(page.locator("#prompt")).toHaveValue("");
+  expect(posts.length).toBe(2);
   expect(missions.length).toBe(2);
-  expect(posts[1]).toEqual(posts[2]);
-  expect(posts[2].workspace).toBe(workspace);
+  expect(posts[1].workspace).toBe(workspace);
   await expect(page.locator(".bubble.nora")).toHaveCount(2);
   report.checks.unknownSendReconciledSameProjectWithoutDuplicate = true;
 

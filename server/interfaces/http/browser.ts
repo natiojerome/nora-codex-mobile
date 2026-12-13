@@ -1,3 +1,4 @@
+import { lookupSchema } from "./overview.js";
 import { registerPrivateValues } from "./private-values.js";
 import { PrivateFailure } from "../../contracts/private-values.js";
 import { registerAccountLibrary } from "./account-library.js";
@@ -850,6 +851,36 @@ export function buildBrowser(options: {
       remoteDataConnections: !!options.remoteData,
     };
   });
+  app.get("/ui/receipt", (req, res) =>
+    upstream(
+      "GET",
+      "/v1/receipt",
+      undefined,
+      z.uuid().parse(req.headers["idempotency-key"]),
+      res,
+    ),
+  );
+  app.get("/ui/revision/:id", (req, res) =>
+    upstream(
+      "GET",
+      "/v1/revision/" + z.object({ id: z.uuid() }).parse(req.params).id,
+      undefined,
+      undefined,
+      res,
+    ),
+  );
+  app.get("/ui/diagnostic", (_req, res) =>
+    upstream("GET", "/v1/diagnostic", undefined, undefined, res),
+  );
+  app.post("/ui/lookup", (req, res) =>
+    upstream(
+      "POST",
+      "/v1/lookup",
+      lookupSchema.parse(req.body),
+      undefined,
+      res,
+    ),
+  );
   app.get("/ui/missions", (req, res) => {
     const q = z
       .strictObject({
@@ -1188,7 +1219,11 @@ export function buildBrowser(options: {
     upstream(
       "GET",
       "/v1/automations/" +
-        z.strictObject({ id: z.uuid() }).parse(req.params).id,
+        z.strictObject({ id: z.uuid() }).parse(req.params).id +
+        ((before) => (before ? "?before=" + before : ""))(
+          z.strictObject({ before: z.uuid().optional() }).parse(req.query)
+            .before,
+        ),
       undefined,
       undefined,
       res,

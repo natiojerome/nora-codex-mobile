@@ -1,3 +1,5 @@
+import { details, selection } from "./conversations.js";
+import { executionLabel } from "./execution.js";
 import type { LocalMcpModule } from "./local-mcps.js";
 import { pageRefresh } from "./page-toolbar.js";
 import { assistantName } from "./assistant.js";
@@ -75,6 +77,7 @@ let loading = false,
   query = "",
   filter = "all",
   generation = 0;
+let verifiedAt = "";
 export function resetTools() {
   generation++;
   extra = null;
@@ -125,6 +128,7 @@ export async function prepareTools(id: string, render: () => void) {
     route().id !== "S156"
   )
     return;
+  verifiedAt = new Date().toLocaleTimeString("fr-FR");
   const [tools, mcp, access, external, localCatalog] = results;
   if (localCatalog.status === "fulfilled") localMcps = localCatalog.value.items;
   else errors.push("Catalogue des modules MCP locaux indisponible.");
@@ -195,12 +199,18 @@ function rows(): ToolRow[] {
         ? "Suspendu"
         : s.status !== "connected"
           ? "À reconnecter"
-          : !t.access
-            ? "Non autorisé"
-            : assistantName() +
-              " · " +
-              (t.access === "read" ? "lecture" : "action") +
-              (s.projectIds !== null ? " · projets" : ""),
+          : s.projectIds !== null &&
+              route().session &&
+              !s.projectIds.includes(
+                details.get(route().session!)?.project?.id ?? "",
+              )
+            ? "Projet non autorisé"
+            : !t.access
+              ? "Non autorisé"
+              : assistantName() +
+                " · " +
+                (t.access === "read" ? "lecture" : "action") +
+                (s.projectIds !== null ? " · projets" : ""),
     })),
   );
   const modules = localMcps.flatMap((s) =>
@@ -261,7 +271,7 @@ export function toolsPage(meta: Screen) {
   return frame(
     meta,
     toolbar +
-      `${pageRefresh("tools-refresh", "Actualiser les outils", loading)}${errors.map((e) => `<p class="account-error" role="alert">${esc(e)}</p>`).join("")}${extraTruncated ? '<p class="capability-warning" role="status">Inventaire des serveurs ajoutés limité à1000outils. Consulte leurs connexions pour le détail.</p>' : ""}${missing.length ? `<p class="capability-warning" role="status">Inventaire MCP partiel : ${missing.map((s) => esc(labels[s.id] ?? s.id)).join(", ")}. <a href="${href("S061")}">Vérifier les connexions</a></p>` : ""}<div id="tools-results">${resultRows()}</div><details class="capability-limits"><summary>Périmètre de cet inventaire</summary><p>« MCP seulement » signifie que le serveur annonce cet outil ; Nora ne l’expose pas au modèle. Ses droits annoncés restent indicatifs.</p><p>Les outils locaux sont injectés dans les conversations interactives, si le modèle sait utiliser des outils. Les automatisations et sous-agents ont des restrictions supplémentaires. Le mode d’exécution reste celui de la demande.</p><p>Les outils internes de Codex et des fournisseurs ne sont pas énumérés par ces API. Les connexions MCP natives directes de Codex sont actuellement bloquées par la politique du moteur.</p></details>`,
+      `${pageRefresh("tools-refresh", "Actualiser les outils", loading)}${route().session ? `<section class="card"><strong>${esc(details.get(route().session!)?.title ?? "Cette conversation")}</strong><p>${esc(selection()?.model ?? "Modèle non communiqué")} · ${esc(executionLabel())}</p><small>${loading ? "Contrôle en cours" : "Inventaire demandé à " + esc(verifiedAt)} · La prise en charge par le modèle reste à vérifier.</small><a class="button text" href="${href("S061")}">Gérer les connexions</a></section>` : ""}${errors.map((e) => `<p class="account-error" role="alert">${esc(e)}</p>`).join("")}${extraTruncated ? '<p class="capability-warning" role="status">Inventaire des serveurs ajoutés limité à1000outils. Consulte leurs connexions pour le détail.</p>' : ""}${missing.length ? `<p class="capability-warning" role="status">Inventaire MCP partiel : ${missing.map((s) => esc(labels[s.id] ?? s.id)).join(", ")}. <a href="${href("S061")}">Vérifier les connexions</a></p>` : ""}<div id="tools-results">${resultRows()}</div><details class="capability-limits"><summary>Périmètre de cet inventaire</summary><p>« MCP seulement » signifie que le serveur annonce cet outil ; Nora ne l’expose pas au modèle. Ses droits annoncés restent indicatifs.</p><p>Les outils locaux sont injectés dans les conversations interactives, si le modèle sait utiliser des outils. Les automatisations et sous-agents ont des restrictions supplémentaires. Le mode d’exécution reste celui de la demande.</p><p>Les outils internes de Codex et des fournisseurs ne sont pas énumérés par ces API. Les connexions MCP natives directes de Codex sont actuellement bloquées par la politique du moteur.</p></details>`,
     { title: "Outils", subtitle: "Actions et provenance" },
   );
 }

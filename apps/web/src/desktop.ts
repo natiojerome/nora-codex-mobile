@@ -1,3 +1,5 @@
+import { durablePlans } from "./durable-work.js";
+import { fileControl, localFilePath } from "./chat-media.js";
 import { fileExplorerControl } from "./workspace-file-controls.js";
 import { navigationGroups, navigationHref } from "./navigation-groups.js";
 import { executionLabel } from "./execution.js";
@@ -47,6 +49,29 @@ export function desktopContext() {
       .filter((m) => m.sessionId === state.session)
       .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)),
     last = items.at(-1);
+  const plans = durablePlans.get(
+    `${state.account?.account?.id ?? "owner"}:${state.session}`,
+  )?.data;
+  const current =
+    plans?.current ??
+    plans?.items.find((p) =>
+      p.tasks.some((t) => !["done", "cancelled"].includes(t.status)),
+    );
+  const files = items
+    .slice(-12)
+    .reverse()
+    .flatMap((m) =>
+      Array.from(
+        (m.result ?? "").matchAll(/\[([^\]]+)\]\((\/projects\/[^)]+)\)/g),
+        (match) => {
+          const path = localFilePath(match[2]!);
+          return path
+            ? fileControl(path, "Aperçu · " + match[1]!, m.sessionId)
+            : "";
+        },
+      ),
+    )
+    .slice(0, 4);
   const provider =
     chosen?.provider === "chatgpt"
       ? "ChatGPT"
@@ -55,5 +80,18 @@ export function desktopContext() {
         : chosen?.provider === "openrouter"
           ? "OpenRouter"
           : "Non communiqué";
-  return `<aside class="desktop-context" aria-label="Contexte de la conversation"><h2>Cette conversation</h2>${session?.project ? `<section><h3>Projet</h3><a href="${href("S009", { project: session.project.id })}">${icon("folder", 16)}${esc(session.project.name)}</a></section>` : ""}<section><h3>Moteur</h3><dl><dt>Fournisseur</dt><dd>${provider}</dd><dt>Modèle</dt><dd>${esc(chosen?.model ?? "Non communiqué")}</dd>${chosen?.effort ? `<dt>Raisonnement</dt><dd>${esc(chosen.effort)}</dd>` : ""}</dl><button class="button soft" data-action="model-open">${icon("cpu", 16)}Changer le modèle</button></section><section><h3>Suivi</h3><p>${items.length} demande${items.length > 1 ? "s" : ""} chargée${items.length > 1 ? "s" : ""}</p>${last ? `<span class="badge">${esc(statuses[last.status] ?? last.status)}</span><a href="${href("S039", { mission: last.id, session: state.session })}">${icon("activity", 16)}Dernière demande</a>` : ""}</section><section><h3>Ressources</h3>${fileExplorerControl()}<a href="${href("S113")}">${icon("spark", 16)}Prompts actifs de la conversation</a><a href="${href("S115")}">${icon("attach", 16)}Pièces jointes${state.attachments.length ? " · " + state.attachments.length : ""}</a><a href="${href("S116")}">${icon("sliders", 16)}Réglages de la conversation</a></section>${session ? `<p class="desktop-policy">Mode : ${esc(executionLabel())}</p>` : ""}</aside>`;
+  return `<aside class="desktop-context" aria-label="Contexte de la conversation"><h2>Cette conversation</h2>${session?.project ? `<section><h3>Projet</h3><a href="${href("S009", { project: session.project.id })}">${icon("folder", 16)}${esc(session.project.name)}</a></section>` : ""}${
+    current
+      ? `<section><h3>${esc(current.objective)}</h3>${current.tasks
+          .filter((t) => !["done", "cancelled"].includes(t.status))
+          .slice(0, 5)
+          .map(
+            (t) =>
+              `<p>${t.status === "blocked" ? "À débloquer · " : ""}${esc(t.title)}</p>`,
+          )
+          .join(
+            "",
+          )}<button class="button text" data-action="work-open">Voir le plan</button></section>`
+      : ""
+  }${files.length ? `<section><h3>Fichiers cités</h3>${files.join("")}</section>` : ""}<section><details><summary>Moteur</summary><dl><dt>Fournisseur</dt><dd>${provider}</dd><dt>Modèle</dt><dd>${esc(chosen?.model ?? "Non communiqué")}</dd>${chosen?.effort ? `<dt>Raisonnement</dt><dd>${esc(chosen.effort)}</dd>` : ""}</dl></details><button class="button soft" data-action="model-open">${icon("cpu", 16)}Changer le modèle</button></section><section><h3>Suivi</h3><p>${items.length} demande${items.length > 1 ? "s" : ""} chargée${items.length > 1 ? "s" : ""}</p>${last ? `<span class="badge">${esc(statuses[last.status] ?? last.status)}</span><a href="${href("S039", { mission: last.id, session: state.session })}">${icon("activity", 16)}Dernière demande</a>` : ""}</section><section><h3>Ressources</h3>${fileExplorerControl()}<a href="${href("S113")}">${icon("spark", 16)}Prompts actifs de la conversation</a><a href="${href("S115")}">${icon("attach", 16)}Pièces jointes${state.attachments.length ? " · " + state.attachments.length : ""}</a><a href="${href("S116")}">${icon("sliders", 16)}Réglages de la conversation</a></section>${session ? `<p class="desktop-policy">Mode : ${esc(executionLabel())}</p>` : ""}</aside>`;
 }

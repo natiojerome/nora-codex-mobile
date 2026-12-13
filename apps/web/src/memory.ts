@@ -1,7 +1,7 @@
 import { pageRefresh } from "./page-toolbar.js";
 import { request, ApiError } from "./api.js";
 import { state } from "./state.js";
-import { route } from "./router.js";
+import { route, href } from "./router.js";
 import { frame, input, empty, link, stamp } from "./components.js";
 import { esc, notify } from "./ui.js";
 import { icon } from "./design-kit.js";
@@ -198,7 +198,7 @@ export function memoryPage(meta: Screen) {
   );
 }
 function metadata(m: Memory) {
-  return `<dl class="memory-metadata"><div><dt>Portée</dt><dd>${esc(label(scopes, m.scope))}</dd></div><div><dt>Type</dt><dd>${esc(label(kinds, m.kind))}</dd></div>${m.context ? `<div><dt>Contexte</dt><dd>${esc(m.context.namespace)} · ${esc(m.context.id)}</dd></div>` : ""}<div><dt>Source</dt><dd>${m.source ? `${esc(m.source.namespace)}${m.source.reference ? ` · ${esc(m.source.reference)}` : ""}` : "Non renseignée"}</dd></div>${m.confidence != null ? `<div><dt>Confiance déclarée</dt><dd>${Math.round(m.confidence * 100)} %</dd></div>` : ""}<div><dt>Version</dt><dd>${m.version}</dd></div><div><dt>Création</dt><dd>${esc(stamp(m.createdAt))}</dd></div><div><dt>Modification</dt><dd>${esc(stamp(m.updatedAt))}</dd></div></dl>${m.tags.length ? `<p class="memory-labels">${m.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</p>` : ""}`;
+  return `<dl class="memory-metadata"><div><dt>Portée</dt><dd>${esc(label(scopes, m.scope))}</dd></div><div><dt>Type</dt><dd>${esc(label(kinds, m.kind))}</dd></div>${m.context ? `<div><dt>Contexte</dt><dd>${esc(m.context.namespace)} · ${["conversation", "session"].includes(m.context.namespace) && /^[a-f0-9-]{36}$/i.test(m.context.id) ? `<a href="${href("S021", { session: m.context.id })}">Fil source</a>` : esc(m.context.id)}</dd></div>` : ""}<div><dt>Source</dt><dd>${m.source ? `${esc(m.source.namespace)}${m.source.reference ? ` · ${esc(m.source.reference)}` : ""}` : "Non renseignée"}</dd></div>${m.confidence != null ? `<div><dt>Confiance déclarée</dt><dd>${Math.round(m.confidence * 100)} %</dd></div>` : ""}<div><dt>Version</dt><dd>${m.version}</dd></div><div><dt>Création</dt><dd>${esc(stamp(m.createdAt))}</dd></div><div><dt>Modification</dt><dd>${esc(stamp(m.updatedAt))}</dd></div></dl>${m.tags.length ? `<p class="memory-labels">${m.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</p>` : ""}`;
 }
 export function renderMemoryDialog() {
   if (!dialog || route().id !== "S153") return;

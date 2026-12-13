@@ -25,6 +25,7 @@ export interface Automation extends AutomationDraft {
   version: number;
   workspace: string;
   nextAt: string | null;
+  upcoming?: string[];
   unread: number;
 }
 export interface AutomationRun {
@@ -51,7 +52,8 @@ export interface Automations {
   get(
     owner: string,
     id: string,
-  ): Promise<{ task: Automation; runs: AutomationRun[] }>;
+    before?: string,
+  ): Promise<{ task: Automation; runs: AutomationRun[]; next?: string | null }>;
   put(
     owner: string,
     id: string,

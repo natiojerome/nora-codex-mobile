@@ -173,8 +173,46 @@ export class AdminTransactions {
             throw e;
           }
         };
-        const save = (r: AdminReceipt) =>
-          atomicAdminFile(file(r.operationId), JSON.stringify(r));
+        // The socket has one writer. Invalidate the index before changing a receipt.
+        // On restart or after a crash rebuild from the checksummed source records.
+        const index = path.join(folder, ".unfinished-v1");
+        let unfinished: Set<string> | undefined;
+        const rebuild = async () => {
+          const ids = new Set<string>();
+          for (const name of await readdir(folder)) {
+            if (!name.endsWith(".json")) continue;
+            const r = await load(name.slice(0, -5));
+            if (["pending", "outcome_unknown"].includes(r.status))
+              ids.add(r.operationId);
+          }
+          return ids;
+        };
+        const readIndex = async () => {
+          try {
+            const value = JSON.parse(await readFile(index, "utf8"));
+            const ids = z.array(z.uuid()).parse(value.ids);
+            if (value.digest === adminHash(ids)) return new Set(ids);
+          } catch {
+            /* absent or inconsistent index */
+          }
+          return rebuild();
+        };
+        const persist = async (ids: Set<string>) => {
+          const list = [...ids];
+          await atomicAdminFile(
+            index,
+            JSON.stringify({ ids: list, digest: adminHash(list) }),
+          );
+        };
+        const save = async (r: AdminReceipt) => {
+          unfinished ??= await readIndex();
+          await atomicAdminFile(index, "{}");
+          await atomicAdminFile(file(r.operationId), JSON.stringify(r));
+          if (["pending", "outcome_unknown"].includes(r.status))
+            unfinished.add(r.operationId);
+          else unfinished.delete(r.operationId);
+          await persist(unfinished);
+        };
         const result = (r: AdminReceipt) => ({
           format: 1,
           operationId: r.operationId,
@@ -250,9 +288,9 @@ export class AdminTransactions {
             executable: true,
           };
         }
-        for (const name of await readdir(folder)) {
-          if (!name.endsWith(".json")) continue;
-          const r = await load(name.slice(0, -5));
+        unfinished = await readIndex();
+        for (const id of unfinished) {
+          const r = await load(id);
           if (
             ["pending", "outcome_unknown"].includes(r.status) &&
             (await reconcile(r)).status === "outcome_unknown"

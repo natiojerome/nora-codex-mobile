@@ -926,7 +926,9 @@ try {
       await current().catalog({ projectId: project.id, policy: "yolo" }),
     ).toHaveLength(0);
     await page.locator("[data-action=mcp-reconnect]").click();
-    await expect(page.locator(".remote-mcp-section")).toContainText("Connecté");
+    await expect(page.locator(".remote-mcp-section")).toContainText(
+      "Connexion prête · aucun outil autorisé",
+    );
     await page.keyboard.press("Escape");
     await page
       .locator(".capability-navigation")

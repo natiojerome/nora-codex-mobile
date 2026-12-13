@@ -25,7 +25,11 @@ datées ; un ancien écran ou test ne qualifie pas une fonctionnalité future.
 - Mémoire MCP sourcée, édition/oubli et outils modèle de lecture opt-in.
 - Dictée native Codex/ChatGPT vers un brouillon ; synthèse navigateur.
 - Prompts et préférences serveur par compte, CAS et reçus ; drafts par onglet.
-- MCP locaux UFW/Caddy : observation et aperçus non exécutables, activés à la demande.
+- Les modules historiques UFW et Caddy exposent observation et aperçu. Le service
+  natif d’administration distinct couvre Caddy, UFW et les tâches récurrentes sur
+  l’installation de développement. Il journalise les demandes avant effet,
+  contrôle la révision et propose un retour arrière conditionnel. Son installation
+  sur un hôte vierge reste à qualifier.
 
 ## Emplacements et frontières
 

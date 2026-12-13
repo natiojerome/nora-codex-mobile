@@ -165,4 +165,38 @@ for (const folder of ["cmaps", "standard_fonts", "iccs", "wasm"])
   });
 await cp(new URL("LICENSE", pdfSource), new URL("LICENSE", pdfTarget));
 
+const { build } = await import("esbuild");
+const { fileURLToPath: asPath } = await import("node:url");
+// Keep named source modules for compatibility and diagnostics. Only main is on the critical path.
+await build({
+  entryPoints: [
+    "main",
+    "store",
+    "chat-content",
+    "chat-media",
+    "state",
+    "conversations",
+    "route-paths",
+    "pdf-reader",
+    "actions",
+    "api",
+    "catalog",
+    "engine-setup",
+    "execution",
+    "overlays",
+    "remote-data",
+    "router",
+    "settings",
+    "team-model",
+  ].map((f) => asPath(new URL(f + ".js", assets))),
+  splitting: true,
+  outdir: asPath(assets),
+  allowOverwrite: true,
+  bundle: true,
+  format: "esm",
+  target: "es2022",
+  minify: true,
+  external: ["*.mjs", "./vendor/fflate.js"],
+  legalComments: "inline",
+});
 await versionAssets(new URL("./dist/", import.meta.url));

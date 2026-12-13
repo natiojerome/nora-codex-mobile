@@ -96,7 +96,13 @@ export async function restoreContext(
     total = 0,
     bytes = 0;
   for (;;) {
-    const page = await archive.page("", before, false, budget.historyTokens);
+    const page = await archive.page(
+      "",
+      before,
+      false,
+      budget.historyTokens,
+      before ? total : undefined,
+    );
     const prior = page.items.filter((m) => m.ref !== currentRef);
     bytes += contextTokens(JSON.stringify(prior));
     total = page.total;

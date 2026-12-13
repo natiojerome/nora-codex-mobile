@@ -22,6 +22,7 @@ export function notify(message: string) {
   const dialog = document.querySelector<HTMLDialogElement>("#settings");
   let box = document.querySelector<HTMLElement>("#notice")!;
   if (dialog?.open) {
+    box.classList.remove("visible");
     let feedback = dialog.querySelector<HTMLElement>(".overlay-feedback");
     if (!feedback) {
       feedback = document.createElement("div");
@@ -35,6 +36,13 @@ export function notify(message: string) {
     box = feedback;
   }
 
+  const inline = document.querySelector<HTMLElement>(
+    "#composer .compose-feedback",
+  );
+  if (box.id === "notice" && inline) {
+    box.classList.remove("visible");
+    box = inline;
+  }
   if (box.id === "notice") {
     const footer = document
       .querySelector(".app.actual > .footer")

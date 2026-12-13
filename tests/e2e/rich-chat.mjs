@@ -338,6 +338,14 @@ try {
         ),
         nextAfter: null,
       });
+    if (p === "/ui/receipt") {
+      const mission = receipts.get(req.headers()["idempotency-key"]);
+      if (mission && !missions.some((m) => m.id === mission.id))
+        missions.push(mission);
+      return send(
+        mission ? { status: "accepted", mission } : { status: "unknown" },
+      );
+    }
     if (p === "/ui/missions" && req.method() === "POST") {
       const body = req.postDataJSON(),
         key = req.headers()["idempotency-key"];
@@ -1244,7 +1252,12 @@ try {
   await page.getByRole("button", { name: "Résumé court", exact: true }).click();
   await expect(page.locator(".chat-form.resolved")).toHaveCount(3);
   expect(
-    await page.evaluate(() => sessionStorage.getItem("nora-pending-send")),
+    await page.evaluate(
+      () =>
+        Object.keys(sessionStorage).find((k) =>
+          k.startsWith("nora-pending-send"),
+        ) ?? null,
+    ),
   ).toBeNull();
   expect(receipts.size).toBe(3);
   report.checks.conflictingAnswerReconciledByReadingHistoryWithoutReplay = true;

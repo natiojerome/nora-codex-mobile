@@ -15,6 +15,20 @@ dev.natio.re {
   handle /ui/* {
     reverse_proxy 127.0.0.1:8788
   }
+  @release {
+    method GET HEAD
+    path /assets/*.js /assets/*.mjs /onde.css /conversation-work.css /desktop.css /controls.css
+    expression {query.v}.matches('^[a-f0-9]{20}$')
+    file {
+      root /var/www/nora-ui-versions
+      try_files /{query.v}{path}
+    }
+  }
+  handle @release {
+    root * /var/www/nora-ui-versions/{query.v}
+    header Cache-Control "public, max-age=31536000, immutable"
+    file_server
+  }
   handle {
     root * /var/www/neo-nora
     @product path /prive /prive/* /wallets /wallets/* /outils /notifications /taches /memoire /reglages/personnalite / /connexion /configuration /recherche /menu /projets /projets/* /conversations /conversations/* /conversation /nouvelle-conversation /runs /runs/* /reglages /reglages/* /prompts /prompts/* /connexions /agents /skills /lien-expire

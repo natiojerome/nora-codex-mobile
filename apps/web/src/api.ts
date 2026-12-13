@@ -68,6 +68,9 @@ export async function request<T>(
       method,
       headers,
       credentials: "same-origin",
+      ...(method === "GET" || path === "/lookup"
+        ? { signal: AbortSignal.timeout(25000) }
+        : {}),
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     currentProfile();

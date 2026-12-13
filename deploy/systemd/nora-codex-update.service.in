@@ -11,7 +11,7 @@ Environment=NPM_CONFIG_CACHE=/var/lib/nora/codex-updates/npm-cache
 Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ExecStart=/usr/bin/flock -n /run/lock/nora-codex-updates.lock @NODE@ /opt/nora/codex-maintenance/codex-update.mjs
 ExecStopPost=-/usr/bin/flock -w 150 /run/lock/nora-codex-updates.lock @NODE@ /opt/nora/codex-maintenance/codex-update.mjs --recover
-ExecStopPost=-/usr/bin/systemctl kill --kill-whom=main --signal=CONT nora-worker
+ExecStopPost=-/bin/sh -c "if test -e /run/lock/nora-update-paused; then /usr/bin/systemctl kill --kill-whom=main --signal=CONT nora-worker; fi"
 TimeoutStartSec=10min
 TimeoutStopSec=150
 KillMode=control-group

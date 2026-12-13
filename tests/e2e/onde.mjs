@@ -119,6 +119,12 @@ async function backend(r) {
     });
   if (await sessions(r)) return;
   const send = (body, status = 200) => r.fulfill({ status, json: body });
+  if (p === "/ui/lookup")
+    return send({ items: [], busy: 0, pending: 0, next: null });
+  if (p.startsWith("/ui/revision/"))
+    return send({ revision: String(missions.length) });
+  if (p.endsWith("/work-plans"))
+    return send({ items: [], next: null, current: null });
   if (p === "/ui/session")
     return send({
       authenticated: true,
@@ -410,7 +416,10 @@ try {
       path: folder + "/conversation-" + width + "x" + height + ".png",
     });
     await page.locator("#prompt").fill("Ligne\n".repeat(20));
-    expect((await page.locator("#prompt").boundingBox()).height).toBe(160);
+    expect((await page.locator("#prompt").boundingBox()).height).toBeCloseTo(
+      height <= 600 && width <= 767 ? Math.min(160, height * 0.2) : 160,
+      1,
+    );
     await page.locator("#prompt").fill("À conserver");
     expect((await page.locator("#prompt").boundingBox()).height).toBe(48);
     await page
@@ -868,7 +877,7 @@ try {
   missions[0].version = 2;
   await page.goto(origin + "/conversations/" + session);
   await page
-    .getByRole("button", { name: "Vérifier les actions", exact: true })
+    .getByRole("button", { name: "Détails de l’interruption", exact: true })
     .click();
   await expect(page.locator("#execution-recovery-form")).toBeVisible();
   const noRetry = posts.length;

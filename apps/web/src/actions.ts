@@ -1,3 +1,10 @@
+import {
+  outstanding,
+  pendingSession,
+  sendSlot,
+  type PendingSend,
+} from "./pending-send.js";
+export { pendingSession };
 import { continueWork } from "./continuation.js";
 import { executionAttempts } from "./execution.js";
 import { clearSettingsDraft } from "./settings.js";
@@ -124,7 +131,13 @@ async function refreshState() {
     caps = result[1];
   if (missions.status === "fulfilled") {
     merge(missions.value.items);
-    state.nextAfter = missions.value.nextAfter;
+    if (state.activityOwner !== (owner ?? "") || !state.activityPaged) {
+      state.activityOwner = owner ?? "";
+      state.activityIds.clear();
+      state.activityPaged = false;
+      state.nextAfter = missions.value.nextAfter;
+    }
+    missions.value.items.forEach((m) => state.activityIds.add(m.id));
     state.error = "";
   } else {
     state.error =
@@ -143,57 +156,11 @@ export async function journal() {
   if (id === (route().mission ?? state.selectedMission))
     state.events = page.items;
 }
-interface PendingSend {
-  localSession?: string;
-  key: string;
-  draft: string;
-  payload: {
-    workspace: string;
-    prompt: string;
-    policy?: import("./execution.js").ExecutionPolicy;
-    maxAttempts: number;
-    sessionId?: string;
-    engine?: NonNullable<ReturnType<typeof selection>>;
-    displayPrompt?: string;
-    attachmentIds?: string[];
-  };
-}
-function outstanding(): PendingSend | undefined {
-  try {
-    const p: unknown = JSON.parse(
-      sessionStorage.getItem("nora-pending-send") ?? "null",
-    );
-    if (p && typeof p === "object" && "key" in p && "payload" in p) {
-      const value = p as Partial<PendingSend>;
-      if (
-        typeof value.key === "string" &&
-        /^[a-f0-9-]{36}$/i.test(value.key) &&
-        typeof value.draft === "string" &&
-        typeof value.payload?.workspace === "string" &&
-        /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/.test(value.payload.workspace) &&
-        (value.payload.policy === undefined ||
-          ["read-only", "workspace-write", "yolo"].includes(
-            value.payload.policy,
-          )) &&
-        Number.isInteger(value.payload.maxAttempts) &&
-        value.payload.maxAttempts! >= 1 &&
-        typeof value.payload.prompt === "string"
-      )
-        return value as PendingSend;
-    }
-  } catch {
-    /* Corrupt local state is ignored. */
-  }
-  return undefined;
-}
-export function pendingSession() {
-  const pending = outstanding();
-  return pending?.localSession ?? pending?.payload.sessionId;
-}
 export async function send(
   render: () => void,
   verifiedRetry = false,
   response?: { text: string; displayText: string; key: string },
+  retryKey?: string,
 ) {
   const outgoingDraft = response?.text ?? state.draft;
   if (
@@ -215,14 +182,17 @@ export async function send(
     notify("Tu es hors ligne. Le brouillon est conservé.");
     return;
   }
+  const slot = sendSlot();
   let previous = outstanding();
+  const checking = !!previous;
   if (
     previous &&
     (previous.draft !== outgoingDraft ||
       ((previous.localSession ?? previous.payload.sessionId) &&
         (previous.localSession ?? previous.payload.sessionId) !==
           state.session)) &&
-    !verifiedRetry
+    !verifiedRetry &&
+    !retryKey
   ) {
     panel(
       "Vérifier l’envoi précédent",
@@ -294,7 +264,7 @@ export async function send(
       payload,
       ...(state.session ? { localSession: state.session } : {}),
     };
-    sessionStorage.setItem("nora-pending-send", JSON.stringify(previous));
+    sessionStorage.setItem(sendSlot(), JSON.stringify(previous));
   }
   const pending = previous;
   const origin =
@@ -307,12 +277,53 @@ export async function send(
   state.pending = true;
   render();
   try {
-    const mission = await request<Mission>(
-      "/missions",
-      "POST",
-      pending.payload,
-      pending.key,
-    );
+    let saved: Mission | undefined;
+    if (checking) {
+      const receipt = await request<{ status: string; mission?: Mission }>(
+        "/receipt",
+        "GET",
+        undefined,
+        pending.key,
+      );
+      if (
+        receipt.status === "accepted" &&
+        receipt.mission?.id &&
+        (!pending.payload.sessionId ||
+          receipt.mission.sessionId === pending.payload.sessionId)
+      ) {
+        saved = receipt.mission;
+      } else if (
+        receipt.status === "unknown" &&
+        verifiedRetry &&
+        state.session === origin
+      ) {
+        panel(
+          "Envoi non confirmé",
+          `<p>Aucun reçu trouvé. Tu peux reprendre la demande avec sa clé d’origine.</p><p>${esc(pending.draft.slice(0, 200))}</p><button class="button primary" data-action="retry-receipt" data-key="${pending.key}">Réessayer cet envoi</button>`,
+        );
+        return;
+      } else if (
+        receipt.status !== "unknown" ||
+        state.session !== origin ||
+        !retryKey ||
+        retryKey !== pending.key
+      ) {
+        panel(
+          "Envoi à vérifier",
+          `<p>${receipt.status === "processing" ? "L’envoi est encore en cours." : "L’envoi reste à confirmer."}</p><button class="button primary" data-action="verify-send">Vérifier cet envoi</button>`,
+        );
+        return;
+      }
+    }
+    const mission =
+      saved && !pending.payload.attachmentIds?.length
+        ? saved
+        : await request<Mission>(
+            "/missions",
+            "POST",
+            pending.payload,
+            pending.key,
+          );
     if (origin) {
       bindSelection(origin, mission.sessionId);
       bindNewSession(origin, mission.sessionId);
@@ -333,7 +344,7 @@ export async function send(
       sessionStorage.removeItem("nora-draft:" + mission.sessionId);
       state.attachments = [];
     }
-    sessionStorage.removeItem("nora-pending-send");
+    sessionStorage.removeItem(slot);
     void loadSessions().catch(() => {});
     const currentDialog =
       document.querySelector<HTMLDialogElement>("dialog[open]");
@@ -371,7 +382,7 @@ export async function send(
             )
           ) {
             if (outstanding()?.key === pending.key)
-              sessionStorage.removeItem("nora-pending-send");
+              sessionStorage.removeItem(slot);
             answeredElsewhere = true;
           }
         } catch {
@@ -379,8 +390,21 @@ export async function send(
         }
       }
     }
-    if (e instanceof ApiError && [400, 413, 415, 422].includes(e.status))
-      sessionStorage.removeItem("nora-pending-send");
+    if (
+      !checking &&
+      e instanceof ApiError &&
+      state.account?.account?.id === profileAtSend &&
+      ([400, 413, 415, 422].includes(e.status) ||
+        (e.status === 409 &&
+          e.code === "CONFLICT" &&
+          !pending.payload.prompt.includes("<!-- nora-interaction-response:")))
+    ) {
+      sessionStorage.removeItem(slot);
+      if (origin && origin === state.session && e.status === 409) {
+        details.delete(origin);
+        await readSession(origin).catch(() => {});
+      }
+    }
     if (
       e instanceof ApiError &&
       e.status === 401 &&
@@ -492,9 +516,9 @@ export async function perform(
     case "load-more":
       if (state.nextAfter) {
         const p = await request<Page>("/missions?after=" + state.nextAfter);
-        const map = new Map(state.missions.map((m) => [m.id, m]));
-        for (const x of p.items) map.set(x.id, x);
-        state.missions = [...map.values()];
+        merge(p.items);
+        state.activityPaged = true;
+        p.items.forEach((m) => state.activityIds.add(m.id));
         state.nextAfter = p.nextAfter;
         render();
       }
@@ -546,7 +570,7 @@ export async function perform(
         state.draft = m.displayPrompt ?? m.prompt;
         state.session = m.sessionId;
         sessionStorage.setItem(
-          "nora-pending-send",
+          sendSlot(),
           JSON.stringify({
             key: crypto.randomUUID(),
             draft: m.displayPrompt ?? m.prompt,
@@ -562,8 +586,13 @@ export async function perform(
         );
         sessionStorage.setItem("nora-draft", state.draft);
         go("S021", { session: m.sessionId });
-        await send(render);
+        const retry = outstanding();
+        if (retry) await send(render, false, undefined, retry.key);
       }
+      return;
+    case "retry-receipt":
+      if (el.dataset.key === outstanding()?.key)
+        await send(render, false, undefined, el.dataset.key);
       return;
     case "verify-send":
       await send(render, true);
@@ -744,7 +773,8 @@ export async function perform(
       state.capabilities = null;
       state.draft = "";
       sessionStorage.removeItem("nora-draft");
-      sessionStorage.removeItem("nora-pending-send");
+      for (const k of Object.keys(sessionStorage))
+        if (k.startsWith("nora-pending-send")) sessionStorage.removeItem(k);
       closePanel();
       go("S003");
       render();

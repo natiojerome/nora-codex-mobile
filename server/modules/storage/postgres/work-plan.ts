@@ -23,7 +23,7 @@ export async function readWorkPlan(
       }
     : null;
 }
-async function scopeFor(db: Pool | PoolClient, session: string) {
+export async function scopeFor(db: Pool | PoolClient, session: string) {
   const r = await db.query(
     "SELECT id,COALESCE(profile_id,(SELECT account_id FROM nora_runtime.profile_legacy WHERE singleton)) AS owner,project FROM nora_runtime.sessions WHERE id=$1",
     [session],
@@ -50,7 +50,25 @@ export async function listWorkPlans(
     ORDER BY created_at DESC,id DESC LIMIT 21`,
     [scope.owner, scope.kind, scope.key, before ?? null],
   );
+  const linked =
+    (
+      await db.query(
+        "SELECT work_plan_id FROM nora_runtime.missions WHERE session_id=$1 AND status IN ('queued','running') ORDER BY created_at DESC,id DESC LIMIT 1",
+        [session],
+      )
+    ).rows[0]?.work_plan_id ?? null;
+  const current =
+    (
+      await db.query(
+        `SELECT plan FROM nora_runtime.work_plans WHERE profile_id IS NOT DISTINCT FROM $1::uuid AND scope_kind=$2 AND scope_key=$3
+    AND (id=$4::uuid OR EXISTS(SELECT 1 FROM jsonb_array_elements(plan->'tasks') t WHERE t->>'status' NOT IN ('done','cancelled')))
+    ORDER BY (id IS NOT DISTINCT FROM $4::uuid) DESC,updated_at DESC,id DESC LIMIT 1`,
+        [scope.owner, scope.kind, scope.key, linked],
+      )
+    ).rows[0]?.plan ?? null;
   return {
+    current,
+    reason: current ? (linked === current.id ? "mission" : "updated") : null,
     items: r.rows.slice(0, 20).map((r) => r.plan as WorkPlan),
     next: r.rows.length > 20 ? (r.rows[19].id as string) : null,
   };

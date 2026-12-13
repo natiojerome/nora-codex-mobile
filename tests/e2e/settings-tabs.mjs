@@ -193,6 +193,13 @@ try {
       version++;
       return send({ version, data: profileData });
     }
+    if (p === "/ui/diagnostic")
+      return send({
+        database: true,
+        free: 3000000000,
+        total: 18000000000,
+        update: null,
+      });
     if (p === "/ui/engine") return send(engine());
     if (p === "/ui/engine/save") {
       model = req.postDataJSON().model;

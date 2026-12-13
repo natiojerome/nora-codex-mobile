@@ -195,6 +195,12 @@ function extract(
 }
 
 export class LocalAttachments implements AttachmentStorage {
+  // The storage service serializes all mutations via tail. Invalidate before any size change.
+  // A restart, directory replacement or interrupted begin/remove forces a new inventory.
+  private readonly totals = new Map<
+    string,
+    { device: number; inode: number; used: number; count: number }
+  >();
   constructor(
     private readonly workspaces: WorkspaceResolver,
     private readonly gid: number,
@@ -325,30 +331,38 @@ export class LocalAttachments implements AttachmentStorage {
           drafts.reduce((n, r) => n + r.size, 0) + c.size > limits.total
         )
           fail("ATTACHMENT_LIMIT");
+        const stat = await base.stat(),
+          cached = this.totals.get(workspace);
         let used = 0,
           count = 0;
-        for (const s of await readdir(fdpath(base)))
-          if (uuid(s)) {
-            const sh = await directory(fdpath(base), s, this.gid);
-            try {
-              for (const id of await readdir(fdpath(sh)))
-                if (uuid(id)) {
-                  const ih = await directory(fdpath(sh), id, this.gid);
-                  try {
-                    used += (await readRecord(fdpath(ih))).size;
-                    count++;
-                  } catch (e) {
-                    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-                  } finally {
-                    await ih.close();
+        if (cached && cached.device === stat.dev && cached.inode === stat.ino) {
+          used = cached.used;
+          count = cached.count;
+        } else
+          for (const s of await readdir(fdpath(base)))
+            if (uuid(s)) {
+              const sh = await directory(fdpath(base), s, this.gid);
+              try {
+                for (const id of await readdir(fdpath(sh)))
+                  if (uuid(id)) {
+                    const ih = await directory(fdpath(sh), id, this.gid);
+                    try {
+                      used += (await readRecord(fdpath(ih))).size;
+                      count++;
+                    } catch (e) {
+                      if ((e as NodeJS.ErrnoException).code !== "ENOENT")
+                        throw e;
+                    } finally {
+                      await ih.close();
+                    }
                   }
-                }
-            } finally {
-              await sh.close();
+              } finally {
+                await sh.close();
+              }
             }
-          }
         if (used + c.size > limits.workspace || count >= 2000)
           fail("ATTACHMENT_LIMIT");
+        this.totals.delete(workspace);
         item = await directory(fdpath(scope), c.id, this.gid);
         const ext = /^\.[a-z0-9]{1,10}$/i.test(path.extname(c.name))
           ? path.extname(c.name).toLowerCase()
@@ -369,6 +383,12 @@ export class LocalAttachments implements AttachmentStorage {
           mime: "application/octet-stream",
         };
         await writeRecord(fdpath(item), r);
+        this.totals.set(workspace, {
+          device: stat.dev,
+          inode: stat.ino,
+          used: used + c.size,
+          count: count + 1,
+        });
         return { items: [r] };
       }
       const r = found ?? fail("ATTACHMENT_NOT_FOUND");
@@ -378,6 +398,7 @@ export class LocalAttachments implements AttachmentStorage {
       if (c.action === "info") return { items: [r] };
       if (c.action === "remove") {
         if (r.reservedBy) fail("ATTACHMENT_CONFLICT");
+        this.totals.delete(workspace);
         for (const n of [filename, "extracted.txt", ".metadata.json"])
           await unlink(folder + "/" + n).catch((e) => {
             if (e.code !== "ENOENT") throw e;

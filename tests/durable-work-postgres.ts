@@ -1,3 +1,4 @@
+import { overview } from "../server/modules/storage/postgres/overview.js";
 import { buildApi } from "../server/interfaces/http/api.js";
 import type { Missions } from "../server/application/missions.js";
 import assert from "node:assert/strict";
@@ -244,7 +245,27 @@ export async function qualifyDurableWork(
     (await run(owner, () => repo.context(unrelated.id))).currentWorkPlan,
     null,
   );
+  const portal = overview(scoped, async () => ({ database: true }));
+  const key = randomUUID();
+  await admin.query(
+    "INSERT INTO nora_runtime.requests(key,fingerprint,mission_id) VALUES($1,$2,$3)",
+    [key, "a".repeat(64), first.id],
+  );
+  assert.equal(
+    (await run(owner, () => portal.receipt(key))).mission?.id,
+    first.id,
+  );
+  assert.equal(
+    (await run(outsider, () => portal.receipt(key))).status,
+    "unknown",
+  );
+  const rev = await run(owner, () => portal.revision(first.sessionId));
+  assert.equal(rev.revision.length, 32);
+  await assert.rejects(() =>
+    run(outsider, () => portal.revision(first.sessionId)),
+  );
   const api = buildApi(missions, {
+    overview: portal,
     delegation: repo,
     profileScope: scope,
     token: "synthetic-work-plan-auth-token-32-bytes",
@@ -257,6 +278,19 @@ export async function qualifyDurableWork(
       authorization: "Bearer synthetic-work-plan-auth-token-32-bytes",
       "x-nora-profile": owner,
     };
+    for (const mode of ["search", "today", "files"]) {
+      const result = await api.inject({
+        method: "POST",
+        url: "/v1/lookup",
+        headers,
+        payload: { mode, q: "fixture", project: project.id },
+      });
+      assert.equal(result.statusCode, 200, result.body);
+      const items = result.json().items;
+      assert(!items.some((row: { ref: string }) => row.ref === other.id));
+      if (mode !== "files")
+        assert(items.some((row: { ref: string }) => row.ref === first.id));
+    }
     const list = await api.inject({
       method: "GET",
       url: `/v1/sessions/${second.sessionId}/work-plans`,
@@ -264,6 +298,30 @@ export async function qualifyDurableWork(
     });
     assert.equal(list.statusCode, 200);
     assert.equal(list.json().items.length, 2);
+    const old = randomUUID(),
+      scopeKey = JSON.stringify([project.accountId, project.id]);
+    for (let i = 0; i < 21; i++) {
+      const id = i === 0 ? old : randomUUID();
+      await admin.query(
+        "INSERT INTO nora_runtime.work_plans(id,profile_id,scope_kind,scope_key,plan,created_at,updated_at) VALUES($1,$2,'project',$3,$4,now()+($5::int*interval '1 second'),now()+($6::int*interval '1 second'))",
+        [
+          id,
+          owner,
+          scopeKey,
+          JSON.stringify({ ...input, id, revision: 1, scope: "project" }),
+          i,
+          i === 0 ? 100 : i,
+        ],
+      );
+    }
+    const observer = await make(owner, project);
+    const selected = await run(owner, () => repo.workPlans(observer.sessionId));
+    assert(!selected.items.some((p) => p.id === old));
+    assert.equal(selected.current.id, old);
+    await admin.query(
+      "DELETE FROM nora_runtime.work_plans WHERE profile_id=$1 AND scope_key=$2 AND NOT (id=ANY($3::uuid[]))",
+      [owner, scopeKey, list.json().items.map((p: { id: string }) => p.id)],
+    );
     const history = await api.inject({
       method: "GET",
       url: `/v1/sessions/${second.sessionId}/work-plans/${p1.id}`,

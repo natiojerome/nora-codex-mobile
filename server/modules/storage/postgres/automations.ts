@@ -31,19 +31,37 @@ export class PostgresAutomations implements Automations, AutomationOutbox {
     );
     return r.rows.map(task);
   }
-  async get(owner: string, id: string) {
+  async get(owner: string, id: string, before?: string) {
     const r = await this.pool.query(
       "SELECT * FROM nora_runtime.automations WHERE id=$1 AND account_id=$2",
       [id, owner],
     );
     if (!r.rows[0]) throw new DomainError("NOT_FOUND", "Tâche introuvable.");
     const runs = await this.pool.query(
-      "SELECT r.*,m.status AS mission_status,m.result,m.error_code FROM nora_runtime.automation_runs r LEFT JOIN nora_runtime.missions m ON m.id=r.mission_id WHERE r.task_id=$1 AND r.account_id=$2 ORDER BY r.created_at DESC,r.id DESC LIMIT 50",
-      [id, owner],
+      "SELECT r.*,m.status AS mission_status,m.result,m.error_code FROM nora_runtime.automation_runs r LEFT JOIN nora_runtime.missions m ON m.id=r.mission_id WHERE r.task_id=$1 AND r.account_id=$2 AND ($3::uuid IS NULL OR (r.created_at,r.id)<(SELECT created_at,id FROM nora_runtime.automation_runs WHERE id=$3 AND task_id=$1 AND account_id=$2)) ORDER BY r.created_at DESC,r.id DESC LIMIT 51",
+      [id, owner, before ?? null],
     );
+    const selected = task(r.rows[0]);
+    if (
+      selected.schedule &&
+      selected.nextAt &&
+      selected.active &&
+      !selected.archived
+    ) {
+      const second = nextOccurrence(
+        selected.schedule,
+        new Date(selected.nextAt),
+      );
+      selected.upcoming = [
+        selected.nextAt,
+        second,
+        nextOccurrence(selected.schedule, new Date(second)),
+      ];
+    }
     return {
-      task: task(r.rows[0]),
-      runs: runs.rows.map((r) => ({
+      task: selected,
+      next: runs.rows.length > 50 ? runs.rows[49].id : null,
+      runs: runs.rows.slice(0, 50).map((r) => ({
         id: r.id,
         taskId: r.task_id,
         version: r.version,

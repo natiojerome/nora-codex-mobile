@@ -41,6 +41,7 @@ interface Task extends Draft {
   version: number;
   workspace: string;
   nextAt: string;
+  upcoming?: string[];
   unread: number;
 }
 interface Run {
@@ -77,6 +78,7 @@ let tasks: Task[] | null = null,
     location: string;
     task: Task;
     runs: Run[];
+    next?: string | null;
     error: string;
     busy: boolean;
     runKey: string;
@@ -203,7 +205,7 @@ export function automationsPage(meta: Screen) {
     });
   return frame(
     meta,
-    `${eventTabs()}${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading && !tasks ? '<p role="status">Chargement…</p>' : tasks?.length ? tasks.map((t) => `<button class="route-row automation-row" data-action="automation-open" data-id="${t.id}"><span class="rowicon">${icon(t.action.kind === "agent" ? "cpu" : "file", 20)}</span><span class="automation-summary"><strong>${esc(t.name)}</strong><small>${t.archived ? "Archivée" : t.active ? (t.nextAt ? esc(when(t.nextAt, t.schedule?.timezone)) : "Sur événement") : "En pause"} · ${esc(labels[t.schedule?.frequency ?? "event"] ?? "")}</small></span>${t.unread ? `<b class="chip">${t.unread}</b>` : icon("chevron", 16)}</button>`).join("") : '<section class="empty-state"><h2>Aucune tâche</h2><p>Planifie une demande ou une action sans modèle.</p></section>'}<button class="creation-fab" data-action="automation-new" aria-label="Ajouter une tâche">${icon("plus", 24)}</button>`,
+    `${eventTabs()}${tasks ? `<p class="hint">${tasks.filter((t) => t.active && !t.archived).length} actives · ${tasks.filter((t) => t.archived).length} archivées · ${tasks.length}/50 au total${tasks.length >= 45 ? " · Limite proche, les archives comptent aussi." : ""}</p>` : ""}${error ? `<p role="alert">${esc(error)}</p>` : ""}${loading && !tasks ? '<p role="status">Chargement…</p>' : tasks?.length ? tasks.map((t) => `<button class="route-row automation-row" data-action="automation-open" data-id="${t.id}"><span class="rowicon">${icon(t.action.kind === "agent" ? "cpu" : "file", 20)}</span><span class="automation-summary"><strong>${esc(t.name)}</strong><small>${t.archived ? "Archivée" : t.active ? (t.nextAt ? esc(when(t.nextAt, t.schedule?.timezone)) : "Sur événement") : "En pause"} · ${esc(labels[t.schedule?.frequency ?? "event"] ?? "")}</small></span>${t.unread ? `<b class="chip">${t.unread}</b>` : icon("chevron", 16)}</button>`).join("") : '<section class="empty-state"><h2>Aucune tâche</h2><p>Planifie une demande ou une action sans modèle.</p></section>'}<button class="creation-fab" data-action="automation-new" aria-label="Ajouter une tâche">${icon("plus", 24)}</button>`,
     { title: "Tâches", subtitle: "Horaires et résultats" },
   );
 }
@@ -326,7 +328,7 @@ export function renderAutomations() {
     showOverlay(
       "automation",
       t.name,
-      `${h.error ? `<p role="alert">${esc(h.error)}</p>` : ""}<div class="chiprow"><span class="chip">${t.archived ? "Archivée" : t.active ? "Active" : "En pause"}</span><span class="chip">${t.action.kind === "script" ? "Sans LLM" : esc(assistantName())}</span></div><p>${esc(t.prompt)}</p><p class="hint">${esc(labels[t.schedule?.frequency ?? "event"] ?? "")} · ${esc(t.schedule?.timezone ?? "")}<br>Prochaine : ${t.active && !t.archived ? (t.nextAt ? esc(when(t.nextAt, t.schedule?.timezone)) : "Sur événement") : "—"}</p><a class="route-row" href="${href("S021", { session: t.sessionId })}">Ouvrir la conversation ${icon("chevron", 16)}</a><div class="automation-actions"><button class="button soft" data-action="automation-edit">Modifier</button><button class="button soft" data-action="automation-toggle" ${h.busy || t.archived ? "disabled" : ""}>${t.active ? "Mettre en pause" : "Reprendre"}</button><button class="button soft" data-action="automation-run" ${h.busy || t.archived ? "disabled" : ""}>Exécuter</button><button class="button soft" data-action="automation-archive" ${h.busy ? "disabled" : ""}>${t.archived ? "Désarchiver" : "Archiver"}</button></div><h3>Historique · 50 dernières</h3><button class="button soft" data-action="automation-seen-all">Tout marquer comme lu</button>${h.runs.length ? h.runs.map((r) => `<section class="card"><strong>${esc(statuses[r.status] ?? ({ pending: "En attente", dispatched: "En file", skipped: "Ignorée", blocked: "Bloquée" } as Record<string, string>)[r.status] ?? r.status)}</strong><small> · ${esc(when(r.scheduledAt, t.schedule?.timezone))}</small>${r.reason || r.errorCode ? `<p class="hint">${esc(reasonLabels[r.reason ?? r.errorCode ?? ""] ?? r.reason ?? r.errorCode ?? "")}</p>` : ""}${r.missionId && ["queued", "running"].includes(r.status) ? `<button class="button soft" data-action="automation-cancel" data-id="${r.missionId}">Arrêter</button>` : ""}${r.result ? `<pre class="automation-result">${esc(r.result)}</pre>` : ""}${!r.seenAt && t.notify && r.result ? `<button class="button soft" data-action="automation-seen" data-id="${r.id}">Marquer comme lu</button>` : ""}</section>`).join("") : '<p class="hint">Aucune occurrence.</p>'}`,
+      `${h.error ? `<p role="alert">${esc(h.error)}</p>` : ""}<div class="chiprow"><span class="chip">${t.archived ? "Archivée" : t.active ? "Active" : "En pause"}</span><span class="chip">${t.action.kind === "script" ? "Sans LLM" : esc(assistantName())}</span></div><p>${esc(t.prompt)}</p><p class="hint">${esc(labels[t.schedule?.frequency ?? "event"] ?? "")} · ${esc(t.schedule?.timezone ?? "")}<br>Prochaine : ${t.active && !t.archived ? (t.nextAt ? esc(when(t.nextAt, t.schedule?.timezone)) : "Sur événement") : "—"}</p><a class="route-row" href="${href("S021", { session: t.sessionId })}">Ouvrir la conversation ${icon("chevron", 16)}</a><div class="automation-actions"><button class="button soft" data-action="automation-edit">Modifier</button><button class="button soft" data-action="automation-toggle" ${h.busy || t.archived ? "disabled" : ""}>${t.active ? "Mettre en pause" : "Reprendre"}</button><button class="button soft" data-action="automation-run" ${h.busy || t.archived ? "disabled" : ""}>Exécuter</button><button class="button soft" data-action="automation-archive" ${h.busy ? "disabled" : ""}>${t.archived ? "Désarchiver" : "Archiver"}</button></div>${t.upcoming?.length ? `<h3>Trois prochaines échéances</h3><ol>${t.upcoming.map((d) => `<li>${esc(when(d, t.schedule?.timezone))}</li>`).join("")}</ol>` : ""}<h3>Historique</h3><button class="button soft" data-action="automation-seen-all">Tout marquer comme lu</button>${h.runs.length ? h.runs.map((r) => `<section class="card"><strong>${esc(statuses[r.status] ?? ({ pending: "En attente", dispatched: "En file", skipped: "Ignorée", blocked: "Bloquée" } as Record<string, string>)[r.status] ?? r.status)}</strong><small> · ${esc(when(r.scheduledAt, t.schedule?.timezone))}</small>${r.reason || r.errorCode ? `<p class="hint">${esc(reasonLabels[r.reason ?? r.errorCode ?? ""] ?? r.reason ?? r.errorCode ?? "")}</p>` : ""}${r.missionId && ["queued", "running"].includes(r.status) ? `<button class="button soft" data-action="automation-cancel" data-id="${r.missionId}">Arrêter</button>` : ""}${r.result ? `<pre class="automation-result">${esc(r.result)}</pre>` : ""}${!r.seenAt && t.notify && r.result ? `<button class="button soft" data-action="automation-seen" data-id="${r.id}">Marquer comme lu</button>` : ""}</section>`).join("") : '<p class="hint">Aucune occurrence.</p>'}${h.next ? '<button class="button soft" data-action="automation-more">Occurrences précédentes</button>' : ""}`,
       {
         footer:
           '<button class="button soft" data-action="automation-history-refresh">Actualiser</button>',
@@ -358,6 +360,19 @@ export async function automationAction(
   target: HTMLElement,
   render: () => void,
 ) {
+  if (action === "automation-more" && history?.next) {
+    const h = history,
+      cursor = h.next;
+    const page = await request<{ runs: Run[]; next: string | null }>(
+      "/automations/" + h.id + "?before=" + cursor,
+    );
+    if (history === h && h.next === cursor) {
+      h.runs.push(...page.runs);
+      h.next = page.next;
+      renderAutomations();
+    }
+    return;
+  }
   if (action === "automation-confirm-archive") {
     await confirmAutomationArchive(render);
     return;

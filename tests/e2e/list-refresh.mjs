@@ -108,6 +108,27 @@ try {
     const req = route.request(),
       u = new URL(req.url()),
       p = u.pathname;
+    if (p === "/ui/lookup" && req.method() === "POST") {
+      const { q } = req.postDataJSON();
+      return route.fulfill({
+        json: {
+          pending: 0,
+          busy: 0,
+          next: null,
+          items: missions
+            .filter((m) => m.prompt.includes(q))
+            .map((m) => ({
+              title: "Résultat",
+              sessionId: m.sessionId,
+              ref: m.id,
+              prompt: m.prompt,
+              answer: m.result ?? "",
+              status: m.status,
+              at: m.createdAt,
+            })),
+        },
+      });
+    }
     if (req.method() !== "GET") {
       writes++;
       return route.fulfill({
@@ -302,12 +323,14 @@ try {
   await expect(page.locator(".conversation-sync-status")).toHaveCount(0);
   report.checks.sessionsReloadAndOnlyActionableBackupStates = true;
   await page.goto(origin + "/recherche");
-  await page.locator("#mission-search").fill("Demande de qualification");
+  await page
+    .locator("#overview-search [name=q]")
+    .fill("Demande de qualification");
   await page.locator("[data-action=refresh]").click();
-  await expect(page.locator("#mission-search")).toHaveValue(
+  await expect(page.locator("#overview-search [name=q]")).toHaveValue(
     "Demande de qualification",
   );
-  await expect(page.locator(".mission-entry:visible")).toHaveCount(1);
+  await expect(page.locator(".review-line:visible")).toHaveCount(1);
   await page.goto(
     origin + "/runs/" + mission + "/journal?conversation=" + session,
   );

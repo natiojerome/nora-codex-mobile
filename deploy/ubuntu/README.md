@@ -6,7 +6,7 @@
 
 Cible : Ubuntu22.04 et versions suivantes avec dépôts actifs, amd64/arm64.
 La commande nécessite curl et sudo/root ; le bootstrap installe Python3, Node24
-épinglé, Git, Docker/Compose, Codex0.167.0, Caddy>=2.11, UFW et le reste des
+épinglé, Git, Docker/Compose, Codex0.177.4, Caddy>=2.11, UFW et le reste des
 dépendances. Un Node existant incompatible est conservé et l’installation s’arrête avec un
 diagnostic. Le Codex épinglé de Nora est installé dans /opt/nora/codex-cli,
 indépendamment du Codex global qui reste intact. Ne pas présenter un contournement de sandbox comme

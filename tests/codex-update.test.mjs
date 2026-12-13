@@ -1,4 +1,8 @@
-import { digest, prepareAppArmor } from "../scripts/codex-update.mjs";
+import {
+  digest,
+  prepareAppArmor,
+  registryDue,
+} from "../scripts/codex-update.mjs";
 import { mkdtemp, writeFile, mkdir, rm, lstat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -189,6 +193,30 @@ test("Staging adapter hashes deterministically and hardens classic packages with
     assert.equal(await digest(dir), initial);
     await writeFile(dir + "/nested/file", "two");
     assert.notEqual(await digest(dir), initial);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("Failed registry requests also wait a full day", () => {
+  const now = Date.now();
+  const s = {
+    attemptedAt: new Date(now).toISOString(),
+    checkedAt: new Date(now - 86400000).toISOString(),
+    status: "check_failed",
+  };
+  assert.equal(registryDue(s, now + 86399999), false);
+  assert.equal(registryDue(s, now + 86400000), true);
+});
+test("A private staging umask does not hide the public executable", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "nora-public-"));
+  try {
+    await mkdir(path.join(dir, "bin"), { mode: 0o700 });
+    const bin = path.join(dir, "bin", "codex");
+    await writeFile(bin, "fixture", { mode: 0o700 });
+    await prepareAppArmor({ kind: "classic" }, dir, "0.0.1");
+    for (const p of [dir, path.join(dir, "bin"), bin])
+      assert.equal((await lstat(p)).mode & 0o777, 0o755);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
